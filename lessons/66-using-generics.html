@@ -1,0 +1,603 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="cs124-token" content="__CS124_TOKEN__">
+<title>Using Generics: Java lesson and practice | CS 124 UIUC</title>
+<meta name="description" content="Give your own classes type parameters, so that one class works with any type while the compiler still catches values of the wrong kind.">
+<link rel="canonical" href="https://agikukudala.github.io/UIUC-CS124_prof/lessons/66-using-generics.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Using Generics: Java lesson and practice | CS 124 UIUC">
+<meta property="og:url" content="https://agikukudala.github.io/UIUC-CS124_prof/lessons/66-using-generics.html">
+<meta property="og:image" content="https://agikukudala.github.io/UIUC-CS124_prof/docs/question.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="Give your own classes type parameters, so that one class works with any type while the compiler still catches values of the wrong kind.">
+<script>try{var t=localStorage.getItem('cs124:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body class="lesson" data-lesson="66">
+<header class="topbar">
+  <a class="brand" href="../index.html"><strong>CS 124</strong><span>Study site</span></a>
+  <nav aria-label="Site">
+    <a href="../index.html">Lessons</a>
+    <a href="../review.html">Review<span class="badge" data-due hidden></span></a>
+    <a href="../playground.html">Playground</a>
+    <a href="../proficiency-exam.html">Prof exam</a>
+  </nav>
+  <div class="tools">
+    <span class="compiler" data-compiler><i></i><span>Compiler</span></span>
+    <button class="theme" type="button" data-theme-toggle aria-label="Switch between light and dark mode"><i aria-hidden="true"></i></button>
+  </div>
+</header>
+<div class="offline" data-offline hidden></div>
+
+<div class="layout">
+  <aside class="toc" aria-label="On this page">
+    <p class="tag">Reading</p><ol><li><a href="#a-box-that-holds-anything" data-marks="q:66.cast-moment"><span>A box that holds anything</span></a></li><li><a href="#type-parameters" data-marks="q:66.compile-instead q:66.declare-generic"><span>Type parameters</span></a></li><li><a href="#using-a-generic-type" data-marks="q:66.match-types q:66.int-argument"><span>Using a generic type</span></a></li><li><a href="#several-type-parameters" data-marks="q:66.two-params c:66.swap-pair"><span>Several type parameters</span></a></li><li><a href="#making-a-linked-list-generic" data-marks="q:66.what-becomes-t q:66.unknown-t"><span>Making a linked list generic</span></a></li><li><a href="#raw-types" data-marks="q:66.raw-late c:66.generic-holder"><span>Raw types</span></a></li><li><a href="#type-erasure" data-marks="q:66.erasure-new"><span>Type erasure</span></a></li><li><a href="#recap" data-marks=""><span>Recap</span></a></li></ol>
+    <p class="tag">Then</p><ol><li><a href="#drill" data-marks="q:66.r-why-generics q:66.r-fill-decl q:66.r-not-a-subtype q:66.r-diamond-output"><span>Drill</span></a></li></ol>
+    <p class="tag">In VS Code</p><ol><li><a href="#problem-1" data-pmark="66-1"><span>Locker With a Label</span></a></li><li><a href="#problem-2" data-pmark="66-2"><span>Best Offer Pair</span></a></li><li><a href="#problem-3" data-pmark="66-3"><span>Undo History</span></a></li><li><a href="#problem-4" data-pmark="66-4"><span>Two Way Directory</span></a></li></ol>
+  </aside>
+  <main>
+    <header class="lesson-head">
+      <p class="eyebrow">Week 15, lesson 66 of 70</p>
+      <h1>Using Generics</h1>
+      <p class="lede">Give your own classes type parameters, so that one class works with any type while the compiler still catches values of the wrong kind.</p>
+    </header>
+    <section class="warmup" data-warmup hidden></section>
+    <article class="prose tutorial">
+<h2 id="a-box-that-holds-anything">A box that holds anything</h2>
+<p>Sometimes you write a class that only <strong>keeps</strong> values. A box, a pair or a list does the same work whether it holds strings, integers or game pieces. You could write <code>StringBox</code>, then <code>IntegerBox</code>, then one more for every other type, each a copy of the last.</p>
+<p>Since every class extends <code>Object</code>, there seems to be a shortcut: store an <code>Object</code>.</p>
+<div class="code bad"><div class="code-bar"><span class="code-lang">Java</span><span class="code-flag">Throws an exception</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">class</span> <span class="nc">Box</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="n">Object</span><span class="w"> </span><span class="n">item</span><span class="p">;</span>
+
+<span class="w">  </span><span class="n">Box</span><span class="p">(</span><span class="n">Object</span><span class="w"> </span><span class="n">setItem</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">item</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setItem</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="n">Object</span><span class="w"> </span><span class="nf">get</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">item</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">Box</span><span class="w"> </span><span class="n">box</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Box</span><span class="p">(</span><span class="s">"apple"</span><span class="p">);</span>
+<span class="n">String</span><span class="w"> </span><span class="n">word</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">String</span><span class="p">)</span><span class="w"> </span><span class="n">box</span><span class="p">.</span><span class="na">get</span><span class="p">();</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">word</span><span class="p">);</span>
+
+<span class="n">Box</span><span class="w"> </span><span class="n">other</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Box</span><span class="p">(</span><span class="mi">42</span><span class="p">);</span>
+<span class="n">String</span><span class="w"> </span><span class="n">oops</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">String</span><span class="p">)</span><span class="w"> </span><span class="n">other</span><span class="p">.</span><span class="na">get</span><span class="p">();</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">oops</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>apple</pre></div>
+<p>One class now serves every type, but look at the price. You must cast everything you take out, and the compiler has to believe your cast. The second box holds an <code>Integer</code>, so the program compiles cleanly and then stops with a <code>ClassCastException</code> while it is running. The mistake was made when 42 went in, and it only surfaced later, when something came out.</p>
+<section class="deck" data-deck="66.cast-moment" aria-label="Check yourself"></section>
+<h2 id="type-parameters">Type parameters</h2>
+<p>What you want to say is: this box holds one particular type, and whoever creates the box chooses which. Java lets you write that with a <strong>type parameter</strong>, a name in angle brackets after the class name that stands for a type not yet chosen.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">class</span> <span class="nc">Box</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="n">T</span><span class="w"> </span><span class="n">item</span><span class="p">;</span>
+
+<span class="w">  </span><span class="n">Box</span><span class="p">(</span><span class="n">T</span><span class="w"> </span><span class="n">setItem</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">item</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setItem</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="n">T</span><span class="w"> </span><span class="nf">get</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">item</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kt">void</span><span class="w"> </span><span class="nf">set</span><span class="p">(</span><span class="n">T</span><span class="w"> </span><span class="n">setItem</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">item</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setItem</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">Box</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">fruit</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Box</span><span class="o">&lt;&gt;</span><span class="p">(</span><span class="s">"apple"</span><span class="p">);</span>
+<span class="n">Box</span><span class="o">&lt;</span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">answer</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Box</span><span class="o">&lt;&gt;</span><span class="p">(</span><span class="mi">42</span><span class="p">);</span>
+<span class="n">String</span><span class="w"> </span><span class="n">word</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">fruit</span><span class="p">.</span><span class="na">get</span><span class="p">();</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">number</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">answer</span><span class="p">.</span><span class="na">get</span><span class="p">();</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">word</span><span class="p">.</span><span class="na">toUpperCase</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="p">(</span><span class="n">number</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>APPLE 43</pre></div>
+<p>Inside the class, <code>T</code> is used like any type name: as the type of a field, a parameter or a return value. A class with a type parameter is called a <strong>generic</strong> class. When you write <code>Box&lt;String&gt;</code>, you supply the <strong>type argument</strong> <code>String</code>, and for that variable every <code>T</code> in the class means <code>String</code>.</p>
+<p>On the right side, <code>&lt;&gt;</code> is the <strong>diamond</strong>. It tells Java to work out the type argument from the left side, as you did with <code>new ArrayList&lt;&gt;()</code>.</p>
+<p>A type argument can differ from one object to the next in the same program. The class is written once, and <code>fruit</code> and <code>answer</code> are still checked separately, each against its own argument.</p>
+<p>No casts appear anywhere. <code>fruit.get()</code> is already known to return a <code>String</code>. And putting the wrong thing in is now rejected before the program ever runs:</p>
+<div class="code bad"><div class="code-bar"><span class="code-lang">Java</span><span class="code-flag">Won't compile</span><button class="run" type="button" data-run>See the error</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">class</span> <span class="nc">Box</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="n">T</span><span class="w"> </span><span class="n">item</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kt">void</span><span class="w"> </span><span class="nf">set</span><span class="p">(</span><span class="n">T</span><span class="w"> </span><span class="n">setItem</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">item</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setItem</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">Box</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">fruit</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Box</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+<span class="n">fruit</span><span class="p">.</span><span class="na">set</span><span class="p">(</span><span class="mi">42</span><span class="p">);</span><span class="w">   </span><span class="c1">// error: an int is not a String</span></code></pre></div>
+<p>That is the point of generics. A failure that happened at run time has become a compile error, on the line that is actually wrong.</p>
+<p>A type argument must be a reference type. <code>Box&lt;int&gt;</code> does not compile, so use the wrapper class, <code>Box&lt;Integer&gt;</code>, and let boxing convert the values. Note also that a <code>Box&lt;Integer&gt;</code> is not a kind of <code>Box&lt;String&gt;</code>, and you cannot assign one to the other.</p>
+<section class="deck" data-deck="66.compile-instead 66.declare-generic" aria-label="Check yourself"></section>
+<h2 id="using-a-generic-type">Using a generic type</h2>
+<p>The complete name of the type includes the argument. A method that accepts a box of strings says so in its parameter, and a method can return a generic type or keep many of them in an array list.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.ArrayList</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.List</span><span class="p">;</span>
+
+<span class="kd">class</span> <span class="nc">Box</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="n">T</span><span class="w"> </span><span class="n">item</span><span class="p">;</span>
+
+<span class="w">  </span><span class="n">Box</span><span class="p">(</span><span class="n">T</span><span class="w"> </span><span class="n">setItem</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">item</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setItem</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="n">T</span><span class="w"> </span><span class="nf">get</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">item</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">holdsSame</span><span class="p">(</span><span class="n">Box</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="w"> </span><span class="n">other</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">item</span><span class="p">.</span><span class="na">equals</span><span class="p">(</span><span class="n">other</span><span class="p">.</span><span class="na">item</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">totalLength</span><span class="p">(</span><span class="n">List</span><span class="o">&lt;</span><span class="n">Box</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="n">boxes</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">total</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">Box</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">box</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">boxes</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">total</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">box</span><span class="p">.</span><span class="na">get</span><span class="p">().</span><span class="na">length</span><span class="p">();</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">total</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="n">List</span><span class="o">&lt;</span><span class="n">Box</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="n">boxes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ArrayList</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+<span class="n">boxes</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">Box</span><span class="o">&lt;&gt;</span><span class="p">(</span><span class="s">"kite"</span><span class="p">));</span>
+<span class="n">boxes</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">Box</span><span class="o">&lt;&gt;</span><span class="p">(</span><span class="s">"drum"</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">totalLength</span><span class="p">(</span><span class="n">boxes</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">boxes</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="mi">0</span><span class="p">).</span><span class="na">holdsSame</span><span class="p">(</span><span class="n">boxes</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="mi">1</span><span class="p">)));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>8
+false</pre></div>
+<p>Read <code>List&lt;Box&lt;String&gt;&gt;</code> from the outside in: a list, of boxes, each holding a string. That is why <code>box.get().length()</code> needs no cast.</p>
+<p>Look at <code>holdsSame</code>. Its parameter is a <code>Box&lt;T&gt;</code>, the <strong>same</strong> <code>T</code> as the box you call it on. A box of strings can therefore be compared with another box of strings, but passing it a box of integers is a compile error. Using one type parameter in two places is how you tell the compiler that two types must match.</p>
+<section class="deck" data-deck="66.match-types 66.int-argument" aria-label="Check yourself"></section>
+<h2 id="several-type-parameters">Several type parameters</h2>
+<p>A class may have more than one type parameter, separated by commas. Each is chosen independently.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">class</span> <span class="nc">Pair</span><span class="o">&lt;</span><span class="n">K</span><span class="p">,</span><span class="w"> </span><span class="n">V</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">K</span><span class="w"> </span><span class="n">key</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">V</span><span class="w"> </span><span class="n">value</span><span class="p">;</span>
+
+<span class="w">  </span><span class="n">Pair</span><span class="p">(</span><span class="n">K</span><span class="w"> </span><span class="n">setKey</span><span class="p">,</span><span class="w"> </span><span class="n">V</span><span class="w"> </span><span class="n">setValue</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">key</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setKey</span><span class="p">;</span>
+<span class="w">    </span><span class="n">value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setValue</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="n">K</span><span class="w"> </span><span class="nf">getKey</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">key</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="n">V</span><span class="w"> </span><span class="nf">getValue</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">value</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">Pair</span><span class="o">&lt;</span><span class="n">String</span><span class="p">,</span><span class="w"> </span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">age</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Pair</span><span class="o">&lt;&gt;</span><span class="p">(</span><span class="s">"Ada"</span><span class="p">,</span><span class="w"> </span><span class="mi">36</span><span class="p">);</span>
+<span class="n">Pair</span><span class="o">&lt;</span><span class="n">Integer</span><span class="p">,</span><span class="w"> </span><span class="n">Boolean</span><span class="o">&gt;</span><span class="w"> </span><span class="n">seat</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Pair</span><span class="o">&lt;&gt;</span><span class="p">(</span><span class="mi">14</span><span class="p">,</span><span class="w"> </span><span class="kc">true</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">age</span><span class="p">.</span><span class="na">getKey</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">age</span><span class="p">.</span><span class="na">getValue</span><span class="p">());</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">seat</span><span class="p">.</span><span class="na">getKey</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">seat</span><span class="p">.</span><span class="na">getValue</span><span class="p">().</span><span class="na">toString</span><span class="p">());</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>Ada 36
+14true</pre></div>
+<p>You have used this shape already in <code>Map&lt;K, V&gt;</code>. The names are ordinary identifiers, but Java programmers follow a convention of single capital letters:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Letter</th>
+<th>Usual meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>T</code></td>
+<td>any type</td>
+</tr>
+<tr>
+<td><code>E</code></td>
+<td>element of a collection</td>
+</tr>
+<tr>
+<td><code>K</code></td>
+<td>key</td>
+</tr>
+<tr>
+<td><code>V</code></td>
+<td>value</td>
+</tr>
+<tr>
+<td><code>N</code></td>
+<td>number</td>
+</tr>
+</tbody>
+</table></div>
+<div class="admonition warning">
+<p class="admonition-title">Common mistake: angle brackets in the wrong place</p>
+<p>The class header declares the parameter: <code>class Box&lt;T&gt;</code>. The constructor does not repeat it: write <code>Box(T item)</code>, not <code>Box&lt;T&gt;(T item)</code>.</p>
+</div>
+<section class="deck" data-deck="66.two-params" aria-label="Check yourself"></section><section class="exercise" id="ex-swap-pair" data-exercise="66.swap-pair" aria-label="Exercise"></section>
+<h2 id="making-a-linked-list-generic">Making a linked list generic</h2>
+<p>A linked list built to hold <code>Object</code> values has the casting problem in every method that hands a value back. Making it generic takes a small change: add <code>&lt;T&gt;</code> after the class name, and write <code>T</code> wherever a stored value's type appeared.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Chain</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Node</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="n">T</span><span class="w"> </span><span class="n">value</span><span class="p">;</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="n">Node</span><span class="w"> </span><span class="n">next</span><span class="p">;</span>
+
+<span class="w">    </span><span class="n">Node</span><span class="p">(</span><span class="n">T</span><span class="w"> </span><span class="n">setValue</span><span class="p">,</span><span class="w"> </span><span class="n">Node</span><span class="w"> </span><span class="n">setNext</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setValue</span><span class="p">;</span>
+<span class="w">      </span><span class="n">next</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setNext</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="n">Node</span><span class="w"> </span><span class="n">start</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">null</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">size</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">addFirst</span><span class="p">(</span><span class="n">T</span><span class="w"> </span><span class="n">value</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">start</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Node</span><span class="p">(</span><span class="n">value</span><span class="p">,</span><span class="w"> </span><span class="n">start</span><span class="p">);</span>
+<span class="w">    </span><span class="n">size</span><span class="o">++</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">T</span><span class="w"> </span><span class="nf">get</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">index</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">Node</span><span class="w"> </span><span class="n">node</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">start</span><span class="p">;</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">index</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">node</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">node</span><span class="p">.</span><span class="na">next</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">node</span><span class="p">.</span><span class="na">value</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">size</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">size</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">Chain</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">names</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Chain</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+<span class="n">names</span><span class="p">.</span><span class="na">addFirst</span><span class="p">(</span><span class="s">"Lin"</span><span class="p">);</span>
+<span class="n">names</span><span class="p">.</span><span class="na">addFirst</span><span class="p">(</span><span class="s">"Omar"</span><span class="p">);</span>
+<span class="n">String</span><span class="w"> </span><span class="n">first</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">names</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="mi">0</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">first</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">names</span><span class="p">.</span><span class="na">size</span><span class="p">());</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>Omar 2</pre></div>
+<p>The inner class <code>Node</code> sits inside <code>Chain&lt;T&gt;</code>, so it can use <code>T</code> without declaring it. The index and the size stay <code>int</code>: they count positions and have nothing to do with what is stored. Change only the types that describe the stored values.</p>
+<p>A generic class knows very little about <code>T</code>. It can store a <code>T</code>, pass it around, and call the methods every object has, such as <code>equals</code> and <code>toString</code>. It cannot call <code>length()</code> on it, because <code>T</code> might be <code>Integer</code>.</p>
+<div class="code bad"><div class="code-bar"><span class="code-lang">Java</span><span class="code-flag">Won't compile</span><button class="run" type="button" data-run>See the error</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">class</span> <span class="nc">Label</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="n">T</span><span class="w"> </span><span class="n">item</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="nf">width</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">item</span><span class="p">.</span><span class="na">length</span><span class="p">();</span><span class="w">   </span><span class="c1">// error: T has no method length</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span></code></pre></div>
+<p>When you turn an ordinary class into a generic one, go through it and ask about each type: is this the thing the user stores, or part of the class's own bookkeeping? Fields that hold stored values, parameters that bring them in and return types that hand them out become <code>T</code>. Counters, indexes and <code>boolean</code> answers keep the types they had. Methods such as <code>size</code> then need no change at all, and code that searches the list can go on comparing stored values with <code>equals</code>, which every type has.</p>
+<section class="deck" data-deck="66.what-becomes-t 66.unknown-t" aria-label="Check yourself"></section>
+<h2 id="raw-types">Raw types</h2>
+<p>A generic class used without any type argument is called a <strong>raw type</strong>. Java allows it so that code written before generics existed still compiles. It switches the checking off.</p>
+<div class="code bad"><div class="code-bar"><span class="code-lang">Java</span><span class="code-flag">Throws an exception</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">class</span> <span class="nc">Box</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="n">T</span><span class="w"> </span><span class="n">item</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kt">void</span><span class="w"> </span><span class="nf">set</span><span class="p">(</span><span class="n">T</span><span class="w"> </span><span class="n">setItem</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">item</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setItem</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="n">T</span><span class="w"> </span><span class="nf">get</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">item</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">Box</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">words</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Box</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+<span class="n">Box</span><span class="w"> </span><span class="n">raw</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">words</span><span class="p">;</span>
+<span class="n">raw</span><span class="p">.</span><span class="na">set</span><span class="p">(</span><span class="mi">7</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"stored"</span><span class="p">);</span>
+<span class="n">String</span><span class="w"> </span><span class="n">text</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">words</span><span class="p">.</span><span class="na">get</span><span class="p">();</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">text</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>stored</pre></div>
+<p>The compiler gives only a warning for this, so the program runs. A number goes into a box of strings, and the failure comes later, at <code>words.get()</code>, on a line that looks perfectly correct. A raw <code>List</code> misbehaves the same way. Always write the type argument.</p>
+<section class="deck" data-deck="66.raw-late" aria-label="Check yourself"></section><section class="exercise" id="ex-generic-holder" data-exercise="66.generic-holder" aria-label="Exercise"></section>
+<h2 id="type-erasure">Type erasure</h2>
+<p>Generics are checked by the compiler and then mostly removed. In the compiled program there is just one class <code>Box</code>, whose field is an <code>Object</code>, and the compiler has inserted the casts you would otherwise have written. This is called <strong>type erasure</strong>. It is why the raw example could store a number: at run time nothing remembers that the box was meant for strings.</p>
+<p>Erasure also explains some rules that look odd. Since <code>T</code> is not known while the program runs, inside a generic class you cannot write:</p>
+<ul>
+<li><code>new T()</code>, because there is no way to know which constructor to call</li>
+<li><code>value instanceof Box&lt;String&gt;</code>, when <code>value</code> is an <code>Object</code>, because the <code>String</code> part cannot be tested</li>
+<li>a <code>static</code> field of type <code>T</code>, because one static field is shared by every <code>Box</code>, whatever its type argument</li>
+</ul>
+<div class="code bad"><div class="code-bar"><span class="code-lang">Java</span><span class="code-flag">Won't compile</span><button class="run" type="button" data-run>See the error</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">class</span> <span class="nc">Maker</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">T</span><span class="w"> </span><span class="nf">make</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">T</span><span class="p">();</span><span class="w">   </span><span class="c1">// error: T is unknown at run time</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span></code></pre></div>
+<p>These limits rarely matter for a class that only stores and returns values, which is the most common kind of generic class. You meet them when the class tries to do something that depends on exactly which type <code>T</code> turned out to be.</p>
+<p>If a generic class needs new values of type <code>T</code>, the code that uses it has to pass them in, or pass in a lambda that creates them.</p>
+<p>Creating an array of <code>T</code> runs into the same problem. A later lesson deals with it.</p>
+<section class="deck" data-deck="66.erasure-new" aria-label="Check yourself"></section>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>A type parameter, as in <code>class Box&lt;T&gt;</code>, stands for a type chosen by the user of the class.</li>
+<li>Generics turn a <code>ClassCastException</code> at run time into a compile error where the wrong value goes in, and remove your casts.</li>
+<li>A class can take several parameters, such as <code>&lt;K, V&gt;</code>. Common letters are <code>T</code>, <code>E</code>, <code>K</code>, <code>V</code> and <code>N</code>.</li>
+<li>Type arguments must be reference types: <code>Box&lt;Integer&gt;</code>, not <code>Box&lt;int&gt;</code>.</li>
+<li>Without knowing more about <code>T</code>, a class can only use methods every object has.</li>
+<li>Raw types turn checking off and postpone failures.</li>
+<li>Because of type erasure, type arguments are unknown at run time, so you cannot write <code>new T()</code>.</li>
+</ul>
+    </article>
+    <section class="drill-section" id="drill">
+      <h2>Drill</h2>
+      <p>New questions on what you just read, plus anything you missed on the way and a few from earlier lessons. Misses come back at the end.</p>
+      <div data-drill="66.r-why-generics 66.r-fill-decl 66.r-not-a-subtype 66.r-diamond-output"></div>
+    </section>
+    <section class="problems" id="problems">
+      <h2>Four problems</h2>
+      <p>Do these in VS Code. <strong>Open in VS Code</strong> creates the file with the starting code and both examples, and <strong>Check my file</strong> compiles what you saved and compares the output.</p>
+      
+<article class="problem" id="problem-1" data-key="66-1">
+  <header><p class="eyebrow">Problem 1 <span class="pill easy">Easy</span></p>
+    <h3>Locker With a Label</h3>
+    <label class="solved"><input type="checkbox" data-solved="66-1"><span>Solved</span></label></header>
+  <div class="prose"><p>A school gives each locker a label and one thing to store. Write a generic class <code>Locker&lt;T&gt;</code>.</p>
+<ul>
+<li>The constructor takes the label, a <code>String</code>. The locker starts empty.</li>
+<li><code>put(T thing)</code> stores the thing if the locker is empty and returns <code>true</code>. Otherwise it changes nothing and returns <code>false</code>.</li>
+<li><code>take()</code> returns the stored thing and empties the locker. On an empty locker it returns <code>null</code>.</li>
+<li><code>getLabel()</code> returns the label.</li>
+</ul></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>put</code> is never given <code>null</code>.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>The results of the method calls described above.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Locker&lt;String&gt; a = new Locker&lt;&gt;(&quot;A1&quot;);
+System.out.println(a.put(&quot;coat&quot;));
+System.out.println(a.put(&quot;bag&quot;));
+String thing = a.take();
+System.out.println(thing + &quot; &quot; + a.take());</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>true
+false
+coat null</pre></div></div></div><div class="why"><p>The second <code>put</code> is refused because the coat is still inside. After the coat is taken, the locker is empty.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Locker&lt;Integer&gt; b = new Locker&lt;&gt;(&quot;B7&quot;);
+System.out.println(b.take());
+b.put(5);
+int number = b.take();
+System.out.println(b.getLabel() + &quot; &quot; + number);</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>null
+B7 5</pre></div></div></div><div class="why"><p>A locker of integers works the same way. An empty one gives <code>null</code>.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>All fields are <code>private</code>.</li>
+<li>Do not use <code>Object</code> or casts.</li>
+</ul></div>
+  <div class="vs" data-vs="66-1"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>An empty locker can be represented by <code>null</code> in the field. In <code>take</code>, you need to remember the thing before you clear the field.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Locker</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">label</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="n">T</span><span class="w"> </span><span class="n">contents</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">null</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">Locker</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">setLabel</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">label</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setLabel</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">put</span><span class="p">(</span><span class="n">T</span><span class="w"> </span><span class="n">thing</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">contents</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="kc">null</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="n">contents</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">thing</span><span class="p">;</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">T</span><span class="w"> </span><span class="nf">take</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">T</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">contents</span><span class="p">;</span>
+<span class="w">    </span><span class="n">contents</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">null</span><span class="p">;</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">result</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">getLabel</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">label</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span></code></pre></div>
+<p>The label is always a <code>String</code>, so only the contents use <code>T</code>. <code>take</code> saves the reference in a local variable of type <code>T</code>, clears the field and returns the saved one.</p></div></details>
+</article>
+<article class="problem" id="problem-2" data-key="66-2">
+  <header><p class="eyebrow">Problem 2 <span class="pill medium">Medium</span></p>
+    <h3>Best Offer Pair</h3>
+    <label class="solved"><input type="checkbox" data-solved="66-2"><span>Solved</span></label></header>
+  <div class="prose"><p>A market stall records offers as a name and an amount. Write two things.</p>
+<ol>
+<li>A generic class <code>Offer&lt;N, A&gt;</code> with a constructor <code>Offer(N name, A amount)</code> and the methods <code>getName()</code> and <code>getAmount()</code>.</li>
+<li>A method <code>bestBidder(List&lt;Offer&lt;String, Integer&gt;&gt; offers)</code> that returns the name on the offer with the largest amount. If several tie, return the first of them. For an empty list, return <code>"nobody"</code>.</li>
+</ol></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>offers</code>: a list of offers, none <code>null</code>. Amounts are positive.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>The name of the best bidder.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>List&lt;Offer&lt;String, Integer&gt;&gt; offers = new ArrayList&lt;&gt;();
+offers.add(new Offer&lt;&gt;(&quot;Ivy&quot;, 30));
+offers.add(new Offer&lt;&gt;(&quot;Raj&quot;, 45));
+offers.add(new Offer&lt;&gt;(&quot;Mo&quot;, 45));
+System.out.println(bestBidder(offers));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>Raj</pre></div></div></div><div class="why"><p>Raj and Mo both offer 45, and Raj comes first.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(bestBidder(new ArrayList&lt;&gt;()));
+Offer&lt;Integer, String&gt; other = new Offer&lt;&gt;(3, &quot;three&quot;);
+System.out.println(other.getName() + &quot; &quot; + other.getAmount());</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>nobody
+3 three</pre></div></div></div><div class="why"><p>An empty list has no bidder. The class itself works with any two types.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Do not write a second class for other types.</li>
+<li>Do not change the list.</li>
+</ul></div>
+  <div class="vs" data-vs="66-2"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Keep a reference to the best offer so far. Comparing two <code>Integer</code> amounts with <code>&gt;</code> unboxes them.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.ArrayList</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.List</span><span class="p">;</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Offer</span><span class="o">&lt;</span><span class="n">N</span><span class="p">,</span><span class="w"> </span><span class="n">A</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">N</span><span class="w"> </span><span class="n">name</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">A</span><span class="w"> </span><span class="n">amount</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">Offer</span><span class="p">(</span><span class="n">N</span><span class="w"> </span><span class="n">setName</span><span class="p">,</span><span class="w"> </span><span class="n">A</span><span class="w"> </span><span class="n">setAmount</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setName</span><span class="p">;</span>
+<span class="w">    </span><span class="n">amount</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setAmount</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">N</span><span class="w"> </span><span class="nf">getName</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">name</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">A</span><span class="w"> </span><span class="nf">getAmount</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">amount</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">String</span><span class="w"> </span><span class="nf">bestBidder</span><span class="p">(</span><span class="n">List</span><span class="o">&lt;</span><span class="n">Offer</span><span class="o">&lt;</span><span class="n">String</span><span class="p">,</span><span class="w"> </span><span class="n">Integer</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="n">offers</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">offers</span><span class="p">.</span><span class="na">isEmpty</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="s">"nobody"</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="n">Offer</span><span class="o">&lt;</span><span class="n">String</span><span class="p">,</span><span class="w"> </span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">best</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">offers</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="mi">0</span><span class="p">);</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">Offer</span><span class="o">&lt;</span><span class="n">String</span><span class="p">,</span><span class="w"> </span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">offer</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">offers</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">offer</span><span class="p">.</span><span class="na">getAmount</span><span class="p">()</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">best</span><span class="p">.</span><span class="na">getAmount</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">best</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">offer</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">best</span><span class="p">.</span><span class="na">getName</span><span class="p">();</span>
+<span class="p">}</span></code></pre></div>
+<p>The class knows nothing about its two types, while the method requires a particular pair of them, so it can compare amounts. Using <code>&gt;</code> rather than <code>&gt;=</code> keeps the first of the tied offers.</p></div></details>
+</article>
+<article class="problem" id="problem-3" data-key="66-3">
+  <header><p class="eyebrow">Problem 3 <span class="pill medium">Medium</span></p>
+    <h3>Undo History</h3>
+    <label class="solved"><input type="checkbox" data-solved="66-3"><span>Solved</span></label></header>
+  <div class="prose"><p>A drawing app keeps a history so that the last action can be undone. Write a generic class <code>History&lt;T&gt;</code> backed by a linked list.</p>
+<ul>
+<li><code>record(T action)</code> adds an action.</li>
+<li><code>undo()</code> removes the most recently recorded action that is still there and returns it, or returns <code>null</code> if there is none.</li>
+<li><code>count()</code> returns how many actions remain.</li>
+</ul></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>record</code> is never given <code>null</code>.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>Actions come back in the reverse of the order in which they were recorded.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>History&lt;String&gt; h = new History&lt;&gt;();
+h.record(&quot;line&quot;);
+h.record(&quot;circle&quot;);
+System.out.println(h.undo());
+h.record(&quot;fill&quot;);
+System.out.println(h.count());
+System.out.println(h.undo() + &quot; &quot; + h.undo());</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>circle
+2
+fill line</pre></div></div></div><div class="why"><p>The circle is undone first. Then <code>fill</code> is newer than <code>line</code>, so it comes back before it.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>History&lt;Integer&gt; h = new History&lt;&gt;();
+System.out.println(h.undo());
+h.record(8);
+System.out.println(h.undo() + 1);
+System.out.println(h.count());</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>null
+9
+0</pre></div></div></div><div class="why"><p>Undo on an empty history gives <code>null</code>. A value from a <code>History&lt;Integer&gt;</code> can be used in arithmetic without a cast.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Use your own nodes. Do not use a list class from the library.</li>
+<li>Every method takes the same short time however long the history is.</li>
+</ul></div>
+  <div class="vs" data-vs="66-3"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>If the newest action is always at the front of the list, neither adding nor removing needs a loop.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">History</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Node</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="n">T</span><span class="w"> </span><span class="n">value</span><span class="p">;</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="n">Node</span><span class="w"> </span><span class="n">next</span><span class="p">;</span>
+
+<span class="w">    </span><span class="n">Node</span><span class="p">(</span><span class="n">T</span><span class="w"> </span><span class="n">setValue</span><span class="p">,</span><span class="w"> </span><span class="n">Node</span><span class="w"> </span><span class="n">setNext</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setValue</span><span class="p">;</span>
+<span class="w">      </span><span class="n">next</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setNext</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="n">Node</span><span class="w"> </span><span class="n">newest</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">null</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">size</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">record</span><span class="p">(</span><span class="n">T</span><span class="w"> </span><span class="n">action</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">newest</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Node</span><span class="p">(</span><span class="n">action</span><span class="p">,</span><span class="w"> </span><span class="n">newest</span><span class="p">);</span>
+<span class="w">    </span><span class="n">size</span><span class="o">++</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">T</span><span class="w"> </span><span class="nf">undo</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">newest</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">null</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="kc">null</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="n">T</span><span class="w"> </span><span class="n">action</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">newest</span><span class="p">.</span><span class="na">value</span><span class="p">;</span>
+<span class="w">    </span><span class="n">newest</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">newest</span><span class="p">.</span><span class="na">next</span><span class="p">;</span>
+<span class="w">    </span><span class="n">size</span><span class="o">--</span><span class="p">;</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">action</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">count</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">size</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span></code></pre></div>
+<p>Adding and removing at the front are both constant time. A structure used this way, last in and first out, is often called a stack.</p></div></details>
+</article>
+<article class="problem" id="problem-4" data-key="66-4">
+  <header><p class="eyebrow">Problem 4 <span class="pill hard">Hard</span></p>
+    <h3>Two Way Directory</h3>
+    <label class="solved"><input type="checkbox" data-solved="66-4"><span>Solved</span></label></header>
+  <div class="prose"><p>A museum needs to look up an exhibit's room from its name, and also the name from the room. Write a generic class <code>TwoWay&lt;A, B&gt;</code> that holds pairs in which each left value and each right value appears <strong>at most once</strong>.</p>
+<ul>
+<li><code>link(A a, B b)</code> stores the pair. First it removes any pair that already uses <code>a</code>, and any pair that already uses <code>b</code>.</li>
+<li><code>right(A a)</code> returns the right value paired with <code>a</code>, or <code>null</code>.</li>
+<li><code>left(B b)</code> returns the left value paired with <code>b</code>, or <code>null</code>.</li>
+<li><code>size()</code> returns the number of pairs.</li>
+</ul></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>link</code> is never given <code>null</code>.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>Lookups in both directions that always agree with each other.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>TwoWay&lt;String, Integer&gt; rooms = new TwoWay&lt;&gt;();
+rooms.link(&quot;globe&quot;, 3);
+rooms.link(&quot;clock&quot;, 5);
+System.out.println(rooms.right(&quot;globe&quot;));
+System.out.println(rooms.left(5));
+System.out.println(rooms.size());</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>3
+clock
+2</pre></div></div></div><div class="why"><p>Each pair can be found from either side.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>TwoWay&lt;String, Integer&gt; rooms = new TwoWay&lt;&gt;();
+rooms.link(&quot;globe&quot;, 3);
+rooms.link(&quot;clock&quot;, 5);
+rooms.link(&quot;globe&quot;, 5);
+System.out.println(rooms.size());
+System.out.println(rooms.right(&quot;clock&quot;) + &quot; &quot; + rooms.left(3));
+System.out.println(rooms.left(5));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>1
+null null
+globe</pre></div></div></div><div class="why"><p>Moving the globe to room 5 removes both old pairs: the globe's old room is free and the clock has no room.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Use two <code>HashMap</code> fields, one for each direction.</li>
+<li>Every method must avoid looping over all the pairs.</li>
+</ul></div>
+  <div class="vs" data-vs="66-4"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Before adding, ask each map whether it already knows the new value. If it does, you also have to delete the matching entry from the <strong>other</strong> map.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.HashMap</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.Map</span><span class="p">;</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">TwoWay</span><span class="o">&lt;</span><span class="n">A</span><span class="p">,</span><span class="w"> </span><span class="n">B</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">Map</span><span class="o">&lt;</span><span class="n">A</span><span class="p">,</span><span class="w"> </span><span class="n">B</span><span class="o">&gt;</span><span class="w"> </span><span class="n">forward</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">HashMap</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">Map</span><span class="o">&lt;</span><span class="n">B</span><span class="p">,</span><span class="w"> </span><span class="n">A</span><span class="o">&gt;</span><span class="w"> </span><span class="n">backward</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">HashMap</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">link</span><span class="p">(</span><span class="n">A</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">B</span><span class="w"> </span><span class="n">b</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">forward</span><span class="p">.</span><span class="na">containsKey</span><span class="p">(</span><span class="n">a</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">backward</span><span class="p">.</span><span class="na">remove</span><span class="p">(</span><span class="n">forward</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="n">a</span><span class="p">));</span>
+<span class="w">      </span><span class="n">forward</span><span class="p">.</span><span class="na">remove</span><span class="p">(</span><span class="n">a</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">backward</span><span class="p">.</span><span class="na">containsKey</span><span class="p">(</span><span class="n">b</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">forward</span><span class="p">.</span><span class="na">remove</span><span class="p">(</span><span class="n">backward</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="n">b</span><span class="p">));</span>
+<span class="w">      </span><span class="n">backward</span><span class="p">.</span><span class="na">remove</span><span class="p">(</span><span class="n">b</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="n">forward</span><span class="p">.</span><span class="na">put</span><span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">);</span>
+<span class="w">    </span><span class="n">backward</span><span class="p">.</span><span class="na">put</span><span class="p">(</span><span class="n">b</span><span class="p">,</span><span class="w"> </span><span class="n">a</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">B</span><span class="w"> </span><span class="nf">right</span><span class="p">(</span><span class="n">A</span><span class="w"> </span><span class="n">a</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">forward</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="n">a</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">A</span><span class="w"> </span><span class="nf">left</span><span class="p">(</span><span class="n">B</span><span class="w"> </span><span class="n">b</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">backward</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="n">b</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">size</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">forward</span><span class="p">.</span><span class="na">size</span><span class="p">();</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span></code></pre></div>
+<p>The second map has its type arguments the other way round. <code>put</code> alone would replace one entry and leave a stale one behind in the other map, so both old pairs are removed from both maps first.</p></div></details>
+</article>
+    </section>
+    <nav class="pager" aria-label="Previous and next lesson"><a class="prev" href="65-hashing.html"><span>Previous</span><strong>Hashing</strong></a><a class="next" href="67-working-with-agents-take-responsibility.html"><span>Next lesson</span><strong>Working With Agents: Take Responsibility</strong></a></nav>
+  </main>
+</div>
+<script src="../assets/manifest.js"></script>
+<script src="../assets/core.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/editor.js"></script>
+<script src="../assets/code.js"></script>
+<script src="../assets/bank/66.js"></script>
+<script src="../assets/lesson.js"></script>
+</body>
+</html>

@@ -1,0 +1,277 @@
+[[mcq]]
+id = "what-pivot-changes"
+after = "Not every pivot is equal"
+ask = '''This counts how many values would land on each side of the pivot `a[0]`. What does it print?'''
+code = '''
+int[] a = {8, 3, 9, 1, 7, 2};
+int smaller = 0;
+for (int i = 1; i < a.length; i++) {
+  if (a[i] < a[0]) {
+    smaller++;
+  }
+}
+System.out.println(smaller + " " + (a.length - 1 - smaller));
+'''
+verify = "output"
+right = ['''`4 1`''', '''3, 1, 7 and 2 are smaller than 8, and only 9 is not. The next ranges have sizes 4 and 1, a fairly uneven split.''']
+wrong = [
+  ['''`3 2`''', '''This would be a split by position around the middle. The sides depend on how each value compares with 8.'''],
+  ['''`4 2`''', '''The pivot itself belongs to neither side, so the two sizes add up to 5.'''],
+  ['''`1 4`''', '''The first number counts values **smaller** than the pivot, and there are four of those.'''],
+]
+
+[[mcq]]
+id = "lopsided-but-fine"
+after = "Good splits and bad splits"
+ask = '''Suppose every partition leaves 10% of the values on one side and 90% on the other. What is quicksort's running time?'''
+right = ['''`O(n log n)`''', '''The larger side shrinks by a constant fraction each layer, so there are still about `log n` layers, just more of them than with halves.''']
+wrong = [
+  ['''`O(n^2)`''', '''That needs a side that shrinks by a fixed number, such as one element. Removing a tenth each time is far faster.'''],
+  ['''`O(n)`''', '''Each layer still handles up to `n` values and there is more than one layer.'''],
+  ['''`O(log n)`''', '''This counts only the layers. The partitions in each layer also take time.'''],
+]
+
+[[mcq]]
+id = "which-is-bad"
+after = "The sorted-input surprise"
+ask = '''Quicksort takes the first element as pivot. Which of these arrays makes it do quadratic work?'''
+right = ['''`{1, 2, 3, 4, 5, 6, 7}`''', '''Each pivot is the smallest of its range, so every partition removes only one value.''']
+wrong = [
+  ['''`{4, 2, 6, 1, 3, 5, 7}`''', '''The first pivot, 4, splits the values into halves, and the later pivots also split evenly.'''],
+  ['''`{4, 1, 2, 3, 6, 5, 7}`''', '''The first pivot is the middle value, so the work starts with two halves. One poor side further down is not enough.'''],
+  ['''`{5, 7, 2, 6, 1, 4, 3}`''', '''This shuffled order gives pivots that usually fall inside the range of values, not at an end.'''],
+]
+
+[[mcq]]
+id = "all-equal"
+after = "The sorted-input surprise"
+ask = '''Quicksort moves a value left of the pivot only when it is smaller. What is its running time on an array where all `n` values are the same?'''
+right = ['''`O(n^2)`''', '''Nothing is ever smaller, so the pivot stays at `low` and the next range is only one shorter.''']
+wrong = [
+  ['''`O(n)`''', '''The code does not notice that the values are equal. It partitions again and again.'''],
+  ['''`O(n log n)`''', '''Equal values are not shared between the two sides. All of them go to the right.'''],
+  ['''`O(1)`''', '''There is no check that returns early for an array that is already in order.'''],
+]
+
+[[mcq]]
+id = "random-pivot"
+after = "Choosing a better pivot"
+ask = '''A quicksort swaps a **random** element to the front before each partition. What does this achieve?'''
+right = ['''No fixed input is reliably slow''', '''The pivots no longer depend on the arrangement alone, so an input cannot be built in advance to defeat it, though bad luck is possible.''']
+wrong = [
+  ['''The worst case becomes `O(n log n)`''', '''Every random choice could still turn out to be an extreme. That is very unlikely, not impossible.'''],
+  ['''The sort becomes stable as well''', '''Partitioning still swaps values over long distances, past others equal to them.'''],
+  ['''Each partition costs much less''', '''A partition still examines the whole range. Randomness affects how the ranges shrink.'''],
+]
+
+[[mcq]]
+id = "median-pick"
+after = "Median of three"
+ask = '''Median of three uses the first, middle and last elements, with the middle index `low + (high - low) / 2`. Which value becomes the pivot for the whole array `{8, 1, 9, 3, 7, 2, 5}`?'''
+right = ['''5''', '''The candidates are 8 at index 0, 3 at index 3 and 5 at index 6. The one between the other two is 5.''']
+wrong = [
+  ['''3''', '''3 is the element in the middle position. The pivot is the middle **value** of the three candidates.'''],
+  ['''8''', '''8 is the largest of the three candidates, so it is exactly what this method avoids.'''],
+  ['''7''', '''This looks at index 4. The middle index is 3, and 7 is not one of the candidates.'''],
+]
+
+[[mcq]]
+id = "stable-result"
+after = "Stability"
+ask = '''Cards arrive as `5♥, 3♠, 5♣, 3♦` and are sorted by number only, with a **stable** sort. What is the result?'''
+right = ['''`3♠, 3♦, 5♥, 5♣`''', '''The numbers are in order, and among equal numbers the earlier arrival is still first.''']
+wrong = [
+  ['''`3♦, 3♠, 5♣, 5♥`''', '''Both pairs of equal numbers have been reversed, which a stable sort never does.'''],
+  ['''`3♠, 3♦, 5♣, 5♥`''', '''The 3s kept their order but the 5s did not. 5♥ arrived before 5♣.'''],
+  ['''`3♦, 3♠, 5♥, 5♣`''', '''3♠ arrived before 3♦, so it must still come first.'''],
+]
+
+[[mcq]]
+id = "comparison-strictness"
+after = "Stability"
+ask = '''In a merge, the value from the left half is taken when `left[i] <= right[j]` compares true. What changes if `<` is used instead?'''
+right = ['''It still sorts but is no longer stable''', '''On a tie the right value would now go first, although it came after the left one in the original array.''']
+wrong = [
+  ['''It stops sorting equal values properly''', '''Equal values can go in either order and the result is still sorted. Only their original order is lost.'''],
+  ['''It loses one value of each equal pair''', '''Each turn still copies exactly one value and advances one index, so nothing is lost.'''],
+  ['''It becomes `O(n^2)` on repeated values''', '''The number of turns of the merge loop does not depend on how ties are decided.'''],
+]
+
+[[mcq]]
+id = "guarantee-choice"
+after = "The four sorts side by side"
+ask = '''Which sort guarantees `O(n log n)` time on every input **and** keeps equal elements in order?'''
+right = ['''Merge sort''', '''It always splits in half whatever the values, and takes from the left on a tie. The price is `O(n)` extra memory.''']
+wrong = [
+  ['''Quicksort''', '''It can fall to `O(n^2)` on unlucky pivots, and its long swaps break the order of equal elements.'''],
+  ['''Insertion sort''', '''It is stable, but takes `O(n^2)` time on reversed or shuffled input.'''],
+  ['''Bubble sort''', '''It is stable, but `O(n^2)` except when the input is close to sorted.'''],
+]
+
+[[mcq]]
+id = "which-library"
+after = "Which one to use"
+ask = '''A list of 12 values that is almost in order must be sorted many thousands of times. Which of your own sorts is likely fastest?'''
+right = ['''Insertion sort''', '''With so few values and little to move, it does a handful of simple steps and no recursive calls.''']
+wrong = [
+  ['''Merge sort''', '''Its advantage shows on large inputs. On 12 values, creating arrays and recursing costs more than it saves.'''],
+  ['''Quicksort, first pivot''', '''Almost sorted data is close to the worst case for this pivot choice.'''],
+  ['''Bubble sort, no flag''', '''Without the early exit it makes all 11 passes however tidy the data is.'''],
+]
+
+[[type]]
+id = "quick-worst"
+after = "Good splits and bad splits"
+ask = '''In Big-O notation, what is the running time of quicksort when every pivot is the smallest value of its range?'''
+answers = ["O(n^2)", "O(n*n)", "n^2", "quadratic", "O(n²)"]
+why = '''Each partition removes only the pivot, so the ranges have sizes `n`, `n - 1`, `n - 2` and so on. Their sum grows with `n` squared.'''
+
+[[code]]
+id = "median-of-three"
+after = "Median of three"
+title = "Find the median value"
+kind = "function"
+prompt = '''
+Write `median`, which returns the middle **value** of three `int`s. Any of them may be equal.
+'''
+starter = '''
+int median(int a, int b, int c) {
+  return b;
+}
+'''
+solution = '''
+int median(int a, int b, int c) {
+  return Math.max(Math.min(a, b), Math.min(Math.max(a, b), c));
+}
+'''
+hint = '''A value is the median if it lies between the other two, in either order. `Math.min` and `Math.max` can also do it in one line.'''
+takeaway = '''The median is a matter of value, not of position.'''
+[[code.tests]]
+run = '''System.out.println(median(9, 6, 2));'''
+expect = "6"
+[[code.tests]]
+run = '''System.out.println(median(3, 1, 2));'''
+expect = "2"
+[[code.tests]]
+run = '''System.out.println(median(4, 8, 8));'''
+expect = "8"
+[[code.tests]]
+run = '''System.out.println(median(5, 1, 5));'''
+expect = "5"
+
+[[code]]
+id = "stable-insertion"
+after = "Stability"
+title = "Make it stable"
+kind = "function"
+prompt = '''
+This insertion sort orders words by length, but words of the same length come out in the wrong order. Fix it so that it is stable.
+'''
+starter = '''
+void sortByLength(String[] words) {
+  for (int i = 1; i < words.length; i++) {
+    String word = words[i];
+    int j = i - 1;
+    while (j >= 0 && words[j].length() >= word.length()) {
+      words[j + 1] = words[j];
+      j--;
+    }
+    words[j + 1] = word;
+  }
+}
+'''
+solution = '''
+void sortByLength(String[] words) {
+  for (int i = 1; i < words.length; i++) {
+    String word = words[i];
+    int j = i - 1;
+    while (j >= 0 && words[j].length() > word.length()) {
+      words[j + 1] = words[j];
+      j--;
+    }
+    words[j + 1] = word;
+  }
+}
+'''
+hint = '''What should happen when the word on the left is exactly as long as the one being inserted?'''
+takeaway = '''A sort stays stable when it never moves an element past an equal one.'''
+[[code.tests]]
+run = '''String[] w = {"ox", "cat", "ab", "dog"};
+sortByLength(w);
+System.out.println(java.util.Arrays.toString(w));'''
+expect = "[ox, ab, cat, dog]"
+[[code.tests]]
+run = '''String[] w = {"pear", "fig", "a"};
+sortByLength(w);
+System.out.println(java.util.Arrays.toString(w));'''
+expect = "[a, fig, pear]"
+
+# ---- recall
+
+[[mcq]]
+id = "r-comparisons-sorted"
+recall = true
+ask = '''A first element quicksort compares the pivot with every other value in its range. How many comparisons does it make on `{1, 2, 3, 4, 5, 6}`?'''
+right = ['''15''', '''The ranges have 6, 5, 4, 3 and 2 values, costing 5 + 4 + 3 + 2 + 1.''']
+wrong = [
+  ['''5''', '''That is only the first partition. The remaining five values must still be sorted.'''],
+  ['''21''', '''This adds 6 down to 1. A partition of 6 values makes 5 comparisons, since the pivot is not compared with itself.'''],
+  ['''36''', '''This is `n * n`. Each partition looks only at the values remaining in its range.'''],
+]
+
+[[mcq]]
+id = "r-unstable-trace"
+recall = true
+ask = '''This sorts by the first letter only, using quicksort's partition steps. What does it print?'''
+code = '''
+String[] a = {"c1", "d1", "d2", "a1"};
+int b = 0;
+for (int i = 1; i < 4; i++) {
+  if (a[i].charAt(0) < a[0].charAt(0)) {
+    b++;
+    String t = a[b]; a[b] = a[i]; a[i] = t;
+  }
+}
+String t = a[0]; a[0] = a[b]; a[b] = t;
+System.out.println(java.util.Arrays.toString(a));
+'''
+verify = "output"
+right = ['''`[a1, c1, d2, d1]`''', '''Swapping `a1` forward sends `d1` to the end, behind `d2`. That single long swap is why quicksort is not stable.''']
+wrong = [
+  ['''`[a1, c1, d1, d2]`''', '''This is what a stable sort would give. The swap moved `d1` past its equal, `d2`.'''],
+  ['''`[c1, a1, d2, d1]`''', '''This is the array before the final swap that puts the pivot in place.'''],
+  ['''`[a1, d2, c1, d1]`''', '''The final swap exchanges positions 0 and `b`, which is 1, so `c1` ends up second.'''],
+]
+
+[[mcq]]
+id = "r-memory"
+recall = true
+ask = '''This mimics quicksort's calls on sorted input, where each pivot is the smallest value. What does it print?'''
+code = '''
+int depth(int low, int high) {
+  if (low >= high) {
+    return 1;
+  }
+  int p = low;
+  return 1 + Math.max(depth(low, p - 1), depth(p + 1, high));
+}
+System.out.println(depth(0, 63));
+'''
+verify = "output"
+right = ['''`64`''', '''Each right call is only one element shorter, so 64 calls are stacked. This is why the stack memory can reach `O(n)`.''']
+wrong = [
+  ['''`7`''', '''This is the depth when every pivot halves the range. Here `p` is always at the bottom end.'''],
+  ['''`2`''', '''The empty left calls return at once, but the right calls keep nesting.'''],
+  ['''`2016`''', '''This is the number of comparisons, 63 + 62 + ... + 1. Depth counts calls active at the same time.'''],
+]
+
+[[mcq]]
+id = "r-sorted-four"
+recall = true
+ask = '''An already sorted array of a million values is given to each sort. Which one does the most work?'''
+right = ['''First element pivot quicksort''', '''Every pivot is the smallest of its range, giving about 500,000,000,000 comparisons, if the stack even lasts.''']
+wrong = [
+  ['''Merge sort''', '''It does its usual `n log n` work, around 20 million steps.'''],
+  ['''Insertion sort''', '''Sorted input is its best case: one comparison per value.'''],
+  ['''Bubble sort with early exit''', '''One pass without a swap and it is done.'''],
+]

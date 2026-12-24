@@ -1,0 +1,379 @@
+[[mcq]]
+id = "row-type"
+after = "A grid of values"
+ask = '''Which line does **not** compile?'''
+code = '''
+int[][] scores = {{4, 5}, {6, 7}};
+int[] a = scores[1];
+int b = scores[1][0];
+int c = scores[0];
+int[][] d = scores;
+'''
+verify = "error"
+error_line = 4
+right = ['''`int c = scores[0];`''', '''One index gives a whole row, of type `int[]`. It cannot be stored in a single `int`.''']
+wrong = [
+  ['''`int[] a = scores[1];`''', '''Each element of an `int[][]` is an `int[]`, so this is a matching type.'''],
+  ['''`int b = scores[1][0];`''', '''Two indices reach one number inside a row, which is an `int`.'''],
+  ['''`int[][] d = scores;`''', '''Both sides are arrays of arrays. This gives the same grid a second name.'''],
+]
+
+[[mcq]]
+id = "row-first"
+after = "Creating and indexing"
+ask = '''What does this print?'''
+code = '''
+int[][] g = new int[2][5];
+g[1][4] = 3;
+System.out.println(g.length + " " + g[1].length);
+'''
+verify = "output"
+right = ['''`2 5`''', '''The first size is the number of rows and the second the length of each row.''']
+wrong = [
+  ['''`5 2`''', '''This reads the sizes as columns then rows. In `new int[2][5]`, the 2 counts the rows.'''],
+  ['''`10 5`''', '''`g.length` counts the elements of the outer array, which are the 2 rows, not all the cells.'''],
+  ['''`1 4`''', '''These are the last indices. A length is one more than the last index.'''],
+]
+
+[[mcq]]
+id = "which-crashes"
+after = "Creating and indexing"
+ask = '''Which statement stops the program?'''
+code = '''
+int[][] t = new int[4][2];
+'''
+verify = "compiles"
+right = ['''`t[1][3] = 0;`''', '''Each row has 2 elements, with column indices 0 and 1. Column 3 does not exist.''']
+wrong = [
+  ['''`t[3][1] = 0;`''', '''This is the last row and the last column, so it is the far corner of the grid.'''],
+  ['''`t[3] = new int[9];`''', '''A row is a variable of type `int[]`, so it can be replaced by an array of any length.'''],
+  ['''`t[0][0] = t[2][1];`''', '''Both positions are inside 4 rows of 2.'''],
+]
+
+[[mcq]]
+id = "shared-row"
+after = "Creating and indexing"
+ask = '''What does this print?'''
+code = '''
+int[][] g = new int[2][2];
+int[] top = g[0];
+top[1] = 6;
+g[0][0] = 2;
+System.out.println(g[0][1] + " " + top[0]);
+'''
+verify = "output"
+right = ['''`6 2`''', '''`top` refers to the same array as `g[0]`, so a change made through either name is seen through both.''']
+wrong = [
+  ['''`0 0`''', '''This treats `top` as a copy of the row. Assigning a row to a variable copies only the reference.'''],
+  ['''`6 0`''', '''The sharing works in both directions: writing `g[0][0]` changes what `top[0]` reads.'''],
+  ['''`0 2`''', '''Writing through `top` changes the row inside `g`.'''],
+]
+
+[[mcq]]
+id = "literal-read"
+after = "Writing a grid literal"
+ask = '''What does this print?'''
+code = '''
+int[][] m = {
+  {8, 1, 6},
+  {3, 5, 7},
+  {4, 9, 2}
+};
+System.out.println(m[2][0] + " " + m[0][2]);
+'''
+verify = "output"
+right = ['''`4 6`''', '''`m[2][0]` is the third row, first value. `m[0][2]` is the first row, third value.''']
+wrong = [
+  ['''`6 4`''', '''This reads the column first. The first index always chooses the row.'''],
+  ['''`3 1`''', '''This counts from 1, taking index 2 as the second row or position. Indices start at 0.'''],
+  ['''`4 4`''', '''`m[0][2]` and `m[2][0]` are different cells, on opposite corners of the grid.'''],
+]
+
+[[mcq]]
+id = "nested-count"
+after = "Visiting every cell"
+ask = '''How many times does `x` appear in the output?'''
+code = '''
+for (int r = 0; r < 3; r++) {
+  for (int c = r; c < 3; c++) {
+    System.out.print("x");
+  }
+}
+'''
+verify = "output"
+prints = "xxxxxx"
+right = ['''`6`''', '''The inner loop starts at `r`, so it runs 3 times, then 2, then 1.''']
+wrong = [
+  ['''`9`''', '''That would need the inner loop to start at 0 every time. It starts at `r`.'''],
+  ['''`3`''', '''This counts only the outer loop's turns. The inner loop prints several times in most of them.'''],
+  ['''`5`''', '''Add all three rounds: 3 + 2 + 1. The last round still prints once.'''],
+]
+
+[[mcq]]
+id = "wrong-bound"
+after = "Rows of different lengths"
+ask = '''What happens when this runs?'''
+code = '''
+int[][] g = {{1, 2, 3}, {4}};
+for (int r = 0; r < g.length; r++) {
+  for (int c = 0; c < g[0].length; c++) {
+    System.out.print(g[r][c]);
+  }
+}
+'''
+verify = "throws"
+throws = "ArrayIndexOutOfBoundsException"
+prints = "1234"
+right = ['''`1234`, then an exception''', '''The inner bound is always the first row's length, 3. The second row has only one element, so column 1 fails there.''']
+wrong = [
+  ['''`1234` and nothing else''', '''That is what `g[r].length` would give. This bound stays at 3 for every row.'''],
+  ['''`123400`, filling the gaps''', '''A short row has no extra elements holding zeros.'''],
+  ['''Nothing, as it does not compile''', '''Jagged grids are legal, and the compiler does not check indices.'''],
+]
+
+[[mcq]]
+id = "null-rows"
+after = "Rows of different lengths"
+ask = '''Which line throws a `NullPointerException`?'''
+code = '''
+int[][] g = new int[3][];
+g[1] = new int[2];
+System.out.println(g.length);
+System.out.println(g[1][0]);
+System.out.println(g[2] == null);
+System.out.println(g[0][0]);
+'''
+verify = "throws"
+throws = "NullPointerException"
+prints = '''
+3
+0
+true
+'''
+right = ['''`System.out.println(g[0][0]);`''', '''Only row 1 was given an array. `g[0]` is still `null`, so it cannot be indexed.''']
+wrong = [
+  ['''`System.out.println(g.length);`''', '''The outer array exists and has three places, even though two are `null`.'''],
+  ['''`System.out.println(g[1][0]);`''', '''Row 1 was created with two elements, which start at 0.'''],
+  ['''`System.out.println(g[2] == null);`''', '''Reading a `null` element and comparing it is safe. This prints `true`.'''],
+]
+
+[[mcq]]
+id = "sum-reset"
+after = "Row and column totals"
+ask = '''What does this print?'''
+code = '''
+int[][] g = {{1, 2}, {3, 4}};
+int sum = 0;
+for (int[] row : g) {
+  for (int v : row) {
+    sum += v;
+  }
+  System.out.print(sum + " ");
+}
+'''
+verify = "output"
+right = ['''`3 10`''', '''`sum` is declared outside both loops, so it keeps growing. These are running totals, not row sums.''']
+wrong = [
+  ['''`3 7`''', '''These are the row sums, which you would get by declaring `sum` inside the outer loop.'''],
+  ['''`1 3 6 10`''', '''The print is after the inner loop, so it runs once per row and not once per value.'''],
+  ['''`4 6`''', '''These are the column sums. The outer loop goes row by row.'''],
+]
+
+[[mcq]]
+id = "cube-size"
+after = "Three dimensions"
+ask = '''`double[][][] d = new double[5][2][3];` What is `d[4].length`?'''
+right = ['''`2`''', '''`d[4]` is one of the five sheets, and each sheet has 2 rows.''']
+wrong = [
+  ['''`3`''', '''3 is the length of a row, `d[4][0].length`, one index further in.'''],
+  ['''`5`''', '''5 is `d.length`, the number of sheets.'''],
+  ['''`6`''', '''This counts all the values on a sheet. `length` counts only the elements one level down.'''],
+]
+
+[[type]]
+id = "row-length"
+after = "Visiting every cell"
+ask = '''Fill in the inner loop's condition so that it works for every row.'''
+code = '''
+int[][] g = {{1}, {2, 3}};
+int count = 0;
+for (int r = 0; r < g.length; r++) {
+  for (int c = 0; ____; c++) {
+    count++;
+  }
+}
+System.out.println(count);
+'''
+verify = "fill"
+prints = "3"
+answers = ["c < g[r].length", "g[r].length > c"]
+why = '''The bound must be the length of the current row, `g[r]`, because rows can differ.'''
+
+[[code]]
+id = "count-value"
+after = "Visiting every cell"
+title = "Count the matches"
+kind = "function"
+prompt = '''Write `count`, which returns how many cells of the grid hold `target`. Rows may differ in length.'''
+starter = '''
+int count(int[][] grid, int target) {
+  return 0;
+}
+'''
+solution = '''
+int count(int[][] grid, int target) {
+  int found = 0;
+  for (int[] row : grid) {
+    for (int value : row) {
+      if (value == target) {
+        found++;
+      }
+    }
+  }
+  return found;
+}
+'''
+hint = '''You need the values, not their positions.'''
+takeaway = '''Enhanced loops handle jagged grids with no bounds to get wrong.'''
+[[code.tests]]
+run = '''System.out.println(count(new int[][] {{2, 5}, {2}, {}}, 2));'''
+expect = "2"
+[[code.tests]]
+run = '''System.out.println(count(new int[][] {{1, 1, 1}}, 4));'''
+expect = "0"
+
+[[code]]
+id = "row-sums"
+after = "Row and column totals"
+title = "One total per row"
+kind = "function"
+prompt = '''Write `rowSums`, which returns a new array holding the sum of each row. A `null` row counts as 0.'''
+starter = '''
+int[] rowSums(int[][] grid) {
+  return new int[0];
+}
+'''
+solution = '''
+int[] rowSums(int[][] grid) {
+  int[] sums = new int[grid.length];
+  for (int r = 0; r < grid.length; r++) {
+    if (grid[r] != null) {
+      for (int value : grid[r]) {
+        sums[r] += value;
+      }
+    }
+  }
+  return sums;
+}
+'''
+hint = '''How long is the result? Each of its elements starts at 0.'''
+takeaway = '''One result per row means an array of length `grid.length`.'''
+[[code.tests]]
+run = '''for (int s : rowSums(new int[][] {{1, 2}, {7}})) { System.out.print(s + " "); }'''
+expect = "3 7"
+[[code.tests]]
+run = '''for (int s : rowSums(new int[][] {null, {4, -4, 2}, {}})) { System.out.print(s + " "); }'''
+expect = "0 2 0"
+
+[[mcq]]
+id = "corner-neighbor"
+after = "Searching and neighbors"
+ask = '''Before reading the cell to the **right** of `g[r][c]`, which test is needed?'''
+code = '''
+int[][] g = {{1, 2, 3}, {4, 5, 6}, {7, 8, 9}, {0, 1, 2}};
+int r = 0;
+int c = 2;
+if (____) {
+  System.out.println(g[r][c + 1]);
+} else {
+  System.out.println("edge");
+}
+'''
+verify = "fill"
+prints = "edge"
+right = ['''`c < g[r].length - 1`''', '''`c + 1` must be a valid index, so `c` has to be before the last column of this row.''']
+wrong = [
+  ['''`c < g[r].length`''', '''This only says that `c` is valid. In the last column, `c + 1` is still outside.'''],
+  ['''`c < g.length`''', '''`g.length` is the number of rows, which says nothing about columns. With 4 rows, `2 < 4` lets the code step past the last column.'''],
+  ['''`r < g.length - 1`''', '''This tests whether there is a row below, which is a different neighbor.'''],
+]
+
+# ---- recall
+
+[[mcq]]
+id = "r-column-loop"
+recall = true
+ask = '''Which expression adds up the middle column of this grid?'''
+code = '''
+int[][] g = {{1, 2, 3}, {4, 5, 6}, {10, 20, 30}};
+int sum = 0;
+for (int i = 0; i < 3; i++) {
+  sum += ____;
+}
+System.out.println(sum);
+'''
+verify = "fill"
+prints = "27"
+right = ['''`g[i][1]`''', '''The column index stays at 1 while the row index moves, giving 2 + 5 + 20.''']
+wrong = [
+  ['''`g[1][i]`''', '''This walks along the middle row, 4 + 5 + 6. The first index chooses the row.'''],
+  ['''`g[i][2]`''', '''Indices start at 0, so the middle column is 1. Column 2 is the last one.'''],
+  ['''`g[i][i]`''', '''Both indices move together, which follows the diagonal: 1, 5 and 9.'''],
+]
+
+[[mcq]]
+id = "r-loop-copy"
+recall = true
+ask = '''What does this print?'''
+code = '''
+int[][] g = {{1, 2}};
+for (int[] row : g) {
+  for (int v : row) {
+    v = v * 10;
+  }
+  row[0] = 7;
+}
+System.out.println(g[0][0] + " " + g[0][1]);
+'''
+verify = "output"
+right = ['''`7 2`''', '''`v` is a copy of a number, so changing it does nothing to the grid. `row` refers to the real row, so `row[0] = 7` sticks.''']
+wrong = [
+  ['''`70 20`''', '''Assigning to `v` changes only the loop variable, never the element it came from.'''],
+  ['''`10 20`''', '''Neither part works this way: `v` is a copy, and `row[0]` does get the value 7.'''],
+  ['''`1 2`''', '''`row` is not a copy of the row. Writing to one of its elements changes the grid.'''],
+]
+
+[[mcq]]
+id = "r-shape"
+recall = true
+ask = '''Which statement creates a grid where row 0 has 3 elements and row 1 has 1?'''
+code = '''
+int[][] g = ____;
+System.out.println(g[0].length + " " + g[1].length);
+'''
+verify = "fill"
+prints = "3 1"
+right = ['''`{{0, 0, 0}, {0}}`''', '''Each inner pair of braces is one row, with its own number of values.''']
+wrong = [
+  ['''`new int[3][1]`''', '''This makes 3 rows of 1 element each, not rows of length 3 and 1.'''],
+  ['''`{{3}, {1}}`''', '''These are two rows of one element each. The numbers are values, not lengths.'''],
+  ['''`new int[2][3]`''', '''Every row made this way has the same length, 3.'''],
+]
+
+[[mcq]]
+id = "r-ragged-last"
+recall = true
+ask = '''What does this print?'''
+code = '''
+int[][] g = {{2}, {4, 6, 8}, {1, 3}};
+for (int[] row : g) {
+  System.out.print(row[row.length - 1]);
+}
+'''
+verify = "output"
+right = ['''`283`''', '''`row.length` belongs to the current row, so this reads each row's own last element.''']
+wrong = [
+  ['''`241`''', '''These are the first elements, at index 0 of each row.'''],
+  ['''`132`''', '''These are the row lengths. The code prints the element at the last index, not the count.'''],
+  ['''`3`''', '''This is only the last element of the last row. The `print` runs once for every row, and the results appear side by side.'''],
+]

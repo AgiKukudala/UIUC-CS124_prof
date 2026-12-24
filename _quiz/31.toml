@@ -1,0 +1,431 @@
+[[mcq]]
+id = "is-a-fit"
+after = "`extends`: building on a class"
+ask = '''A program already has a `Printer` class with a `print` method. Which new class is the best candidate for `extends Printer`?'''
+right = ['''A `LabelPrinter`, a printer for labels''', '''A label printer is a printer, so it makes sense for it to have everything a printer has.''']
+wrong = [
+  ['''An `Office` that owns three printers''', '''An office has printers, it is not one. That calls for fields of type `Printer`, not inheritance.'''],
+  ['''An `InkCartridge` used by a printer''', '''A cartridge is a part of a printer. Extending would give the cartridge a `print` method that means nothing.'''],
+  ['''A `Report` that needs to be printed''', '''A report is something a printer works on. Wanting it printed does not make it a kind of printer.'''],
+]
+
+[[mcq]]
+id = "one-way"
+after = "`extends`: building on a class"
+ask = '''Which line does **not** compile?'''
+code = '''
+public class Lamp {
+  public String glow() { return "light"; }
+}
+public class DeskLamp extends Lamp {
+  public String bend() { return "bent"; }
+}
+System.out.println(new DeskLamp().glow());
+System.out.println(new DeskLamp().bend());
+System.out.println(new Lamp().bend());
+'''
+verify = "error"
+error_line = 9
+right = ['''`System.out.println(new Lamp().bend());`''', '''Members pass down from superclass to subclass only. A plain `Lamp` knows nothing about methods added by `DeskLamp`.''']
+wrong = [
+  ['''`System.out.println(new DeskLamp().glow());`''', '''`glow` is inherited, so it can be called on a `DeskLamp` even though the class never mentions it.'''],
+  ['''`System.out.println(new DeskLamp().bend());`''', '''`bend` is declared in `DeskLamp`, so this is an ordinary call.'''],
+  ['''`public class DeskLamp extends Lamp {`''', '''Extending a class that you declared is exactly what `extends` is for. Nothing else is required of `Lamp`.'''],
+]
+
+[[mcq]]
+id = "ctor-order"
+after = "Constructors and `super(...)`"
+ask = '''What does this print?'''
+code = '''
+public class Base {
+  public Base() { System.out.print("B "); }
+}
+public class Middle extends Base {
+  public Middle() { System.out.print("M "); }
+}
+public class Top extends Middle {
+  public Top() {
+    super();
+    System.out.print("T ");
+  }
+}
+new Top();
+'''
+verify = "output"
+right = ['''`B M T`''', '''Each constructor first runs the one above it: `Top` calls `Middle`, which has a hidden `super()` to `Base`. The bodies then finish from the top down.''']
+wrong = [
+  ['''`T M B`''', '''This is the order in which the constructors are entered. Each prints only after its superclass constructor has returned.'''],
+  ['''`M T`''', '''`Middle` has no written `super()`, but Java inserts one, so the `Base` constructor still runs.'''],
+  ['''`T`''', '''`new Top()` sets up every level of the object, so the constructors above `Top` run too.'''],
+]
+
+[[mcq]]
+id = "missing-super"
+after = "Constructors and `super(...)`"
+ask = '''Which constructor body makes `DomeTent` compile?'''
+code = '''
+public class Tent {
+  private int beds;
+  public Tent(int setBeds) { beds = setBeds; }
+  public int getBeds() { return beds; }
+}
+public class DomeTent extends Tent {
+  public DomeTent(int setBeds) {
+    ____
+  }
+}
+System.out.println(new DomeTent(4).getBeds());
+'''
+verify = "fill"
+prints = "4"
+right = ['''`super(setBeds);`''', '''`Tent` can only be built from an `int`, so the subclass constructor has to pass one up as its first statement.''']
+wrong = [
+  ['''`beds = setBeds;`''', '''`beds` is private in `Tent`. Also, with no `super(...)` written, Java calls `super()`, which `Tent` does not have.'''],
+  ['''`Tent(setBeds);`''', '''A superclass constructor is not called by its class name. The keyword for it is `super`.'''],
+  ['''`super.getBeds() = setBeds;`''', '''A method call is not something you can assign to, and no superclass constructor gets its argument this way.'''],
+]
+
+[[type]]
+id = "call-super-ctor"
+after = "Constructors and `super(...)`"
+ask = '''`Truck` extends `Vehicle`, whose only constructor is `Vehicle(int wheels)`. Fill in the line so that every truck has 6 wheels.'''
+code = '''
+public class Vehicle {
+  private int wheels;
+  public Vehicle(int setWheels) { wheels = setWheels; }
+  public int getWheels() { return wheels; }
+}
+public class Truck extends Vehicle {
+  public Truck() {
+    ____
+  }
+}
+System.out.println(new Truck().getWheels());
+'''
+verify = "fill"
+prints = "6"
+answers = ["super(6);"]
+why = '''`super(6)` runs the `Vehicle` constructor with 6. It has to be the first statement, and the semicolon is part of it.'''
+
+[[mcq]]
+id = "private-inherited"
+after = "`private` and `protected`"
+ask = '''What is true about the field `code` in a `Vault` object?'''
+code = '''
+public class Safe {
+  private int code = 1234;
+  public boolean opens(int guess) { return guess == code; }
+}
+public class Vault extends Safe {
+}
+System.out.println(new Vault().opens(1234));
+'''
+verify = "output"
+prints = "true"
+right = ['''It exists, but `Vault` code cannot name it''', '''The object contains every superclass field. `private` limits which code may mention the name, and inherited `Safe` methods still use it.''']
+wrong = [
+  ['''It does not exist, as it was not inherited''', '''Then `opens` would have nothing to compare with. The field is part of every `Vault` object.'''],
+  ['''It can be read by name inside `Vault`''', '''That would need `protected` or `public`. A subclass is still a different class from `Safe`.'''],
+  ['''It is a separate copy that starts at 0''', '''No second field is made. The one declared in `Safe` is initialized to 1234 as the object is built.'''],
+]
+
+[[mcq]]
+id = "which-line-private"
+after = "`private` and `protected`"
+ask = '''Which line in `Oven` does **not** compile?'''
+code = '''
+public class Appliance {
+  private int watts = 900;
+  protected boolean on = false;
+  public int getWatts() { return watts; }
+}
+public class Oven extends Appliance {
+  public void use() {
+    on = true;
+    System.out.println(getWatts());
+    System.out.println(watts);
+  }
+}
+'''
+verify = "error"
+error_line = 10
+right = ['''`System.out.println(watts);`''', '''`watts` is private to `Appliance`, so `Oven` code cannot name it, even though every `Oven` object holds it.''']
+wrong = [
+  ['''`on = true;`''', '''`on` is `protected`, which lets subclasses read and assign it directly.'''],
+  ['''`System.out.println(getWatts());`''', '''A public getter is inherited and can be called from the subclass. It is the usual way to reach a private value.'''],
+  ['''`public class Oven extends Appliance {`''', '''Having private fields does not stop a class from being extended. The subclass just cannot mention them.'''],
+]
+
+[[mcq]]
+id = "overload-not-override"
+after = "Overriding a method"
+ask = '''What does this print?'''
+code = '''
+public class Ticket {
+  public int cost(int age) { return 10; }
+}
+public class ChildTicket extends Ticket {
+  public int cost(double age) { return 4; }
+}
+ChildTicket t = new ChildTicket();
+System.out.println(t.cost(8) + " " + t.cost(8.0));
+'''
+verify = "output"
+right = ['''`10 4`''', '''The parameter types differ, so `ChildTicket` has two `cost` methods. An `int` argument matches the inherited one exactly.''']
+wrong = [
+  ['''`4 4`''', '''This assumes the new method replaced the old. Replacing needs the same parameter types; `double` for `int` only adds an overload.'''],
+  ['''`10 10`''', '''8.0 is a `double` and cannot be passed as an `int`, so the second call must use the new method.'''],
+  ['''`4 10`''', '''Each argument goes to the parameter type that fits it: the `int` to `cost(int)`, the `double` to `cost(double)`.'''],
+]
+
+[[mcq]]
+id = "override-checked"
+after = "Overriding a method"
+ask = '''Why put `@Override` on a method that is meant to replace an inherited one?'''
+right = ['''A wrong signature becomes a compile error''', '''The annotation asks the compiler to confirm that something above is really being replaced, so a typo cannot slip through as a new method.''']
+wrong = [
+  ['''Without it, the old method runs instead''', '''A method with the same name and parameter types overrides with or without the annotation.'''],
+  ['''It lets a private method be replaced''', '''A private method is not visible to the subclass, so it cannot be overridden. The annotation would report an error.'''],
+  ['''It makes both versions run when called''', '''Only the override runs. To run the old one too, the method has to call it through `super`.'''],
+]
+
+[[mcq]]
+id = "super-chain"
+after = "Extending a method with `super`"
+ask = '''What does this print?'''
+code = '''
+public class A {
+  public String tag() { return "a"; }
+}
+public class B extends A {
+  @Override
+  public String tag() { return super.tag() + "b"; }
+}
+public class C extends B {
+  @Override
+  public String tag() { return "c" + super.tag(); }
+}
+System.out.println(new C().tag());
+'''
+verify = "output"
+right = ['''`cab`''', '''`C` puts "c" before the result of `B.tag`, and `B.tag` is `A`'s "a" followed by "b".''']
+wrong = [
+  ['''`cb`''', '''`B.tag` also calls its superclass, so the "a" from `A` is included.'''],
+  ['''`abc`''', '''`C` writes its letter before the call to `super.tag()`, not after it.'''],
+  ['''`ca`''', '''`super` in `C` means the version in `B`, the direct superclass. It does not skip up to `A`.'''],
+]
+
+[[code]]
+id = "tip-on-top"
+after = "Extending a method with `super`"
+title = "Add to the old answer"
+kind = "function"
+prompt = '''
+`Order` knows its total in cents. Write `total` in `DeliveryOrder`: it is the normal order total plus a delivery charge of 300, except that orders whose normal total is 2000 or more are delivered free.
+'''
+given = '''
+public class Order {
+  private int food;
+
+  public Order(int setFood) {
+    food = setFood;
+  }
+
+  public int total() {
+    return food;
+  }
+}
+'''
+starter = '''
+public class DeliveryOrder extends Order {
+  public DeliveryOrder(int setFood) {
+    super(setFood);
+  }
+}
+'''
+solution = '''
+public class DeliveryOrder extends Order {
+  public DeliveryOrder(int setFood) {
+    super(setFood);
+  }
+
+  @Override
+  public int total() {
+    if (super.total() >= 2000) {
+      return super.total();
+    }
+    return super.total() + 300;
+  }
+}
+'''
+hint = '''`food` is private, but the inherited version of `total` can tell you its value.'''
+takeaway = '''`super.method()` lets an override build on the inherited answer without touching private fields.'''
+[[code.tests]]
+run = '''System.out.println(new DeliveryOrder(500).total());'''
+expect = "800"
+[[code.tests]]
+run = '''System.out.println(new DeliveryOrder(2000).total());'''
+expect = "2000"
+[[code.tests]]
+run = '''System.out.println(new DeliveryOrder(1999).total());'''
+expect = "2299"
+
+[[mcq]]
+id = "println-calls"
+after = "`Object` and `toString`"
+ask = '''What does this print?'''
+code = '''
+public class Cup {
+  @Override
+  public String toString() {
+    return "cup";
+  }
+}
+public class Mug extends Cup {
+}
+System.out.println("a " + new Mug());
+'''
+verify = "output"
+right = ['''`a cup`''', '''Joining an object to text calls its `toString`. `Mug` declares none, so it uses the one inherited from `Cup`.''']
+wrong = [
+  ['''`a Mug`''', '''The class name appears in the `Object` version, followed by a code. `Cup` has replaced that version for all its subclasses.'''],
+  ['''`a `''', '''`Mug` is empty, but it still has every method of `Cup`, including `toString`.'''],
+  ['''It does not compile''', '''Any object can be joined to a `String`, because every class has a `toString` from somewhere.'''],
+]
+
+[[code]]
+id = "show-the-song"
+after = "`Object` and `toString`"
+title = "Print it properly"
+kind = "function"
+prompt = '''
+Give `Song` a `toString` so that printing one shows the title, a space and the length in parentheses as minutes and seconds, for example `Rain (3:05)`. Seconds are always two digits.
+'''
+starter = '''
+public class Song {
+  private String title;
+  private int seconds;
+
+  public Song(String setTitle, int setSeconds) {
+    title = setTitle;
+    seconds = setSeconds;
+  }
+}
+'''
+solution = '''
+public class Song {
+  private String title;
+  private int seconds;
+
+  public Song(String setTitle, int setSeconds) {
+    title = setTitle;
+    seconds = setSeconds;
+  }
+
+  @Override
+  public String toString() {
+    String rest = "" + seconds % 60;
+    if (seconds % 60 < 10) {
+      rest = "0" + rest;
+    }
+    return title + " (" + seconds / 60 + ":" + rest + ")";
+  }
+}
+'''
+hint = '''`/ 60` gives the minutes and `% 60` the leftover seconds. When the leftover is below 10, it needs a 0 in front.'''
+takeaway = '''`toString` must be declared as `public String toString()`, and it returns the text instead of printing it.'''
+[[code.tests]]
+run = '''System.out.println(new Song("Rain", 185));'''
+expect = "Rain (3:05)"
+[[code.tests]]
+run = '''System.out.println(new Song("Hum", 59));'''
+expect = "Hum (0:59)"
+[[code.tests]]
+run = '''System.out.println(new Song("Tide", 250));'''
+expect = "Tide (4:10)"
+
+# ---- recall
+
+[[mcq]]
+id = "r-inherited-calls-override"
+recall = true
+ask = '''What does this print?'''
+code = '''
+public class Robot {
+  public String sound() { return "beep"; }
+  public String greet() { return sound() + "!"; }
+}
+public class Vacuum extends Robot {
+  @Override
+  public String sound() { return "whirr"; }
+}
+System.out.println(new Vacuum().greet());
+'''
+verify = "output"
+right = ['''`whirr!`''', '''`greet` is inherited, but the object is a `Vacuum`, so its call to `sound()` runs the `Vacuum` version.''']
+wrong = [
+  ['''`beep!`''', '''Being written in `Robot` does not tie `greet` to `Robot.sound`. The object's own class decides which version runs.'''],
+  ['''`whirr`''', '''`sound` is overridden but `greet` is not, so the inherited `greet` still adds the exclamation mark.'''],
+  ['''`beepwhirr!`''', '''An override replaces the method. The old version would run only if the new one called `super.sound()`.'''],
+]
+
+[[mcq]]
+id = "r-recursion-trap"
+recall = true
+ask = '''What happens when this runs?'''
+code = '''
+public class Meter {
+  public int read() { return 5; }
+}
+public class DoubleMeter extends Meter {
+  @Override
+  public int read() { return 2 * read(); }
+}
+System.out.println(new DoubleMeter().read());
+'''
+verify = "throws"
+throws = "StackOverflowError"
+right = ['''It stops with an error''', '''Without `super.`, `read()` calls the same override again, which calls it again, until there is no room left for more calls.''']
+wrong = [
+  ['''It prints `10` and ends''', '''This needs `2 * super.read()`. A plain `read()` does not reach the superclass version.'''],
+  ['''It prints `5` and ends''', '''The object is a `DoubleMeter`, so its override runs, not the method in `Meter`.'''],
+  ['''It does not compile''', '''A method is allowed to call itself. The compiler does not notice that this one never stops.'''],
+]
+
+[[mcq]]
+id = "r-field-through-ctor"
+recall = true
+ask = '''What does this print?'''
+code = '''
+public class Crate {
+  private int size;
+  public Crate(int setSize) { size = setSize; }
+  public int getSize() { return size; }
+}
+public class Carton extends Crate {
+  public Carton(int size) {
+    super(size + 1);
+    size = 100;
+  }
+}
+System.out.println(new Carton(4).getSize());
+'''
+verify = "output"
+right = ['''`5`''', '''`super(size + 1)` stores 5 in the superclass field. The later line only changes the constructor's own parameter named `size`.''']
+wrong = [
+  ['''`100`''', '''`size = 100` assigns the parameter of `Carton`. The private field in `Crate` cannot be reached by name there.'''],
+  ['''`4`''', '''The superclass constructor receives the value of `size + 1`, not the original argument.'''],
+  ['''`0`''', '''The field does not stay at its default, because `super(...)` passes a value to the constructor that sets it.'''],
+]
+
+[[mcq]]
+id = "r-visibility-override"
+recall = true
+ask = '''Which method in a subclass of `Object` compiles and changes what `println` shows?'''
+right = ['''`public String toString() { return "x"; }`''', '''It matches the inherited method in name, parameters, return type and visibility.''']
+wrong = [
+  ['''`private String toString() { return "x"; }`''', '''An override cannot be less visible than the public method it replaces, so this is rejected.'''],
+  ['''`public void toString() { return; }`''', '''The inherited method returns a `String`. A `void` method with the same name clashes with it.'''],
+  ['''`public String toText() { return "x"; }`''', '''`println` calls `toString` and nothing else, so this is a new method that printing never uses.'''],
+]

@@ -1,0 +1,357 @@
+[[mcq]]
+id = "why-array"
+after = "The cost of looking things up"
+ask = '''This lookup runs on lists of up to a million names. Why can it not be made to jump straight to the answer, the way `names[500]` does?'''
+code = '''
+int positionOf(String[] names, String wanted) {
+  for (int i = 0; i < names.length; i++) {
+    if (names[i].equals(wanted)) {
+      return i;
+    }
+  }
+  return -1;
+}
+'''
+verify = "compiles"
+right = ['''The name alone does not say which index''', '''An array is fast when you already know the `int` index. Here the index is the unknown, so positions are tried one by one.''']
+wrong = [
+  ['''Reading high indexes takes longer''', '''Every element of an array is reached equally fast. The time goes into how many elements are examined.'''],
+  ['''`equals` is slow compared with `==`''', '''Using `==` would give wrong answers for equal strings, and it would still examine the names one by one.'''],
+  ['''The loop should count downward''', '''Changing direction moves which names are found quickly, but the worst case still examines all of them.'''],
+]
+
+[[mcq]]
+id = "array-of-heads"
+after = "An array of linked lists"
+ask = '''A hash table is declared as `Node[] buckets = new Node[6];`. Right after that line, what is in `buckets[2]`?'''
+right = ['''`null`, meaning an empty list''', '''Creating an array of an object type creates no objects. Every element starts as `null`, and an empty bucket is exactly that.''']
+wrong = [
+  ['''A `Node` with a `null` key and value''', '''`new Node[6]` makes six places that can refer to nodes. No constructor runs.'''],
+  ['''An empty `Node[]` for that bucket''', '''Each bucket is a linked list, reached through a single reference to its first node. There is no inner array.'''],
+  ['''Nothing, so reading it throws''', '''Index 2 is valid in an array of length 6. Reading it gives `null`; only using that `null` as a node would throw.'''],
+]
+
+[[mcq]]
+id = "front-insert"
+after = "An array of linked lists"
+ask = '''What does this print?'''
+code = '''
+class Node {
+  int key;
+  Node next;
+
+  Node(int setKey, Node setNext) {
+    key = setKey;
+    next = setNext;
+  }
+}
+Node[] buckets = new Node[3];
+buckets[1] = new Node(10, buckets[1]);
+buckets[1] = new Node(20, buckets[1]);
+buckets[1] = new Node(30, buckets[1]);
+System.out.println(buckets[1].key + " " + buckets[1].next.key);
+'''
+verify = "output"
+right = ['''`30 20`''', '''Each new node points at the old first node and then takes its place. The list reads 30, 20, 10.''']
+wrong = [
+  ['''`10 20`''', '''This assumes each node is added at the end. The new node is stored in `buckets[1]`, so it becomes the first.'''],
+  ['''`30 10`''', '''The 30 node points at what was first when it was made, which is the 20 node. No node is dropped.'''],
+  ['''`20 30`''', '''The last node created is the one left in `buckets[1]`, so 30 comes first.'''],
+]
+
+[[mcq]]
+id = "negative-mod"
+after = "From key to bucket"
+ask = '''A key's hash code is -13 and the table has 5 buckets. What does this print?'''
+code = '''
+int hash = -13;
+System.out.println(hash % 5);
+System.out.println(Math.floorMod(hash, 5));
+'''
+verify = "output"
+right = ['''-3
+2''', '''`%` keeps the sign of the left side, giving -3. `floorMod` returns the value from 0 to 4 that differs from -13 by a multiple of 5, which is 2.''']
+wrong = [
+  ['''-3
+3''', '''`floorMod` does not just drop the minus sign. -13 is -15 + 2, so the result is 2.'''],
+  ['''3
+3''', '''This treats both as if the sign were removed first. In Java, `-13 % 5` is negative.'''],
+  ['''2
+2''', '''Only `floorMod` moves the result into range. The plain `%` of a negative number is not positive.'''],
+]
+
+[[type]]
+id = "safe-index"
+after = "From key to bucket"
+ask = '''Fill in the blank with a method call so that `index` is always valid for `buckets`, whatever the hash code is.'''
+code = '''
+Object[] buckets = new Object[10];
+Object key = -44;
+int index = Math.____(key.hashCode(), buckets.length);
+System.out.println(index);
+'''
+verify = "fill"
+prints = "6"
+answers = ["floorMod"]
+why = '''`floorMod` returns a result from 0 to 9 here, even for negative hash codes. -44 is -50 + 6, so the index is 6.'''
+
+[[mcq]]
+id = "put-twice"
+after = "Putting a pair in"
+ask = '''A map built from an array of linked lists starts empty. Its `put` replaces the value of an existing key. What are its size and the value for `"tea"` after these calls?'''
+code = '''
+map.put("tea", 3);
+map.put("jam", 5);
+map.put("tea", 7);
+'''
+lang = "text"
+right = ['''Size 2, value 7''', '''The third call finds `"tea"` already in its bucket, so it overwrites the value and adds no node.''']
+wrong = [
+  ['''Size 3, value 7''', '''This adds a node on every call. A map holds each key at most once, so `put` searches before adding.'''],
+  ['''Size 2, value 3''', '''This ignores a second `put` for a key. The later value replaces the earlier one.'''],
+  ['''Size 2, value 10''', '''`put` stores the value it is given. It does not add it to the old one.'''],
+]
+
+[[mcq]]
+id = "add-in-else"
+after = "Putting a pair in"
+ask = '''This `put` has a bug. When does it go wrong?'''
+code = '''
+void put(Object key, Object value) {
+  int i = Math.floorMod(key.hashCode(), buckets.length);
+  for (Node n = buckets[i]; n != null; n = n.next) {
+    if (n.key.equals(key)) {
+      n.value = value;
+      return;
+    } else {
+      buckets[i] = new Node(key, value, buckets[i]);
+      return;
+    }
+  }
+  buckets[i] = new Node(key, value, buckets[i]);
+}
+'''
+lang = "text"
+right = ['''The key is in the bucket but not first''', '''Only the first node is ever checked. If it does not match, a second node for the same key is added in front.''']
+wrong = [
+  ['''The bucket is still completely empty''', '''The loop body never runs for an empty bucket, so the last line adds the pair correctly.'''],
+  ['''The key is the first one in the bucket''', '''The first comparison succeeds, the value is replaced and the method returns. That case works.'''],
+  ['''The key is new and the bucket is not empty''', '''The first key differs, so a node is added. That is the right result for a new key, if for the wrong reason.'''],
+]
+
+[[code]]
+id = "value-count"
+after = "Getting a value back"
+title = "Is this value anywhere?"
+kind = "function"
+prompt = '''
+Write `containsValue(Node[] buckets, Object value)`. Return `true` if any node in any bucket holds a value equal to `value`, and `false` otherwise. Values in the table are never `null`, and neither is `value`.
+'''
+given = '''
+class Node {
+  Object key;
+  Object value;
+  Node next;
+
+  Node(Object setKey, Object setValue, Node setNext) {
+    key = setKey;
+    value = setValue;
+    next = setNext;
+  }
+}
+'''
+starter = '''
+boolean containsValue(Node[] buckets, Object value) {
+  return false;
+}
+'''
+solution = '''
+boolean containsValue(Node[] buckets, Object value) {
+  for (Node head : buckets) {
+    for (Node node = head; node != null; node = node.next) {
+      if (node.value.equals(value)) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+'''
+hint = '''A value tells you nothing about which bucket its pair is in, so you cannot jump to one.'''
+takeaway = '''A hash table finds keys quickly. Finding a value means visiting every bucket.'''
+[[code.tests]]
+run = '''Node[] t = new Node[3];
+t[2] = new Node("a", "red", new Node("b", "blue", null));
+System.out.println(containsValue(t, "blue"));'''
+expect = "true"
+[[code.tests]]
+run = '''Node[] t = new Node[3];
+t[0] = new Node("a", "red", null);
+System.out.println(containsValue(t, "green"));'''
+expect = "false"
+[[code.tests]]
+run = '''Node[] t = new Node[2];
+t[1] = new Node("a", "xy", null);
+String x = "x";
+System.out.println(containsValue(t, x + "y"));'''
+expect = "true"
+
+[[mcq]]
+id = "get-null"
+after = "Getting a value back"
+ask = '''A `HashMap` named `scores` returns `null` from `scores.get("Ira")`. What can you conclude?'''
+right = ['''`"Ira"` is absent, or is stored with `null`''', '''Both situations produce the same answer from `get`. `containsKey("Ira")` tells them apart.''']
+wrong = [
+  ['''`"Ira"` is certainly not a key in the map''', '''`put("Ira", null)` is allowed in a `HashMap`, and then `get` returns `null` for a key that exists.'''],
+  ['''`"Ira"` is stored with the number 0''', '''`get` returns the stored object. A stored 0 comes back as 0, not as `null`.'''],
+  ['''The map has no pairs in it at all''', '''`get` searches for one key. Its answer says nothing about the other keys.'''],
+]
+
+[[mcq]]
+id = "load-factor"
+after = "Load and performance"
+ask = '''Table A has 30 pairs in 10 buckets. Table B has 300 pairs in 400 buckets. Both spread their keys well. Which needs less searching per lookup?'''
+right = ['''B, because its lists are shorter''', '''B has a load factor of 0.75 and A has 3. The work depends on pairs per bucket, not on the total number of pairs.''']
+wrong = [
+  ['''A, because it holds fewer pairs''', '''The other pairs are in other buckets and are never looked at. Only the length of one list matters.'''],
+  ['''A, because it has fewer buckets''', '''Fewer buckets means more pairs share each one. Finding the bucket costs the same for any array length.'''],
+  ['''Neither, since both are constant''', '''Constant describes how the cost behaves when the load factor stays small. These two tables have very different load factors.'''],
+]
+
+[[mcq]]
+id = "bad-hash"
+after = "Load and performance"
+ask = '''A key class has a `hashCode` that always returns 1. What happens when such keys are used in a hash map built from an array of linked lists?'''
+right = ['''It works, but lookups become linear''', '''Every pair lands in one bucket. `equals` still finds the right key, only by walking a list of all of them.''']
+wrong = [
+  ['''Each new key replaces the previous one''', '''A value is replaced only when `equals` says the keys match. Sharing a bucket is not enough.'''],
+  ['''It fails to compile without unique codes''', '''The compiler does not check what `hashCode` returns, and unique codes are not required.'''],
+  ['''It stays fast, since the index is instant''', '''Reaching bucket 1 is instant, but the search through its list is where all the time goes.'''],
+]
+
+[[mcq]]
+id = "after-resize"
+after = "Growing the table"
+ask = '''A table with `Integer` keys grows from 5 buckets to 10. Key 17 was in bucket 2. Where must it go now?'''
+right = ['''Bucket 7''', '''The index is computed again with the new length: `floorMod(17, 10)` is 7.''']
+wrong = [
+  ['''Bucket 2''', '''Copying buckets across keeps the old index, but `get` would now look in bucket 7 and miss the key.'''],
+  ['''Bucket 4''', '''Doubling the array does not double the index. The index is the remainder by the new length.'''],
+  ['''Bucket 17''', '''There are only 10 buckets, numbered 0 to 9. The hash code has to be brought into that range.'''],
+]
+
+[[code]]
+id = "load-check"
+after = "Growing the table"
+title = "Time to grow?"
+kind = "function"
+prompt = '''
+Write `bucketsNeeded(int pairs, int buckets)`. Starting from `buckets`, keep doubling the number of buckets until `pairs` divided by the number of buckets is at most 0.75. Return that number. `buckets` is at least 1.
+'''
+starter = '''
+int bucketsNeeded(int pairs, int buckets) {
+  return buckets;
+}
+'''
+solution = '''
+int bucketsNeeded(int pairs, int buckets) {
+  while (pairs > buckets * 0.75) {
+    buckets = buckets * 2;
+  }
+  return buckets;
+}
+'''
+hint = '''You do not know in advance how many doublings are needed. Watch out for integer division if you divide.'''
+takeaway = '''Doubling keeps the load factor below a limit with only a few resizes.'''
+[[code.tests]]
+run = '''System.out.println(bucketsNeeded(7, 8));'''
+expect = "16"
+[[code.tests]]
+run = '''System.out.println(bucketsNeeded(6, 8));'''
+expect = "8"
+[[code.tests]]
+run = '''System.out.println(bucketsNeeded(100, 4));'''
+expect = "256"
+
+# ---- recall
+
+[[mcq]]
+id = "r-abs-trap"
+recall = true
+ask = '''What does this print?'''
+code = '''
+int h = Math.abs(Integer.MIN_VALUE);
+System.out.println(h < 0);
+'''
+verify = "output"
+right = ['''`true`''', '''The smallest `int` has no positive partner, so `Math.abs` returns it unchanged and still negative. That is why bucket indexes use `floorMod`.''']
+wrong = [
+  ['''`false`''', '''This holds for every other `int`. The range has one more negative value than positive values.'''],
+  ['''`0`''', '''The program prints the result of the comparison `h < 0`, which is a `boolean`.'''],
+  ['''It throws an exception''', '''`int` overflow is silent in Java. No exception is thrown.'''],
+]
+
+[[mcq]]
+id = "r-equals-in-chain"
+recall = true
+ask = '''A map's `find` compares keys with `n.key == key` instead of `equals`. Which lookup is most likely to fail?'''
+right = ['''A `String` key that was built by joining two pieces''', '''The joined string is a new object with the same characters. `==` compares references, so the stored key is not recognised.''']
+wrong = [
+  ['''A key using the very object that was passed to `put`''', '''That is the same reference, so `==` is `true`.'''],
+  ['''A key that was never stored in the map at all''', '''Returning nothing for a missing key is the correct answer, with either comparison.'''],
+  ['''A key that sits alone at the front of its bucket''', '''Position does not affect what `==` means. The problem is which object is being compared.'''],
+]
+
+[[mcq]]
+id = "r-order"
+recall = true
+ask = '''Keys are added to a hash map in the order 9, 4, 6. With 5 buckets, you print the keys bucket by bucket from index 0. What is the order?'''
+right = ['''6, 4, 9 or 6, 9, 4''', '''6 goes to bucket 1, while 9 and 4 share bucket 4. Which of those two comes first depends on where new nodes are linked in, not on their size.''']
+wrong = [
+  ['''9, 4, 6, the order added''', '''A hash table records no order of arrival. Position comes from the hash code.'''],
+  ['''4, 6, 9, sorted by value''', '''Nothing sorts the keys. The bucket is a remainder, which jumbles their order.'''],
+  ['''9, 6, 4, sorted downward''', '''Keys are visited by bucket index, and 6 is in bucket 1, ahead of bucket 4.'''],
+]
+
+[[mcq]]
+id = "r-grow-order"
+recall = true
+ask = '''A table has 4 buckets and holds the single key 6. After this `grow`, which bucket holds it, and will a lookup find it?'''
+code = '''
+void grow() {
+  Node[] bigger = new Node[buckets.length * 2];
+  for (Node head : buckets) {
+    for (Node n = head; n != null; n = n.next) {
+      int i = Math.floorMod(n.key.hashCode(), buckets.length);
+      bigger[i] = new Node(n.key, bigger[i]);
+    }
+  }
+  buckets = bigger;
+}
+'''
+lang = "text"
+right = ['''Bucket 2, and the lookup misses it''', '''The index used the old length, 4. A later lookup divides by 8 and searches bucket 6.''']
+wrong = [
+  ['''Bucket 2, and the lookup finds it''', '''The lookup computes `floorMod(6, buckets.length)` with the new length of 8, so it goes to bucket 6.'''],
+  ['''Bucket 6, and the lookup finds it''', '''That would need the new length in the calculation. `buckets` still refers to the old array inside the loop.'''],
+  ['''Bucket 6, and the lookup misses it''', '''The code cannot put it in bucket 6, since it takes the remainder by 4.'''],
+]
+
+[[mcq]]
+id = "r-which-bucket"
+recall = true
+ask = '''What does this print?'''
+code = '''
+String key = "b";
+int[] sizes = {4, 10};
+for (int n : sizes) {
+  System.out.print(Math.floorMod(key.hashCode(), n) + " ");
+}
+'''
+verify = "output"
+right = ['''`2 8`''', '''The hash code of `"b"` is 98. Its remainder is 2 with 4 buckets and 8 with 10, so the bucket depends on the table length.''']
+wrong = [
+  ['''`2 2`''', '''This keeps one bucket for the key whatever the length. The remainder is taken with each length.'''],
+  ['''`24 9`''', '''These are the quotients of 98 by 4 and 10. The bucket is the remainder.'''],
+  ['''`1 1`''', '''This uses the position of `b` in the alphabet. The hash code of a one-letter string is its character code, 98.'''],
+]

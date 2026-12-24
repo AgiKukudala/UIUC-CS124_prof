@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="cs124-token" content="__CS124_TOKEN__">
+<title>Variables and Types: Java lesson and practice | CS 124 UIUC</title>
+<meta name="description" content="A variable is a named place that holds a value of one type; learn to declare, initialize, assign and name variables using Java&#x27;s primitive types.">
+<link rel="canonical" href="https://agikukudala.github.io/UIUC-CS124_prof/lessons/02-variables-and-types.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Variables and Types: Java lesson and practice | CS 124 UIUC">
+<meta property="og:url" content="https://agikukudala.github.io/UIUC-CS124_prof/lessons/02-variables-and-types.html">
+<meta property="og:image" content="https://agikukudala.github.io/UIUC-CS124_prof/docs/question.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="A variable is a named place that holds a value of one type; learn to declare, initialize, assign and name variables using Java&#x27;s primitive types.">
+<script>try{var t=localStorage.getItem('cs124:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body class="lesson" data-lesson="02">
+<header class="topbar">
+  <a class="brand" href="../index.html"><strong>CS 124</strong><span>Study site</span></a>
+  <nav aria-label="Site">
+    <a href="../index.html">Lessons</a>
+    <a href="../review.html">Review<span class="badge" data-due hidden></span></a>
+    <a href="../playground.html">Playground</a>
+    <a href="../proficiency-exam.html">Prof exam</a>
+  </nav>
+  <div class="tools">
+    <span class="compiler" data-compiler><i></i><span>Compiler</span></span>
+    <button class="theme" type="button" data-theme-toggle aria-label="Switch between light and dark mode"><i aria-hidden="true"></i></button>
+  </div>
+</header>
+<div class="offline" data-offline hidden></div>
+
+<div class="layout">
+  <aside class="toc" aria-label="On this page">
+    <p class="tag">Reading</p><ol><li><a href="#remembering-a-value" data-marks="q:02.name-or-text"><span>Remembering a value</span></a></li><li><a href="#declaring-and-initializing" data-marks="q:02.uninitialized"><span>Declaring and initializing</span></a></li><li><a href="#assigning-new-values" data-marks="q:02.reassign q:02.copy-not-link"><span>Assigning new values</span></a></li><li><a href="#the-types-you-will-use-most" data-marks="q:02.which-type q:02.double-from-int q:02.declare-flag"><span>The types you will use most</span></a></li><li><a href="#the-eight-primitive-types" data-marks="q:02.long-suffix q:02.char-is-number c:02.declare-four"><span>The eight primitive types</span></a></li><li><a href="#why-types-matter" data-marks="q:02.reject-line c:02.fix-types"><span>Why types matter</span></a></li><li><a href="#names-and-style" data-marks="q:02.legal-name"><span>Names and style</span></a></li><li><a href="#recap" data-marks=""><span>Recap</span></a></li></ol>
+    <p class="tag">Then</p><ol><li><a href="#drill" data-marks="q:02.r-swap-without-spare q:02.r-declare-twice q:02.r-four-literals q:02.r-trace-three"><span>Drill</span></a></li></ol>
+    <p class="tag">In VS Code</p><ol><li><a href="#problem-1" data-pmark="02-1"><span>Locker Card</span></a></li><li><a href="#problem-2" data-pmark="02-2"><span>Departure Board</span></a></li><li><a href="#problem-3" data-pmark="02-3"><span>Jersey Swap</span></a></li><li><a href="#problem-4" data-pmark="02-4"><span>Carousel Seats</span></a></li></ol>
+  </aside>
+  <main>
+    <header class="lesson-head">
+      <p class="eyebrow">Week 1, lesson 2 of 70</p>
+      <h1>Variables and Types</h1>
+      <p class="lede">A variable is a named place that holds a value of one type; learn to declare, initialize, assign and name variables using Java's primitive types.</p>
+    </header>
+    <section class="warmup" data-warmup hidden></section>
+    <article class="prose tutorial">
+<h2 id="remembering-a-value">Remembering a value</h2>
+<p>So far your programs can only show text that you typed into them. Most useful programs need to remember things while they run: a score, a price, whether a door is locked. They also need those things to change.</p>
+<p>A <strong>variable</strong> is a named place in the computer's memory that holds one value. You pick the name, you say what kind of value it may hold, and from then on you use the name to get the value back or to replace it.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="n">score</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">40</span><span class="p">;</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">score</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>40</pre></div>
+<p>The first line makes a variable called <code>score</code> and puts 40 in it. The second line prints what <code>score</code> holds. There are no quotes around <code>score</code>, and that matters. Without quotes, Java reads a word as a name and looks up its value. With quotes, it is only text:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="n">score</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">40</span><span class="p">;</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"score"</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">score</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>score
+40</pre></div>
+<section class="deck" data-deck="02.name-or-text" aria-label="Check yourself"></section>
+<h2 id="declaring-and-initializing">Declaring and initializing</h2>
+<p>Creating a variable is called <strong>declaring</strong> it. A declaration has a <strong>type</strong>, which says what kind of value the variable holds, and then a name. Here the type is <code>int</code>, short for "integer", which means a whole number.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="n">lives</span><span class="p">;</span>
+<span class="n">lives</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">3</span><span class="p">;</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">lives</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>3</pre></div>
+<p>The first line declares <code>lives</code>. The second puts a value into it. The <code>=</code> symbol is the <strong>assignment operator</strong>. It does not state that two things are equal. It is an instruction: take the value on the right and store it in the variable on the left. Read <code>lives = 3</code> as "lives gets 3".</p>
+<p>Giving a variable its first value is called <strong>initializing</strong> it. Usually you declare and initialize in one statement, as in <code>int lives = 3;</code>.</p>
+<p>A variable that has been declared but never given a value cannot be read. Java does not quietly assume zero:</p>
+<div class="code bad"><div class="code-bar"><span class="code-lang">Java</span><span class="code-flag">Won't compile</span><button class="run" type="button" data-run>See the error</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="n">lives</span><span class="p">;</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">lives</span><span class="p">);</span><span class="w">   </span><span class="c1">// error: might not have been initialized</span></code></pre></div>
+<p>The text after <code>//</code> is a note for the reader. Java ignores it.</p>
+<section class="deck" data-deck="02.uninitialized" aria-label="Check yourself"></section>
+<h2 id="assigning-new-values">Assigning new values</h2>
+<p>A variable can be given a new value as often as you like. The new value replaces the old one, which is gone.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="n">temperature</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">15</span><span class="p">;</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">temperature</span><span class="p">);</span>
+<span class="n">temperature</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">21</span><span class="p">;</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">temperature</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>15
+21</pre></div>
+<p>Notice that the second assignment has no <code>int</code> in front. The type appears only once, when the variable is declared. Writing <code>int temperature = 21;</code> again would try to make a second variable with the same name, and the compiler refuses.</p>
+<p>The right side of <code>=</code> can be another variable. Java reads its value and stores a <strong>copy</strong>:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="n">first</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">8</span><span class="p">;</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">second</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">first</span><span class="p">;</span>
+<span class="n">first</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">100</span><span class="p">;</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">first</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">second</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>100
+8</pre></div>
+<p>The line <code>int second = first;</code> happens once, at that moment. It copies the 8. It does not tie the two variables together, so changing <code>first</code> later leaves <code>second</code> alone.</p>
+<p>Order matters here. To trace code with variables, keep a small table on paper and update it line by line:</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>line                  first   second
+int first = 8;          8
+int second = first;     8       8
+first = 100;           100      8</code></pre></div>
+<section class="deck" data-deck="02.reassign 02.copy-not-link" aria-label="Check yourself"></section>
+<h2 id="the-types-you-will-use-most">The types you will use most</h2>
+<p>Four types cover most of what you will write at first.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Holds</th>
+<th>Example values</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>int</code></td>
+<td>a whole number</td>
+<td><code>7</code>, <code>0</code>, <code>-250</code></td>
+</tr>
+<tr>
+<td><code>double</code></td>
+<td>a number with a decimal point</td>
+<td><code>3.5</code>, <code>-0.25</code>, <code>2.0</code></td>
+</tr>
+<tr>
+<td><code>boolean</code></td>
+<td>a truth value</td>
+<td><code>true</code>, <code>false</code></td>
+</tr>
+<tr>
+<td><code>char</code></td>
+<td>a single character</td>
+<td><code>'A'</code>, <code>'7'</code>, <code>'?'</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>A value written directly in code, such as <code>7</code> or <code>'A'</code>, is called a <strong>literal</strong>. The way you write it tells Java its type.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="n">pages</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">320</span><span class="p">;</span>
+<span class="kt">double</span><span class="w"> </span><span class="n">rating</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">4.5</span><span class="p">;</span>
+<span class="kt">boolean</span><span class="w"> </span><span class="n">available</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
+<span class="kt">char</span><span class="w"> </span><span class="n">shelf</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="sc">'C'</span><span class="p">;</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">pages</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">rating</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">available</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">shelf</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>320
+4.5
+true
+C</pre></div>
+<p>A <code>char</code> literal uses <strong>single</strong> quotes and holds exactly one character. Double quotes make a string, which is a different thing: <code>'C'</code> is a <code>char</code>, and <code>"C"</code> is a string that happens to have one character in it. A <code>boolean</code> literal is <code>true</code> or <code>false</code> with no quotes and no capitals.</p>
+<p>A <code>double</code> can hold a whole value too, and it still prints with a decimal point:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">double</span><span class="w"> </span><span class="n">distance</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">5</span><span class="p">;</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">distance</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>5.0</pre></div>
+<p>Java turns the whole number 5 into 5.0 for you, because nothing is lost. The other direction is not allowed, because the part after the point would have to be thrown away:</p>
+<div class="code bad"><div class="code-bar"><span class="code-lang">Java</span><span class="code-flag">Won't compile</span><button class="run" type="button" data-run>See the error</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="n">count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">2.5</span><span class="p">;</span><span class="w">   </span><span class="c1">// error: possible lossy conversion from double to int</span></code></pre></div>
+<section class="deck" data-deck="02.which-type 02.double-from-int 02.declare-flag" aria-label="Check yourself"></section>
+<h2 id="the-eight-primitive-types">The eight primitive types</h2>
+<p>The four types above belong to a group of eight built into the language, called the <strong>primitive types</strong>. Each holds one simple value.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Kind</th>
+<th>Size in memory</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>byte</code></td>
+<td>whole number</td>
+<td>8 bits</td>
+<td>from -128 to 127</td>
+</tr>
+<tr>
+<td><code>short</code></td>
+<td>whole number</td>
+<td>16 bits</td>
+<td>from -32,768 to 32,767</td>
+</tr>
+<tr>
+<td><code>int</code></td>
+<td>whole number</td>
+<td>32 bits</td>
+<td>about plus or minus 2.1 billion</td>
+</tr>
+<tr>
+<td><code>long</code></td>
+<td>whole number</td>
+<td>64 bits</td>
+<td>far larger numbers</td>
+</tr>
+<tr>
+<td><code>float</code></td>
+<td>decimal</td>
+<td>32 bits</td>
+<td>less precise</td>
+</tr>
+<tr>
+<td><code>double</code></td>
+<td>decimal</td>
+<td>64 bits</td>
+<td>the usual choice</td>
+</tr>
+<tr>
+<td><code>boolean</code></td>
+<td>truth value</td>
+<td>not fixed</td>
+<td><code>true</code> or <code>false</code></td>
+</tr>
+<tr>
+<td><code>char</code></td>
+<td>character</td>
+<td>16 bits</td>
+<td>one character</td>
+</tr>
+</tbody>
+</table></div>
+<p>A <strong>bit</strong> is the smallest piece of memory, holding a 0 or a 1. More bits allow a wider range of values, or more digits. The two decimal types differ in range as well as precision: a <code>float</code> reaches about 3.4 followed by 38 places, while a <code>double</code> reaches about 1.8 followed by 308.</p>
+<p>A <code>char</code> is stored as a number too. Every character has its own code, and <code>'A'</code> is 65 while <code>'a'</code> is 97. When you print a <code>char</code>, Java shows the character that the number stands for, not the number.</p>
+<p>Two literals need a letter on the end. A whole number literal is an <code>int</code> unless it ends in <code>L</code>, and a decimal literal is a <code>double</code> unless it ends in <code>f</code>:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">long</span><span class="w"> </span><span class="n">stars</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">9000000000L</span><span class="p">;</span>
+<span class="kt">float</span><span class="w"> </span><span class="n">weight</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">2.5f</span><span class="p">;</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">stars</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">weight</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>9000000000
+2.5</pre></div>
+<p>Without the <code>L</code>, <code>9000000000</code> is rejected because it does not fit in an <code>int</code>. Without the <code>f</code>, <code>float weight = 2.5;</code> is rejected because a <code>double</code> may not fit in a <code>float</code>. In everyday code, use <code>int</code> for whole numbers and <code>double</code> for decimals, and reach for the others only when you have a reason.</p>
+<section class="deck" data-deck="02.long-suffix 02.char-is-number" aria-label="Check yourself"></section><section class="exercise" id="ex-declare-four" data-exercise="02.declare-four" aria-label="Exercise"></section>
+<h2 id="why-types-matter">Why types matter</h2>
+<p>In Java every variable has one type for its whole life. The compiler checks every assignment against it before the program runs. This is called <strong>static typing</strong>.</p>
+<div class="code bad"><div class="code-bar"><span class="code-lang">Java</span><span class="code-flag">Won't compile</span><button class="run" type="button" data-run>See the error</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">boolean</span><span class="w"> </span><span class="n">finished</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+<span class="n">finished</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w">   </span><span class="c1">// error: int cannot be converted to boolean</span></code></pre></div>
+<p>This can feel strict. The payoff is that a whole family of mistakes, such as storing a name where a number belongs, is caught before anyone runs the program. The type also tells a reader what a variable is for.</p>
+<div class="admonition warning">
+<p class="admonition-title">Common mistake: quotes around values</p>
+<p><code>int age = "19";</code> and <code>boolean open = "true";</code> do not compile. Anything in double quotes is a string, even when it looks like a number or a truth value.</p>
+</div>
+<section class="deck" data-deck="02.reject-line" aria-label="Check yourself"></section><section class="exercise" id="ex-fix-types" data-exercise="02.fix-types" aria-label="Exercise"></section>
+<h2 id="names-and-style">Names and style</h2>
+<p>A name may contain letters, digits, <code>_</code> and <code>$</code>, but it cannot start with a digit and cannot contain spaces. Words that Java already uses, such as <code>int</code>, <code>true</code> or <code>boolean</code>, cannot be names. Capitals count, so <code>total</code> and <code>Total</code> are two different names.</p>
+<p>Those are the rules. Style is what makes code pleasant to read:</p>
+<ul>
+<li>Start variable names with a small letter and capitalize each following word: <code>highScore</code>, <code>seatsLeft</code>. This is called <strong>camel case</strong>.</li>
+<li>Say what the value means. <code>price</code> is better than <code>p</code>, and <code>isOpen</code> is better than <code>flag</code>.</li>
+<li>Put a space on each side of <code>=</code>.</li>
+</ul>
+<p>None of these changes what the program does, but you will read your own code many times while fixing it, and clear names make that much faster.</p>
+<section class="deck" data-deck="02.legal-name" aria-label="Check yourself"></section>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>A variable has a type, a name and a value. Declare it once: <code>int age = 19;</code>.</li>
+<li><code>=</code> stores the value on the right into the variable on the left.</li>
+<li>A new assignment replaces the old value. Assigning one variable to another copies the value.</li>
+<li>A variable cannot be read before it has been given a value.</li>
+<li>The eight primitive types are <code>byte</code>, <code>short</code>, <code>int</code>, <code>long</code>, <code>float</code>, <code>double</code>, <code>boolean</code> and <code>char</code>.</li>
+<li><code>char</code> uses single quotes, strings use double quotes, and <code>true</code> and <code>false</code> use none.</li>
+<li>Java is statically typed: the compiler checks that each value fits its variable's type.</li>
+<li>Write names in camel case and make them say what they hold.</li>
+</ul>
+    </article>
+    <section class="drill-section" id="drill">
+      <h2>Drill</h2>
+      <p>New questions on what you just read, plus anything you missed on the way and a few from earlier lessons. Misses come back at the end.</p>
+      <div data-drill="02.r-swap-without-spare 02.r-declare-twice 02.r-four-literals 02.r-trace-three"></div>
+    </section>
+    <section class="problems" id="problems">
+      <h2>Four problems</h2>
+      <p>Do these in VS Code. <strong>Open in VS Code</strong> creates the file with the starting code and both examples, and <strong>Check my file</strong> compiles what you saved and compares the output.</p>
+      
+<article class="problem" id="problem-1" data-key="02-1">
+  <header><p class="eyebrow">Problem 1 <span class="pill easy">Easy</span></p>
+    <h3>Locker Card</h3>
+    <label class="solved"><input type="checkbox" data-solved="02-1"><span>Solved</span></label></header>
+  <div class="prose"><p>A gym prints a small card for each locker. Given the locker's section letter, its number and whether it is taken, print the card as three lines: first the section, then the number, then the truth value.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>section</code>: a <code>char</code> with the section letter.</li>
+<li><code>number</code>: an <code>int</code> locker number.</li>
+<li><code>taken</code>: a <code>boolean</code> that says whether someone is using it.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>Three lines holding the values of <code>section</code>, <code>number</code> and <code>taken</code>, in that order.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>char section = &#x27;B&#x27;;
+int number = 42;
+boolean taken = true;</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>B
+42
+true</pre></div></div></div><div class="why"><p>The values are printed without any quotes, in the order the card asks for.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>char section = &#x27;F&#x27;;
+int number = 7;
+boolean taken = false;</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>F
+7
+false</pre></div></div></div><div class="why"><p>A <code>false</code> value prints as the word <code>false</code>.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Use the variables. Do not type the letter or the number into your print statements.</li>
+</ul></div>
+  <div class="vs" data-vs="02-1"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Printing a variable looks like printing text, but without quotes around the name.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">section</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">number</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">taken</span><span class="p">);</span></code></pre></div>
+<p>Each statement looks up the value stored under the name and prints it. With quotes, as in <code>println("number")</code>, you would get the word <code>number</code> on every card.</p></div></details>
+</article>
+<article class="problem" id="problem-2" data-key="02-2">
+  <header><p class="eyebrow">Problem 2 <span class="pill medium">Medium</span></p>
+    <h3>Departure Board</h3>
+    <label class="solved"><input type="checkbox" data-solved="02-2"><span>Solved</span></label></header>
+  <div class="prose"><p>A bus station shows each departure as one line with the time, then on a second line whether the bus is on time. The time is written as the hour, a colon and the minutes, with no spaces, such as <code>14:35</code>.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>hour</code>: an <code>int</code> from 10 to 23.</li>
+<li><code>minute</code>: an <code>int</code> from 10 to 59.</li>
+<li><code>onTime</code>: a <code>boolean</code>.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>Line 1 is the time. Line 2 is the value of <code>onTime</code>.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>int hour = 14;
+int minute = 35;
+boolean onTime = true;</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>14:35
+true</pre></div></div></div><div class="why"><p>The hour, the colon and the minutes are three separate pieces on one line.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>int hour = 23;
+int minute = 10;
+boolean onTime = false;</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>23:10
+false</pre></div></div></div><div class="why"><p>The same statements work for any time, because they print whatever the variables hold.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Both <code>hour</code> and <code>minute</code> always have two digits.</li>
+<li>There are no spaces around the colon.</li>
+</ul></div>
+  <div class="vs" data-vs="02-2"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p><code>print</code> stays on the line and <code>println</code> finishes it. The colon is text, so it goes in quotes.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">print</span><span class="p">(</span><span class="n">hour</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">print</span><span class="p">(</span><span class="s">":"</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">minute</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">onTime</span><span class="p">);</span></code></pre></div>
+<p>The first two statements use <code>print</code> so that the line stays open. <code>println(minute)</code> adds the minutes and ends the line. Only the colon is written as text.</p></div></details>
+</article>
+<article class="problem" id="problem-3" data-key="02-3">
+  <header><p class="eyebrow">Problem 3 <span class="pill medium">Medium</span></p>
+    <h3>Jersey Swap</h3>
+    <label class="solved"><input type="checkbox" data-solved="02-3"><span>Solved</span></label></header>
+  <div class="prose"><p>Two players picked up each other's jerseys. The variables <code>ana</code> and <code>ben</code> hold the numbers they are wearing now. Change the variables so that each holds the other one's number, then print <code>ana</code> and <code>ben</code> on separate lines.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>ana</code>: an <code>int</code>, the number Ana is wearing.</li>
+<li><code>ben</code>: an <code>int</code>, the number Ben is wearing.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>The new value of <code>ana</code>, then the new value of <code>ben</code>.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>int ana = 9;
+int ben = 23;</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>23
+9</pre></div></div></div><div class="why"><p>The two values have traded places.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>int ana = 4;
+int ben = 4;</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>4
+4</pre></div></div></div><div class="why"><p>Equal numbers look unchanged, and the same code must still work.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Change the variables. Printing <code>ben</code> before <code>ana</code> without swapping is not enough.</li>
+<li>Do not type any jersey number into your code.</li>
+</ul></div>
+  <div class="vs" data-vs="02-3"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Trace <code>ana = ben;</code> on paper. Which number has disappeared? Save it somewhere first.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="n">oldAna</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ana</span><span class="p">;</span>
+<span class="n">ana</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ben</span><span class="p">;</span>
+<span class="n">ben</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">oldAna</span><span class="p">;</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">ana</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">ben</span><span class="p">);</span></code></pre></div>
+<p>A third variable keeps a copy of Ana's number before <code>ana</code> is overwritten. Without it, both variables would end up holding Ben's number.</p></div></details>
+</article>
+<article class="problem" id="problem-4" data-key="02-4">
+  <header><p class="eyebrow">Problem 4 <span class="pill hard">Hard</span></p>
+    <h3>Carousel Seats</h3>
+    <label class="solved"><input type="checkbox" data-solved="02-4"><span>Solved</span></label></header>
+  <div class="prose"><p>Three riders sit on a tiny carousel with three seats. The variables <code>north</code>, <code>east</code> and <code>south</code> hold the initial of the rider in each seat. The carousel turns one step: the rider in <code>north</code> moves to <code>east</code>, the rider in <code>east</code> moves to <code>south</code>, and the rider in <code>south</code> moves to <code>north</code>.</p>
+<p>Update the three variables, then print <code>north</code>, <code>east</code> and <code>south</code> on <strong>one</strong> line with a single space between them.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>north</code>, <code>east</code>, <code>south</code>: each a <code>char</code>.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>One line: the three initials after the turn, separated by spaces.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>char north = &#x27;A&#x27;;
+char east = &#x27;B&#x27;;
+char south = &#x27;C&#x27;;</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>C A B</pre></div></div></div><div class="why"><p><code>C</code> moved to the north seat, <code>A</code> to the east seat and <code>B</code> to the south seat.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>char north = &#x27;R&#x27;;
+char east = &#x27;R&#x27;;
+char south = &#x27;T&#x27;;</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>T R R</pre></div></div></div><div class="why"><p>Two riders share an initial, and each still moves exactly one seat.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Change the variables before printing.</li>
+<li>Use at most one extra variable.</li>
+<li>Do not type any initial into your code.</li>
+</ul></div>
+  <div class="vs" data-vs="02-4"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Save one rider, then move the others in an order where you only overwrite a seat whose rider has already been copied elsewhere.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">char</span><span class="w"> </span><span class="n">waiting</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">south</span><span class="p">;</span>
+<span class="n">south</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">east</span><span class="p">;</span>
+<span class="n">east</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">north</span><span class="p">;</span>
+<span class="n">north</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">waiting</span><span class="p">;</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">print</span><span class="p">(</span><span class="n">north</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">print</span><span class="p">(</span><span class="s">" "</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">print</span><span class="p">(</span><span class="n">east</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">print</span><span class="p">(</span><span class="s">" "</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">south</span><span class="p">);</span></code></pre></div>
+<p>After <code>south</code> is saved in <code>waiting</code>, its seat is free to be overwritten by <code>east</code>. That frees <code>east</code> for <code>north</code>, and finally the saved rider goes north. Doing the moves in the other order would copy one rider into every seat.</p></div></details>
+</article>
+    </section>
+    <nav class="pager" aria-label="Previous and next lesson"><a class="prev" href="01-welcome-to-cs-124.html"><span>Previous</span><strong>Welcome to CS 124</strong></a><a class="next" href="03-operations-on-variables.html"><span>Next lesson</span><strong>Operations on Variables</strong></a></nav>
+  </main>
+</div>
+<script src="../assets/manifest.js"></script>
+<script src="../assets/core.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/editor.js"></script>
+<script src="../assets/code.js"></script>
+<script src="../assets/bank/02.js"></script>
+<script src="../assets/lesson.js"></script>
+</body>
+</html>

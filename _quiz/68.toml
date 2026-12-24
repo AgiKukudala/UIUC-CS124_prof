@@ -1,0 +1,318 @@
+[[mcq]]
+id = "plain-t-compare"
+after = "The limit of a plain `T`"
+ask = '''Why is line 2 rejected?'''
+code = '''
+<T> boolean before(T a, T b) {
+  return a.compareTo(b) < 0;
+}
+'''
+verify = "error"
+error_line = 2
+right = ['''`T` is not known to have `compareTo`''', '''`T` could be any type, so only the methods of `Object` may be called. A bound has to promise `compareTo`.''']
+wrong = [
+  ['''Generic methods cannot call methods''', '''They can call any method that every `T` is known to have, such as `equals`.'''],
+  ['''`compareTo` needs a `String` argument''', '''`String` has a `compareTo`, but this method is not about strings. The issue is what `T` offers.'''],
+  ['''`<T>` must come after `boolean`''', '''The declaration is correct. A method's type parameter goes before its return type.'''],
+]
+
+[[type]]
+id = "method-param"
+after = "The limit of a plain `T`"
+ask = '''Fill in the blank so that the method is generic.'''
+code = '''
+static ____ T firstOf(T[] items) {
+  return items[0];
+}
+System.out.println(firstOf(new String[] {"x", "y"}));
+'''
+verify = "fill"
+prints = "x"
+answers = ["<T>"]
+why = '''A generic method declares its type parameter in angle brackets before the return type.'''
+
+[[mcq]]
+id = "comparable-param"
+after = "`Comparable` takes a type"
+ask = '''A class is declared `class Coin implements Comparable<Coin>`. Which method header satisfies the interface?'''
+right = ['''`public int compareTo(Coin other)`''', '''The type argument `Coin` replaces `T` in the interface, so the parameter must be a `Coin`.''']
+wrong = [
+  ['''`public boolean compareTo(Coin other)`''', '''`compareTo` returns an `int`, whose sign says which object comes first.'''],
+  ['''`public int compareTo(Object other)`''', '''That matches the raw interface. With `Comparable<Coin>`, this does not implement the required method.'''],
+  ['''`int compareTo(Coin other)`''', '''Interface methods are public, and the implementing method cannot be less visible.'''],
+]
+
+[[mcq]]
+id = "sign-only"
+after = "`Comparable` takes a type"
+ask = '''Which test reliably means "`a` comes after `b`", whatever the comparable type?'''
+right = ['''`a.compareTo(b) > 0`''', '''Only the sign is promised. Any positive number means that `a` is greater.''']
+wrong = [
+  ['''`a.compareTo(b) == 1`''', '''`String` and many other types return other positive numbers, so this misses cases.'''],
+  ['''`a.compareTo(b) < 0`''', '''A negative result means that `a` comes **before** `b`.'''],
+  ['''`b.compareTo(a) > 0`''', '''This asks whether `b` comes after `a`, which is the reverse.'''],
+]
+
+[[mcq]]
+id = "bound-reject"
+after = "Bounded type parameters"
+ask = '''`Dog` does not implement any interface. Which call does **not** compile?'''
+code = '''
+class Dog {
+}
+<T extends Comparable<T>> T max(T a, T b) {
+  if (a.compareTo(b) >= 0) { return a; } return b;
+}
+System.out.println(max(2, 9));
+System.out.println(max("a", "b"));
+System.out.println(max('x', 'y'));
+System.out.println(max(new Dog(), new Dog()));
+'''
+verify = "error"
+error_line = 9
+right = ['''`max(new Dog(), new Dog())`''', '''`Dog` is not a `Comparable<Dog>`, so it does not satisfy the bound. The compiler rejects the call itself.''']
+wrong = [
+  ['''`max(2, 9)`''', '''The values are boxed to `Integer`, which implements `Comparable<Integer>`.'''],
+  ['''`max("a", "b")`''', '''`String` implements `Comparable<String>`.'''],
+  ['''`max('x', 'y')`''', '''The values are boxed to `Character`, which is also comparable.'''],
+]
+
+[[mcq]]
+id = "bound-fill"
+after = "Bounded type parameters"
+ask = '''Which type parameter declaration makes this method compile and print `kiwi`?'''
+code = '''
+____ T smallest(T[] items) {
+  T best = items[0];
+  for (T item : items) {
+    if (item.compareTo(best) < 0) {
+      best = item;
+    }
+  }
+  return best;
+}
+System.out.println(smallest(new String[] {"plum", "kiwi"}));
+'''
+verify = "fill"
+prints = "kiwi"
+right = ['''`<T extends Comparable<T>>`''', '''It guarantees that every `T` has `compareTo` taking another `T`.''']
+wrong = [
+  ['''`<T implements Comparable<T>>`''', '''A bound uses `extends` even for an interface. `implements` is for class declarations.'''],
+  ['''`<T>`''', '''With no bound, `item.compareTo` does not exist for `T`.'''],
+  ['''`<T extends Object>`''', '''This is the same as no bound, since every type already extends `Object`.'''],
+]
+
+[[code]]
+id = "bounded-between"
+after = "Bounded type parameters"
+title = "Within the limits"
+kind = "function"
+prompt = '''
+Write a generic method `between(T x, T low, T high)` that returns `true` when `x` is at least `low` and at most `high`, for any comparable type.
+'''
+starter = '''
+boolean between(int x, int low, int high) {
+  return false;
+}
+'''
+solution = '''
+<T extends Comparable<T>> boolean between(T x, T low, T high) {
+  return x.compareTo(low) >= 0 && x.compareTo(high) <= 0;
+}
+'''
+starter_broken = true
+hint = '''Declare the type parameter with its bound before `boolean`. Both ends are included.'''
+takeaway = '''A bound lets one method work for every type that can be ordered.'''
+[[code.tests]]
+run = '''System.out.println(between(5, 1, 5));'''
+expect = "true"
+[[code.tests]]
+run = '''System.out.println(between("cat", "dog", "owl"));'''
+expect = "false"
+[[code.tests]]
+run = '''System.out.println(between(2.5, 2.0, 3.0));'''
+expect = "true"
+
+[[mcq]]
+id = "generic-array"
+after = "The trouble with generic arrays"
+ask = '''Inside a class with type parameter `T`, which line does **not** compile?'''
+right = ['''`T[] data = new T[5];`''', '''The array would need to know its element type while running, and `T` has been erased by then.''']
+wrong = [
+  ['''`T[] data;`''', '''Declaring a variable of array type is fine. Only creating the array is the problem.'''],
+  ['''`Object[] data = new Object[5];`''', '''An `Object[]` is an ordinary array, and any `T` can be stored in it.'''],
+  ['''`List<T> data = new ArrayList<>();`''', '''An array list of `T` is allowed and is the usual choice.'''],
+]
+
+[[mcq]]
+id = "array-leak"
+after = "The trouble with generic arrays"
+ask = '''What happens when this runs?'''
+code = '''
+class Bag<T> {
+  @SuppressWarnings("unchecked")
+  private T[] items = (T[]) new Object[2];
+
+  T[] items() {
+    return items;
+  }
+}
+Bag<String> bag = new Bag<>();
+System.out.println("made");
+String[] all = bag.items();
+'''
+verify = "throws"
+throws = "ClassCastException"
+prints = "made"
+right = ['''It prints `made`, then throws''', '''The array is really an `Object[]`. The mismatch shows only where the outside code treats it as a `String[]`.''']
+wrong = [
+  ['''It prints `made` and ends normally''', '''The last line needs a real `String[]`, and the compiler has inserted a check for one.'''],
+  ['''It throws before printing `made`''', '''The unchecked cast to `T[]` is not tested, so creating the bag succeeds.'''],
+  ['''It does not compile''', '''The casts and types are accepted. That is what makes this failure easy to miss.'''],
+]
+
+[[mcq]]
+id = "read-signature"
+after = "Reading generics in documentation"
+ask = '''`scores` is a `Map<String, List<Integer>>`. A map's documentation shows `public V get(Object key)`. What type does `scores.get("a")` return?'''
+right = ['''`List<Integer>`''', '''`V` is the second type argument of your map, which here is a whole list type.''']
+wrong = [
+  ['''`Integer`''', '''`Integer` is inside the value type. `get` returns the entire value, the list.'''],
+  ['''`String`''', '''That is `K`, the key type. `get` takes a key and returns a value.'''],
+  ['''`Object`''', '''`Object` is the parameter's type. The return type is `V`.'''],
+]
+
+[[mcq]]
+id = "wildcard-number"
+after = "Reading generics in documentation"
+ask = '''A method is declared `double sum(List<? extends Number> values)`. Which argument can you **not** pass?'''
+right = ['''A `List<String>`''', '''The wildcard admits `Number` and its subtypes, and `String` is not one of them.''']
+wrong = [
+  ['''A `List<Integer>`''', '''`Integer` is a subtype of `Number`, so it matches the wildcard.'''],
+  ['''A `List<Double>`''', '''`Double` is also a subtype of `Number`.'''],
+  ['''A `List<Number>`''', '''`? extends Number` includes `Number` itself.'''],
+]
+
+[[code]]
+id = "comparable-card"
+after = "`Comparable` takes a type"
+title = "Order by rank"
+kind = "function"
+prompt = '''
+Make `Card` implement `Comparable<Card>`, so that cards are ordered by `rank` from low to high.
+'''
+starter = '''
+class Card {
+  private final int rank;
+
+  Card(int setRank) {
+    rank = setRank;
+  }
+}
+'''
+solution = '''
+class Card implements Comparable<Card> {
+  private final int rank;
+
+  Card(int setRank) {
+    rank = setRank;
+  }
+
+  @Override
+  public int compareTo(Card other) {
+    return Integer.compare(rank, other.rank);
+  }
+}
+'''
+starter_broken = true
+hint = '''You need the `implements` clause and a `public` method whose parameter is a `Card`.'''
+takeaway = '''`implements Comparable<Card>` gives a `compareTo` with no cast.'''
+[[code.tests]]
+run = '''System.out.println(new Card(3).compareTo(new Card(9)) < 0);'''
+expect = "true"
+[[code.tests]]
+run = '''System.out.println(new Card(7).compareTo(new Card(7)));'''
+expect = "0"
+[[code.tests]]
+run = '''System.out.println(new Card(12).compareTo(new Card(2)) > 0);'''
+expect = "true"
+
+# ---- recall
+
+[[mcq]]
+id = "r-infer"
+recall = true
+ask = '''What does this print?'''
+code = '''
+<T extends Comparable<T>> T larger(T a, T b) {
+  if (a.compareTo(b) >= 0) { return a; } return b;
+}
+System.out.println(larger("10", "9") + larger("2", "1"));
+'''
+verify = "output"
+right = ['''`92`''', '''These are strings, compared character by character, and `'9'` comes after `'1'`. The two results are then joined.''']
+wrong = [
+  ['''`102`''', '''This compares 10 and 9 as numbers. The quotes make them strings.'''],
+  ['''`12`''', '''This adds the numbers 10 and 2. The values are strings, and `+` joins them.'''],
+  ['''`101`''', '''This picks the smaller of the second pair and compares the first as numbers. `larger` returns the greater string.'''],
+]
+
+[[mcq]]
+id = "r-why-bound"
+recall = true
+ask = '''Which line does **not** compile?'''
+code = '''
+class Top<T extends Comparable<T>> {
+  T best;
+}
+Top<String> a = new Top<>();
+Top<Integer> b = new Top<>();
+Top<Object> c = new Top<>();
+'''
+verify = "error"
+error_line = 6
+right = ['''`Top<Object> c = new Top<>();`''', '''`Object` does not implement `Comparable<Object>`, so it cannot satisfy the bound of the class.''']
+wrong = [
+  ['''`Top<String> a = new Top<>();`''', '''`String` implements `Comparable<String>`, which is what the bound asks.'''],
+  ['''`Top<Integer> b = new Top<>();`''', '''`Integer` implements `Comparable<Integer>`.'''],
+  ['''`class Top<T extends Comparable<T>> {`''', '''A class may bound its type parameter this way, using `extends` for the interface.'''],
+]
+
+[[mcq]]
+id = "r-raw-compare"
+recall = true
+ask = '''What happens with this code?'''
+code = '''
+Comparable c = "apple";
+System.out.println("start");
+System.out.println(c.compareTo(5));
+'''
+verify = "throws"
+throws = "ClassCastException"
+prints = "start"
+right = ['''It prints `start`, then throws''', '''The raw type lets any argument through with only a warning. The string then fails to cast the `Integer`.''']
+wrong = [
+  ['''It does not compile''', '''`Comparable<String>` would give a compile error. The raw type switches that check off.'''],
+  ['''It prints `start`, then `1`''', '''A string cannot be compared with a number, so no result is produced.'''],
+  ['''It prints `start`, then `false`''', '''`compareTo` returns an `int`, and here it cannot finish at all.'''],
+]
+
+[[mcq]]
+id = "r-object-bound"
+recall = true
+ask = '''Which classes can be the type argument of `Ranking<T extends Comparable<T>>`?'''
+code = '''
+class Ant implements Comparable<Ant> {
+  public int compareTo(Ant o) { return 0; }
+}
+class Bee {
+  public int compareTo(Bee o) { return 0; }
+}
+'''
+verify = "compiles"
+right = ['''`Ant` only''', '''The bound asks for the interface to be declared. `Ant` does so with `implements`.''']
+wrong = [
+  ['''`Ant` and `Bee`''', '''Having a method with the right name is not enough. `Bee` never says that it implements `Comparable<Bee>`.'''],
+  ['''`Bee` only''', '''`Bee` does not implement the interface, so it fails the bound.'''],
+  ['''Neither of them''', '''`Ant` implements `Comparable<Ant>`, which is exactly what the bound asks.'''],
+]

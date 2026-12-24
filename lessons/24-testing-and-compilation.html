@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="cs124-token" content="__CS124_TOKEN__">
+<title>Testing and Compilation: Java lesson and practice | CS 124 UIUC</title>
+<meta name="description" content="Write tests with assert that catch broken code, understand compile time, run time and the JVM, and let Java infer local variable types with var.">
+<link rel="canonical" href="https://agikukudala.github.io/UIUC-CS124_prof/lessons/24-testing-and-compilation.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Testing and Compilation: Java lesson and practice | CS 124 UIUC">
+<meta property="og:url" content="https://agikukudala.github.io/UIUC-CS124_prof/lessons/24-testing-and-compilation.html">
+<meta property="og:image" content="https://agikukudala.github.io/UIUC-CS124_prof/docs/question.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="Write tests with assert that catch broken code, understand compile time, run time and the JVM, and let Java infer local variable types with var.">
+<script>try{var t=localStorage.getItem('cs124:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body class="lesson" data-lesson="24">
+<header class="topbar">
+  <a class="brand" href="../index.html"><strong>CS 124</strong><span>Study site</span></a>
+  <nav aria-label="Site">
+    <a href="../index.html">Lessons</a>
+    <a href="../review.html">Review<span class="badge" data-due hidden></span></a>
+    <a href="../playground.html">Playground</a>
+    <a href="../proficiency-exam.html">Prof exam</a>
+  </nav>
+  <div class="tools">
+    <span class="compiler" data-compiler><i></i><span>Compiler</span></span>
+    <button class="theme" type="button" data-theme-toggle aria-label="Switch between light and dark mode"><i aria-hidden="true"></i></button>
+  </div>
+</header>
+<div class="offline" data-offline hidden></div>
+
+<div class="layout">
+  <aside class="toc" aria-label="On this page">
+    <p class="tag">Reading</p><ol><li><a href="#does-it-actually-work" data-marks="q:24.what-test-shows"><span>Does it actually work?</span></a></li><li><a href="#writing-a-test-with-assert" data-marks="q:24.expected-source q:24.array-assert"><span>Writing a test with assert</span></a></li><li><a href="#choosing-test-cases" data-marks="q:24.off-by-one-case"><span>Choosing test cases</span></a></li><li><a href="#catching-broken-versions" data-marks="q:24.bug-hidden c:24.test-max c:24.test-contains"><span>Catching broken versions</span></a></li><li><a href="#compile-time-and-run-time" data-marks="q:24.which-stage q:24.nothing-printed"><span>Compile time and run time</span></a></li><li><a href="#bytecode-and-the-jvm" data-marks="q:24.bytecode-portable"><span>Bytecode and the JVM</span></a></li><li><a href="#type-inference-with-var" data-marks="q:24.var-types q:24.var-allowed q:24.var-diamond"><span>Type inference with var</span></a></li><li><a href="#recap" data-marks=""><span>Recap</span></a></li></ol>
+    <p class="tag">Then</p><ol><li><a href="#drill" data-marks="q:24.r-assert-off q:24.r-weak-test q:24.r-double-compare q:24.r-var-fixed"><span>Drill</span></a></li></ol>
+    <p class="tag">In VS Code</p><ol><li><a href="#problem-1" data-pmark="24-1"><span>Test The Smallest</span></a></li><li><a href="#problem-2" data-pmark="24-2"><span>Test The Age Gate</span></a></li><li><a href="#problem-3" data-pmark="24-3"><span>Repair The Var Code</span></a></li><li><a href="#problem-4" data-pmark="24-4"><span>Test A Sorted Copy</span></a></li></ol>
+  </aside>
+  <main>
+    <header class="lesson-head">
+      <p class="eyebrow">Week 5, lesson 24 of 70</p>
+      <h1>Testing and Compilation</h1>
+      <p class="lede">Write tests with assert that catch broken code, understand compile time, run time and the JVM, and let Java infer local variable types with var.</p>
+    </header>
+    <section class="warmup" data-warmup hidden></section>
+    <article class="prose tutorial">
+<h2 id="does-it-actually-work">Does it actually work?</h2>
+<p>You write a function, call it once, see a sensible answer and move on. A week later it turns out to be wrong for an empty array, or for a negative number, or on the boundary of a range. One call showed that the code works for one input, and nothing more.</p>
+<p>A <strong>test</strong> is code that calls your code with a chosen input and checks the answer against what you know is right. You write the check once, and the computer repeats it every time you change something. If a change breaks an earlier case, you find out at once.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="nf">lowest</span><span class="p">(</span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">values</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">best</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">values</span><span class="o">[</span><span class="mi">0</span><span class="o">]</span><span class="p">;</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">value</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">values</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">value</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">best</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">best</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">value</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">best</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="k">assert</span><span class="w"> </span><span class="n">lowest</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="p">{</span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">9</span><span class="p">})</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">2</span><span class="p">;</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"passed"</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>passed</pre></div>
+<p>An <code>assert</code> states something that must be true. If it is, nothing happens. If it is not, the program stops with an <code>AssertionError</code>.</p>
+<section class="deck" data-deck="24.what-test-shows" aria-label="Check yourself"></section>
+<h2 id="writing-a-test-with-assert">Writing a test with assert</h2>
+<p>It helps to gather the checks into a method of their own, one method per function being tested. The expected value is one you worked out by hand, not one copied from what your code printed. If you copy the output of a buggy function into the test, the test will defend the bug.</p>
+<div class="code bad"><div class="code-bar"><span class="code-lang">Java</span><span class="code-flag">Throws an exception</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="nf">twice</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">n</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="kt">void</span><span class="w"> </span><span class="nf">testTwice</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">assert</span><span class="w"> </span><span class="n">twice</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">assert</span><span class="w"> </span><span class="n">twice</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">8</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"start"</span><span class="p">);</span>
+<span class="n">testTwice</span><span class="p">();</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"done"</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>start</pre></div>
+<p>The first assert fails, so <code>done</code> is never printed. The error message names the line, which points at the input that went wrong.</p>
+<p>Compare values the right way. For strings and lists use <code>equals</code>, and for arrays use <code>Arrays.equals</code>, since <code>==</code> asks whether they are the same object. For <code>double</code> results, rounding can leave tiny differences, so check that the answer is close enough:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">double</span><span class="w"> </span><span class="n">third</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.1</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mf">0.2</span><span class="p">;</span>
+<span class="k">assert</span><span class="w"> </span><span class="n">third</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="mf">0.3</span><span class="p">;</span>
+<span class="k">assert</span><span class="w"> </span><span class="n">Math</span><span class="p">.</span><span class="na">abs</span><span class="p">(</span><span class="n">third</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mf">0.3</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mf">0.000001</span><span class="p">;</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">third</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>0.30000000000000004</pre></div>
+<div class="admonition warning">
+<p class="admonition-title">Assertions can be off</p>
+<p>Java ignores <code>assert</code> unless it is started with the <code>-ea</code> option. The course's tools turn it on. Programs running for real users, which programmers call <strong>production</strong>, as opposed to <strong>development</strong> where you build and test, usually leave it off. So use <code>assert</code> to check your own work, not to handle bad input.</p>
+</div>
+<p>A test method returns nothing. Its job is to finish quietly when all is well, so silence is good news. Calling it at the end of your program, or whenever you change the function, takes a moment and checks every case again. That is the real value: you can rework a function freely, because the tests will tell you if you broke a case that used to work.</p>
+<p>Keep each assert simple, with one call and one expected value. When one fails, you can see at once which input caused it. A single long condition joined by <code>&amp;&amp;</code> would only tell you that something, somewhere, was wrong. Tests should also be independent of each other, so build a fresh input for each case when the function might change what it is given.</p>
+<section class="deck" data-deck="24.expected-source 24.array-assert" aria-label="Check yourself"></section>
+<h2 id="choosing-test-cases">Choosing test cases</h2>
+<p>You cannot try every input, so choose ones that are likely to expose mistakes. For each function, look for:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Kind of case</th>
+<th>Examples</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>a typical input</td>
+<td>a few ordinary values</td>
+</tr>
+<tr>
+<td>the smallest inputs</td>
+<td>an empty array, a single element, <code>0</code></td>
+</tr>
+<tr>
+<td>boundaries</td>
+<td>the first and last value that is allowed, and just outside them</td>
+</tr>
+<tr>
+<td>special values</td>
+<td>negative numbers, repeated values, all equal</td>
+</tr>
+<tr>
+<td>position</td>
+<td>the answer at the start, in the middle, at the end</td>
+</tr>
+</tbody>
+</table></div>
+<p>Think about the promise the function makes and test every part of it. If the description says the result is a new list and the original is untouched, then check the original too. If it says that ties go to the earlier value, include a tie. A behaviour that no test mentions can break without anyone noticing.</p>
+<p>Boundaries matter most. If a rule says "65 or older", test 64, 65 and 66. Writing <code>&gt;</code> for <code>&gt;=</code> gives a wrong answer only for 65.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="n">String</span><span class="w"> </span><span class="nf">ticket</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">age</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">age</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">65</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="s">"senior"</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="s">"standard"</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="k">assert</span><span class="w"> </span><span class="n">ticket</span><span class="p">(</span><span class="mi">64</span><span class="p">).</span><span class="na">equals</span><span class="p">(</span><span class="s">"standard"</span><span class="p">);</span>
+<span class="k">assert</span><span class="w"> </span><span class="n">ticket</span><span class="p">(</span><span class="mi">65</span><span class="p">).</span><span class="na">equals</span><span class="p">(</span><span class="s">"senior"</span><span class="p">);</span>
+<span class="k">assert</span><span class="w"> </span><span class="n">ticket</span><span class="p">(</span><span class="mi">66</span><span class="p">).</span><span class="na">equals</span><span class="p">(</span><span class="s">"senior"</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"boundary checked"</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>boundary checked</pre></div>
+<section class="deck" data-deck="24.off-by-one-case" aria-label="Check yourself"></section>
+<h2 id="catching-broken-versions">Catching broken versions</h2>
+<p>A good test is one that fails when the code is wrong and passes when it is right. To judge a test, imagine likely mistakes and ask whether it would notice each.</p>
+<p>Here is a broken <code>lowest</code> that always starts from 0:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="nf">lowest</span><span class="p">(</span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">values</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">best</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">value</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">values</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">value</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">best</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">best</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">value</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">best</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="k">assert</span><span class="w"> </span><span class="n">lowest</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="p">{</span><span class="o">-</span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="mi">8</span><span class="p">})</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="o">-</span><span class="mi">8</span><span class="p">;</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"this input does not expose the bug"</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>this input does not expose the bug</pre></div>
+<p>All the values are negative, so starting at 0 happens not to matter. An array of positive numbers, such as <code>{5, 2, 9}</code>, would return 0 and fail. You need both kinds of input, because each exposes a different mistake.</p>
+<p>A test can also be wrong in the other direction. If it demands something the description never promised, it fails a correct function. When the order of a result is not specified, do not insist on one.</p>
+<p>To check a test, you can break your own code on purpose. Change a <code>&lt;</code> to <code>&lt;=</code>, or remove a special case, and run the tests. If they still pass, they are missing an input, and you have just learned which kind. Then undo the change.</p>
+<section class="deck" data-deck="24.bug-hidden" aria-label="Check yourself"></section><section class="exercise" id="ex-test-max" data-exercise="24.test-max" aria-label="Exercise"></section><section class="exercise" id="ex-test-contains" data-exercise="24.test-contains" aria-label="Exercise"></section>
+<h2 id="compile-time-and-run-time">Compile time and run time</h2>
+<p>Your program goes through two stages. At <strong>compile time</strong> the compiler, <code>javac</code>, reads the source and checks it. At <strong>run time</strong> the program executes.</p>
+<p>The compiler catches mistakes it can see by reading: a missing semicolon, a misspelled name, a <code>String</code> stored in an <code>int</code>, a variable read before it is assigned. If there is one, nothing runs at all.</p>
+<div class="code bad"><div class="code-bar"><span class="code-lang">Java</span><span class="code-flag">Won't compile</span><button class="run" type="button" data-run>See the error</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="n">count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"five"</span><span class="p">;</span><span class="w">   </span><span class="c1">// error: incompatible types</span></code></pre></div>
+<p>Other problems depend on values that exist only while running: an index past the end, a <code>null</code> where an object is needed, division of an integer by zero, a failed <code>assert</code>. This code compiles and then fails:</p>
+<div class="code bad"><div class="code-bar"><span class="code-lang">Java</span><span class="code-flag">Throws an exception</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">data</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">};</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"running"</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">data</span><span class="o">[</span><span class="mi">2</span><span class="o">]</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>running</pre></div>
+<p>A third kind is the <strong>logic error</strong>: the program compiles, runs, and gives the wrong answer. Neither the compiler nor Java can spot it, and this is the kind that tests are for.</p>
+<section class="deck" data-deck="24.which-stage 24.nothing-printed" aria-label="Check yourself"></section>
+<h2 id="bytecode-and-the-jvm">Bytecode and the JVM</h2>
+<p><code>javac</code> does not produce instructions for your particular processor. It translates a <code>.java</code> file into <strong>bytecode</strong>, stored in a <code>.class</code> file. A program called the <strong>Java Virtual Machine</strong>, or <strong>JVM</strong>, reads the bytecode and carries it out.</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>Hello.java  --javac--&gt;  Hello.class  --JVM--&gt;  the program runs
+ (source)    compile      (bytecode)    run</code></pre></div>
+<p>You usually do not run these steps by hand, because your editor or the course's tools do it when you press run. It is still useful to know which step failed. A message from the compiler means no bytecode was produced, so no line of your program has run. An exception or a failed assert means the program compiled and was running when something went wrong.</p>
+<p>Because the bytecode is the same everywhere, one <code>.class</code> file runs on Windows, macOS or Linux, provided each has a JVM. The JVM also watches which parts of your program run often and turns those into fast machine code while it runs.</p>
+<section class="deck" data-deck="24.bytecode-portable" aria-label="Check yourself"></section>
+<h2 id="type-inference-with-var">Type inference with var</h2>
+<p>For a local variable with a value, you may write <code>var</code> instead of the type. The compiler <strong>infers</strong> the type from the value on the right. This is still static typing: the type is fixed at compile time.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.ArrayList</span><span class="p">;</span>
+
+<span class="kd">var</span><span class="w"> </span><span class="n">count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">3</span><span class="p">;</span><span class="w">                      </span><span class="c1">// int</span>
+<span class="kd">var</span><span class="w"> </span><span class="n">ratio</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">3</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mf">2.0</span><span class="p">;</span><span class="w">                </span><span class="c1">// double</span>
+<span class="kd">var</span><span class="w"> </span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Ada"</span><span class="p">;</span><span class="w">                   </span><span class="c1">// String</span>
+<span class="kd">var</span><span class="w"> </span><span class="n">items</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ArrayList</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="p">();</span><span class="w"> </span><span class="c1">// ArrayList&lt;String&gt;</span>
+<span class="n">items</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="n">name</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">count</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">ratio</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">items</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>3 1.5 [Ada]</pre></div>
+<p><code>var</code> works only where the compiler has something to look at. These are all rejected: <code>var x;</code> (no initializer), <code>var y = null;</code> (no type to infer), <code>var z = {1, 2};</code> (an array literal needs a type), and <code>var</code> as a field, a method parameter or a return type.</p>
+<div class="code bad"><div class="code-bar"><span class="code-lang">Java</span><span class="code-flag">Won't compile</span><button class="run" type="button" data-run>See the error</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">var</span><span class="w"> </span><span class="n">total</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">10</span><span class="p">;</span>
+<span class="n">total</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"ten"</span><span class="p">;</span><span class="w">   </span><span class="c1">// error: total is an int</span></code></pre></div>
+<p>Watch the diamond. In <code>var list = new ArrayList&lt;&gt;();</code> neither side states the element type, so you get an <code>ArrayList&lt;Object&gt;</code>. Write the type on the right instead. Use <code>var</code> when the type is obvious from the line, and spell it out when a reader would have to guess, as with <code>var result = compute();</code>.</p>
+<section class="deck" data-deck="24.var-types 24.var-allowed 24.var-diamond" aria-label="Check yourself"></section>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>A test calls your code with chosen inputs and asserts the expected answers, worked out by hand.</li>
+<li>Compare strings and lists with <code>equals</code>, arrays with <code>Arrays.equals</code>, and doubles with a tolerance.</li>
+<li>Cover typical, empty, smallest, boundary and negative cases.</li>
+<li>A good test catches broken versions and accepts correct ones.</li>
+<li><code>assert</code> runs only when enabled, and is usually off in production.</li>
+<li>The compiler finds mistakes before the program runs; others appear at run time; logic errors need tests.</li>
+<li><code>javac</code> makes bytecode; the JVM runs it.</li>
+<li><code>var</code> infers a local variable's type from its initializer, which it must have.</li>
+</ul>
+    </article>
+    <section class="drill-section" id="drill">
+      <h2>Drill</h2>
+      <p>New questions on what you just read, plus anything you missed on the way and a few from earlier lessons. Misses come back at the end.</p>
+      <div data-drill="24.r-assert-off 24.r-weak-test 24.r-double-compare 24.r-var-fixed"></div>
+    </section>
+    <section class="problems" id="problems">
+      <h2>Four problems</h2>
+      <p>Do these in VS Code. <strong>Open in VS Code</strong> creates the file with the starting code and both examples, and <strong>Check my file</strong> compiles what you saved and compares the output.</p>
+      
+<article class="problem" id="problem-1" data-key="24-1">
+  <header><p class="eyebrow">Problem 1 <span class="pill easy">Easy</span></p>
+    <h3>Test The Smallest</h3>
+    <label class="solved"><input type="checkbox" data-solved="24-1"><span>Solved</span></label></header>
+  <div class="prose"><p>Someone has written a method <code>Numbers.smallest(values)</code>, which is meant to return the smallest element of a non-empty <code>int</code> array. Your test must rely only on that promise, not on how the method is written. Write <code>testSmallest</code>, a method full of <code>assert</code> statements that passes when <code>smallest</code> is right and fails when it is wrong.</p>
+<p>You call it the way you call <code>Math.max</code>: <code>Numbers.smallest(someArray)</code>.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>testSmallest</code> takes no parameters. It chooses its own arrays.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>Nothing is returned. The method finishes quietly for a correct <code>smallest</code>, and an <code>assert</code> fails for a broken one.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>report(0);
+report(1);</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>passed
+caught</pre></div></div></div><div class="why"><p>The examples run your test against different versions of <code>smallest</code>. The first version is correct and the second only looks at the first element.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>report(2);
+report(3);</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>caught
+caught</pre></div></div></div><div class="why"><p>One version starts its search from 0, and another skips the last element.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Every array you pass has at least one element.</li>
+<li>Use <code>assert</code>, and check values you worked out yourself.</li>
+</ul></div>
+  <div class="vs" data-vs="24-1"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Think about where the smallest value can sit, and about what happens when every value is positive.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">void</span><span class="w"> </span><span class="nf">testSmallest</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">assert</span><span class="w"> </span><span class="n">Numbers</span><span class="p">.</span><span class="na">smallest</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="p">{</span><span class="mi">7</span><span class="p">})</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">7</span><span class="p">;</span>
+<span class="w">  </span><span class="k">assert</span><span class="w"> </span><span class="n">Numbers</span><span class="p">.</span><span class="na">smallest</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="p">{</span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">9</span><span class="p">})</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">2</span><span class="p">;</span>
+<span class="w">  </span><span class="k">assert</span><span class="w"> </span><span class="n">Numbers</span><span class="p">.</span><span class="na">smallest</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="p">{</span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">6</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">})</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">  </span><span class="k">assert</span><span class="w"> </span><span class="n">Numbers</span><span class="p">.</span><span class="na">smallest</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="p">{</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="mi">9</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="mi">4</span><span class="p">})</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="o">-</span><span class="mi">9</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p>A smallest value in the middle exposes a version that reads only the first element. Positive values expose a start at 0. A smallest value at the end exposes a loop that stops early.</p></div></details>
+</article>
+<article class="problem" id="problem-2" data-key="24-2">
+  <header><p class="eyebrow">Problem 2 <span class="pill medium">Medium</span></p>
+    <h3>Test The Age Gate</h3>
+    <label class="solved"><input type="checkbox" data-solved="24-2"><span>Solved</span></label></header>
+  <div class="prose"><p>A ride admits people whose height is at least 120 and at most 200 centimeters. A method <code>Ride.allowed(height)</code> returns <code>true</code> for those heights and <code>false</code> for every other. Write <code>testAllowed</code>, which uses <code>assert</code> to tell a correct version from broken ones.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>testAllowed</code> takes no parameters.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>The method finishes quietly for a correct <code>allowed</code> and fails an <code>assert</code> for a broken one.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>report(0);
+report(1);</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>passed
+caught</pre></div></div></div><div class="why"><p>The first version is correct. The second turns away a person who is exactly 120.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>report(2);
+report(3);</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>caught
+caught</pre></div></div></div><div class="why"><p>One broken version turns away a height of exactly 200, and another lets everyone in.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Your assertions must hold for a correct version, so follow the rule exactly.</li>
+</ul></div>
+  <div class="vs" data-vs="24-2"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>For each end of the range, check the value on the line and the value just outside it.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">void</span><span class="w"> </span><span class="nf">testAllowed</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">assert</span><span class="w"> </span><span class="n">Ride</span><span class="p">.</span><span class="na">allowed</span><span class="p">(</span><span class="mi">120</span><span class="p">);</span>
+<span class="w">  </span><span class="k">assert</span><span class="w"> </span><span class="n">Ride</span><span class="p">.</span><span class="na">allowed</span><span class="p">(</span><span class="mi">200</span><span class="p">);</span>
+<span class="w">  </span><span class="k">assert</span><span class="w"> </span><span class="n">Ride</span><span class="p">.</span><span class="na">allowed</span><span class="p">(</span><span class="mi">160</span><span class="p">);</span>
+<span class="w">  </span><span class="k">assert</span><span class="w"> </span><span class="o">!</span><span class="n">Ride</span><span class="p">.</span><span class="na">allowed</span><span class="p">(</span><span class="mi">119</span><span class="p">);</span>
+<span class="w">  </span><span class="k">assert</span><span class="w"> </span><span class="o">!</span><span class="n">Ride</span><span class="p">.</span><span class="na">allowed</span><span class="p">(</span><span class="mi">201</span><span class="p">);</span>
+<span class="p">}</span></code></pre></div>
+<p>The two end values catch a <code>&gt;</code> or <code>&lt;</code> written where <code>&gt;=</code> or <code>&lt;=</code> belongs. The values just outside catch a range that is too wide, and the typical value catches a version that refuses everyone.</p></div></details>
+</article>
+<article class="problem" id="problem-3" data-key="24-3">
+  <header><p class="eyebrow">Problem 3 <span class="pill medium">Medium</span></p>
+    <h3>Repair The Var Code</h3>
+    <label class="solved"><input type="checkbox" data-solved="24-3"><span>Solved</span></label></header>
+  <div class="prose"><p>The method <code>describe</code> was written with <code>var</code> everywhere, and it does not compile. Fix it, keeping <code>var</code> wherever Java allows it, so that it returns a summary of the words: how many there are, a space, and the total number of letters.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>words</code>: a <code>String</code> array, possibly empty.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>A <code>String</code> such as <code>"2 7"</code>.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(describe(new String[] {&quot;pine&quot;, &quot;oak&quot;}));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>2 7</pre></div></div></div><div class="why"><p>Two words, with four and three letters.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(describe(new String[] {}));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>0 0</pre></div></div></div><div class="why"><p>An empty array has no words and no letters.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>A method's return type and parameters need real types.</li>
+<li>Do not change what the method is meant to compute.</li>
+</ul></div>
+  <div class="vs" data-vs="24-3"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Read each compile error. Which places give the compiler nothing to infer a type from? One line also infers a different type from the one you want.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.ArrayList</span><span class="p">;</span>
+
+<span class="n">String</span><span class="w"> </span><span class="nf">describe</span><span class="p">(</span><span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="n">words</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">var</span><span class="w"> </span><span class="n">letters</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">var</span><span class="w"> </span><span class="n">kept</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ArrayList</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="p">();</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kd">var</span><span class="w"> </span><span class="n">word</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">words</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">kept</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="n">word</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kd">var</span><span class="w"> </span><span class="n">word</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">kept</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">letters</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">word</span><span class="p">.</span><span class="na">length</span><span class="p">();</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">kept</span><span class="p">.</span><span class="na">size</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">letters</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p>The return type and parameter cannot be <code>var</code>. <code>letters</code> needs a starting value, which also fixes its type as <code>int</code>. <code>new ArrayList&lt;&gt;()</code> with <code>var</code> made a list of <code>Object</code>, which has no <code>length()</code>, so the element type is written on the right.</p></div></details>
+</article>
+<article class="problem" id="problem-4" data-key="24-4">
+  <header><p class="eyebrow">Problem 4 <span class="pill hard">Hard</span></p>
+    <h3>Test A Sorted Copy</h3>
+    <label class="solved"><input type="checkbox" data-solved="24-4"><span>Solved</span></label></header>
+  <div class="prose"><p><code>Sorter.sortedCopy(list)</code> is meant to return a <strong>new</strong> list with the same numbers in increasing order, keeping repeats, and to leave the list it was given unchanged. Write <code>testSortedCopy</code> to catch versions that break any of those promises.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>testSortedCopy</code> takes no parameters.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>The method finishes quietly for a correct <code>sortedCopy</code> and fails an <code>assert</code> for a broken one.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>report(0);
+report(1);</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>passed
+caught</pre></div></div></div><div class="why"><p>The first version is correct. The second sorts the list you passed in and returns that same list.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>report(2);
+report(3);</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>caught
+caught</pre></div></div></div><div class="why"><p>One version loses repeated numbers. The other returns the numbers in their original order.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Pass changeable lists, such as <code>new ArrayList&lt;&gt;(List.of(3, 1, 2))</code>, so that a broken version fails your <code>assert</code> rather than crashing.</li>
+<li>The list you pass may contain repeats.</li>
+</ul></div>
+  <div class="vs" data-vs="24-4"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Each promise needs its own check: the result, and the original afterwards. Which input would a version that drops repeats get wrong, and which would an unsorted one?</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.ArrayList</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.List</span><span class="p">;</span>
+
+<span class="kt">void</span><span class="w"> </span><span class="nf">testSortedCopy</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">List</span><span class="o">&lt;</span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">input</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ArrayList</span><span class="o">&lt;&gt;</span><span class="p">(</span><span class="n">List</span><span class="p">.</span><span class="na">of</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">));</span>
+<span class="w">  </span><span class="n">List</span><span class="o">&lt;</span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Sorter</span><span class="p">.</span><span class="na">sortedCopy</span><span class="p">(</span><span class="n">input</span><span class="p">);</span>
+<span class="w">  </span><span class="k">assert</span><span class="w"> </span><span class="n">result</span><span class="p">.</span><span class="na">equals</span><span class="p">(</span><span class="n">List</span><span class="p">.</span><span class="na">of</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">));</span>
+<span class="w">  </span><span class="k">assert</span><span class="w"> </span><span class="n">input</span><span class="p">.</span><span class="na">equals</span><span class="p">(</span><span class="n">List</span><span class="p">.</span><span class="na">of</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">));</span>
+<span class="p">}</span></code></pre></div>
+<p>One well chosen input does all the work: it is out of order and has a repeat. The second <code>assert</code> checks that the original was left alone.</p></div></details>
+</article>
+    </section>
+    <nav class="pager" aria-label="Previous and next lesson"><a class="prev" href="23-practice-with-collections.html"><span>Previous</span><strong>Practice with Collections</strong></a><a class="next" href="25-introduction-to-objects.html"><span>Next lesson</span><strong>Introduction to Objects</strong></a></nav>
+  </main>
+</div>
+<script src="../assets/manifest.js"></script>
+<script src="../assets/core.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/editor.js"></script>
+<script src="../assets/code.js"></script>
+<script src="../assets/bank/24.js"></script>
+<script src="../assets/lesson.js"></script>
+</body>
+</html>

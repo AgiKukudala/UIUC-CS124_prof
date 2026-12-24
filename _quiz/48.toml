@@ -1,0 +1,437 @@
+[[mcq]]
+id = "how-many-nodes"
+after = "Nodes and links"
+ask = '''How many `Node` objects does this code create?'''
+code = '''
+class Node {
+  int value;
+  Node next;
+  Node(int v, Node n) { value = v; next = n; }
+}
+Node a = new Node(1, null);
+Node b = new Node(2, a);
+Node c = b;
+Node d = c.next;
+'''
+verify = "compiles"
+right = ['''2''', '''Each `new` makes one object. `c` is another reference to the node of `b`, and `d` refers to the node of `a`.''']
+wrong = [
+  ['''4''', '''This counts variables. Declaring a variable of type `Node` does not create a node.'''],
+  ['''3''', '''`Node c = b;` copies a reference, not the object, and `c.next` only reads an existing link.'''],
+  ['''1''', '''Linking `b` to `a` does not merge them. They remain two separate objects.'''],
+]
+
+[[mcq]]
+id = "relink-read"
+after = "Nodes and links"
+ask = '''What does this print?'''
+code = '''
+class Node {
+  int value;
+  Node next;
+  Node(int v, Node n) {
+    value = v;
+    next = n;
+  }
+}
+Node c = new Node(3, null);
+Node b = new Node(2, c);
+Node a = new Node(1, b);
+a.next = b.next;
+System.out.println(a.next.value + " " + b.next.value);
+'''
+verify = "output"
+right = ['''`3 3`''', '''`b.next` refers to the node holding 3, and `a.next` now refers to that same node. `b` is unchanged and still links to it.''']
+wrong = [
+  ['''`2 3`''', '''`a.next` was reassigned, so it no longer refers to `b`.'''],
+  ['''`3 2`''', '''Reading `b.next` does not change it. Only `a.next` appears on the left of an assignment.'''],
+  ['''`2 2`''', '''`a.next = b.next` stores what `b.next` refers to, which is the third node, not `b` itself.'''],
+]
+
+[[mcq]]
+id = "prepend-order"
+after = "Nodes and links"
+ask = '''`Node(int value, Node next)` is the constructor. What list does this build, starting from `head`?'''
+code = '''
+class Node {
+  int value;
+  Node next;
+  Node(int v, Node n) { value = v; next = n; }
+}
+Node head = null;
+for (int i = 1; i <= 3; i++) {
+  head = new Node(i, head);
+}
+'''
+verify = "compiles"
+right = ['''3, then 2, then 1''', '''Each new node links to the old front and becomes the new front, so the last value added comes first.''']
+wrong = [
+  ['''1, then 2, then 3''', '''That needs each new node to go at the end. Here it is created with the old `head` as its `next`, so it goes in front.'''],
+  ['''Only one node, holding 3''', '''`head` is reassigned, but the new node keeps a reference to the old front, so nothing is lost.'''],
+  ['''Only one node, holding 1''', '''The loop creates a new node on every pass, not only the first.'''],
+]
+
+[[mcq]]
+id = "stops-short"
+after = "Walking the chain"
+ask = '''What does this print?'''
+code = '''
+class Node {
+  int value;
+  Node next;
+  Node(int v, Node n) { value = v; next = n; }
+}
+Node current = new Node(4, new Node(5, new Node(6, null)));
+int sum = 0;
+while (current.next != null) {
+  sum += current.value;
+  current = current.next;
+}
+System.out.println(sum);
+'''
+verify = "output"
+right = ['''`9`''', '''The loop stops once `current` is on the last node, before adding it. Only 4 and 5 are counted.''']
+wrong = [
+  ['''`15`''', '''That is what `while (current != null)` gives. This condition looks one node ahead and quits early.'''],
+  ['''`11`''', '''The first node is added before `current` first moves. It is the last node that gets skipped.'''],
+  ['''`4`''', '''The body runs twice: from the first node `next` is not `null`, and from the second it is not either.'''],
+]
+
+[[mcq]]
+id = "search-guard-order"
+after = "Searching a chain"
+ask = '''No node holds 9. Which loop condition stops at the end of the chain without an exception?'''
+code = '''
+class Node {
+  int value = 4;
+  Node next;
+}
+Node current = new Node();
+while (____) {
+  current = current.next;
+}
+System.out.println(current);
+'''
+verify = "fill"
+prints = "null"
+right = ['''`current != null && current.value != 9`''', '''`&&` stops as soon as the left side is false, so `value` is never read through `null`.''']
+wrong = [
+  ['''`current.value != 9 && current != null`''', '''The left side runs first. When `current` is `null`, reading `current.value` throws before the `null` test.'''],
+  ['''`current != null || current.value != 9`''', '''With `||`, a `null` left side makes Java evaluate the right side, which reads through `null`.'''],
+  ['''`current.next != null && current.value != 9`''', '''This stops on the last node, so `current` is not `null` and the program prints a node.'''],
+]
+
+[[type]]
+id = "advance-step"
+after = "Walking the chain"
+ask = '''Write the statement that moves the variable `current` on to the following node. The field that links nodes is named `next`.'''
+answers = ["current = current.next;", "current = current.next"]
+why = '''The variable is given the reference stored in the node it is on. No node changes; only `current` refers somewhere new.'''
+
+[[code]]
+id = "sum-above"
+after = "Walking the chain"
+title = "Add up part of a chain"
+kind = "function"
+prompt = '''
+Write `sumAbove(Node head, int floor)`, returning the sum of the values in the chain that are greater than `floor`. An empty chain (`null`) gives 0.
+'''
+given = '''
+class Node {
+  int value;
+  Node next;
+  Node(int value, Node next) {
+    this.value = value;
+    this.next = next;
+  }
+}
+'''
+starter = '''
+int sumAbove(Node head, int floor) {
+  return -1;
+}
+'''
+solution = '''
+int sumAbove(Node head, int floor) {
+  int sum = 0;
+  for (Node current = head; current != null; current = current.next) {
+    if (current.value > floor) {
+      sum += current.value;
+    }
+  }
+  return sum;
+}
+'''
+hint = '''Walk while `current` is not `null`, and add only some of the values.'''
+takeaway = '''A walk that continues while `current != null` handles every node and the empty list.'''
+[[code.tests]]
+run = '''System.out.println(sumAbove(new Node(3, new Node(8, new Node(5, null))), 4));'''
+expect = "13"
+[[code.tests]]
+run = '''System.out.println(sumAbove(null, 0));'''
+expect = "0"
+[[code.tests]]
+run = '''System.out.println(sumAbove(new Node(7, null), 7));'''
+expect = "0"
+
+[[mcq]]
+id = "private-node"
+after = "A list class with an inner class"
+ask = '''`Node` is a private inner class of `Chain`. Which line does **not** compile?'''
+code = '''
+class Chain {
+  private class Node {
+    private int value = 5;
+  }
+  private Node head = new Node();
+  int first() {
+    return head.value;
+  }
+}
+Chain chain = new Chain();
+System.out.println(chain.first());
+Chain.Node n = null;
+'''
+verify = "error"
+error_line = 12
+right = ['''`Chain.Node n = null;`''', '''A private inner class cannot be named outside its outer class, even to declare a variable.''']
+wrong = [
+  ['''`return head.value;`''', '''The outer class may use the private fields of its inner class.'''],
+  ['''`private Node head = new Node();`''', '''Inside `Chain`, the inner class can be named and created like any other.'''],
+  ['''`System.out.println(chain.first());`''', '''`first` is not private, and it returns an `int`, so no node escapes the class.'''],
+]
+
+[[mcq]]
+id = "steps-to-index"
+after = "Getting and setting by position"
+ask = '''When this runs, how many times does `current = current.next` execute?'''
+code = '''
+class Node {
+  int value;
+  Node next;
+  Node(int v, Node n) { value = v; next = n; }
+}
+Node head = null;
+for (int k = 0; k < 10; k++) {
+  head = new Node(k, head);
+}
+int index = 6;
+Node current = head;
+for (int i = 0; i < index; i++) {
+  current = current.next;
+}
+'''
+verify = "compiles"
+right = ['''6 times''', '''`i` goes from 0 to 5. Six links lead from the head to the node at index 6, the seventh node.''']
+wrong = [
+  ['''7 times''', '''Seven nodes are involved, but the walk starts on the first one without following any link.'''],
+  ['''5 times''', '''This stops on the node at index 5. `i < index` runs for 0 through 5, which is six passes.'''],
+  ['''10 times''', '''The walk stops at the requested position and does not continue to the end.'''],
+]
+
+[[code]]
+id = "replace-value"
+after = "Getting and setting by position"
+title = "Change the nodes"
+kind = "function"
+prompt = '''
+Write `replaceAll(Node head, int from, int to)`, which changes every value equal to `from` into `to`, in the existing nodes. It returns nothing.
+'''
+given = '''
+class Node {
+  int value;
+  Node next;
+  Node(int value, Node next) {
+    this.value = value;
+    this.next = next;
+  }
+}
+'''
+starter = '''
+void replaceAll(Node head, int from, int to) {
+}
+'''
+solution = '''
+void replaceAll(Node head, int from, int to) {
+  for (Node current = head; current != null; current = current.next) {
+    if (current.value == from) {
+      current.value = to;
+    }
+  }
+}
+'''
+hint = '''Assigning to the `value` of the node you are on changes the list the caller sees.'''
+takeaway = '''A walking variable refers to the real nodes, so assigning its `value` changes the list.'''
+[[code.tests]]
+run = '''Node h = new Node(1, new Node(2, new Node(1, null)));
+replaceAll(h, 1, 9);
+System.out.println(h.value + " " + h.next.value + " " + h.next.next.value);'''
+expect = "9 2 9"
+[[code.tests]]
+run = '''Node h = new Node(4, null);
+replaceAll(h, 3, 0);
+System.out.println(h.value);'''
+expect = "4"
+[[code.tests]]
+run = '''replaceAll(null, 1, 2);
+System.out.println("ok");'''
+expect = "ok"
+
+[[mcq]]
+id = "size-field"
+after = "Keeping track of size"
+ask = '''A linked list stores a `size` field and `size()` returns it. A new method links in a node but forgets `size++`. What happens?'''
+right = ['''`size()` reports one value too few''', '''The chain really has the new node, but the field is only a number that the class must update itself.''']
+wrong = [
+  ['''Java updates the field on its own''', '''Java does not know that the field is meant to count nodes. It changes only when code assigns it.'''],
+  ['''The new node is left out of the chain''', '''Whether a node is in the chain depends on the references, not on any counter.'''],
+  ['''`size()` walks the chain and corrects it''', '''Returning a field is a single step. Nothing walks the nodes unless the method is written to.'''],
+]
+
+[[mcq]]
+id = "front-link-order"
+after = "Adding at the front"
+ask = '''This is meant to put a new node holding 5 in front of the list. What goes wrong?'''
+code = '''
+class Node {
+  int value;
+  Node next;
+}
+Node head = new Node();
+Node added = new Node();
+added.value = 5;
+head = added;
+added.next = head;
+System.out.println(head.next == head);
+'''
+verify = "output"
+prints = "true"
+right = ['''The new node ends up linked to itself''', '''`head` already refers to the new node when `added.next = head` runs. The old front is lost. Set `added.next` first.''']
+wrong = [
+  ['''Nothing, the old front now follows it''', '''The old front was only reachable through `head`, and that was overwritten before anything else linked to it.'''],
+  ['''The new node goes to the back instead''', '''`head` refers to the new node, so it is at the front. Its link is what is wrong.'''],
+  ['''The last line stops with an exception''', '''No reference that is followed here is `null`. Comparing `head.next` with `head` simply gives `true`.'''],
+]
+
+[[mcq]]
+id = "get-loop-cost"
+after = "What it costs"
+ask = '''`Chain` is a linked list with `head` and `size`. For a chain of `n` values, what is the running time of the loop?'''
+code = '''
+class Node {
+  int value;
+  Node next;
+}
+class Chain {
+  Node head = new Node();
+  int size = 1;
+  int get(int index) {
+    Node c = head;
+    for (int i = 0; i < index; i++) { c = c.next; }
+    return c.value;
+  }
+}
+Chain list = new Chain();
+int total = 0;
+for (int i = 0; i < list.size; i++) {
+  total += list.get(i);
+}
+'''
+verify = "compiles"
+right = ['''`O(n^2)`''', '''Each `get(i)` walks `i` links from the head. Added over all `i`, that is about half of `n * n`.''']
+wrong = [
+  ['''`O(n)`''', '''That is the cost for an array-backed list, or for one walk along the chain. Here every `get` walks again.'''],
+  ['''`O(1)`''', '''Reaching a position in a chain takes steps, and the loop runs `n` times besides.'''],
+  ['''`O(n log n)`''', '''Nothing halves the walk. `get(i)` follows the links one at a time.'''],
+]
+
+# ---- recall
+
+[[mcq]]
+id = "r-lose-head"
+recall = true
+ask = '''What is wrong with the method `count`?'''
+code = '''
+class Chain {
+  private class Node {
+    int value;
+    Node next;
+  }
+  private Node head = new Node();
+  int count() {
+    int n = 0;
+    while (head != null) {
+      n++;
+      head = head.next;
+    }
+    return n;
+  }
+}
+'''
+verify = "compiles"
+right = ['''It leaves the list empty afterwards''', '''`head` is the field that holds the list. After the loop it is `null`, and no other reference to the nodes remains. Walk with a local variable.''']
+wrong = [
+  ['''It skips the first node when counting''', '''`n++` runs while `head` is still on the first node, so that node is counted.'''],
+  ['''It throws once it reaches the last node''', '''The condition tests `head` itself, so `head.next` is only read when there is a node.'''],
+  ['''It deletes the values but keeps the nodes''', '''No value or `next` field is assigned. Only the variable `head` moves.'''],
+]
+
+[[mcq]]
+id = "r-alias-finger"
+recall = true
+ask = '''What does this print?'''
+code = '''
+class Node {
+  int value;
+  Node next;
+}
+Node head = new Node();
+head.value = 2;
+Node finger = head;
+finger.value = 7;
+finger = new Node();
+finger.value = 1;
+System.out.println(head.value);
+'''
+verify = "output"
+right = ['''`7`''', '''`finger` first refers to the same node as `head`, so writing 7 changes that node. Giving `finger` a new node does not affect `head`.''']
+wrong = [
+  ['''`2`''', '''`Node finger = head;` copies a reference, not the node, so the first write reaches the node of `head`.'''],
+  ['''`1`''', '''Once `finger` refers to a new node, the two variables are separate.'''],
+  ['''`0`''', '''Nothing resets the value. `head` still refers to the node that was last given 7.'''],
+]
+
+[[mcq]]
+id = "r-array-vs-chain"
+recall = true
+ask = '''A program reads values by position, millions of times, and never inserts or removes. Which list suits it, and why?'''
+right = ['''Array-backed, because `get` is `O(1)`''', '''An array jumps straight to any index, while a chain has to walk there from the head.''']
+wrong = [
+  ['''Linked, because `get` is `O(1)`''', '''Reaching position `i` in a chain means following `i` links, which is `O(n)`.'''],
+  ['''Linked, because it never copies values''', '''Avoiding copies matters when the list grows or shifts. This program only reads.'''],
+  ['''Either one, because both are `O(n)`''', '''Only the linked list pays `O(n)` to read by position.'''],
+]
+
+[[mcq]]
+id = "r-past-end"
+recall = true
+ask = '''What happens when this runs?'''
+code = '''
+class Node {
+  int value;
+  Node next;
+  Node(int v, Node n) { value = v; next = n; }
+}
+Node head = new Node(1, new Node(2, null));
+System.out.println(head.next.value);
+System.out.println(head.next.next.value);
+'''
+verify = "throws"
+throws = "NullPointerException"
+prints = "2"
+right = ['''It prints `2`, then throws''', '''`head.next.next` is `null`, the end of a two-node chain. Reading `value` through it throws `NullPointerException`.''']
+wrong = [
+  ['''It prints `2`, then `0`''', '''There is no spare node with a default value after the last one. The last `next` is `null`.'''],
+  ['''It prints `2`, then `null`''', '''Printing `head.next.next` would show `null`. Asking it for `.value` fails.'''],
+  ['''It does not compile at the last line''', '''The compiler does not know how long a chain is. The type of `next` is `Node`, so the expression is legal.'''],
+]

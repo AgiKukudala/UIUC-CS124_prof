@@ -1,0 +1,306 @@
+[[mcq]]
+id = "which-needs-import"
+after = "Packages and imports"
+ask = '''A file has no `import` statements. Which of these lines fails to compile for that reason?'''
+right = ['''`LocalDate day = null;`''', '''`LocalDate` lives in `java.time`, which is not imported automatically, so the short name is unknown.''']
+wrong = [
+  ['''`String day = null;`''', '''`String` is in `java.lang`, and every file imports that package without being asked.'''],
+  ['''`int top = Math.max(1, 2);`''', '''`Math` is another class of `java.lang`, so its short name is always known.'''],
+  ['''`Integer count = null;`''', '''`Integer` also belongs to `java.lang`. No import is needed for it.'''],
+]
+
+[[mcq]]
+id = "star-reach"
+after = "Packages and imports"
+ask = '''Which import line lets this code compile?'''
+code = '''
+____
+LocalDate day = LocalDate.of(2027, 5, 4);
+System.out.println(day.getDayOfMonth());
+'''
+verify = "fill"
+prints = "4"
+right = ['''`import java.time.*;`''', '''`LocalDate` is in the package `java.time`, and `*` covers any class of that one package.''']
+wrong = [
+  ['''`import java.*;`''', '''A `*` does not reach into packages with longer names. `LocalDate` is not directly in `java`.'''],
+  ['''`import java.util.*;`''', '''`java.util` holds collections and tools such as `Arrays`. Dates of this kind are in `java.time`.'''],
+  ['''`import java.LocalDate;`''', '''The full package name is needed. There is no class `LocalDate` directly in `java`.'''],
+]
+
+[[mcq]]
+id = "signature-void"
+after = "Reading the documentation"
+ask = '''A documentation page lists `static void shuffleAll(int[] a)` in a class named `Cards`. Which statement is a sensible way to call it?'''
+right = ['''`Cards.shuffleAll(deck);`''', '''It is `static`, so it is called on the class. It returns `void`, so its effect is on the array passed in.''']
+wrong = [
+  ['''`int[] mixed = Cards.shuffleAll(deck);`''', '''A `void` method hands nothing back, so there is nothing to store. This does not compile.'''],
+  ['''`deck.shuffleAll();`''', '''That form calls a method of the array itself. This method belongs to `Cards` and takes the array as an argument.'''],
+  ['''`shuffleAll(Cards, deck);`''', '''The class name goes before a dot. It is not passed as an argument.'''],
+]
+
+[[mcq]]
+id = "pow-type"
+after = "The Math class"
+ask = '''Which line does **not** compile?'''
+code = '''
+int side = 4;
+int a = Math.max(side, 9);
+int b = Math.pow(side, 2);
+double c = Math.abs(-side);
+double d = Math.sqrt(side);
+'''
+verify = "error"
+error_line = 3
+right = ['''`int b = Math.pow(side, 2);`''', '''`Math.pow` returns a `double` even for whole inputs, and a `double` cannot be stored in an `int` without a cast.''']
+wrong = [
+  ['''`int a = Math.max(side, 9);`''', '''With two `int` arguments, `max` returns an `int`.'''],
+  ['''`double c = Math.abs(-side);`''', '''This `abs` returns an `int`, and an `int` widens to `double` automatically.'''],
+  ['''`double d = Math.sqrt(side);`''', '''The `int` argument is widened to `double`, and the result is a `double`.'''],
+]
+
+[[mcq]]
+id = "ceil-after-division"
+after = "The Math class"
+ask = '''What does this print?'''
+code = '''
+int people = 13;
+int seats = 4;
+System.out.println((int) Math.ceil(people / seats));
+'''
+verify = "output"
+right = ['''`3`''', '''`people / seats` is integer division and gives 3 first. `ceil` then has nothing left to round up.''']
+wrong = [
+  ['''`4`''', '''This needs a decimal division such as `13 / 4.0`. Here both operands are `int`, so the fraction is lost before `ceil` runs.'''],
+  ['''`3.25`''', '''Integer division never produces a fraction, and the cast would give an `int` in any case.'''],
+  ['''`3.0`''', '''`ceil` returns a `double`, but the `(int)` cast turns it into a whole number before printing.'''],
+]
+
+[[mcq]]
+id = "die-range"
+after = "Random numbers"
+ask = '''`r` is a `Random`. Which expression gives a whole number from 5 to 10, with both ends possible?'''
+right = ['''`r.nextInt(6) + 5`''', '''`nextInt(6)` gives 0 to 5, six values. Adding 5 moves them to 5 to 10.''']
+wrong = [
+  ['''`r.nextInt(5) + 5`''', '''This gives only 5 to 9. The range from 5 to 10 holds six numbers, not five.'''],
+  ['''`r.nextInt(10) + 5`''', '''The bound is the count of possible values, not the largest result. This reaches 14.'''],
+  ['''`r.nextInt(5) + 6`''', '''This gives 6 to 10, so 5 can never appear.'''],
+]
+
+[[mcq]]
+id = "same-seed-loop"
+after = "Random numbers"
+ask = '''What can you say about the three numbers this prints?'''
+code = '''
+for (int i = 0; i < 3; i++) {
+  Random random = new Random(99);
+  System.out.println(random.nextInt(1000));
+}
+'''
+verify = "compiles"
+right = ['''All three are the same''', '''Each pass builds a new generator with seed 99, so each one starts the same sequence and reports its first value.''']
+wrong = [
+  ['''All three are always different''', '''They would normally differ if one generator were created before the loop and reused.'''],
+  ['''They change from run to run''', '''A fixed seed gives a fixed sequence. It is `new Random()` without a seed that varies.'''],
+  ['''Each is one more than the last''', '''The seed is not a counter, and the generator does not step through numbers in order.'''],
+]
+
+[[mcq]]
+id = "alias-sort"
+after = "The Arrays class"
+ask = '''What does this print?'''
+code = '''
+int[] a = {9, 2, 5};
+int[] b = a;
+Arrays.sort(b);
+System.out.println(a[0] + " " + b[0]);
+'''
+verify = "output"
+right = ['''`2 2`''', '''`b = a` makes no copy. Both names refer to one array, so sorting it is visible through either.''']
+wrong = [
+  ['''`9 2`''', '''This would be true if `b` were made with `Arrays.copyOf`. Plain assignment copies only the reference.'''],
+  ['''`9 9`''', '''`sort` changes the array it is given, in place.'''],
+  ['''`2 9`''', '''The array that `b` sorted is the same one `a` refers to.'''],
+]
+
+[[type]]
+id = "copy-longer"
+after = "The Arrays class"
+ask = '''What does this print? Include the brackets.'''
+code = '''
+int[] a = {8, 1};
+System.out.println(Arrays.toString(Arrays.copyOf(a, 4)));
+'''
+verify = "output"
+answers = ["[8, 1, 0, 0]"]
+why = '''`copyOf` makes an array of the requested size. Elements beyond the original are filled with the default, which is 0 for `int`.'''
+
+[[code]]
+id = "second-largest"
+after = "The Arrays class"
+title = "Runner-up without damage"
+kind = "function"
+prompt = '''Write `secondLargest`, which returns the value that would be next to last if `scores` were sorted. So `{4, 9, 9}` gives 9. `scores` has at least two elements and must not be changed.'''
+starter = '''
+int secondLargest(int[] scores) {
+  Arrays.sort(scores);
+  return scores[0];
+}
+'''
+solution = '''
+int secondLargest(int[] scores) {
+  int[] copy = Arrays.copyOf(scores, scores.length);
+  Arrays.sort(copy);
+  return copy[copy.length - 2];
+}
+'''
+hint = '''Sort a copy, not the original. In increasing order, the largest is at the last index.'''
+takeaway = '''Copy with `Arrays.copyOf` before sorting when the caller's order matters.'''
+[[code.tests]]
+run = '''System.out.println(secondLargest(new int[] {3, 11, 7, 2}));'''
+expect = "7"
+[[code.tests]]
+run = '''System.out.println(secondLargest(new int[] {4, 9, 9}));'''
+expect = "9"
+[[code.tests]]
+run = '''int[] s = {5, 1, 3};
+secondLargest(s);
+System.out.println(Arrays.toString(s));'''
+expect = "[5, 1, 3]"
+
+[[mcq]]
+id = "date-immutable"
+after = "Dates with LocalDate"
+ask = '''What does this print?'''
+code = '''
+import java.time.LocalDate;
+
+LocalDate due = LocalDate.of(2027, 1, 30);
+due.plusDays(5);
+System.out.println(due.getDayOfMonth());
+'''
+verify = "output"
+right = ['''`30`''', '''A `LocalDate` never changes. `plusDays` returned a new date, which was thrown away.''']
+wrong = [
+  ['''`4`''', '''That is what you get if the result is stored, as in `due = due.plusDays(5)`.'''],
+  ['''`35`''', '''Days are never counted past the end of a month, and in any case `due` was not changed.'''],
+  ['''`31`''', '''Nothing adds a single day here, and the call leaves `due` as it was.'''],
+]
+
+[[code]]
+id = "same-month"
+after = "Dates with LocalDate"
+title = "Still the same month?"
+kind = "function"
+prompt = '''Write `staysInMonth`, which returns `true` if the date `days` days after `start` is in the same month of the same year as `start`. `days` is 0 or more.'''
+given = '''
+import java.time.LocalDate;
+'''
+starter = '''
+boolean staysInMonth(LocalDate start, int days) {
+  start.plusDays(days);
+  return false;
+}
+'''
+solution = '''
+boolean staysInMonth(LocalDate start, int days) {
+  LocalDate end = start.plusDays(days);
+  return end.getMonthValue() == start.getMonthValue() && end.getYear() == start.getYear();
+}
+'''
+hint = '''Store what `plusDays` returns, then compare both the month number and the year.'''
+takeaway = '''Methods on a `LocalDate` hand you a new date; keep it in a variable.'''
+[[code.tests]]
+run = '''System.out.println(staysInMonth(LocalDate.of(2027, 3, 10), 5));'''
+expect = "true"
+[[code.tests]]
+run = '''System.out.println(staysInMonth(LocalDate.of(2027, 3, 30), 2));'''
+expect = "false"
+[[code.tests]]
+run = '''System.out.println(staysInMonth(LocalDate.of(2027, 3, 10), 365));'''
+expect = "false"
+
+[[mcq]]
+id = "list-contents"
+after = "A first look at collections"
+ask = '''What does this print?'''
+code = '''
+List<String> stops = new ArrayList<>();
+stops.add("Oak");
+stops.add("Elm");
+stops.add("Oak");
+System.out.println(stops.size() + " " + stops);
+'''
+verify = "output"
+right = ['''`3 [Oak, Elm, Oak]`''', '''A list keeps every value you add, repeats included, in the order they were added.''']
+wrong = [
+  ['''`2 [Oak, Elm]`''', '''This assumes a repeated value is ignored. A list keeps duplicates.'''],
+  ['''`3 [Elm, Oak, Oak]`''', '''A list does not sort on its own. The order is the order of the `add` calls.'''],
+  ['''`3 [Oak, Oak, Elm]`''', '''Equal values are not gathered together. Each `add` puts its value at the end.'''],
+]
+
+# ---- recall
+
+[[mcq]]
+id = "r-equals-contents"
+recall = true
+ask = '''What does this print?'''
+code = '''
+int[] x = {1, 2, 3};
+int[] y = {3, 2, 1};
+Arrays.sort(y);
+System.out.println((x == y) + " " + Arrays.equals(x, y));
+'''
+verify = "output"
+right = ['''`false true`''', '''There are two separate arrays, so `==` is false. After sorting, they hold equal elements in the same order.''']
+wrong = [
+  ['''`true true`''', '''`==` does not look at contents. It asks whether both names refer to one array.'''],
+  ['''`false false`''', '''`sort` rearranged `y` to 1, 2, 3, which matches `x` element by element.'''],
+  ['''`true false`''', '''This has the two comparisons swapped. Contents are compared by `Arrays.equals`.'''],
+]
+
+[[mcq]]
+id = "r-round-types"
+recall = true
+ask = '''Which declaration compiles when `price` is a `double`?'''
+code = '''
+double price = 7.6;
+____
+System.out.println(n);
+'''
+verify = "fill"
+prints = "8"
+right = ['''`long n = Math.round(price);`''', '''`round` of a `double` returns a `long`, and 7.6 rounds to 8.''']
+wrong = [
+  ['''`int n = Math.round(price);`''', '''A `long` does not fit in an `int` without a cast, so this is rejected.'''],
+  ['''`int n = (int) price;`''', '''A cast cuts off the fraction instead of rounding, so this prints 7.'''],
+  ['''`long n = Math.floor(price);`''', '''`floor` returns a `double`, and it rounds down.'''],
+]
+
+[[mcq]]
+id = "r-which-changes"
+recall = true
+ask = '''`String word` and `int[] nums` already exist. Which statement, standing alone, has an effect that lasts?'''
+right = ['''`Arrays.sort(nums);`''', '''`sort` returns nothing and works on the array itself, so `nums` is rearranged.''']
+wrong = [
+  ['''`word.toUpperCase();`''', '''Strings are immutable. The new string is returned and then lost.'''],
+  ['''`Math.abs(nums[0]);`''', '''The method receives a copy of the number and returns a result that nobody stores.'''],
+  ['''`Arrays.copyOf(nums, 2);`''', '''This builds a new array and returns it. `nums` is not touched.'''],
+]
+
+[[mcq]]
+id = "r-copy-then-fill"
+recall = true
+ask = '''What does this print?'''
+code = '''
+int[] base = {4, 6};
+int[] more = Arrays.copyOf(base, 3);
+Arrays.fill(base, 9);
+System.out.println(Arrays.toString(more));
+'''
+verify = "output"
+right = ['''`[4, 6, 0]`''', '''`more` is a separate array that was filled from `base` at the time of the copy. Changing `base` later does not reach it.''']
+wrong = [
+  ['''`[9, 9, 0]`''', '''This treats the copy as a second name for `base`. `copyOf` creates a new array.'''],
+  ['''`[9, 9, 9]`''', '''`fill` works only on the array it is given, which is `base` with its two elements.'''],
+  ['''`[4, 6]`''', '''The requested size is 3, so there is a third element holding the default 0.'''],
+]

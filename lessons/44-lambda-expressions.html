@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="cs124-token" content="__CS124_TOKEN__">
+<title>Lambda Expressions: Java lesson and practice | CS 124 UIUC</title>
+<meta name="description" content="Write lambda expressions for functional interfaces, pass behavior into methods, and use standard interfaces such as Predicate and Function.">
+<link rel="canonical" href="https://agikukudala.github.io/UIUC-CS124_prof/lessons/44-lambda-expressions.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Lambda Expressions: Java lesson and practice | CS 124 UIUC">
+<meta property="og:url" content="https://agikukudala.github.io/UIUC-CS124_prof/lessons/44-lambda-expressions.html">
+<meta property="og:image" content="https://agikukudala.github.io/UIUC-CS124_prof/docs/question.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="Write lambda expressions for functional interfaces, pass behavior into methods, and use standard interfaces such as Predicate and Function.">
+<script>try{var t=localStorage.getItem('cs124:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body class="lesson" data-lesson="44">
+<header class="topbar">
+  <a class="brand" href="../index.html"><strong>CS 124</strong><span>Study site</span></a>
+  <nav aria-label="Site">
+    <a href="../index.html">Lessons</a>
+    <a href="../review.html">Review<span class="badge" data-due hidden></span></a>
+    <a href="../playground.html">Playground</a>
+    <a href="../proficiency-exam.html">Prof exam</a>
+  </nav>
+  <div class="tools">
+    <span class="compiler" data-compiler><i></i><span>Compiler</span></span>
+    <button class="theme" type="button" data-theme-toggle aria-label="Switch between light and dark mode"><i aria-hidden="true"></i></button>
+  </div>
+</header>
+<div class="offline" data-offline hidden></div>
+
+<div class="layout">
+  <aside class="toc" aria-label="On this page">
+    <p class="tag">Reading</p><ol><li><a href="#too-much-ceremony" data-marks=""><span>Too much ceremony</span></a></li><li><a href="#functional-interfaces" data-marks="q:44.which-functional q:44.lambda-target"><span>Functional interfaces</span></a></li><li><a href="#one-task-three-ways" data-marks="q:44.anon-to-lambda"><span>One task, three ways</span></a></li><li><a href="#expression-and-block-bodies" data-marks="q:44.block-needs-return q:44.block-result"><span>Expression and block bodies</span></a></li><li><a href="#passing-behavior-to-a-method" data-marks="q:44.when-runs q:44.capture-reassigned c:44.lambda-filter"><span>Passing behavior to a method</span></a></li><li><a href="#the-standard-interfaces" data-marks="q:44.pick-standard q:44.standard-chain q:44.predicate-method c:44.return-lambda"><span>The standard interfaces</span></a></li><li><a href="#testing-several-implementations" data-marks="q:44.weak-test"><span>Testing several implementations</span></a></li><li><a href="#recap" data-marks=""><span>Recap</span></a></li></ol>
+    <p class="tag">Then</p><ol><li><a href="#drill" data-marks="q:44.r-zero-params q:44.r-two-rules q:44.r-sort-lambda q:44.r-consumer-changes"><span>Drill</span></a></li></ol>
+    <p class="tag">In VS Code</p><ol><li><a href="#problem-1" data-pmark="44-1"><span>Guest List Filter</span></a></li><li><a href="#problem-2" data-pmark="44-2"><span>Coupon Factory</span></a></li><li><a href="#problem-3" data-pmark="44-3"><span>Assembly Line</span></a></li><li><a href="#problem-4" data-pmark="44-4"><span>Judge The Clamp</span></a></li></ol>
+  </aside>
+  <main>
+    <header class="lesson-head">
+      <p class="eyebrow">Week 9, lesson 44 of 70</p>
+      <h1>Lambda Expressions</h1>
+      <p class="lede">Write lambda expressions for functional interfaces, pass behavior into methods, and use standard interfaces such as <code>Predicate</code> and <code>Function</code>.</p>
+    </header>
+    <section class="warmup" data-warmup hidden></section>
+    <article class="prose tutorial">
+<h2 id="too-much-ceremony">Too much ceremony</h2>
+<p>Often what a method needs from you is one small piece of behavior: how to compare, what to keep, how to change a value. In Java, a method is not a value. You cannot put a method in a variable or hand it to another method by writing its name. What you can hand over is an object, so the behavior has to travel inside one.</p>
+<p>An anonymous class does that, but look at how much of it is packaging:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="n">Check</span><span class="w"> </span><span class="n">isLong</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Check</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">passes</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">word</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">word</span><span class="p">.</span><span class="na">length</span><span class="p">()</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">5</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">};</span></code></pre></div>
+<p>The class name is missing already, yet you still write the interface name twice over, an annotation, a method header and two sets of braces. The reader has to look through all of it to find the rule, and in a program with several small rules the packaging soon outweighs the logic.</p>
+<p>Only two things here carry information: there is a parameter called <code>word</code>, and the answer is <code>word.length() &gt; 5</code>. The compiler can work out the rest from the type <code>Check</code>. A <strong>lambda expression</strong> lets you write only those two things.</p>
+<h2 id="functional-interfaces">Functional interfaces</h2>
+<p>A lambda can stand for an object only when it is obvious which method it supplies. That is true of a <strong>functional interface</strong>: an interface with exactly one abstract method, one that has no body.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">interface</span> <span class="nc">Check</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">passes</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">word</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="n">Check</span><span class="w"> </span><span class="n">isLong</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">word</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">word</span><span class="p">.</span><span class="na">length</span><span class="p">()</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">5</span><span class="p">;</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">isLong</span><span class="p">.</span><span class="na">passes</span><span class="p">(</span><span class="s">"lantern"</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">isLong</span><span class="p">.</span><span class="na">passes</span><span class="p">(</span><span class="s">"oar"</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>true
+false</pre></div>
+<p>The line <code>word -&gt; word.length() &gt; 5</code> creates an object that implements <code>Check</code>. You still call it by the method's name, <code>passes</code>. The arrow separates the parameters on the left from the body on the right.</p>
+<p>The parameter name in a lambda is yours to choose, and it does not have to match the name in the interface. The types come from the interface, so <code>word</code> is known to be a <code>String</code> and <code>word.length()</code> compiles. The result must fit the return type: <code>word -&gt; word.length()</code> would not compile as a <code>Check</code>, because it gives an <code>int</code> where a <code>boolean</code> is promised.</p>
+<p>Many interfaces you have met are functional. <code>Comparator&lt;String&gt;</code> has one abstract method, <code>compare</code>, so a list can be sorted with a lambda such as <code>words.sort((a, b) -&gt; b.compareTo(a))</code>.</p>
+<p>An interface with two abstract methods cannot be written as a lambda, because there would be no way to say which one you meant. You may put <code>@FunctionalInterface</code> above an interface to make the compiler check that it has exactly one.</p>
+<p>A lambda also needs a place that tells it its type: a variable, a parameter or a return type that is a functional interface.</p>
+<section class="deck" data-deck="44.which-functional 44.lambda-target" aria-label="Check yourself"></section>
+<h2 id="one-task-three-ways">One task, three ways</h2>
+<p>Here is one task, doubling a number, written as a named class, an anonymous class and a lambda. All three produce an object that implements <code>Change</code>.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">interface</span> <span class="nc">Change</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="nf">apply</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">x</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="kd">class</span> <span class="nc">Doubler</span><span class="w"> </span><span class="kd">implements</span><span class="w"> </span><span class="n">Change</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">apply</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">2</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">Change</span><span class="w"> </span><span class="n">named</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Doubler</span><span class="p">();</span>
+
+<span class="n">Change</span><span class="w"> </span><span class="n">anonymous</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Change</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">apply</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">2</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">};</span>
+
+<span class="n">Change</span><span class="w"> </span><span class="n">lambda</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">2</span><span class="p">;</span>
+
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">named</span><span class="p">.</span><span class="na">apply</span><span class="p">(</span><span class="mi">21</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">anonymous</span><span class="p">.</span><span class="na">apply</span><span class="p">(</span><span class="mi">21</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">lambda</span><span class="p">.</span><span class="na">apply</span><span class="p">(</span><span class="mi">21</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>42
+42
+42</pre></div>
+<p>Going from the anonymous class to the lambda, you delete <code>new Change()</code>, the braces, the method header and the word <code>return</code>, then put <code>-&gt;</code> between the parameter and the result. The behavior is the same.</p>
+<p>Which of the three should you write? A named class suits behavior that has a meaning of its own, needs a constructor, or is used in several places. An anonymous class is still needed when the object must have its own fields, implement an interface with more than one method, or extend a class. A lambda suits the common remainder: one short method, used where it is written. A lambda cannot declare fields.</p>
+<section class="deck" data-deck="44.anon-to-lambda" aria-label="Check yourself"></section>
+<h2 id="expression-and-block-bodies">Expression and block bodies</h2>
+<p>The number of parameters changes what goes on the left:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Parameters</th>
+<th>How to write them</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>None</td>
+<td><code>() -&gt; "ready"</code></td>
+</tr>
+<tr>
+<td>One</td>
+<td><code>n -&gt; n + 1</code></td>
+</tr>
+<tr>
+<td>Two or more</td>
+<td><code>(a, b) -&gt; a + b</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>You may also write the types, as in <code>(int a, int b) -&gt; a + b</code>, but the compiler usually infers them.</p>
+<p>Choose names that are short but still readable. With one obvious value, <code>s</code> for a string or <code>n</code> for a number is normal. When two parameters play different roles, longer names help.</p>
+<p>The body comes in two forms. An <strong>expression body</strong> is a single expression, and its value is what the method returns. There is no <code>return</code> and no braces. A <strong>block body</strong> is a group of statements in braces, and it follows the normal rules of a method: to give back a value it must say <code>return</code>.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">interface</span> <span class="nc">Join</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="nf">combine</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">b</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="n">Join</span><span class="w"> </span><span class="n">sum</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">b</span><span class="p">;</span>
+<span class="n">Join</span><span class="w"> </span><span class="n">bigger</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">a</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">b</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">a</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">b</span><span class="p">;</span>
+<span class="p">};</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">sum</span><span class="p">.</span><span class="na">combine</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">9</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">bigger</span><span class="p">.</span><span class="na">combine</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">9</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>12
+9</pre></div>
+<p>Mixing the two forms does not compile:</p>
+<div class="code bad"><div class="code-bar"><span class="code-lang">Java</span><span class="code-flag">Won't compile</span><button class="run" type="button" data-run>See the error</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">interface</span> <span class="nc">Change</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="nf">apply</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">x</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="n">Change</span><span class="w"> </span><span class="n">twice</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">x</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">2</span><span class="p">;</span><span class="w">   </span><span class="c1">// error: not a statement</span>
+<span class="p">};</span></code></pre></div>
+<section class="deck" data-deck="44.block-needs-return 44.block-result" aria-label="Check yourself"></section>
+<h2 id="passing-behavior-to-a-method">Passing behavior to a method</h2>
+<p>A method with a functional interface as a parameter lets the caller decide part of what it does. The method writes the loop once, and each call supplies the rule.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">interface</span> <span class="nc">Check</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">passes</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">value</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">countMatching</span><span class="p">(</span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">values</span><span class="p">,</span><span class="w"> </span><span class="n">Check</span><span class="w"> </span><span class="n">check</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">value</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">values</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">check</span><span class="p">.</span><span class="na">passes</span><span class="p">(</span><span class="n">value</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">count</span><span class="o">++</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">count</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">scores</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mi">45</span><span class="p">,</span><span class="w"> </span><span class="mi">90</span><span class="p">,</span><span class="w"> </span><span class="mi">72</span><span class="p">,</span><span class="w"> </span><span class="mi">38</span><span class="p">};</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">countMatching</span><span class="p">(</span><span class="n">scores</span><span class="p">,</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">70</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">countMatching</span><span class="p">(</span><span class="n">scores</span><span class="p">,</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>2
+3</pre></div>
+<p>Without lambdas you would need one method to count high scores and another to count even ones, with the same loop copied into both. Here the loop exists once. A third question, such as how many scores are below 50, costs one more call and no new method.</p>
+<p>The lambda's body runs inside <code>countMatching</code>, once per element, each time <code>passes</code> is called. Writing the lambda does not run it.</p>
+<p>A lambda can capture local variables under the same rule as an anonymous class: they must be effectively final.</p>
+<div class="code bad"><div class="code-bar"><span class="code-lang">Java</span><span class="code-flag">Won't compile</span><button class="run" type="button" data-run>See the error</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">interface</span> <span class="nc">Check</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">passes</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">value</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="n">limit</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">10</span><span class="p">;</span>
+<span class="n">limit</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">20</span><span class="p">;</span>
+<span class="n">Check</span><span class="w"> </span><span class="n">big</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">v</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">v</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">limit</span><span class="p">;</span><span class="w">   </span><span class="c1">// error: limit is not effectively final</span></code></pre></div>
+<section class="deck" data-deck="44.when-runs 44.capture-reassigned" aria-label="Check yourself"></section><section class="exercise" id="ex-lambda-filter" data-exercise="44.lambda-filter" aria-label="Exercise"></section>
+<h2 id="the-standard-interfaces">The standard interfaces</h2>
+<p>You rarely need to declare your own. The package <code>java.util.function</code> has ready-made functional interfaces, with type arguments saying what goes in and out.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Interface</th>
+<th>Method</th>
+<th>Takes</th>
+<th>Gives</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Predicate&lt;T&gt;</code></td>
+<td><code>test</code></td>
+<td>a <code>T</code></td>
+<td><code>boolean</code></td>
+</tr>
+<tr>
+<td><code>Function&lt;T, R&gt;</code></td>
+<td><code>apply</code></td>
+<td>a <code>T</code></td>
+<td>an <code>R</code></td>
+</tr>
+<tr>
+<td><code>Consumer&lt;T&gt;</code></td>
+<td><code>accept</code></td>
+<td>a <code>T</code></td>
+<td>nothing</td>
+</tr>
+<tr>
+<td><code>Supplier&lt;T&gt;</code></td>
+<td><code>get</code></td>
+<td>nothing</td>
+<td>a <code>T</code></td>
+</tr>
+<tr>
+<td><code>BiFunction&lt;T, U, R&gt;</code></td>
+<td><code>apply</code></td>
+<td>a <code>T</code> and a <code>U</code></td>
+<td>an <code>R</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><code>T</code>, <code>U</code> and <code>R</code> stand for types that you fill in, such as <code>String</code> or <code>Integer</code>. Primitive types cannot be written there, so use the wrapper classes, and boxing converts the values for you.</p>
+<p>Pick the interface by the shape of the behavior: what goes in and what comes out. Then call it by its own method name. A lambda stored in a <code>Predicate</code> is run with <code>test</code>, and there is no way to call it by writing the variable name followed by parentheses.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.function.Consumer</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.function.Function</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.function.Predicate</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.function.Supplier</span><span class="p">;</span>
+
+<span class="n">Predicate</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">isEmpty</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="na">length</span><span class="p">()</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="n">Function</span><span class="o">&lt;</span><span class="n">String</span><span class="p">,</span><span class="w"> </span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">length</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="na">length</span><span class="p">();</span>
+<span class="n">Consumer</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">shout</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">s</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">"!"</span><span class="p">);</span>
+<span class="n">Supplier</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">greeting</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="s">"hello"</span><span class="p">;</span>
+
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">isEmpty</span><span class="p">.</span><span class="na">test</span><span class="p">(</span><span class="s">""</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">length</span><span class="p">.</span><span class="na">apply</span><span class="p">(</span><span class="s">"pebble"</span><span class="p">));</span>
+<span class="n">shout</span><span class="p">.</span><span class="na">accept</span><span class="p">(</span><span class="n">greeting</span><span class="p">.</span><span class="na">get</span><span class="p">());</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>true
+6
+hello!</pre></div>
+<p>Programming in which functions are passed around and combined like other data is called <strong>functional programming</strong>. Lambdas are Java's way into it, and lesson 69 builds on them.</p>
+<section class="deck" data-deck="44.pick-standard 44.standard-chain 44.predicate-method" aria-label="Check yourself"></section><section class="exercise" id="ex-return-lambda" data-exercise="44.return-lambda" aria-label="Exercise"></section>
+<h2 id="testing-several-implementations">Testing several implementations</h2>
+<p>Lambdas make it cheap to write many versions of a method, including wrong ones. That is useful for testing: write the test as a method that accepts an implementation, then feed it several.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.function.Function</span><span class="p">;</span>
+
+<span class="kt">boolean</span><span class="w"> </span><span class="nf">handlesAbsolute</span><span class="p">(</span><span class="n">Function</span><span class="o">&lt;</span><span class="n">Integer</span><span class="p">,</span><span class="w"> </span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">abs</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">abs</span><span class="p">.</span><span class="na">apply</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">5</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">abs</span><span class="p">.</span><span class="na">apply</span><span class="p">(</span><span class="o">-</span><span class="mi">5</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">5</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">abs</span><span class="p">.</span><span class="na">apply</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">handlesAbsolute</span><span class="p">(</span><span class="n">n</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">Math</span><span class="p">.</span><span class="na">abs</span><span class="p">(</span><span class="n">n</span><span class="p">)));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">handlesAbsolute</span><span class="p">(</span><span class="n">n</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">n</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">handlesAbsolute</span><span class="p">(</span><span class="n">n</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="o">-</span><span class="n">n</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>true
+false
+false</pre></div>
+<p>The test never looks inside the implementation. It only calls it and compares the answers, so the same method can judge any version, however it is written.</p>
+<p>A good test accepts the correct version and rejects the broken ones. If a broken lambda gets <code>true</code>, the test is missing a case. Here, leaving out the negative input would let <code>n -&gt; n</code> through.</p>
+<p>When you test with lambdas, write at least one broken version for each mistake you can imagine: ignoring an argument, using the wrong comparison, or forgetting a special case. Every one that slips through points to an input your test should add.</p>
+<section class="deck" data-deck="44.weak-test" aria-label="Check yourself"></section>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>A functional interface has exactly one abstract method, and a lambda creates an object that implements it.</li>
+<li><code>x -&gt; expression</code> returns the value of the expression. A block body in braces needs <code>return</code> to give a value.</li>
+<li>Zero parameters need <code>()</code>, and two or more need parentheses.</li>
+<li>A lambda runs when its method is called, not when it is written.</li>
+<li>Captured local variables must be effectively final.</li>
+<li><code>Predicate</code> tests, <code>Function</code> transforms, <code>Consumer</code> uses, <code>Supplier</code> produces.</li>
+</ul>
+    </article>
+    <section class="drill-section" id="drill">
+      <h2>Drill</h2>
+      <p>New questions on what you just read, plus anything you missed on the way and a few from earlier lessons. Misses come back at the end.</p>
+      <div data-drill="44.r-zero-params 44.r-two-rules 44.r-sort-lambda 44.r-consumer-changes"></div>
+    </section>
+    <section class="problems" id="problems">
+      <h2>Four problems</h2>
+      <p>Do these in VS Code. <strong>Open in VS Code</strong> creates the file with the starting code and both examples, and <strong>Check my file</strong> compiles what you saved and compares the output.</p>
+      
+<article class="problem" id="problem-1" data-key="44-1">
+  <header><p class="eyebrow">Problem 1 <span class="pill easy">Easy</span></p>
+    <h3>Guest List Filter</h3>
+    <label class="solved"><input type="checkbox" data-solved="44-1"><span>Solved</span></label></header>
+  <div class="prose"><p>Write <code>int countGuests(String[] names, Predicate&lt;String&gt; rule)</code>, which returns how many names satisfy the rule.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>names</code>: an array of non-<code>null</code> strings, possibly empty.</li>
+<li><code>rule</code>: a predicate supplied by the caller, often as a lambda.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>The number of names for which <code>rule.test</code> returns <code>true</code>.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>String[] names = {&quot;Ona&quot;, &quot;Bartholomew&quot;, &quot;Kim&quot;};
+System.out.println(countGuests(names, n -&gt; n.length() == 3));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>2</pre></div></div></div><div class="why"><p><code>Ona</code> and <code>Kim</code> have three letters.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>String[] names = {&quot;Ona&quot;, &quot;Kim&quot;};
+System.out.println(countGuests(names, n -&gt; n.startsWith(&quot;Z&quot;)));
+System.out.println(countGuests(new String[0], n -&gt; true));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>0
+0</pre></div></div></div><div class="why"><p>No name starts with <code>Z</code>. An empty array has nothing to count, even if the rule accepts everything.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Call the rule. Do not build any particular rule into the method.</li>
+</ul></div>
+  <div class="vs" data-vs="44-1"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>A predicate's method is called <code>test</code>.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.function.Predicate</span><span class="p">;</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">countGuests</span><span class="p">(</span><span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="n">names</span><span class="p">,</span><span class="w"> </span><span class="n">Predicate</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">rule</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">name</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">names</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">rule</span><span class="p">.</span><span class="na">test</span><span class="p">(</span><span class="n">name</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">count</span><span class="o">++</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">count</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p>The method owns the loop and the count. The caller owns the decision.</p></div></details>
+</article>
+<article class="problem" id="problem-2" data-key="44-2">
+  <header><p class="eyebrow">Problem 2 <span class="pill medium">Medium</span></p>
+    <h3>Coupon Factory</h3>
+    <label class="solved"><input type="checkbox" data-solved="44-2"><span>Solved</span></label></header>
+  <div class="prose"><p>A shop creates discount rules on demand. Each rule is a <code>Function&lt;Integer, Integer&gt;</code> that takes a price in cents and returns the new price.</p>
+<p>Write two methods:</p>
+<ul>
+<li><code>Function&lt;Integer, Integer&gt; flatOff(int cents)</code>: takes that many cents off, but never goes below 0.</li>
+<li><code>Function&lt;Integer, Integer&gt; over(int minimum, int percent)</code>: takes <code>percent</code> percent off when the price is at least <code>minimum</code>, and otherwise leaves it unchanged. Use integer division for the discount.</li>
+</ul></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>cents</code> and <code>minimum</code> are 0 or more. <code>percent</code> is from 0 to 100. Prices are 0 or more.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>Each method returns a lambda. Nothing is calculated until <code>apply</code> is called.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Function&lt;Integer, Integer&gt; five = flatOff(500);
+System.out.println(five.apply(1200));
+System.out.println(five.apply(300));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>700
+0</pre></div></div></div><div class="why"><p>500 cents come off 1200. A price of 300 cannot drop below 0.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Function&lt;Integer, Integer&gt; big = over(1000, 15);
+System.out.println(big.apply(1000));
+System.out.println(big.apply(999));
+System.out.println(big.apply(1010));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>850
+999
+859</pre></div></div></div><div class="why"><p>1000 reaches the minimum, 999 does not. For 1010 the discount is <code>1010 * 15 / 100</code>, which is 151 by integer division.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Return lambdas.</li>
+<li>Calculate the discount as <code>price * percent / 100</code>.</li>
+</ul></div>
+  <div class="vs" data-vs="44-2"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>The lambda can use the method's parameters. A block body is convenient when there is a decision to make.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.function.Function</span><span class="p">;</span>
+
+<span class="n">Function</span><span class="o">&lt;</span><span class="n">Integer</span><span class="p">,</span><span class="w"> </span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">flatOff</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">cents</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">price</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">Math</span><span class="p">.</span><span class="na">max</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">price</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">cents</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="n">Function</span><span class="o">&lt;</span><span class="n">Integer</span><span class="p">,</span><span class="w"> </span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">over</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">minimum</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">percent</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">price</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">price</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="n">minimum</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="n">price</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">price</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">percent</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">100</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">price</span><span class="p">;</span>
+<span class="w">  </span><span class="p">};</span>
+<span class="p">}</span></code></pre></div>
+<p>The parameters are never reassigned, so the lambdas can capture them. Each call to a method produces a rule with its own numbers.</p></div></details>
+</article>
+<article class="problem" id="problem-3" data-key="44-3">
+  <header><p class="eyebrow">Problem 3 <span class="pill medium">Medium</span></p>
+    <h3>Assembly Line</h3>
+    <label class="solved"><input type="checkbox" data-solved="44-3"><span>Solved</span></label></header>
+  <div class="prose"><p>A label printer applies a series of steps to a piece of text. Each step is a <code>Function&lt;String, String&gt;</code>.</p>
+<p>Write <code>String runSteps(String text, List&lt;Function&lt;String, String&gt;&gt; steps)</code>. It applies the first step to <code>text</code>, the second step to that result, and so on, and returns the final result.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>text</code>: not <code>null</code>.</li>
+<li><code>steps</code>: a list of steps, possibly empty, with no <code>null</code>s. A step never returns <code>null</code>.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>The text after every step, in list order. With no steps it is the original text.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>List&lt;Function&lt;String, String&gt;&gt; steps = new ArrayList&lt;&gt;();
+steps.add(s -&gt; s.trim());
+steps.add(s -&gt; s.toUpperCase());
+steps.add(s -&gt; &quot;[&quot; + s + &quot;]&quot;);
+System.out.println(runSteps(&quot;  fragile  &quot;, steps));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>[FRAGILE]</pre></div></div></div><div class="why"><p>The spaces are trimmed, the word is capitalised, and then brackets are added.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>List&lt;Function&lt;String, String&gt;&gt; steps = new ArrayList&lt;&gt;();
+System.out.println(runSteps(&quot;glass&quot;, steps));
+steps.add(s -&gt; s + &quot;!&quot;);
+steps.add(s -&gt; s + s);
+System.out.println(runSteps(&quot;up&quot;, steps));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>glass
+up!up!</pre></div></div></div><div class="why"><p>With no steps nothing changes. The order matters: the <code>!</code> is added first and is then doubled along with the word.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Do not change the list.</li>
+</ul></div>
+  <div class="vs" data-vs="44-3"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Keep one variable holding the current text and replace it at every step.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.ArrayList</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.List</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.function.Function</span><span class="p">;</span>
+
+<span class="n">String</span><span class="w"> </span><span class="nf">runSteps</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">text</span><span class="p">,</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="n">Function</span><span class="o">&lt;</span><span class="n">String</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="n">steps</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">String</span><span class="w"> </span><span class="n">current</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">text</span><span class="p">;</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">Function</span><span class="o">&lt;</span><span class="n">String</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">step</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">steps</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">current</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">step</span><span class="p">.</span><span class="na">apply</span><span class="p">(</span><span class="n">current</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">current</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p>A list can hold lambdas like any other objects. Strings are immutable, so each step returns a new one that has to be stored.</p></div></details>
+</article>
+<article class="problem" id="problem-4" data-key="44-4">
+  <header><p class="eyebrow">Problem 4 <span class="pill hard">Hard</span></p>
+    <h3>Judge The Clamp</h3>
+    <label class="solved"><input type="checkbox" data-solved="44-4"><span>Solved</span></label></header>
+  <div class="prose"><p>A method <code>clamp(value, low, high)</code> should return <code>value</code> if it lies from <code>low</code> to <code>high</code>, return <code>low</code> if the value is below the range, and return <code>high</code> if it is above.</p>
+<p>Several people have written versions of it. The interface <code>Clamp</code> is written for you. Write <code>boolean looksCorrect(Clamp clamp)</code>, which runs the version it is given on inputs of your choosing and returns <code>true</code> only if every answer is right.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>clamp</code>: an implementation, correct or not. <code>low</code> is never greater than <code>high</code> in a valid call.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p><code>true</code> for a correct implementation and <code>false</code> for a broken one.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(looksCorrect((v, lo, hi) -&gt; Math.max(lo, Math.min(hi, v))));
+System.out.println(looksCorrect((v, lo, hi) -&gt; v));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>true
+false</pre></div></div></div><div class="why"><p>The first version is correct. The second never limits anything.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(looksCorrect((v, lo, hi) -&gt; Math.max(lo, v)));
+System.out.println(looksCorrect((v, lo, hi) -&gt; Math.min(hi, v)));
+System.out.println(looksCorrect((v, lo, hi) -&gt; v &lt; lo ? lo : hi));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>false
+false
+false</pre></div></div></div><div class="why"><p>These forget the upper limit, forget the lower limit, and never return the value itself. The <code>?:</code> operator in the last one gives <code>lo</code> when the condition is true and <code>hi</code> otherwise.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Test with at least three kinds of input: inside, below and above.</li>
+<li>Do not compare against the examples' lambdas; only call <code>clamp.apply</code>.</li>
+</ul></div>
+  <div class="vs" data-vs="44-4"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Each broken version above fails on a different kind of input. Also use a range that does not start at 0, so that a version with a number built into it cannot pass.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">interface</span> <span class="nc">Clamp</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="nf">apply</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">value</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">low</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">high</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="kt">boolean</span><span class="w"> </span><span class="nf">looksCorrect</span><span class="p">(</span><span class="n">Clamp</span><span class="w"> </span><span class="n">clamp</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">boolean</span><span class="w"> </span><span class="n">inside</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">clamp</span><span class="p">.</span><span class="na">apply</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">9</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">5</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">clamp</span><span class="p">.</span><span class="na">apply</span><span class="p">(</span><span class="o">-</span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="mi">8</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="o">-</span><span class="mi">4</span><span class="p">;</span>
+<span class="w">  </span><span class="kt">boolean</span><span class="w"> </span><span class="n">below</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">clamp</span><span class="p">.</span><span class="na">apply</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">7</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">3</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">clamp</span><span class="p">.</span><span class="na">apply</span><span class="p">(</span><span class="o">-</span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="mi">8</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="o">-</span><span class="mi">8</span><span class="p">;</span>
+<span class="w">  </span><span class="kt">boolean</span><span class="w"> </span><span class="n">above</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">clamp</span><span class="p">.</span><span class="na">apply</span><span class="p">(</span><span class="mi">20</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">7</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">7</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">clamp</span><span class="p">.</span><span class="na">apply</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="mi">8</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="o">-</span><span class="mi">2</span><span class="p">;</span>
+<span class="w">  </span><span class="kt">boolean</span><span class="w"> </span><span class="n">edges</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">clamp</span><span class="p">.</span><span class="na">apply</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">7</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">3</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">clamp</span><span class="p">.</span><span class="na">apply</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">7</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">7</span><span class="p">;</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">inside</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">below</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">above</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">edges</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p>There is a case for each region and for both edges, on two different ranges. A test can only reject the mistakes that one of its inputs exposes, so choose inputs that behave differently from each other.</p></div></details>
+</article>
+    </section>
+    <nav class="pager" aria-label="Previous and next lesson"><a class="prev" href="43-anonymous-classes.html"><span>Previous</span><strong>Anonymous Classes</strong></a><a class="next" href="45-working-with-agents-discuss-ideas-not-implementations.html"><span>Next lesson</span><strong>Working With Agents: Discuss Ideas, Not Implementations</strong></a></nav>
+  </main>
+</div>
+<script src="../assets/manifest.js"></script>
+<script src="../assets/core.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/editor.js"></script>
+<script src="../assets/code.js"></script>
+<script src="../assets/bank/44.js"></script>
+<script src="../assets/lesson.js"></script>
+</body>
+</html>

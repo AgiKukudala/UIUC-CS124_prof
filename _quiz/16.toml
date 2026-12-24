@@ -1,0 +1,349 @@
+[[mcq]]
+id = "truncate-cast"
+after = "Casting between types"
+ask = '''What does this print?'''
+code = '''
+double price = 4.75;
+int a = (int) price * 2;
+int b = (int) (price * 2);
+System.out.println(a + " " + b);
+'''
+verify = "output"
+right = ['''`8 9`''', '''In `a` the cast applies to `price` alone, giving 4, then doubled. In `b` the product 9.5 is computed first and the fraction is then dropped.''']
+wrong = [
+  ['''`10 10`''', '''A cast to `int` does not round 4.75 up to 5 or 9.5 up to 10. It drops the fraction.'''],
+  ['''`9 9`''', '''A cast binds tighter than `*`, so without parentheses it converts `price` before the multiplication.'''],
+  ['''`8 8`''', '''The parentheses around `price * 2` make the multiplication happen first, while the fraction is still there.'''],
+]
+
+[[mcq]]
+id = "needs-cast"
+after = "Casting between types"
+ask = '''Which line does **not** compile?'''
+code = '''
+int count = 7;
+char mark = 'k';
+double d = count;
+int code = mark;
+int half = count * 0.5;
+char next = (char) (mark + 1);
+'''
+verify = "error"
+error_line = 5
+right = ['''`int half = count * 0.5;`''', '''`count * 0.5` is a `double`. Storing it in an `int` could lose the fraction, so Java requires a cast.''']
+wrong = [
+  ['''`double d = count;`''', '''Every `int` fits in a `double`, so Java converts it without being asked.'''],
+  ['''`int code = mark;`''', '''Every `char` code fits in an `int`, so no cast is needed in this direction.'''],
+  ['''`char next = (char) (mark + 1);`''', '''The sum is an `int`, and the cast turns it back into a `char`. This is the normal way to do it.'''],
+]
+
+[[mcq]]
+id = "char-plus"
+after = "Arithmetic with characters"
+ask = '''The code of `'A'` is 65. What does this print?'''
+code = '''
+char grade = 'A';
+System.out.println(grade + 1);
+System.out.println("" + grade + 1);
+'''
+verify = "output"
+right = ['''
+66
+A1
+''', '''With no string involved, `grade + 1` is `int` addition. After `"" + grade` there is a string, so the 1 is joined onto it.''']
+wrong = [
+  ['''
+B
+A1
+''', '''Adding to a `char` gives an `int`, not the next character. You would need `(char) (grade + 1)`.'''],
+  ['''
+66
+66
+''', '''The second line starts from an empty string, so `+` joins from then on and never adds.'''],
+  ['''
+A1
+A1
+''', '''The first line has no string in it, so nothing is joined. The character is treated as the number 65.'''],
+]
+
+[[mcq]]
+id = "digit-value"
+after = "Arithmetic with characters"
+ask = '''Which expression gives the number 8 when `c` is the character `'8'`?'''
+code = '''
+char c = '8';
+int value = ____;
+System.out.println(value);
+'''
+verify = "fill"
+prints = "8"
+right = ['''`c - '0'`''', '''The digit characters have consecutive codes, so the distance from `'0'` is the digit's value.''']
+wrong = [
+  ['''`(int) c`''', '''This gives the code of the character, 56, and not the number it looks like.'''],
+  ['''`c - 0`''', '''Subtracting the number 0 changes nothing, so you still get the code. You need the character `'0'`.'''],
+  ['''`Integer.parseInt(c)`''', '''`parseInt` takes a `String`, not a `char`, so this does not compile.'''],
+]
+
+[[mcq]]
+id = "immutable-alias"
+after = "Strings never change"
+ask = '''What does this print?'''
+code = '''
+String first = "go";
+String second = first;
+first += "al";
+first.replace("g", "c");
+System.out.println(first + " " + second);
+'''
+verify = "output"
+right = ['''`goal go`''', '''`+=` builds a new string and points `first` at it, leaving `"go"` for `second`. The result of `replace` is never stored.''']
+wrong = [
+  ['''`goal goal`''', '''A string cannot be extended in place. `+=` creates a second one, and only `first` refers to it.'''],
+  ['''`coal go`''', '''`replace` returns a new string. On a line by itself the result is lost.'''],
+  ['''`coal coal`''', '''Neither `+=` nor `replace` can alter the object that the two variables once shared.'''],
+]
+
+[[mcq]]
+id = "char-array-copy"
+after = "Looping over characters"
+ask = '''What does this print?'''
+code = '''
+String pet = "cow";
+char[] letters = pet.toCharArray();
+letters[0] = 'h';
+System.out.println(pet + " " + new String(letters));
+'''
+verify = "output"
+right = ['''`cow how`''', '''`toCharArray` hands back a copy. Changing the array affects only the array, and a new string built from it shows the change.''']
+wrong = [
+  ['''`how how`''', '''The array is not the string's own storage. A string's characters cannot be changed through any route.'''],
+  ['''`cow cow`''', '''The array itself can be changed, and the new string is built after the change.'''],
+  ['''It does not compile''', '''Assigning to an element of a `char[]` is ordinary array code. Only the string is immutable.'''],
+]
+
+[[mcq]]
+id = "build-order"
+after = "Building a result string"
+ask = '''What does this print?'''
+code = '''
+String word = "abc";
+String out = "";
+for (int i = 0; i < word.length(); i++) {
+  char c = word.charAt(i);
+  out = c + out + c;
+}
+System.out.println(out);
+'''
+verify = "output"
+right = ['''`cbaabc`''', '''Each turn wraps the current result in a new pair: `aa`, then `baab`, then `cbaabc`. The last character ends up on the outside.''']
+wrong = [
+  ['''`aabbcc`''', '''This adds both copies at the end. One copy goes in front of `out` and one behind it.'''],
+  ['''`abccba`''', '''This puts each new pair on the inside. The characters are added around what is already there.'''],
+  ['''`cc`''', '''`out` is declared before the loop, so it is not emptied on each turn.'''],
+]
+
+[[mcq]]
+id = "declared-inside"
+after = "Building a result string"
+ask = '''What does this print?'''
+code = '''
+String last = "";
+for (char c : "dog".toCharArray()) {
+  String result = "";
+  result = result + c;
+  last = result;
+}
+System.out.println(last);
+'''
+verify = "output"
+right = ['''`g`''', '''`result` is created anew and empty on every turn, so it never holds more than one character. `last` keeps the final one.''']
+wrong = [
+  ['''`dog`''', '''That would need `result` to be declared before the loop, so that it survives from turn to turn.'''],
+  ['''`d`''', '''The loop runs three times, and `last` is overwritten each time.'''],
+  ['''`god`''', '''Each piece is joined onto an empty string, so nothing accumulates in either order.'''],
+]
+
+[[mcq]]
+id = "early-true"
+after = "Comparing from both ends"
+ask = '''This palindrome test is wrong. What does it print?'''
+code = '''
+boolean check(String s) {
+  for (int i = 0; i < s.length() / 2; i++) {
+    if (s.charAt(i) == s.charAt(s.length() - 1 - i)) {
+      return true;
+    }
+    return false;
+  }
+  return true;
+}
+System.out.println(check("abca"));
+'''
+verify = "output"
+right = ['''`true`''', '''The method returns on the very first pair. Both ends are `a`, so it says `true` without ever comparing `b` with `c`.''']
+wrong = [
+  ['''`false`''', '''A correct test would say this, but the loop never reaches the second pair: both branches return during the first turn.'''],
+  ['''It does not compile''', '''Every path ends in a `return`, including the one after the loop, so the compiler accepts it.'''],
+  ['''It stops with an exception''', '''`s.length() - 1 - i` stays inside the string. The flaw is in the logic, not in the indices.'''],
+]
+
+[[type]]
+id = "cast-back"
+after = "Arithmetic with characters"
+ask = '''What does this print?'''
+code = '''
+char c = 'm';
+c = (char) (c + 2);
+System.out.println(c);
+'''
+verify = "output"
+answers = ["o"]
+why = '''`c + 2` is the `int` code of the letter two places after `m`, and the cast turns it back into that letter.'''
+
+[[code]]
+id = "count-vowels"
+after = "Looping over characters"
+title = "Count the vowels"
+kind = "function"
+prompt = '''Write `vowels`, which counts the letters `a`, `e`, `i`, `o` and `u` in a string, in either case.'''
+starter = '''
+int vowels(String text) {
+  return 0;
+}
+'''
+solution = '''
+int vowels(String text) {
+  int count = 0;
+  for (char c : text.toLowerCase().toCharArray()) {
+    if (c == 'a' || c == 'e' || c == 'i' || c == 'o' || c == 'u') {
+      count++;
+    }
+  }
+  return count;
+}
+'''
+hint = '''Lowercasing the whole string first leaves you only five characters to look for.'''
+takeaway = '''Normalize the text once, then compare characters.'''
+[[code.tests]]
+run = '''System.out.println(vowels("banana"));'''
+expect = "3"
+[[code.tests]]
+run = '''System.out.println(vowels("AUDIO!"));'''
+expect = "4"
+[[code.tests]]
+run = '''System.out.println(vowels(""));'''
+expect = "0"
+
+[[code]]
+id = "swap-case"
+after = "Building a result string"
+title = "Flip the capitals"
+kind = "function"
+prompt = '''Write `flip`, which returns a copy of the text with every capital letter made small and every small letter made a capital. Other characters stay the same.'''
+starter = '''
+String flip(String text) {
+  return text;
+}
+'''
+solution = '''
+String flip(String text) {
+  String result = "";
+  for (char c : text.toCharArray()) {
+    if (c >= 'a' && c <= 'z') {
+      result = result + Character.toUpperCase(c);
+    } else {
+      result = result + Character.toLowerCase(c);
+    }
+  }
+  return result;
+}
+'''
+hint = '''Start from an empty string and decide, for each character, which version to add.'''
+takeaway = '''To "change" a string, build a new one piece by piece.'''
+[[code.tests]]
+run = '''System.out.println(flip("Hello"));'''
+expect = "hELLO"
+[[code.tests]]
+run = '''System.out.println(flip("a-B 2"));'''
+expect = "A-b 2"
+
+# ---- recall
+
+[[mcq]]
+id = "r-average-cast"
+recall = true
+ask = '''`total` is 17 and `count` is 4. Which line stores 4.25 in `average`?'''
+code = '''
+int total = 17;
+int count = 4;
+double average = ____;
+System.out.println(average);
+'''
+verify = "fill"
+prints = "4.25"
+right = ['''`(double) total / count`''', '''Converting one side before dividing makes the division a `double` division.''']
+wrong = [
+  ['''`(double) (total / count)`''', '''The integer division happens first and gives 4. The cast then makes it 4.0.'''],
+  ['''`total / count`''', '''Both are `int`, so the fraction is lost before the result is stored as 4.0.'''],
+  ['''`(int) total / count`''', '''`total` is already an `int`, so this cast changes nothing.'''],
+]
+
+[[mcq]]
+id = "r-shift-loop"
+recall = true
+ask = '''What does this print?'''
+code = '''
+String out = "";
+for (char c : "ace".toCharArray()) {
+  out += (char) (c + 1);
+}
+System.out.println(out);
+'''
+verify = "output"
+right = ['''`bdf`''', '''Each character is turned into the next code and cast back to a letter before it is joined.''']
+wrong = [
+  ['''`98100102`''', '''These are the codes. The `(char)` cast turns each sum back into a letter before joining.'''],
+  ['''`ace1`''', '''The 1 is added inside the parentheses, to each character, before any joining.'''],
+  ['''`ace`''', '''The loop variable is a copy, but it is the shifted value that is added to `out`.'''],
+]
+
+[[mcq]]
+id = "r-loop-bound"
+recall = true
+ask = '''This counts places where a character equals the one after it. What happens?'''
+code = '''
+String s = "zoo";
+int pairs = 0;
+for (int i = 0; i < s.length(); i++) {
+  if (s.charAt(i) == s.charAt(i + 1)) {
+    pairs++;
+  }
+}
+System.out.println(pairs);
+'''
+verify = "throws"
+throws = "StringIndexOutOfBoundsException"
+right = ['''It stops with an exception''', '''On the last turn `i + 1` equals the length, and there is no character there. The loop condition should be `i < s.length() - 1`.''']
+wrong = [
+  ['''It prints `1`''', '''The pair `oo` is found, but the loop then goes on to read one past the end.'''],
+  ['''It prints `2`''', '''There is only one pair of equal neighbors, and the program never gets as far as printing.'''],
+  ['''It does not compile''', '''The compiler does not check indices. The problem appears only when the line runs.'''],
+]
+
+[[mcq]]
+id = "r-wrap-around"
+recall = true
+ask = '''Which expression moves the small letter `c` forward by 5 places, going back to `a` after `z`?'''
+code = '''
+char c = 'x';
+char moved = ____;
+System.out.println(moved);
+'''
+verify = "fill"
+prints = "c"
+right = ['''`(char) ('a' + (c - 'a' + 5) % 26)`''', '''The letter becomes a position from 0 to 25, the step is added, the remainder wraps it, and adding `'a'` turns it back.''']
+wrong = [
+  ['''`(char) ('a' + (c + 5) % 26)`''', '''This takes the remainder of the character code, not of the position. Subtract `'a'` first.'''],
+  ['''`(char) ((c - 'a' + 5) % 26)`''', '''The result is a position such as 2, and casting that gives an invisible character. Add `'a'` back.'''],
+  ['''`(char) (c + 5 % 26)`''', '''`%` binds tighter than `+`, so this is just `c + 5`, which runs past `z`.'''],
+]

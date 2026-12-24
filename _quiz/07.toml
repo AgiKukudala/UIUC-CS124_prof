@@ -1,0 +1,407 @@
+[[mcq]]
+id = "false-at-start"
+after = "The `while` loop"
+ask = '''What does this print?'''
+code = '''
+int stock = 2;
+while (stock > 5) {
+  System.out.print("sell ");
+  stock--;
+}
+System.out.println("left " + stock);
+'''
+verify = "output"
+right = ['''`left 2`''', '''The condition is checked before the first run. `2 > 5` is `false`, so the body is skipped entirely and `stock` is unchanged.''']
+wrong = [
+  ['''`sell left 1`''', '''This runs the body once before testing. A `while` loop asks the question first, so the body can run zero times.'''],
+  ['''`sell sell left 0`''', '''This reads the condition as "stop when `stock` reaches 5 or 0". The body runs only while `stock > 5` is `true`, and it never is.'''],
+  ['''`left 5`''', '''A loop condition is only a test. It does not move `stock` up to the value written in it.'''],
+]
+
+[[mcq]]
+id = "mid-body-change"
+after = "The `while` loop"
+ask = '''What does this print?'''
+code = '''
+int x = 1;
+while (x < 3) {
+  x = x + 5;
+  System.out.println(x);
+}
+'''
+verify = "output"
+right = ['''`6`''', '''The check passes with `x` equal to 1. The whole body then runs, including the print, and only afterwards is `6 < 3` tested and found `false`.''']
+wrong = [
+  ['''Nothing at all''', '''The loop does not stop in the middle of the body when the condition becomes `false`. The print after the change still runs.'''],
+  ['''`1`''', '''The assignment runs before the print, so the value printed is the new one.'''],
+  ['''`6` and then `11`''', '''A second run would need `x < 3` to be `true` again. With `x` equal to 6 it is not.'''],
+]
+
+[[mcq]]
+id = "trace-doubling"
+after = "Tracing a loop"
+ask = '''What does this print?'''
+code = '''
+int size = 3;
+int runs = 0;
+while (size <= 24) {
+  size = size * 2;
+  runs++;
+}
+System.out.println(runs + " " + size);
+'''
+verify = "output"
+right = ['''`4 48`''', '''`size` is tested as 3, 6, 12 and 24, and all four pass because of the `=` in `<=`. The fourth run makes it 48, which fails.''']
+wrong = [
+  ['''`3 24`''', '''This stops when `size` equals 24. The condition is `<=`, so 24 still passes and the body runs once more.'''],
+  ['''`4 24`''', '''The count of runs is right, but the body doubles `size` on the last run too. It ends at the value that failed the test.'''],
+  ['''`5 48`''', '''This counts the checks. There are five checks and only four runs of the body, since the last check fails.'''],
+]
+
+[[mcq]]
+id = "for-order"
+after = "The `for` loop"
+ask = '''What does this print?'''
+code = '''
+for (int i = 2; i < 8; i += 3) {
+  System.out.print(i + " ");
+}
+'''
+verify = "output"
+right = ['''`2 5`''', '''The body sees 2, then the update makes 5, then the update makes 8. `8 < 8` is `false`, so 8 is never printed.''']
+wrong = [
+  ['''`5 8`''', '''This applies the update before the first run. The update only happens after the body.'''],
+  ['''`2 5 8`''', '''The condition is `<`, not `<=`. When `i` is 8 the check fails and the body does not run.'''],
+  ['''`2 3 4 5 6 7`''', '''`i += 3` adds three each time, not one.'''],
+]
+
+[[mcq]]
+id = "which-counts-down"
+after = "The `for` loop"
+ask = '''Which header makes this print `3 2 1 `?'''
+code = '''
+____ {
+  System.out.print(i + " ");
+}
+'''
+verify = "fill"
+prints = "3 2 1 "
+right = ['''`for (int i = 3; i > 0; i--)`''', '''`i` starts at 3 and goes down. `i > 0` allows 1 and stops at 0.''']
+wrong = [
+  ['''`for (int i = 3; i >= 0; i--)`''', '''With `>=`, 0 also passes the test, so this prints one number too many.'''],
+  ['''`for (int i = 3; i > 1; i--)`''', '''`1 > 1` is `false`, so the loop stops before 1 is printed.'''],
+  ['''`for (int i = 3; i < 0; i--)`''', '''The condition says when to **continue**, not when to stop. `3 < 0` is `false` at once, so nothing is printed.'''],
+]
+
+[[mcq]]
+id = "total-inside"
+after = "Variables and scope"
+ask = '''This was meant to add 1, 2 and 3. What does it print?'''
+code = '''
+int last = 0;
+for (int i = 1; i <= 3; i++) {
+  int sum = 0;
+  sum += i;
+  last = sum;
+}
+System.out.println(last);
+'''
+verify = "output"
+right = ['''`3`''', '''`sum` is created again, starting at 0, on every run. So each run ends with `sum` equal to `i`, and the final run leaves 3.''']
+wrong = [
+  ['''`6`''', '''This would need `sum` to survive from one run to the next. Declaring it before the loop would do that.'''],
+  ['''`1`''', '''The loop runs three times, and `last` is overwritten on each run. It does not keep the first value.'''],
+  ['''`0`''', '''`last` is declared outside the loop, so assignments made inside the body are still there afterwards.'''],
+]
+
+[[mcq]]
+id = "value-after-loop"
+after = "Variables and scope"
+ask = '''What does this print?'''
+code = '''
+int i;
+for (i = 1; i <= 7; i += 2) {
+}
+System.out.println(i);
+'''
+verify = "output"
+right = ['''`9`''', '''The body runs for 1, 3, 5 and 7. The update then makes 9, which fails the test, and `i` keeps that value.''']
+wrong = [
+  ['''`7`''', '''7 is the last value the body saw. The update still runs after that, before the check that ends the loop.'''],
+  ['''`8`''', '''The update adds 2 each time. The values are all odd, so `i` cannot be 8.'''],
+  ['''`1`''', '''The loop changes `i` itself, not a copy. The starting value is not restored afterwards.'''],
+]
+
+[[mcq]]
+id = "neighbor-bound"
+after = "Off by one"
+ask = '''`marks` has `count` elements. The loop compares each element with the one after it. What belongs in the blank so that every pair is checked without a crash?'''
+code = '''
+int[] marks = {3, 8, 5, 9};
+int count = 4;
+for (int i = 0; i < ____; i++) {
+  System.out.print((marks[i + 1] - marks[i]) + " ");
+}
+'''
+verify = "fill"
+prints = "5 -3 4 "
+right = ['''`count - 1`''', '''The body uses index `i + 1`, so `i` must stop one short of the last index. Four elements make three neighboring pairs.''']
+wrong = [
+  ['''`count`''', '''On the last run `i` is 3, and `marks[4]` does not exist.'''],
+  ['''`count - 2`''', '''This avoids the crash but stops too early: the pair made of the last two elements is never compared.'''],
+  ['''`count + 1`''', '''This runs even further past the end. The element after the last one does not exist.'''],
+]
+
+[[mcq]]
+id = "never-ends"
+after = "Loops that never end"
+ask = '''Which of these loops never ends?'''
+right = ['''`for (int n = 10; n != 0; n -= 4) { }`''', '''`n` goes 10, 6, 2, -2 and keeps falling. It jumps over 0, so `n != 0` stays `true`. (A very long wait later, `int` wraps around, but it still never lands on 0.)''']
+wrong = [
+  ['''`for (int n = 10; n > 0; n -= 4) { }`''', '''`n` goes 10, 6, 2, -2. The test `-2 > 0` is `false`, so the loop ends even though 0 was skipped.'''],
+  ['''`for (int n = 12; n != 0; n -= 4) { }`''', '''`n` goes 12, 8, 4, 0 and lands exactly on 0, where `n != 0` is `false`.'''],
+  ['''`for (int n = 10; n < 0; n -= 4) { }`''', '''`10 < 0` is `false` at the first check, so the body never runs and the loop is over at once.'''],
+]
+
+[[mcq]]
+id = "while-like-for"
+after = "Choosing a loop"
+ask = '''Which body makes this `while` loop print the same as `for (int i = 0; i < 3; i++) { System.out.print(i); }`?'''
+code = '''
+int i = 0;
+while (i < 3) {
+  ____
+}
+'''
+verify = "fill"
+prints = "012"
+right = ['''`System.out.print(i); i++;`''', '''A `for` loop runs its update after the body, so in the `while` version the change goes last.''']
+wrong = [
+  ['''`i++; System.out.print(i);`''', '''Updating first means the body never prints 0, and it does print 3.'''],
+  ['''`System.out.print(i++); i++;`''', '''`i++` inside the print already adds 1. The second one skips every other number.'''],
+  ['''`System.out.print(i); i + 1;`''', '''`i + 1` computes a value and stores it nowhere. Java rejects it as a statement.'''],
+]
+
+[[type]]
+id = "header-n-times"
+after = "Off by one"
+ask = '''Fill in the condition so that the body runs exactly `n` times.'''
+code = '''
+int n = 6;
+for (int i = 0; ____; i++) {
+  System.out.print("*");
+}
+'''
+verify = "fill"
+prints = "******"
+answers = ["i < n", "n > i", "i <= n - 1", "i != n"]
+why = '''Starting at 0, the values 0 to `n - 1` are `n` values. `i < n` is the usual way to write it.'''
+
+[[type]]
+id = "trace-countdown"
+after = "Tracing a loop"
+ask = '''What number does this print?'''
+code = '''
+int fuel = 20;
+while (fuel >= 6) {
+  fuel -= 6;
+}
+System.out.println(fuel);
+'''
+verify = "output"
+answers = ["2"]
+why = '''`fuel` goes 20, 14, 8, 2. The check `2 >= 6` fails, so the loop ends with 2.'''
+
+[[code]]
+id = "sum-evens-up-to"
+after = "Variables and scope"
+title = "Add up a range"
+kind = "snippet"
+prompt = '''
+`first` and `last` are `int` values with `first <= last`. Add every whole number from `first` to `last`, **including both**, into an `int` called `sum`.
+'''
+starter = '''
+int sum = 0;
+// add the numbers into sum
+
+'''
+solution = '''
+int sum = 0;
+for (int i = first; i <= last; i++) {
+  sum += i;
+}
+'''
+hint = '''The counter does not have to start at 0. Which comparison includes `last`?'''
+takeaway = '''A total is declared before the loop, so that it survives from run to run and is still there afterwards.'''
+[[code.tests]]
+before = '''int first = 3; int last = 6;'''
+after = '''System.out.println(sum);'''
+expect = "18"
+[[code.tests]]
+before = '''int first = 5; int last = 5;'''
+after = '''System.out.println(sum);'''
+expect = "5"
+[[code.tests]]
+before = '''int first = -2; int last = 2;'''
+after = '''System.out.println(sum);'''
+expect = "0"
+
+[[code]]
+id = "fix-array-walk"
+after = "Off by one"
+title = "Fix both ends"
+kind = "snippet"
+prompt = '''
+`steps` is an array and `count` is its size. This loop should print every element, one per line. It skips one element and then crashes. Fix it.
+'''
+starter = '''
+for (int i = 1; i <= count; i++) {
+  System.out.println(steps[i]);
+}
+'''
+solution = '''
+for (int i = 0; i < count; i++) {
+  System.out.println(steps[i]);
+}
+'''
+hint = '''Write down the first and last index the loop uses when `count` is 3. What should they be?'''
+takeaway = '''To visit every element, start at 0 and continue while the index is less than the size.'''
+[[code.tests]]
+before = '''int[] steps = {40, 50, 60}; int count = 3;'''
+expect = '''40
+50
+60'''
+[[code.tests]]
+before = '''int[] steps = {7}; int count = 1;'''
+expect = "7"
+
+[[code]]
+id = "digit-halving"
+after = "Choosing a loop"
+title = "How long until it fits?"
+kind = "snippet"
+prompt = '''
+A file is `size` megabytes. Each round of compression makes it half as large, using integer division. Count in `rounds` how many rounds are needed until `size` is at most `limit`. `limit` is at least 1.
+
+A file that already fits needs 0 rounds.
+'''
+starter = '''
+int rounds = 0;
+// compress until the file fits
+
+'''
+solution = '''
+int rounds = 0;
+while (size > limit) {
+  size = size / 2;
+  rounds++;
+}
+'''
+hint = '''The loop condition describes the situation in which you must keep going: the file does not fit yet.'''
+takeaway = '''Write the `while` condition as "not finished yet".'''
+[[code.tests]]
+before = '''int size = 100; int limit = 20;'''
+after = '''System.out.println(rounds);'''
+expect = "3"
+[[code.tests]]
+before = '''int size = 40; int limit = 10;'''
+after = '''System.out.println(rounds);'''
+expect = "2"
+[[code.tests]]
+before = '''int size = 8; int limit = 50;'''
+after = '''System.out.println(rounds);'''
+expect = "0"
+
+# ---- recall
+
+[[mcq]]
+id = "r-two-counters"
+recall = true
+ask = '''What does this print?'''
+code = '''
+int low = 0;
+int high = 10;
+while (low < high) {
+  low += 2;
+  high -= 3;
+}
+System.out.println(low + " " + high);
+'''
+verify = "output"
+right = ['''`4 4`''', '''The pairs are (0, 10), then (2, 7), then (4, 4). Now `4 < 4` is `false`, so the loop ends there.''']
+wrong = [
+  ['''`6 1`''', '''This runs one time too many. When the two are equal, `low < high` is already `false`.'''],
+  ['''`2 7`''', '''After the first run `2 < 7` is still `true`, so the body runs again.'''],
+  ['''`5 5`''', '''`low` rises by 2 from 0, so it stays even. The two values meet at 4.'''],
+]
+
+[[mcq]]
+id = "r-array-backwards"
+recall = true
+ask = '''Which header prints the three elements from last to first?'''
+code = '''
+int[] temps = {11, 22, 33};
+____ {
+  System.out.print(temps[i] + " ");
+}
+'''
+verify = "fill"
+prints = "33 22 11 "
+right = ['''`for (int i = 2; i >= 0; i--)`''', '''The last index is 2 and the first is 0, so `>=` is needed to include index 0.''']
+wrong = [
+  ['''`for (int i = 3; i >= 0; i--)`''', '''Index 3 does not exist in an array of size 3, so the program crashes on the first run.'''],
+  ['''`for (int i = 2; i > 0; i--)`''', '''`0 > 0` is `false`, so the element at index 0 is never printed.'''],
+  ['''`for (int i = 0; i < 3; i++)`''', '''This visits every element, but in forward order: 11, 22, 33.'''],
+]
+
+[[mcq]]
+id = "r-semicolon"
+recall = true
+ask = '''What happens when this runs?'''
+code = '''
+int n = 3;
+while (n > 0); {
+  n--;
+}
+System.out.println(n);
+'''
+verify = "none"
+right = ['''It never finishes''', '''The semicolon after the condition is an empty body. That empty statement repeats while `n > 0`, and `n` never changes.''']
+wrong = [
+  ['''It prints `0`''', '''The braces look like the body, but the semicolon has already ended the loop statement.'''],
+  ['''It prints `2`''', '''This would need the loop to be skipped and the block to run once. With `n` equal to 3 the loop is not skipped.'''],
+  ['''It does not compile''', '''An empty statement is legal Java, which is why this mistake is easy to miss.'''],
+]
+
+[[mcq]]
+id = "r-scope-error"
+recall = true
+ask = '''Which line stops this from compiling?'''
+code = '''
+int count = 0;
+for (int i = 0; i < 5; i++) {
+  int square = i * i;
+  count += square;
+}
+System.out.println(count);
+System.out.println(square);
+'''
+verify = "error"
+error_line = 7
+right = ['''`System.out.println(square);`''', '''`square` is declared inside the loop body, so it stops existing at the closing brace.''']
+wrong = [
+  ['''`int square = i * i;`''', '''Each run creates a new `square`, and the previous one is already gone. Declaring it in the body is fine.'''],
+  ['''`count += square;`''', '''`count` comes from outside the loop and `square` from this run. Both are visible here.'''],
+  ['''`System.out.println(count);`''', '''`count` was declared before the loop, so it is still available after it.'''],
+]
+
+[[mcq]]
+id = "r-zero-size"
+recall = true
+ask = '''`n` is 0. Which loop prints nothing?'''
+right = ['''`for (int i = 0; i < n; i++) {...}`''', '''`0 < 0` is `false` at the very first check, so the body never runs.''']
+wrong = [
+  ['''`for (int i = 0; i <= n; i++) {...}`''', '''`0 <= 0` is `true`, so this runs once.'''],
+  ['''`for (int i = n; i >= 0; i--) {...}`''', '''`i` starts at 0, which passes `>= 0`, so this also runs once.'''],
+  ['''`for (int i = 1; i != n; i++) {...}`''', '''`1 != 0` is `true` and `i` moves away from 0, so this runs a very long time.'''],
+]

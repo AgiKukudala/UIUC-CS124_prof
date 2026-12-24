@@ -1,0 +1,436 @@
+[[mcq]]
+id = "declared-inside-try"
+after = "`try` and `catch`"
+ask = '''Which line stops this code from compiling?'''
+code = '''
+try {
+  int level = Integer.parseInt("3");
+  System.out.println(level);
+} catch (NumberFormatException e) {
+  System.out.println("bad");
+}
+System.out.println(level + 1);
+'''
+verify = "error"
+error_line = 7
+right = ['''`System.out.println(level + 1);`''', '''`level` is declared inside the `try` block, so its scope ends at that block's closing brace. Declare it before the `try` to use it afterwards.''']
+wrong = [
+  ['''`int level = Integer.parseInt("3");`''', '''Declaring a variable inside `try` is fine. The limit is only on where the name can be used.'''],
+  ['''`System.out.println(level);`''', '''This line is inside the same block as the declaration, so `level` is in scope.'''],
+  ['''`} catch (NumberFormatException e) {`''', '''A `catch` is allowed even when the text is obviously a number. The compiler does not inspect the string.'''],
+]
+
+[[mcq]]
+id = "trace-skip"
+after = "Where control goes"
+ask = '''What does this print?'''
+code = '''
+String word = null;
+try {
+  System.out.print("a");
+  System.out.print(word.length());
+  System.out.print("b");
+} catch (NullPointerException e) {
+  System.out.print("c");
+}
+System.out.println("d");
+'''
+verify = "output"
+right = ['''`acd`''', '''`a` is printed, then calling `length()` on `null` throws. `b` is skipped, the `catch` prints `c`, and execution goes on after the statement.''']
+wrong = [
+  ['''`acbd`''', '''This returns to the `try` block after the `catch`. The rest of that block is abandoned for good.'''],
+  ['''`ac`''', '''Once an exception is caught, it is over. The statement after the `try`-`catch` runs normally.'''],
+  ['''`abcd`''', '''The `b` comes after the line that throws, so it is never reached.'''],
+]
+
+[[mcq]]
+id = "through-method"
+after = "Where control goes"
+ask = '''What does this print?'''
+code = '''
+void add(int[] total, String text) {
+  total[0] += 1;
+  total[0] += Integer.parseInt(text);
+  total[0] += 100;
+}
+int[] t = {0};
+try {
+  add(t, "5");
+  add(t, "x");
+  add(t, "2");
+} catch (NumberFormatException e) {
+  System.out.print("stop ");
+}
+System.out.println(t[0]);
+'''
+verify = "output"
+right = ['''`stop 107`''', '''The first call adds 1, 5 and 100. The second adds 1 and then throws, leaving the method and the `try` block, so the third call never happens.''']
+wrong = [
+  ['''`stop 106`''', '''This drops the 1 added by the second call. Changes made before the exception are not undone.'''],
+  ['''`stop 210`''', '''This runs the third call after the failure. The rest of the `try` block is skipped.'''],
+  ['''`stop 0`''', '''A `try` block does not roll back what already happened inside it.'''],
+]
+
+[[type]]
+id = "name-the-type"
+after = "Catching the right type"
+ask = '''Fill in the exception type so that this prints `caught`. Give the most specific one.'''
+code = '''
+try {
+  int n = Integer.parseInt("3.5");
+  System.out.println(n);
+} catch (____ e) {
+  System.out.println("caught");
+}
+'''
+verify = "fill"
+prints = "caught"
+answers = ["NumberFormatException"]
+why = '''`3.5` is not a whole number, so `parseInt` throws a `NumberFormatException`.'''
+
+[[mcq]]
+id = "wrong-type-passes"
+after = "Catching the right type"
+ask = '''What happens when this runs?'''
+code = '''
+int[] seats = {4, 8};
+try {
+  System.out.println("go");
+  System.out.println(seats[2]);
+} catch (NumberFormatException e) {
+  System.out.println("caught");
+}
+System.out.println("end");
+'''
+verify = "throws"
+throws = "ArrayIndexOutOfBoundsException"
+prints = "go"
+right = ['''It prints `go`, then crashes''', '''The `catch` names an unrelated type, so it does not apply. The exception is uncaught and the program stops before `end`.''']
+wrong = [
+  ['''It prints `go`, `caught`, `end`''', '''A `catch` does not handle every exception. It handles only its own type and subclasses of it.'''],
+  ['''It prints `go`, then `end`''', '''An exception that does not match is not ignored. It keeps travelling and stops the program.'''],
+  ['''It does not compile''', '''A `catch` for `NumberFormatException` is legal around any code, so this compiles. The mismatch shows only when it runs.'''],
+]
+
+[[mcq]]
+id = "superclass-catch"
+after = "Catching the right type"
+ask = '''Which type in the blank handles the failure, so that the program prints `ok`?'''
+code = '''
+try {
+  String s = "cat";
+  System.out.println(s.charAt(5));
+} catch (____ e) {
+  System.out.println("ok");
+}
+'''
+verify = "fill"
+prints = "ok"
+right = ['''`IndexOutOfBoundsException`''', '''`charAt(5)` throws a `StringIndexOutOfBoundsException`, a subclass of this type. A `catch` for a superclass matches it.''']
+wrong = [
+  ['''`ArrayIndexOutOfBoundsException`''', '''A string is not an array. This is a sibling of the thrown type, not a superclass, so it does not match.'''],
+  ['''`IllegalArgumentException`''', '''The bad position is reported as an index problem. It is not in this branch of the family.'''],
+  ['''`NullPointerException`''', '''`s` refers to a real string. The problem is the position, not a missing object.'''],
+]
+
+[[code]]
+id = "safe-lookup"
+after = "Catching the right type"
+title = "Fall back politely"
+kind = "function"
+prompt = '''
+Write `String nameAt(String[] names, int i)`. Return the element at index `i`, or `"unknown"` if there is no such index. Use `try` and `catch`, and catch only the exception a bad index causes.
+'''
+starter = '''
+String nameAt(String[] names, int i) {
+  return names[i];
+}
+'''
+solution = '''
+String nameAt(String[] names, int i) {
+  try {
+    return names[i];
+  } catch (ArrayIndexOutOfBoundsException e) {
+    return "unknown";
+  }
+}
+'''
+hint = '''Keep the line you have, and put it inside `try`. The `catch` needs its own `return`.'''
+takeaway = '''A `catch` can supply the answer when the normal path fails; name only the failure you expect.'''
+[[code.tests]]
+run = '''System.out.println(nameAt(new String[] {"Ira", "Jo"}, 1));'''
+expect = "Jo"
+[[code.tests]]
+run = '''System.out.println(nameAt(new String[] {"Ira", "Jo"}, 2));'''
+expect = "unknown"
+[[code.tests]]
+run = '''System.out.println(nameAt(new String[0], -1));'''
+expect = "unknown"
+
+[[mcq]]
+id = "first-match-only"
+after = "Several `catch` blocks"
+ask = '''What does this print?'''
+code = '''
+try {
+  Object o = "7";
+  Integer n = (Integer) o;
+  System.out.print(n);
+} catch (NumberFormatException e) {
+  System.out.print("A");
+} catch (ClassCastException e) {
+  System.out.print("B");
+} catch (RuntimeException e) {
+  System.out.print("C");
+}
+System.out.println("D");
+'''
+verify = "output"
+right = ['''`BD`''', '''The cast fails with a `ClassCastException`. The first block that fits runs, and the later `RuntimeException` block is passed over even though it would also match.''']
+wrong = [
+  ['''`BCD`''', '''This runs every block that matches. At most one `catch` of a `try` runs.'''],
+  ['''`AD`''', '''A cast does not parse anything, so a `String` cannot become an `Integer` or fail as bad number text.'''],
+  ['''`7D`''', '''Casting does not convert a `String` to a number. The object stays a `String`, so the cast throws.'''],
+]
+
+[[mcq]]
+id = "order-error"
+after = "Several `catch` blocks"
+ask = '''Which line stops this code from compiling?'''
+code = '''
+try {
+  System.out.println(Integer.parseInt("8") / 2);
+} catch (ArithmeticException e) {
+  System.out.println("math");
+} catch (IllegalArgumentException e) {
+  System.out.println("argument");
+} catch (NumberFormatException e) {
+  System.out.println("number");
+}
+'''
+verify = "error"
+error_line = 7
+right = ['''`catch (NumberFormatException e)`''', '''`NumberFormatException` is a subclass of `IllegalArgumentException`, so the block above already takes every one of them. This block could never run.''']
+wrong = [
+  ['''`catch (IllegalArgumentException e)`''', '''A general type is fine here. The trouble is only for a more specific type listed after it.'''],
+  ['''`catch (ArithmeticException e)`''', '''This type is unrelated to the other two, so it can sit anywhere in the list.'''],
+  ['''`System.out.println(Integer.parseInt("8") / 2);`''', '''This line parses and divides without trouble. A `try` with several `catch` blocks around it is also legal.'''],
+]
+
+[[mcq]]
+id = "retry-outside"
+after = "Trying again"
+ask = '''What does this print?'''
+code = '''
+String[] entries = {"2", "?", "5", "1"};
+int sum = 0;
+try {
+  for (String s : entries) {
+    sum = sum + Integer.parseInt(s);
+  }
+} catch (NumberFormatException e) {
+  sum = sum + 10;
+}
+System.out.println(sum);
+'''
+verify = "output"
+right = ['''`12`''', '''The `try` is around the whole loop. After 2 is added, `?` throws, the loop is abandoned, and the `catch` adds 10.''']
+wrong = [
+  ['''`18`''', '''This continues with 5 and 1 after the failure, which needs the `try` inside the loop.'''],
+  ['''`10`''', '''The 2 had already been added before the exception, and it stays in `sum`.'''],
+  ['''`2`''', '''This leaves out the `catch` block, which runs as soon as `?` fails to parse.'''],
+]
+
+[[code]]
+id = "first-number"
+after = "Trying again"
+title = "Try until one works"
+kind = "function"
+prompt = '''
+Write `int firstNumber(String[] texts)` that returns the value of the first element that can be parsed as an `int`, or -1 if none can.
+'''
+starter = '''
+int firstNumber(String[] texts) {
+  try {
+    for (String text : texts) {
+      return Integer.parseInt(text);
+    }
+  } catch (NumberFormatException e) {
+    return -1;
+  }
+  return -1;
+}
+'''
+solution = '''
+int firstNumber(String[] texts) {
+  for (String text : texts) {
+    try {
+      return Integer.parseInt(text);
+    } catch (NumberFormatException e) {
+      // try the next one
+    }
+  }
+  return -1;
+}
+'''
+hint = '''As written, the first bad text ends the whole search. Where should the `try` be so that a failure ends only one attempt?'''
+takeaway = '''Put `try` inside the loop when a failure should end one attempt and not all of them.'''
+[[code.tests]]
+run = '''System.out.println(firstNumber(new String[] {"a", "b", "42", "7"}));'''
+expect = "42"
+[[code.tests]]
+run = '''System.out.println(firstNumber(new String[] {"no"}));'''
+expect = "-1"
+[[code.tests]]
+run = '''System.out.println(firstNumber(new String[] {"3", "x"}));'''
+expect = "3"
+
+[[mcq]]
+id = "empty-catch-result"
+after = "Do not swallow errors"
+ask = '''What does this print?'''
+code = '''
+String[] marks = {"80", "9O", "70"};
+int sum = 0;
+for (String m : marks) {
+  try {
+    sum = sum + Integer.parseInt(m);
+  } catch (NumberFormatException e) {
+  }
+}
+System.out.println(sum / marks.length);
+'''
+verify = "output"
+right = ['''`50`''', '''`9O` contains the letter O, so it is silently dropped. The sum is 150, but it is still divided by all 3 entries, giving a wrong average with no warning.''']
+wrong = [
+  ['''`75`''', '''This divides by the two good values. `marks.length` is still 3, because nothing records the failure.'''],
+  ['''`80`''', '''This reads `9O` as 90. It ends in the letter O, not the digit zero, so parsing throws.'''],
+  ['''Nothing, since it throws''', '''The exception is caught, even though the block does nothing with it. That is why the error goes unnoticed.'''],
+]
+
+[[mcq]]
+id = "broad-catch-hides"
+after = "Do not swallow errors"
+ask = '''Every age here is valid, yet this prints `bad input`. Why is that message misleading?'''
+code = '''
+String[] ages = {"30", "41"};
+int sum = 0;
+try {
+  for (int i = 0; i <= ages.length; i++) {
+    sum = sum + Integer.parseInt(ages[i]);
+  }
+} catch (Exception e) {
+  System.out.println("bad input");
+}
+'''
+verify = "output"
+prints = "bad input"
+right = ['''The loop has an off-by-one bug''', '''`i <= ages.length` reads one element too many. `catch (Exception e)` also takes that index error and reports it as if the user had typed something wrong.''']
+wrong = [
+  ['''`parseInt` rejects two-digit text''', '''`parseInt` reads any whole number that fits in an `int`, so both values parse.'''],
+  ['''`Exception` cannot catch parse errors''', '''`NumberFormatException` is a subclass of `Exception`, so it would be caught. That is not what happened here.'''],
+  ['''The sum was never given a value''', '''`sum` starts at 0 before the `try`, so it has a value on every path.'''],
+]
+
+# ---- recall
+
+[[mcq]]
+id = "r-two-inputs"
+recall = true
+ask = '''What does this print?'''
+code = '''
+int attempt(String s) {
+  try {
+    return 60 / Integer.parseInt(s);
+  } catch (ArithmeticException e) {
+    return -1;
+  } catch (IllegalArgumentException e) {
+    return -2;
+  }
+}
+System.out.println(attempt("0") + " " + attempt("six") + " " + attempt("6"));
+'''
+verify = "output"
+right = ['''`-1 -2 10`''', '''Dividing by zero reaches the first block. `six` throws a `NumberFormatException`, which is a subclass of `IllegalArgumentException`. The last call succeeds.''']
+wrong = [
+  ['''`-2 -2 10`''', '''`"0"` parses without trouble. The failure is the division that follows, which has its own type.'''],
+  ['''`-1 -1 10`''', '''`six` never reaches the division. Parsing fails first and throws a different type.'''],
+  ['''`-1 0 10`''', '''A failed parse does not produce 0. It throws, and the second `catch` matches the subclass.'''],
+]
+
+[[mcq]]
+id = "r-nested-caller"
+recall = true
+ask = '''What does this print?'''
+code = '''
+void inner(int[] a) {
+  try {
+    System.out.print(a[0]);
+  } catch (NullPointerException e) {
+    System.out.print("N");
+  }
+  System.out.print("x");
+}
+try {
+  inner(new int[0]);
+  System.out.print("y");
+} catch (ArrayIndexOutOfBoundsException e) {
+  System.out.print("I");
+}
+'''
+verify = "output"
+right = ['''`I`''', '''The empty array gives an index error, which the inner `catch` does not match. The exception leaves `inner`, skipping `x` and `y`, and the caller catches it.''']
+wrong = [
+  ['''`Ixy`''', '''Catching it in the caller does not return to the skipped lines. They are gone.'''],
+  ['''`Nxy`''', '''The array exists and has length 0, so nothing is `null`. The problem is the index.'''],
+  ['''`xyI`''', '''An exception that the inner `catch` does not match leaves the method at once, so `x` is not printed.'''],
+]
+
+[[mcq]]
+id = "r-old-value"
+recall = true
+ask = '''What does this print?'''
+code = '''
+int copies = 1;
+int pages = 0;
+try {
+  copies = 3;
+  pages = Integer.parseInt("ten");
+  copies = 5;
+} catch (NumberFormatException e) {
+  pages = pages + 2;
+}
+System.out.println(copies + " " + pages);
+'''
+verify = "output"
+right = ['''`3 2`''', '''`copies` had already become 3. The failing line never assigns to `pages`, which is still 0 when the `catch` adds 2, and `copies = 5` is skipped.''']
+wrong = [
+  ['''`1 2`''', '''This undoes `copies = 3`. Work done before the exception stays done.'''],
+  ['''`5 2`''', '''This goes back to finish the `try` block. The lines after the failure are never run.'''],
+  ['''`3 0`''', '''The `catch` block does run here, and it changes `pages`.'''],
+]
+
+[[mcq]]
+id = "r-after-loop"
+recall = true
+ask = '''What does this print?'''
+code = '''
+int[] box = {0, 2, 0, 5};
+int failures = 0;
+for (int i = 0; i < box.length; i++) {
+  try {
+    box[i] = 10 / box[i];
+    System.out.print(box[i] + " ");
+  } catch (ArithmeticException e) {
+    failures++;
+  }
+}
+System.out.println(failures);
+'''
+verify = "output"
+right = ['''`5 2 2`''', '''Each turn has its own `try`. The two zeros fail and are counted, the other elements print 10 / 2 and 10 / 5, and the loop always continues.''']
+wrong = [
+  ['''`1`''', '''This ends the loop at the first zero. The `try` is inside the loop, so only that turn is abandoned.'''],
+  ['''`0 5 0 2 2`''', '''Nothing is printed for a failed turn: the print comes after the division, inside the same `try`.'''],
+  ['''`5 2 0`''', '''The exceptions are caught, and the `catch` still runs and counts each of them.'''],
+]

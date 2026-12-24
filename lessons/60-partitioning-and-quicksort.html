@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="cs124-token" content="__CS124_TOKEN__">
+<title>Partitioning and Quicksort: Java lesson and practice | CS 124 UIUC</title>
+<meta name="description" content="Partitioning rearranges a range around a pivot in place so the pivot lands where it belongs; quicksort applies that idea recursively to sort an array.">
+<link rel="canonical" href="https://agikukudala.github.io/UIUC-CS124_prof/lessons/60-partitioning-and-quicksort.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Partitioning and Quicksort: Java lesson and practice | CS 124 UIUC">
+<meta property="og:url" content="https://agikukudala.github.io/UIUC-CS124_prof/lessons/60-partitioning-and-quicksort.html">
+<meta property="og:image" content="https://agikukudala.github.io/UIUC-CS124_prof/docs/question.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="Partitioning rearranges a range around a pivot in place so the pivot lands where it belongs; quicksort applies that idea recursively to sort an array.">
+<script>try{var t=localStorage.getItem('cs124:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body class="lesson" data-lesson="60">
+<header class="topbar">
+  <a class="brand" href="../index.html"><strong>CS 124</strong><span>Study site</span></a>
+  <nav aria-label="Site">
+    <a href="../index.html">Lessons</a>
+    <a href="../review.html">Review<span class="badge" data-due hidden></span></a>
+    <a href="../playground.html">Playground</a>
+    <a href="../proficiency-exam.html">Prof exam</a>
+  </nav>
+  <div class="tools">
+    <span class="compiler" data-compiler><i></i><span>Compiler</span></span>
+    <button class="theme" type="button" data-theme-toggle aria-label="Switch between light and dark mode"><i aria-hidden="true"></i></button>
+  </div>
+</header>
+<div class="offline" data-offline hidden></div>
+
+<div class="layout">
+  <aside class="toc" aria-label="On this page">
+    <p class="tag">Reading</p><ol><li><a href="#sorting-from-the-other-end" data-marks=""><span>Sorting from the other end</span></a></li><li><a href="#what-partitioning-means" data-marks="q:60.valid-partition"><span>What partitioning means</span></a></li><li><a href="#partitioning-in-place" data-marks="q:60.one-partition q:60.duplicates-side q:60.final-swap"><span>Partitioning in place</span></a></li><li><a href="#tracing-one-partition" data-marks="q:60.read-the-regions c:60.partition-body"><span>Tracing one partition</span></a></li><li><a href="#the-pivot-lands-for-good" data-marks="q:60.pivot-rank"><span>The pivot lands for good</span></a></li><li><a href="#quicksort-on-a-range" data-marks="q:60.base-case-empty q:60.which-calls c:60.quicksort-recursion"><span>Quicksort on a range</span></a></li><li><a href="#tracing-quicksort" data-marks="q:60.after-second-call"><span>Tracing quicksort</span></a></li><li><a href="#recap" data-marks=""><span>Recap</span></a></li></ol>
+    <p class="tag">Then</p><ol><li><a href="#drill" data-marks="q:60.r-which-pivot q:60.r-include-pivot q:60.r-descending-partition q:60.r-sorted-partition q:60.r-partition-cost"><span>Drill</span></a></li></ol>
+    <p class="tag">In VS Code</p><ol><li><a href="#problem-1" data-pmark="60-1"><span>Checkpoint Inspector</span></a></li><li><a href="#problem-2" data-pmark="60-2"><span>Frost Readings First</span></a></li><li><a href="#problem-3" data-pmark="60-3"><span>Podium Partition</span></a></li><li><a href="#problem-4" data-pmark="60-4"><span>Median Finder</span></a></li></ol>
+  </aside>
+  <main>
+    <header class="lesson-head">
+      <p class="eyebrow">Week 13, lesson 60 of 70</p>
+      <h1>Partitioning and Quicksort</h1>
+      <p class="lede">Partitioning rearranges a range around a pivot in place so the pivot lands where it belongs; quicksort applies that idea recursively to sort an array.</p>
+    </header>
+    <section class="warmup" data-warmup hidden></section>
+    <article class="prose tutorial">
+<h2 id="sorting-from-the-other-end">Sorting from the other end</h2>
+<p>Merge sort splits an array in the middle without looking at the values, and does its real work afterwards, when it merges. It pays for that with a second array.</p>
+<p><strong>Quicksort</strong> turns the order around. It does the work first: it rearranges the array so that all the small values are on one side and all the large values are on the other. After that, the two sides never need to be combined, because nothing has to cross between them. Sort each side where it sits and the whole array is sorted. All of it can happen inside the original array.</p>
+<p>The step that separates small from large is called partitioning, and it is useful on its own.</p>
+<h2 id="what-partitioning-means">What partitioning means</h2>
+<p>To <strong>partition</strong>, you choose one value from the array, called the <strong>pivot</strong>, and rearrange the elements so that:</p>
+<ol>
+<li>every value smaller than the pivot is to its left,</li>
+<li>every value greater than or equal to the pivot is to its right,</li>
+<li>the pivot sits between the two groups.</li>
+</ol>
+<p>The groups do <strong>not</strong> have to be sorted. Partitioning <code>[6, 9, 2, 8, 4, 7, 3]</code> around 6 gives this:</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>[ 3, 2, 4,    6,    9, 7, 8 ]
+  smaller   pivot   not smaller</code></pre></div>
+<p>The left group holds 3, 2 and 4 in no particular order. The right group holds 9, 7 and 8. Only the 6 is certainly in its final place.</p>
+<p>Notice what partitioning is not asked to do. It does not have to keep values in their original order, and it does not have to make the two groups the same size. The only promise is about which side of the pivot each value ends up on. Because the promise is so weak, it can be kept with a single walk along the range.</p>
+<p>There are many ways to choose a pivot and to move the values, and they leave the two groups in different orders. This site uses one scheme everywhere: <strong>the pivot is the first element of the range</strong>, and a single loop collects the smaller values right after it. Other schemes pick the last element or a random one, or move two indices toward each other from both ends. If someone asks what an array looks like after a partition, you need to know which version they mean.</p>
+<section class="deck" data-deck="60.valid-partition" aria-label="Check yourself"></section>
+<h2 id="partitioning-in-place">Partitioning in place</h2>
+<p>The method works on the part of the array from index <code>low</code> to index <code>high</code>, <strong>both included</strong>. It returns the index where the pivot ended up.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">void</span><span class="w"> </span><span class="nf">swap</span><span class="p">(</span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">j</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">temp</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">a</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="p">;</span>
+<span class="w">  </span><span class="n">a</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">a</span><span class="o">[</span><span class="n">j</span><span class="o">]</span><span class="p">;</span>
+<span class="w">  </span><span class="n">a</span><span class="o">[</span><span class="n">j</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">temp</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">partition</span><span class="p">(</span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">low</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">high</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">pivot</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">a</span><span class="o">[</span><span class="n">low</span><span class="o">]</span><span class="p">;</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">boundary</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">low</span><span class="p">;</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">low</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">high</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">a</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">pivot</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">boundary</span><span class="o">++</span><span class="p">;</span>
+<span class="w">      </span><span class="n">swap</span><span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">boundary</span><span class="p">,</span><span class="w"> </span><span class="n">i</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="n">swap</span><span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">low</span><span class="p">,</span><span class="w"> </span><span class="n">boundary</span><span class="p">);</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">boundary</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">data</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mi">6</span><span class="p">,</span><span class="w"> </span><span class="mi">9</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">8</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">7</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">};</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">position</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">partition</span><span class="p">(</span><span class="n">data</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">data</span><span class="p">.</span><span class="na">length</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">position</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">java</span><span class="p">.</span><span class="na">util</span><span class="p">.</span><span class="na">Arrays</span><span class="p">.</span><span class="na">toString</span><span class="p">(</span><span class="n">data</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>3
+[3, 2, 4, 6, 9, 7, 8]</pre></div>
+<p>The idea is to keep the range in three stretches while the loop runs:</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code> low       low+1 ... boundary    boundary+1 ... i-1     i ... high
+[pivot]   [ smaller than pivot ] [  not smaller     ]  [ not seen ]</code></pre></div>
+<p><code>boundary</code> is the index of the last value known to be smaller. When the loop finds another small value, the slot just after <code>boundary</code> is where it belongs, so <code>boundary</code> moves up and the two elements trade places. A value that is not smaller needs no action: it simply becomes part of the middle stretch.</p>
+<p>After the loop, the pivot is still at <code>low</code>. Swapping it with the last small value puts it between the groups. That small value moves to the front, which is still on the correct side.</p>
+<p>Two edge cases need no special code. If nothing is smaller than the pivot, <code>boundary</code> is still <code>low</code>, and the last swap exchanges the pivot with itself. If everything is smaller, <code>boundary</code> reaches <code>high</code> and the pivot goes to the far end. When the next small value is already just after <code>boundary</code>, the swap inside the loop also exchanges an element with itself, which is harmless.</p>
+<p>A value <strong>equal</strong> to the pivot fails the test <code>a[i] &lt; pivot</code>, so it stays on the right side. That choice is part of the scheme, and it affects where the pivot lands when there are duplicates.</p>
+<section class="deck" data-deck="60.one-partition 60.duplicates-side 60.final-swap" aria-label="Check yourself"></section>
+<h2 id="tracing-one-partition">Tracing one partition</h2>
+<p>Here is the array after each turn of the loop. The pivot is 6.</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>start      [6, 9, 2, 8, 4, 7, 3]    boundary = 0
+i = 1      [6, 9, 2, 8, 4, 7, 3]    boundary = 0    9 is not smaller
+i = 2      [6, 2, 9, 8, 4, 7, 3]    boundary = 1    swapped 2 forward
+i = 3      [6, 2, 9, 8, 4, 7, 3]    boundary = 1    8 is not smaller
+i = 4      [6, 2, 4, 8, 9, 7, 3]    boundary = 2    swapped 4 forward
+i = 5      [6, 2, 4, 8, 9, 7, 3]    boundary = 2    7 is not smaller
+i = 6      [6, 2, 4, 3, 9, 7, 8]    boundary = 3    swapped 3 forward
+last swap  [3, 2, 4, 6, 9, 7, 8]    pivot returns index 3</code></pre></div>
+<p>One partition looks at each element after the pivot once, so partitioning <code>n</code> elements is <code>O(n)</code>. It uses only a few extra variables.</p>
+<p>When you trace a partition by hand, write down <code>boundary</code> beside each line. The most common slip is to swap a value and forget to move <code>boundary</code>, or to move it for a value that is not smaller. Also remember that the pivot itself does not move until the loop has finished: it sits at <code>low</code> the whole time, and only the last swap carries it to its place.</p>
+<section class="deck" data-deck="60.read-the-regions" aria-label="Check yourself"></section><section class="exercise" id="ex-partition-body" data-exercise="60.partition-body" aria-label="Exercise"></section>
+<h2 id="the-pivot-lands-for-good">The pivot lands for good</h2>
+<p>After partitioning, everything left of the pivot is smaller than it, and nothing to its right is. So in the sorted array, exactly those left values come before it. The pivot is already at the index it will have at the end, and it <strong>never has to move again</strong>.</p>
+<p>This is worth pausing on, because it also answers questions without sorting. If <code>partition</code> returns 3, the pivot is the fourth smallest value of the range, whatever the rest looks like.</p>
+<div class="admonition warning">
+<p class="admonition-title">Common mistake: assuming the pivot goes to the middle</p>
+<p>Where the pivot lands depends on its value. If the first element is the largest, everything else is smaller and the pivot ends up at <code>high</code>. If it is the smallest, it stays at <code>low</code>.</p>
+</div>
+<section class="deck" data-deck="60.pivot-rank" aria-label="Check yourself"></section>
+<h2 id="quicksort-on-a-range">Quicksort on a range</h2>
+<p>Now sorting is short. Partition the range, then sort the part before the pivot and the part after it. The pivot itself is left out of both.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">void</span><span class="w"> </span><span class="nf">swap</span><span class="p">(</span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">j</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">temp</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">a</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="p">;</span>
+<span class="w">  </span><span class="n">a</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">a</span><span class="o">[</span><span class="n">j</span><span class="o">]</span><span class="p">;</span>
+<span class="w">  </span><span class="n">a</span><span class="o">[</span><span class="n">j</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">temp</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">partition</span><span class="p">(</span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">low</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">high</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">pivot</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">a</span><span class="o">[</span><span class="n">low</span><span class="o">]</span><span class="p">;</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">boundary</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">low</span><span class="p">;</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">low</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">high</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">a</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">pivot</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">boundary</span><span class="o">++</span><span class="p">;</span>
+<span class="w">      </span><span class="n">swap</span><span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">boundary</span><span class="p">,</span><span class="w"> </span><span class="n">i</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="n">swap</span><span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">low</span><span class="p">,</span><span class="w"> </span><span class="n">boundary</span><span class="p">);</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">boundary</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="kt">void</span><span class="w"> </span><span class="nf">quickSort</span><span class="p">(</span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">low</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">high</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">low</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="n">high</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">partition</span><span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">low</span><span class="p">,</span><span class="w"> </span><span class="n">high</span><span class="p">);</span>
+<span class="w">  </span><span class="n">quickSort</span><span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">low</span><span class="p">,</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span>
+<span class="w">  </span><span class="n">quickSort</span><span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">high</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">data</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mi">6</span><span class="p">,</span><span class="w"> </span><span class="mi">9</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">8</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">7</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">};</span>
+<span class="n">quickSort</span><span class="p">(</span><span class="n">data</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">data</span><span class="p">.</span><span class="na">length</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">java</span><span class="p">.</span><span class="na">util</span><span class="p">.</span><span class="na">Arrays</span><span class="p">.</span><span class="na">toString</span><span class="p">(</span><span class="n">data</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>[2, 3, 4, 6, 7, 8, 9]</pre></div>
+<p>The base case is <code>low &gt;= high</code>: a range with one element, or with none, is already sorted. The empty case really happens. If the pivot lands at <code>low</code>, the first recursive call gets <code>high = low - 1</code>. Testing only <code>low == high</code> would miss that.</p>
+<p>The method sorts in place, so it returns nothing. To sort a whole array, start it with <code>0</code> and <code>a.length - 1</code>.</p>
+<p>You pass the same array to every call. The two parameters <code>low</code> and <code>high</code> are what make each call's problem smaller: they say which stretch of the array that call is responsible for. A call never reads or writes outside its own range, so the two recursive calls cannot disturb each other.</p>
+<p>Leave the pivot out of both calls. Writing <code>quickSort(a, p, high)</code> for the second one is a serious mistake: when the pivot lands at <code>low</code>, that call is given exactly the same range again, and it recurses until the stack overflows.</p>
+<section class="deck" data-deck="60.base-case-empty 60.which-calls" aria-label="Check yourself"></section><section class="exercise" id="ex-quicksort-recursion" data-exercise="60.quicksort-recursion" aria-label="Exercise"></section>
+<h2 id="tracing-quicksort">Tracing quicksort</h2>
+<p>Each line below shows the whole array right after one call to <code>partition</code>, in the order the calls happen.</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>range 0..6   [3, 2, 4, 6, 9, 7, 8]   pivot 6 lands at index 3
+range 0..2   [2, 3, 4, 6, 9, 7, 8]   pivot 3 lands at index 1
+range 4..6   [2, 3, 4, 6, 8, 7, 9]   pivot 9 lands at index 6
+range 4..5   [2, 3, 4, 6, 7, 8, 9]   pivot 8 lands at index 5</code></pre></div>
+<p>The ranges <code>0..0</code>, <code>2..2</code>, <code>4..4</code> and the empty range after index 6 hit the base case and do nothing. Notice that the whole left side is finished before the right side is partitioned, and that no step ever moves a value across a pivot that has already been placed.</p>
+<p>Compare the shape with merge sort. Merge sort: split, recurse, then combine. Quicksort: partition, then recurse, with nothing left to do afterwards.</p>
+<p>This is why quicksort is correct. Partitioning leaves every value on the proper side of the pivot. The recursive calls sort each side without moving anything across. Smaller values in order, then the pivot, then the rest in order, is a sorted range.</p>
+<section class="deck" data-deck="60.after-second-call" aria-label="Check yourself"></section>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Partitioning puts values smaller than the pivot on its left and the others on its right, without sorting either group.</li>
+<li>Here the pivot is the first element of the range. Other schemes exist and give different intermediate arrays.</li>
+<li>One partition is <code>O(n)</code> and happens in place.</li>
+<li>The pivot ends at its final sorted position and is excluded from both recursive calls.</li>
+<li>Quicksort partitions, then sorts <code>low..p - 1</code> and <code>p + 1..high</code>. The base case is <code>low &gt;= high</code>.</li>
+<li>There is no combining step.</li>
+</ul>
+    </article>
+    <section class="drill-section" id="drill">
+      <h2>Drill</h2>
+      <p>New questions on what you just read, plus anything you missed on the way and a few from earlier lessons. Misses come back at the end.</p>
+      <div data-drill="60.r-which-pivot 60.r-include-pivot 60.r-descending-partition 60.r-sorted-partition 60.r-partition-cost"></div>
+    </section>
+    <section class="problems" id="problems">
+      <h2>Four problems</h2>
+      <p>Do these in VS Code. <strong>Open in VS Code</strong> creates the file with the starting code and both examples, and <strong>Check my file</strong> compiles what you saved and compares the output.</p>
+      
+<article class="problem" id="problem-1" data-key="60-1">
+  <header><p class="eyebrow">Problem 1 <span class="pill easy">Easy</span></p>
+    <h3>Checkpoint Inspector</h3>
+    <label class="solved"><input type="checkbox" data-solved="60-1"><span>Solved</span></label></header>
+  <div class="prose"><p>A student claims to have partitioned an array around the element at index <code>p</code>. Write <code>isPartitioned</code> to check the claim. It returns <code>true</code> if every element before index <code>p</code> is smaller than the element at <code>p</code>, and every element after it is greater than or equal to it.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>a</code>: a non-empty array of <code>int</code>.</li>
+<li><code>p</code>: a valid index of <code>a</code>.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>A <code>boolean</code>. The array must not change.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(isPartitioned(new int[] {3, 1, 5, 9, 5}, 2));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>true</pre></div></div></div><div class="why"><p>3 and 1 are smaller than 5, and 9 and the other 5 are not.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(isPartitioned(new int[] {5, 2, 5, 8}, 2));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>false</pre></div></div></div><div class="why"><p>The first 5 is left of <code>p</code> but is not smaller than 5, so it is on the wrong side.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Do not sort.</li>
+<li>Visit each element at most once.</li>
+</ul></div>
+  <div class="vs" data-vs="60-1"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Each side has its own rule, and the two rules treat an equal value differently.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">boolean</span><span class="w"> </span><span class="nf">isPartitioned</span><span class="p">(</span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">p</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">a</span><span class="p">.</span><span class="na">length</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">a</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="n">a</span><span class="o">[</span><span class="n">p</span><span class="o">]</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">i</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">a</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">a</span><span class="o">[</span><span class="n">p</span><span class="o">]</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p>A value fails if it is on the left but not smaller, or on the right but smaller. Neither side needs to be in order.</p></div></details>
+</article>
+<article class="problem" id="problem-2" data-key="60-2">
+  <header><p class="eyebrow">Problem 2 <span class="pill medium">Medium</span></p>
+    <h3>Frost Readings First</h3>
+    <label class="solved"><input type="checkbox" data-solved="60-2"><span>Solved</span></label></header>
+  <div class="prose"><p>A greenhouse log mixes temperatures below zero with others. Write <code>frostFirst</code>, which rearranges the array <strong>in place</strong> so that all negative values come before all values that are zero or more, and returns how many negative values there are. To make the result predictable, use the single loop from partitioning: go from left to right, and swap each negative value you find into the next free position at the front.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>readings</code>: an array of <code>int</code>, possibly empty.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>The count of negative values. <code>readings</code> is rearranged.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>int[] readings = {4, -2, 7, -5, 1};
+System.out.println(frostFirst(readings));
+System.out.println(java.util.Arrays.toString(readings));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>2
+[-2, -5, 7, 4, 1]</pre></div></div></div><div class="why"><p>-2 is swapped with 4 into index 0. Then -5 is swapped with the value now at index 1, which is 4.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>int[] readings = {3, 0};
+System.out.println(frostFirst(readings));
+System.out.println(java.util.Arrays.toString(readings));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>0
+[3, 0]</pre></div></div></div><div class="why"><p>Zero is not negative, so nothing moves.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Do not create another array.</li>
+<li>Run in <code>O(n)</code> time.</li>
+<li>Do not sort.</li>
+</ul></div>
+  <div class="vs" data-vs="60-2"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>There is no pivot element here: the dividing line is the number 0. The count of negatives placed so far is also the next free index.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="nf">frostFirst</span><span class="p">(</span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">readings</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">readings</span><span class="p">.</span><span class="na">length</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">readings</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="kt">int</span><span class="w"> </span><span class="n">temp</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">readings</span><span class="o">[</span><span class="n">count</span><span class="o">]</span><span class="p">;</span>
+<span class="w">      </span><span class="n">readings</span><span class="o">[</span><span class="n">count</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">readings</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="p">;</span>
+<span class="w">      </span><span class="n">readings</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">temp</span><span class="p">;</span>
+<span class="w">      </span><span class="n">count</span><span class="o">++</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">count</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p>This is partitioning around a value that is not in the array. Everything before index <code>count</code> is negative, so no final pivot swap is needed.</p></div></details>
+</article>
+<article class="problem" id="problem-3" data-key="60-3">
+  <header><p class="eyebrow">Problem 3 <span class="pill medium">Medium</span></p>
+    <h3>Podium Partition</h3>
+    <label class="solved"><input type="checkbox" data-solved="60-3"><span>Solved</span></label></header>
+  <div class="prose"><p>For a high score table you want the large values on the left. Write <code>partitionDown</code>, which partitions the range from <code>low</code> to <code>high</code> so that values <strong>greater</strong> than the pivot come before it and all other values come after it. The pivot is the first element of the range, and the loop collects the greater values just after it, exactly as in the ascending version. Return the pivot's final index. Elements outside the range must not move.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>a</code>: an array of <code>int</code>.</li>
+<li><code>low</code>, <code>high</code>: valid indices with <code>low &lt;= high</code>, both included in the range.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>The index where the pivot ends up.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>int[] a = {50, 20, 80, 10, 90};
+System.out.println(partitionDown(a, 0, 4));
+System.out.println(java.util.Arrays.toString(a));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>2
+[90, 80, 50, 10, 20]</pre></div></div></div><div class="why"><p>80 and 90 are collected behind the pivot, then 50 swaps with 90.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>int[] a = {99, 4, 6, 5, 1};
+System.out.println(partitionDown(a, 1, 3));
+System.out.println(java.util.Arrays.toString(a));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>3
+[99, 5, 6, 4, 1]</pre></div></div></div><div class="why"><p>Only indices 1 to 3 are involved. The pivot 4 is the smallest of them, so it ends at <code>high</code>.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Use <code>O(1)</code> extra memory.</li>
+<li>Run in <code>O(n)</code> time for a range of <code>n</code> elements.</li>
+</ul></div>
+  <div class="vs" data-vs="60-3"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Only one comparison changes. Check that your indices start from <code>low</code> and not from 0.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="nf">partitionDown</span><span class="p">(</span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">low</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">high</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">pivot</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">a</span><span class="o">[</span><span class="n">low</span><span class="o">]</span><span class="p">;</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">boundary</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">low</span><span class="p">;</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">low</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">high</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">a</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">pivot</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">boundary</span><span class="o">++</span><span class="p">;</span>
+<span class="w">      </span><span class="kt">int</span><span class="w"> </span><span class="n">temp</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">a</span><span class="o">[</span><span class="n">boundary</span><span class="o">]</span><span class="p">;</span>
+<span class="w">      </span><span class="n">a</span><span class="o">[</span><span class="n">boundary</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">a</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="p">;</span>
+<span class="w">      </span><span class="n">a</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">temp</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="n">a</span><span class="o">[</span><span class="n">low</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">a</span><span class="o">[</span><span class="n">boundary</span><span class="o">]</span><span class="p">;</span>
+<span class="w">  </span><span class="n">a</span><span class="o">[</span><span class="n">boundary</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">pivot</span><span class="p">;</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">boundary</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p>Flipping <code>&lt;</code> to <code>&gt;</code> mirrors the groups. The final swap can be written as two assignments because the pivot's value is already saved in <code>pivot</code>.</p></div></details>
+</article>
+<article class="problem" id="problem-4" data-key="60-4">
+  <header><p class="eyebrow">Problem 4 <span class="pill hard">Hard</span></p>
+    <h3>Median Finder</h3>
+    <label class="solved"><input type="checkbox" data-solved="60-4"><span>Solved</span></label></header>
+  <div class="prose"><p>Write <code>kthSmallest</code>, which returns the value that would be at index <code>k</code> if the array were sorted. Do <strong>not</strong> sort the whole array. After one partition you know the final position of the pivot, so you know which single side can contain index <code>k</code>. Repeat on that side only.</p>
+<p>The starter includes <code>partition</code>. You may rearrange the array.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>a</code>: a non-empty array of <code>int</code>.</li>
+<li><code>k</code>: an index from 0 to <code>a.length - 1</code>. 0 means the smallest.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>The value as an <code>int</code>.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(kthSmallest(new int[] {7, 2, 9, 4, 1}, 2));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>4</pre></div></div></div><div class="why"><p>Sorted, the array is 1, 2, 4, 7, 9, and index 2 holds 4.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(kthSmallest(new int[] {5, 5, 3}, 2));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>5</pre></div></div></div><div class="why"><p>Repeated values each take their own position.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Do not call <code>Arrays.sort</code>.</li>
+<li>Recurse or loop into at most one side after each partition.</li>
+</ul></div>
+  <div class="vs" data-vs="60-4"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Compare <code>k</code> with the index that <code>partition</code> returns. There are three outcomes. <code>k</code> stays an index into the whole array, so it does not need adjusting.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">void</span><span class="w"> </span><span class="nf">swap</span><span class="p">(</span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">j</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">temp</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">a</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="p">;</span>
+<span class="w">  </span><span class="n">a</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">a</span><span class="o">[</span><span class="n">j</span><span class="o">]</span><span class="p">;</span>
+<span class="w">  </span><span class="n">a</span><span class="o">[</span><span class="n">j</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">temp</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">partition</span><span class="p">(</span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">low</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">high</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">pivot</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">a</span><span class="o">[</span><span class="n">low</span><span class="o">]</span><span class="p">;</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">boundary</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">low</span><span class="p">;</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">low</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">high</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">a</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">pivot</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">boundary</span><span class="o">++</span><span class="p">;</span>
+<span class="w">      </span><span class="n">swap</span><span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">boundary</span><span class="p">,</span><span class="w"> </span><span class="n">i</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="n">swap</span><span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">low</span><span class="p">,</span><span class="w"> </span><span class="n">boundary</span><span class="p">);</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">boundary</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">kthSmallest</span><span class="p">(</span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">k</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">low</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">high</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">a</span><span class="p">.</span><span class="na">length</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">  </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="n">low</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">high</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">partition</span><span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">low</span><span class="p">,</span><span class="w"> </span><span class="n">high</span><span class="p">);</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">p</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">k</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="n">a</span><span class="o">[</span><span class="n">p</span><span class="o">]</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">k</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">p</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">high</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">low</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">a</span><span class="o">[</span><span class="n">k</span><span class="o">]</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p>Each partition places one value for good. If that position is <code>k</code>, you are done; otherwise the answer lies entirely on one side. Quicksort would sort both sides, but here one side is skipped each time, so the average cost is <code>O(n)</code>. The range always contains index <code>k</code>, so when it shrinks to one element, that element is the answer.</p></div></details>
+</article>
+    </section>
+    <nav class="pager" aria-label="Previous and next lesson"><a class="prev" href="59-merge-sort.html"><span>Previous</span><strong>Merge Sort</strong></a><a class="next" href="61-quicksort-performance-and-sorting-review.html"><span>Next lesson</span><strong>Quicksort Performance and Sorting Review</strong></a></nav>
+  </main>
+</div>
+<script src="../assets/manifest.js"></script>
+<script src="../assets/core.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/editor.js"></script>
+<script src="../assets/code.js"></script>
+<script src="../assets/bank/60.js"></script>
+<script src="../assets/lesson.js"></script>
+</body>
+</html>

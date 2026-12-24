@@ -1,0 +1,366 @@
+[[mcq]]
+id = "side-length"
+after = "Counting steps, not seconds"
+ask = '''Here `n` is the width of a square image, so there are `n` rows of `n` pixels. A filter changes each pixel once. How does its work grow with `n`?'''
+code = '''
+int n = 100;
+int[][] image = new int[n][n];
+for (int row = 0; row < n; row++) {
+  for (int col = 0; col < n; col++) {
+    image[row][col] = 255 - image[row][col];
+  }
+}
+'''
+verify = "compiles"
+right = ['''Doubling `n` makes it about 4 times as big''', '''There are `n * n` pixels, so a width twice as large means four times as many. What `n` stands for decides the answer.''']
+wrong = [
+  ['''Doubling `n` makes it about 2 times as big''', '''This would hold if `n` were the number of pixels. Here `n` is only the width, and the height grows with it.'''],
+  ['''Doubling `n` makes it about 8 times as big''', '''Eight times would need three dimensions that all double. A flat image has two.'''],
+  ['''Doubling `n` leaves it about the same size''', '''Work that ignores `n` is constant. Both loops here run further as `n` grows.'''],
+]
+
+[[mcq]]
+id = "drop-terms"
+after = "Big-O keeps the shape"
+ask = '''An algorithm takes `6n + 2n * n + 900` steps. What is its Big-O, in simplest form?'''
+right = ['''`O(n^2)`''', '''`2n * n` grows fastest, so the other terms are dropped, and then so is the factor 2.''']
+wrong = [
+  ['''`O(2n^2)`''', '''The correct term was kept, but Big-O also drops constant factors. It is written `O(n^2)`.'''],
+  ['''`O(n)`''', '''`6n` is the first term written, not the largest. The order of the terms does not matter; the fastest growing one does.'''],
+  ['''`O(n^3)`''', '''The terms are added, not multiplied together. `6n` added to a square does not raise the power.'''],
+]
+
+[[mcq]]
+id = "worst-case-search"
+after = "Big-O keeps the shape"
+ask = '''This method stops as soon as it finds a negative number. What is its worst-case running time for an array of length `n`?'''
+code = '''
+int firstNegative(int[] values) {
+  for (int i = 0; i < values.length; i++) {
+    if (values[i] < 0) {
+      return i;
+    }
+  }
+  return -1;
+}
+'''
+verify = "compiles"
+right = ['''`O(n)`, when nothing is negative''', '''With no negative value the loop looks at all `n` elements. The worst case is the input of size `n` that forces the most steps.''']
+wrong = [
+  ['''`O(1)`, since it can return early''', '''Returning early happens for lucky inputs, such as a negative first element. That is the best case.'''],
+  ['''`O(1)`, when the array is empty''', '''Best and worst case compare inputs of the same size. An empty array is a small `n`, not a kind of luck.'''],
+  ['''`O(log n)`, as it often stops midway''', '''Stopping halfway on average is `n / 2` steps, which is still linear. A logarithm needs the remaining work to be halved each pass.'''],
+]
+
+[[mcq]]
+id = "thousandfold"
+after = "The common categories"
+ask = '''An `O(n^2)` program takes 2 seconds on 1,000 records. About how long should you expect for 10,000 records?'''
+right = ['''About 200 seconds''', '''Ten times the input means `10 * 10 = 100` times the work for a quadratic algorithm, and 100 times 2 seconds is 200.''']
+wrong = [
+  ['''About 20 seconds''', '''This assumes the time grows in step with `n`, which is linear. Squaring turns a factor of 10 into a factor of 100.'''],
+  ['''About 4 seconds''', '''This squares the 2 seconds. What gets squared is the growth factor of the input, which is 10.'''],
+  ['''About 2,000 seconds''', '''That is a factor of 1,000, which is what a cubic algorithm would give.'''],
+]
+
+[[mcq]]
+id = "halving-count"
+after = "Halving loops"
+ask = '''What does this print?'''
+code = '''
+int rounds = 0;
+for (int i = 1; i < 100; i = i * 2) {
+  rounds++;
+}
+System.out.println(rounds);
+'''
+verify = "output"
+right = ['''`7`''', '''`i` takes 1, 2, 4, 8, 16, 32 and 64. The next value, 128, fails the test, so there are seven passes.''']
+wrong = [
+  ['''`50`''', '''This would be right for `i = i + 2`. Doubling covers the distance far faster than adding 2.'''],
+  ['''`6`''', '''This misses the first pass, where `i` is 1. There are six doublings but seven values below 100.'''],
+  ['''`99`''', '''This counts as if `i` went up by 1 each time, as with `i++`.'''],
+]
+
+[[mcq]]
+id = "nested-fixed"
+after = "Nested loops"
+ask = '''`hours` has `n` rows, and every row has exactly 24 elements. What is the running time of the two loops, as Big-O in simplest form?'''
+code = '''
+int[][] hours = new int[30][24];
+int total = 0;
+for (int day = 0; day < hours.length; day++) {
+  for (int h = 0; h < 24; h++) {
+    total += hours[day][h];
+  }
+}
+'''
+verify = "compiles"
+right = ['''`O(n)`''', '''The inner loop always does 24 passes, however large `n` is. That makes `24n` steps, and the constant is dropped.''']
+wrong = [
+  ['''`O(n^2)`''', '''Two nested loops are quadratic only when both grow with `n`. The inner one here is fixed at 24.'''],
+  ['''`O(24n)`''', '''The count of `24n` passes is accurate, but Big-O drops the constant factor.'''],
+  ['''`O(1)`''', '''The 24 is constant, but the outer loop still runs once for each of the `n` rows.'''],
+]
+
+[[mcq]]
+id = "hidden-linear"
+after = "Calls that hide a loop"
+ask = '''Both arrays have `n` elements. `has` is shown with the method that calls it. What is the worst case of `countShared`?'''
+code = '''
+boolean has(int[] values, int x) {
+  for (int v : values) {
+    if (v == x) {
+      return true;
+    }
+  }
+  return false;
+}
+int countShared(int[] a, int[] b) {
+  int shared = 0;
+  for (int x : a) {
+    if (has(b, x)) {
+      shared++;
+    }
+  }
+  return shared;
+}
+'''
+verify = "compiles"
+right = ['''`O(n^2)`''', '''The loop in `countShared` makes `n` calls, and each call can walk all `n` elements of `b`.''']
+wrong = [
+  ['''`O(n)`''', '''Only one loop is visible in `countShared`, but the call to `has` hides a second loop.'''],
+  ['''`O(2n)`''', '''Adding `n + n` fits loops that run one after the other. Here the second loop runs again for every element, so the costs multiply.'''],
+  ['''`O(n log n)`''', '''Nothing halves the search. `has` checks the elements of `b` one by one.'''],
+]
+
+[[mcq]]
+id = "interface-type"
+after = "A list as an interface"
+ask = '''Which line does **not** compile?'''
+code = '''
+interface Tally {
+  int size();
+}
+class Box implements Tally {
+  public int size() { return 3; }
+  int capacity() { return 8; }
+}
+Tally t = new Box();
+Box b = new Box();
+System.out.println(t.size());
+System.out.println(b.capacity());
+System.out.println(t.capacity());
+'''
+verify = "error"
+error_line = 12
+right = ['''`System.out.println(t.capacity());`''', '''The type of `t` is `Tally`, which promises only `size`. The compiler goes by the type of the variable, not by what it refers to.''']
+wrong = [
+  ['''`Tally t = new Box();`''', '''A `Box` implements `Tally`, so it can be stored in a variable of that type.'''],
+  ['''`System.out.println(t.size());`''', '''`size` is part of the interface, so it can be called through a `Tally` variable.'''],
+  ['''`System.out.println(b.capacity());`''', '''The type of `b` is `Box`, which has `capacity`. An implementing class may have extra methods.'''],
+]
+
+[[code]]
+id = "count-halves"
+after = "Halving loops"
+title = "Count the halvings"
+kind = "function"
+prompt = '''
+A tournament starts with `players` people. Each round, half of them are knocked out. If the number is odd, one player gets a free pass, so 7 players become 4.
+
+Write `rounds(int players)`, returning how many rounds it takes until one player is left. `players` is at least 1.
+'''
+starter = '''
+int rounds(int players) {
+  return 0;
+}
+'''
+solution = '''
+int rounds(int players) {
+  int count = 0;
+  while (players > 1) {
+    players = (players + 1) / 2;
+    count++;
+  }
+  return count;
+}
+'''
+hint = '''Loop while more than one player is left. To round a half upward with `int` division, add something before dividing.'''
+takeaway = '''A loop that halves what is left runs about `log n` times.'''
+[[code.tests]]
+run = '''System.out.println(rounds(8));'''
+expect = "3"
+[[code.tests]]
+run = '''System.out.println(rounds(7));'''
+expect = "3"
+[[code.tests]]
+run = '''System.out.println(rounds(1));'''
+expect = "0"
+[[code.tests]]
+run = '''System.out.println(rounds(1000000));'''
+expect = "20"
+
+[[mcq]]
+id = "shift-direction"
+after = "A list backed by an array"
+ask = '''This should open a gap at index 1 and put 9 there. What does it print?'''
+code = '''
+int[] data = {4, 5, 6, 0};
+for (int i = 1; i < 3; i++) {
+  data[i + 1] = data[i];
+}
+data[1] = 9;
+System.out.println(Arrays.toString(data));
+'''
+verify = "output"
+right = ['''`[4, 9, 5, 5]`''', '''Shifting from the front copies 5 over the 6 before the 6 is moved, then copies that 5 again. Shifting right has to start at the far end.''']
+wrong = [
+  ['''`[4, 9, 5, 6]`''', '''This is the intended result. It needs the loop to run from the last value down, so that each one is moved before it is overwritten.'''],
+  ['''`[4, 9, 6, 0]`''', '''This overwrites the 5 with 9 and moves nothing. The loop does run and copy values to the right first.'''],
+  ['''`[4, 9, 6, 6]`''', '''This copies toward the left. `data[i + 1] = data[i]` writes into the position one to the right.'''],
+]
+
+[[mcq]]
+id = "cheap-op"
+after = "What each operation costs"
+ask = '''An array-backed list holds `n` values and has spare capacity. Which call is `O(1)`?'''
+right = ['''`add(size(), 5)`''', '''Adding at the end with room to spare stores one value and moves nothing.''']
+wrong = [
+  ['''`add(0, 5)`''', '''Every one of the `n` values has to move right to free index 0.'''],
+  ['''`remove(0)`''', '''Every later value moves left to close the gap, so the work grows with `n`.'''],
+  ['''`remove(size() / 2)`''', '''About `n / 2` values shift. Half of `n` is still linear.'''],
+]
+
+[[code]]
+id = "close-the-gap"
+after = "What each operation costs"
+title = "Remove and shift"
+kind = "function"
+prompt = '''
+`values` holds `size` values in its first slots. Write `removeAt(int[] values, int size, int index)`: move the values after `index` one place left, and return the new size. `index` is from 0 to `size - 1`. Never read past the end of the array.
+'''
+starter = '''
+int removeAt(int[] values, int size, int index) {
+  return size;
+}
+'''
+solution = '''
+int removeAt(int[] values, int size, int index) {
+  for (int i = index; i < size - 1; i++) {
+    values[i] = values[i + 1];
+  }
+  return size - 1;
+}
+'''
+hint = '''Each slot from `index` on takes its right neighbor's value. Which is the last slot that has a neighbor inside the list?'''
+takeaway = '''Removing from an array-backed list costs one move for every value behind the removed one.'''
+[[code.tests]]
+run = '''int[] v = {1, 2, 3, 0};
+System.out.println(removeAt(v, 3, 0) + " " + v[0] + " " + v[1]);'''
+expect = "2 2 3"
+[[code.tests]]
+run = '''int[] v = {1, 2, 3};
+System.out.println(removeAt(v, 3, 1) + " " + v[0] + " " + v[1]);'''
+expect = "2 1 3"
+[[code.tests]]
+run = '''int[] v = {8, 9};
+System.out.println(removeAt(v, 2, 1) + " " + v[0]);'''
+expect = "1 8"
+
+[[type]]
+id = "log-name"
+after = "The common categories"
+ask = '''Put these in order from slowest growth to fastest, typing the letters only: **A** `O(n^2)`, **B** `O(log n)`, **C** `O(n log n)`, **D** `O(n)`.'''
+answers = ["BDCA", "B D C A", "B, D, C, A", "B,D,C,A", "B < D < C < A"]
+why = '''`log n` grows slowest, then `n`, then `n log n`, which is `n` multiplied by a small but growing factor, then `n^2`.'''
+
+# ---- recall
+
+[[mcq]]
+id = "r-consecutive-nested"
+recall = true
+ask = '''In simplest Big-O form, what is the running time of this method, where `n` is `a.length`?'''
+code = '''
+void show(int[] a) {
+  for (int x : a) {
+    for (int y : a) {
+      System.out.println(x + y);
+    }
+  }
+  for (int x : a) {
+    System.out.println(x);
+  }
+}
+'''
+verify = "compiles"
+right = ['''`O(n^2)`''', '''The nested pair costs `n * n` and the last loop adds `n`. The lower-order `n` is dropped.''']
+wrong = [
+  ['''`O(n^3)`''', '''This multiplies all three loops. The third loop comes after the pair, not inside it, so its cost is added.'''],
+  ['''`O(n^2 + n)`''', '''That counts the work correctly, but Big-O keeps only the fastest growing term.'''],
+  ['''`O(n)`''', '''The last loop is linear, but the two nested loops before it dominate.'''],
+]
+
+[[mcq]]
+id = "r-loop-with-halving"
+recall = true
+ask = '''What is the running time of this method?'''
+code = '''
+int work(int n) {
+  int ops = 0;
+  for (int i = 0; i < n; i++) {
+    for (int k = n; k > 1; k = k / 2) {
+      ops++;
+    }
+  }
+  return ops;
+}
+'''
+verify = "compiles"
+right = ['''`O(n log n)`''', '''The outer loop runs `n` times, and each time the inner loop halves `k` down to 1, about `log n` passes.''']
+wrong = [
+  ['''`O(n^2)`''', '''The inner loop starts at `n` but does not run `n` times. Halving makes it logarithmic.'''],
+  ['''`O(log n)`''', '''The inner loop alone is logarithmic, and it is repeated once for each of the `n` outer passes.'''],
+  ['''`O(n)`''', '''This ignores the inner loop. Its length grows with `n`, so it is not a constant.'''],
+]
+
+[[mcq]]
+id = "r-growth-size"
+recall = true
+ask = '''An array-backed list makes its array one slot longer each time it is full, instead of twice as long. What happens to appending `n` values to it?'''
+right = ['''The total work becomes `O(n^2)`''', '''Once the first array is full, every append copies all the values so far. Those copies add up to about half of `n * n`.''']
+wrong = [
+  ['''Each append becomes `O(1)` with no copy''', '''A longer array is a new array, so the old values must be copied into it every time it grows.'''],
+  ['''The total work stays at about `O(n)`''', '''That relies on copies being rare. With one spare slot, nearly every append has to copy.'''],
+  ['''The list can no longer hold `n` values''', '''It still grows as needed and works correctly. Only the cost changes.'''],
+]
+
+[[mcq]]
+id = "r-front-building"
+recall = true
+ask = '''`ArrayList` is an array-backed list. What is the running time of the loop?'''
+code = '''
+int n = 5000;
+ArrayList<Integer> list = new ArrayList<>();
+for (int i = 0; i < n; i++) {
+  list.add(0, i);
+}
+'''
+verify = "compiles"
+right = ['''`O(n^2)`''', '''Each insert at index 0 moves everything already stored: 0, then 1, up to `n - 1` moves, about half of `n * n`.''']
+wrong = [
+  ['''`O(n)`''', '''There is one visible loop, but `add` at the front is itself linear.'''],
+  ['''`O(1)`''', '''Even if each call were constant, `n` calls could not be. The loop runs `n` times.'''],
+  ['''`O(n log n)`''', '''Doubling the capacity explains cheap appends. It does nothing to reduce shifting, which is linear per insert here.'''],
+]
+
+[[mcq]]
+id = "r-better-not-always"
+recall = true
+ask = '''Method A takes `100n` steps and method B takes `n * n` steps. Which statement is true?'''
+right = ['''B takes fewer steps when `n` is 10''', '''At 10, B takes 100 steps and A takes 1,000. A wins only once `n` passes 100. Big-O describes growth, not every small input.''']
+wrong = [
+  ['''A takes fewer steps for every value of `n`''', '''Big-O drops the factor 100, but the factor is still there in real counts and matters for small `n`.'''],
+  ['''They are equal in Big-O, since both use `n`''', '''One is linear and the other quadratic. The power of `n` is exactly what Big-O keeps.'''],
+  ['''B is better in the long run, having no 100''', '''For large `n`, `n * n` is far bigger than `100n`. A constant factor cannot make up for a higher power.'''],
+]

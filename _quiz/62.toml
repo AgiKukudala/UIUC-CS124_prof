@@ -1,0 +1,287 @@
+[[mcq]]
+id = "name-the-level"
+after = "Four levels of detail"
+ask = '''Your grocery list should still open in a shop with no signal. So far you have only asked for things you can see on screen. Which question moves you to the **design** level, where this gets decided?'''
+right = ['''Where is the list kept, and when is it fetched?''', '''Working without a signal depends on where the data lives and how it moves. That is a question about the parts of the program.''']
+wrong = [
+  ['''Can I still read my list while I am in the shop?''', '''This asks about behaviour. It is a fine thing to require, but it does not yet discuss the parts that decide it.'''],
+  ['''Is this app meant to make shopping less stressful?''', '''That is the goal, the widest level. It says nothing about how the list reaches your phone.'''],
+  ['''What does the third line of the load method do?''', '''This is the code level. One line is too narrow before you know how loading is arranged.'''],
+]
+
+[[mcq]]
+id = "too-low-request"
+after = "Four levels of detail"
+ask = '''Your workout log counts Sunday's run in the following week. Which request is at the most useful level?'''
+right = ['''A Sunday workout shows in next week's total. Weeks run Monday to Sunday.''', '''It states what you see and what should happen, both of which you know for sure, and leaves finding the lines to the agent.''']
+wrong = [
+  ['''In the week method, please change the day number from 7 over to 0 instead.''', '''This dictates a line based on a guess about the cause. If the guess is wrong, you get the wrong edit.'''],
+  ['''The log should be a tool that helps me to stay healthy and keep training.''', '''This is the goal of the whole program. It gives no way to know what is wrong with Sundays.'''],
+  ['''Please rewrite the date handling so that it uses a cleaner design overall.''', '''This orders a redesign without saying what result you want, so the Sunday problem may survive it.'''],
+]
+
+[[mcq]]
+id = "where-to-look"
+after = "Match the level to the risk"
+ask = '''Your agent built four things for your grocery list. You have time to read one method closely. Which should it be?'''
+right = ['''The one that merges your list with your flatmate's list''', '''A mistake there loses items without any sign until you are home without them. It is both costly and quiet.''']
+wrong = [
+  ['''The one that draws the list with a box beside each item''', '''A drawing mistake is visible the moment you open the screen, so looking is enough.'''],
+  ['''The one that builds the title with today's date in it''', '''A wrong title is obvious and does no harm.'''],
+  ['''The longest one, since long code is where bugs collect''', '''Length is a poor guide. Ask what happens if it is wrong and whether you would notice.'''],
+]
+
+[[mcq]]
+id = "boundary-case"
+after = "Match the level to the risk"
+ask = '''The page should still show a bus that leaves this very minute. The method has `>` where `>=` is needed. Which time would reveal it?'''
+code = '''
+int nextBus(int[] departures, int now) {
+  for (int time : departures) {
+    if (time > now) {
+      return time;
+    }
+  }
+  return -1;
+}
+int[] today = {615, 640};
+System.out.println(nextBus(today, ____));
+'''
+verify = "fill"
+prints = "-1"
+right = ['''`640`''', '''Asked at exactly 640, the method skips the 640 bus and reports none. Only a time equal to a departure can tell `>` from `>=`.''']
+wrong = [
+  ['''`630`''', '''Between two departures both comparisons choose 640, so the mistake stays hidden.'''],
+  ['''`0`''', '''Early in the day both versions return the first departure, 615.'''],
+  ['''`614`''', '''One minute before a departure is still not equal to it, so `>` and `>=` agree.'''],
+]
+
+[[mcq]]
+id = "vague-reply"
+after = "Talking at the right level"
+ask = '''Your agent reports: "I added handling for the edge cases in your flash card quiz." What is the best reply?'''
+right = ['''Which cases, and what will I see on screen in each one?''', '''It asks for specifics at the behaviour level, which you can then try for yourself.''']
+wrong = [
+  ['''Good, I am glad that the edge cases are covered now.''', '''You do not know which cases were meant. An important one may not be among them.'''],
+  ['''Paste every changed file so that I can read all of it.''', '''This drops to the lowest level for everything, when a short list would tell you what matters.'''],
+  ['''Please add even more handling, to be on the safe side.''', '''More of something unnamed is no better. First find out what is there.'''],
+]
+
+[[mcq]]
+id = "go-lower"
+after = "Talking at the right level"
+ask = '''You have twice described that your weekly total is wrong, and it is still wrong. What should you do next?'''
+right = ['''Ask where the total is computed and go through that part''', '''When behaviour-level requests stop working, go a level lower and look at where the decision is made.''']
+wrong = [
+  ['''Describe it a third time, using stronger words than before''', '''The same level of detail has failed twice. Force does not add information.'''],
+  ['''Start the whole project again with a brand new first request''', '''This throws away working parts to avoid looking at one method.'''],
+  ['''Read all of the project from the first file to the last one''', '''This is far lower than needed. Ask which part computes the total and read that.'''],
+]
+
+[[mcq]]
+id = "one-at-a-time"
+after = "Talking at the right level"
+ask = '''You want your flash card app to have pictures, sound and shared decks. Which way of asking leaves you the least to untangle if something breaks?'''
+right = ['''Ask for pictures, try them, and only then ask for sound''', '''Each change is small enough to check, so a new fault points to the piece you just added.''']
+wrong = [
+  ['''Ask for all three together and try them at the very end''', '''One large change is far more to check, and a fault could come from any of the three.'''],
+  ['''Ask for all three together and request extra careful work''', '''Asking for care does not shrink what you have to check afterwards.'''],
+  ['''Ask for the three in three messages sent one after another''', '''Sending them without trying anything in between is the same as one large change.'''],
+]
+
+[[mcq]]
+id = "first-question"
+after = "Coming back to built code"
+ask = '''You open your flash card project after six weeks, wanting to add sound to cards. What do you ask first?'''
+right = ['''What does it do today, including things I may have forgotten?''', '''The widest question comes first. It recovers choices you made, so that the new feature does not collide with them.''']
+wrong = [
+  ['''Can you add a sound field to each card and play it in the quiz?''', '''You would be changing a program you no longer remember, without knowing what depends on the card.'''],
+  ['''Can you show me the first file and explain it line by line?''', '''This starts at the lowest level, at an arbitrary place that may have nothing to do with sound.'''],
+  ['''Which audio format is the best one for an app like this one?''', '''That is a detail of the new feature. You do not yet know where it would go.'''],
+]
+
+[[mcq]]
+id = "summary-wrong"
+after = "Coming back to built code"
+ask = '''Your agent says your bus page "shows the next three departures". You open it and see two. What should you conclude?'''
+right = ['''The summary needs checking against the running page''', '''A description can be out of date or mistaken. Tell the agent what you see and have it find out which is intended.''']
+wrong = [
+  ['''The third bus must be there and simply hidden from view''', '''This trusts the summary over what is on your screen. Find out before assuming either.'''],
+  ['''The page is broken and needs a third row added at once''', '''Two might be what you asked for, with the summary at fault. Learn which before changing anything.'''],
+  ['''Summaries are useless, so only reading all code will do''', '''The summary still gives you a starting map. It just has to be checked.'''],
+]
+
+[[mcq]]
+id = "narrow-question"
+after = "Zooming into one method"
+ask = '''You are about to read the method that chooses which flash card comes next. Which question will help you most as you read?'''
+right = ['''What happens when two cards are due on the same day?''', '''It names one situation with a definite answer that the method must settle one way or another.''']
+wrong = [
+  ['''Is this method written well and free of any problems?''', '''This is too wide to answer. You would not know when you had finished.'''],
+  ['''How many lines does the method take, and could be cut?''', '''Length says little about what the method does for your cards.'''],
+  ['''Which words in this method have I not seen before now?''', '''That can help you learn, but it will not tell you whether the choice of card is right.'''],
+]
+
+[[mcq]]
+id = "compare-result"
+after = "Zooming into one method"
+ask = '''Cards are meant to be ordered with the one missed **most** often first. What does this print, and what does that tell you?'''
+code = '''
+class Card implements Comparable {
+  private int misses;
+
+  Card(int setMisses) {
+    misses = setMisses;
+  }
+
+  public int compareTo(Object other) {
+    return misses - ((Card) other).misses;
+  }
+}
+System.out.println(new Card(9).compareTo(new Card(2)));
+'''
+verify = "output"
+prints = "7"
+right = ['''`7`: the order is backwards''', '''A positive result places the card with 9 misses after the card with 2. The subtraction has to be turned around.''']
+wrong = [
+  ['''`7`: the order is correct''', '''Positive means "this one comes later". The most missed card would end up last.'''],
+  ['''`-7`: the order is correct''', '''The method computes 9 minus 2, which is positive.'''],
+  ['''`1`: the order is correct''', '''`compareTo` returns whatever the code computes, not just -1, 0 or 1.'''],
+]
+
+# ---- recall
+
+[[mcq]]
+id = "r-layout"
+recall = true
+ask = '''Your agent changed two things in your workout log: the spacing between entries, and the rule that decides which old entries get archived and removed from the list. Where does your closest attention go?'''
+right = ['''The archive rule, with its boundary cases''', '''A wrong rule removes entries quietly, and you may not look for them for months. Try the oldest and newest dates it touches.''']
+wrong = [
+  ['''The spacing, since you see it every day''', '''Seeing it every day is exactly why a mistake there will be noticed without any special effort.'''],
+  ['''Both equally, line by line, to be fair''', '''Equal care spends most of your time where little can go wrong.'''],
+  ['''Neither, if the program starts cleanly''', '''A program can start perfectly and still archive the wrong entries.'''],
+]
+
+[[mcq]]
+id = "r-quiet"
+recall = true
+ask = '''Which mistake in an app for reminders most calls for a test or a close reading?'''
+right = ['''Reminders are skipped on the last day of a month''', '''It is rare and silent: nothing appears, and you only notice after missing something.''']
+wrong = [
+  ['''The reminder list is shown in the wrong font''', '''You see it every time you open the list, and it costs you nothing.'''],
+  ['''The app fails with an error every time it starts''', '''It is serious but cannot be missed, so you will find it without looking for it.'''],
+  ['''The title of the settings screen has a typo''', '''It is visible and harmless.'''],
+]
+
+[[mcq]]
+id = "r-ask-level"
+recall = true
+ask = '''Your agent explains a change with a long walk through many lines, and you only need to decide whether to keep it. What do you say?'''
+right = ['''In a few sentences, what will behave differently?''', '''A decision to keep a change rests on what it does, so you ask for that level by name.''']
+wrong = [
+  ['''Explain all of the lines once more, but slower.''', '''The level is the problem, and slower does not change it.'''],
+  ['''Fine, I will keep it, since it sounds thorough.''', '''Length is not a reason. You still do not know what changes for you.'''],
+  ['''Undo it, as I cannot follow any of those lines.''', '''Not following the detail says nothing about whether the change is good.'''],
+]
+
+[[mcq]]
+id = "r-map-then-run"
+recall = true
+ask = '''You have asked what your grocery app does and how it is arranged, and you have the answers. What is the sensible next step before adding a feature?'''
+right = ['''Run it and try what the answers claim''', '''Running is a cheap check of the map. If they disagree, you learn it before building on a wrong picture.''']
+wrong = [
+  ['''Build the feature straight from the answers''', '''An unchecked summary may be wrong, and your feature would rest on it.'''],
+  ['''Read every line to confirm each sentence''', '''This costs far more than trying the behaviour and reading the fragile parts.'''],
+  ['''Ask for the same answers a second time''', '''A repeated description is still a description, not evidence from the program.'''],
+]
+
+[[type]]
+id = "name-behavior"
+after = "Four levels of detail"
+ask = '''Of goal, behavior, design and code, which level is "when there are no more buses today, say so"?'''
+answers = ["behavior", "behaviour"]
+why = '''It describes what someone sees from outside, with nothing about parts or lines.'''
+
+[[code]]
+id = "next-or-none"
+after = "Match the level to the risk"
+title = "Due today or earlier"
+kind = "function"
+prompt = '''
+The part of the flash card app worth checking is the one that counts what is due. Write `countDue(int[] dueDays, int today)`: the number of cards whose due day is `today` or earlier.
+'''
+starter = '''
+int countDue(int[] dueDays, int today) {
+  return 0;
+}
+'''
+solution = '''
+int countDue(int[] dueDays, int today) {
+  int count = 0;
+  for (int day : dueDays) {
+    if (day <= today) {
+      count++;
+    }
+  }
+  return count;
+}
+'''
+hint = '''Decide what a card due exactly today should do before you choose the comparison.'''
+takeaway = '''Test the exact boundary: it is where `<` and `<=` differ.'''
+[[code.tests]]
+run = '''System.out.println(countDue(new int[] {3, 5, 9}, 5));'''
+expect = "2"
+[[code.tests]]
+run = '''System.out.println(countDue(new int[] {7}, 6));'''
+expect = "0"
+[[code.tests]]
+run = '''System.out.println(countDue(new int[] {}, 1));'''
+expect = "0"
+
+[[code]]
+id = "fix-compare"
+after = "Zooming into one method"
+title = "Most missed first"
+kind = "function"
+prompt = '''
+`compareTo` orders cards the wrong way round. Change it so that a card with **more** misses comes before a card with fewer.
+'''
+starter = '''
+class Card implements Comparable {
+  private int misses;
+
+  Card(int setMisses) {
+    misses = setMisses;
+  }
+
+  public int compareTo(Object other) {
+    Card card = (Card) other;
+    return misses - card.misses;
+  }
+}
+'''
+solution = '''
+class Card implements Comparable {
+  private int misses;
+
+  Card(int setMisses) {
+    misses = setMisses;
+  }
+
+  public int compareTo(Object other) {
+    Card card = (Card) other;
+    return card.misses - misses;
+  }
+}
+'''
+hint = '''A negative result means "this card comes first". When should that happen?'''
+takeaway = '''The sign of `compareTo` is the whole rule, so check it with one concrete pair.'''
+[[code.tests]]
+run = '''System.out.println(new Card(9).compareTo(new Card(2)) < 0);'''
+expect = "true"
+[[code.tests]]
+run = '''System.out.println(new Card(1).compareTo(new Card(4)) > 0);'''
+expect = "true"
+[[code.tests]]
+run = '''System.out.println(new Card(3).compareTo(new Card(3)));'''
+expect = "0"

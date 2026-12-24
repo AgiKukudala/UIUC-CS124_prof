@@ -1,0 +1,393 @@
+[[mcq]]
+id = "quoted-null"
+after = "A variable with nothing to refer to"
+ask = '''What does this print?'''
+code = '''
+String reply = "null";
+System.out.println((reply == null) + " " + reply.length());
+'''
+verify = "output"
+right = ['''`false 4`''', '''With quotes, this is an ordinary string holding four letters. The variable refers to an object, so it is not `null`.''']
+wrong = [
+  ['''`true 4`''', '''The word in quotes is only text. `== null` asks whether there is no object at all.'''],
+  ['''`true 0`''', '''This treats `"null"` as `null`. The quotes make it a real string.'''],
+  ['''It stops with an exception''', '''A method call fails only on a `null` reference, and `reply` refers to a string.'''],
+]
+
+[[mcq]]
+id = "unassigned-or-null"
+after = "What can be null"
+ask = '''Which line stops this code from compiling?'''
+code = '''
+String first = null;
+String second;
+System.out.println(first == null);
+System.out.println(second == null);
+'''
+verify = "error"
+error_line = 4
+right = ['''`System.out.println(second == null);`''', '''`second` was never assigned, and a variable with no value cannot be read. Being unassigned is not the same as holding `null`.''']
+wrong = [
+  ['''`String first = null;`''', '''`String` is a reference type, so `null` is a legal value for it.'''],
+  ['''`String second;`''', '''Declaring without a value is allowed. The problem comes when it is read.'''],
+  ['''`System.out.println(first == null);`''', '''`first` was assigned `null`, so it can be compared. This line would print `true`.'''],
+]
+
+[[mcq]]
+id = "new-string-array"
+after = "What can be null"
+ask = '''What happens when this runs?'''
+code = '''
+String[] tags = new String[2];
+tags[0] = "new";
+System.out.println(tags[0].length());
+System.out.println(tags[1].length());
+'''
+verify = "throws"
+throws = "NullPointerException"
+prints = "3"
+right = ['''`3`, then an exception''', '''The second element was never assigned, so it is `null`. Calling `length` on it throws a `NullPointerException`.''']
+wrong = [
+  ['''`3`, and after it `0`''', '''A new `String` element is `null`, not the empty string.'''],
+  ['''`3`, and after it `4`''', '''A `null` element does not behave like the word `"null"`. It has no characters.'''],
+  ['''It does not compile''', '''The compiler does not track which elements have been filled. The failure happens when the line runs.'''],
+]
+
+[[mcq]]
+id = "which-line-crashes"
+after = "The NullPointerException"
+ask = '''`s` is `null`. Which statement throws a `NullPointerException`?'''
+code = '''
+String s = null;
+'''
+verify = "compiles"
+right = ['''`boolean a = s.equals("x");`''', '''Using the dot calls a method on the object `s` refers to, and there is no object.''']
+wrong = [
+  ['''`boolean a = "x".equals(s);`''', '''The method is called on the literal, which exists. Comparing it with `null` simply gives `false`.'''],
+  ['''`String a = s + "x";`''', '''Joining turns a `null` reference into the text `null`, giving `"nullx"`.'''],
+  ['''`boolean a = s == null;`''', '''`==` compares the references themselves and never looks inside an object.'''],
+]
+
+[[mcq]]
+id = "guard-line"
+after = "Checking before you use it"
+ask = '''Which condition makes this print `0` without crashing?'''
+code = '''
+int size(int[] values) {
+  if (____) {
+    return 0;
+  }
+  return values.length;
+}
+System.out.println(size(null));
+'''
+verify = "fill"
+prints = "0"
+right = ['''`values == null`''', '''It compares the reference with `null`, and returns before `.length` can be reached.''']
+wrong = [
+  ['''`values.length == 0`''', '''This reads the length of the array first, which is the very thing that crashes when there is no array.'''],
+  ['''`values.equals(null)`''', '''Calling any method on a `null` reference throws, including `equals`.'''],
+  ['''`values != null`''', '''The test is backwards: for `null` it is `false`, so the code goes on to `values.length`.'''],
+]
+
+[[mcq]]
+id = "and-order"
+after = "The order of checks"
+ask = '''`s` may be `null` or empty. Which condition never crashes and is `true` only when `s` starts with `#`?'''
+code = '''
+void show(String s) {
+  if (____) {
+    System.out.println("tag");
+  } else {
+    System.out.println("no");
+  }
+}
+show(null);
+show("");
+'''
+verify = "fill"
+prints = '''
+no
+no
+'''
+right = ['''`s != null && s.length() > 0 && s.charAt(0) == '#'`''', '''Each test protects the next: first that there is a string, then that it has a first character.''']
+wrong = [
+  ['''`s.length() > 0 && s != null && s.charAt(0) == '#'`''', '''The length is read before anyone has checked for `null`.'''],
+  ['''`s != null || s.length() > 0 && s.charAt(0) == '#'`''', '''For `null` the left side is `false`, so `||` goes on to the right side and calls a method.'''],
+  ['''`s != null && s.charAt(0) == '#' && s.length() > 0`''', '''This survives `null`, but an empty string crashes at `charAt(0)` before its length is checked.'''],
+]
+
+[[mcq]]
+id = "or-shortcut"
+after = "The order of checks"
+ask = '''What does this print?'''
+code = '''
+String pin = null;
+if (pin == null || pin.length() < 4) {
+  System.out.println("reject");
+} else {
+  System.out.println("accept");
+}
+'''
+verify = "output"
+right = ['''`reject`''', '''The left side is `true`, so `||` already knows the answer and never calls `pin.length()`.''']
+wrong = [
+  ['''`accept`''', '''`pin == null` is `true`, which makes the whole `||` condition `true` and selects the first branch.'''],
+  ['''It stops with an exception''', '''The right side would throw, but it is skipped once the left side is `true`.'''],
+  ['''It does not compile''', '''Testing and then using the same variable in one condition is normal Java.'''],
+]
+
+[[mcq]]
+id = "empty-array"
+after = "Null, empty and blank"
+ask = '''What does this print?'''
+code = '''
+int[] data = new int[0];
+int sum = 0;
+for (int v : data) {
+  sum += v;
+}
+System.out.println(sum + " " + (data == null));
+'''
+verify = "output"
+right = ['''`0 false`''', '''An array of length 0 is a real object. The loop body runs no times, and the variable is not `null`.''']
+wrong = [
+  ['''`0 true`''', '''Having no elements is different from having no array.'''],
+  ['''It stops with an exception''', '''Looping over an empty array is safe. It is a `null` array that cannot be looped over.'''],
+  ['''It does not compile''', '''`new int[0]` is legal and is a useful way to say "no values".'''],
+]
+
+[[mcq]]
+id = "gap-check"
+after = "Arrays with gaps"
+ask = '''`names` is `{"Al", null}`. What happens?'''
+code = '''
+String[] names = {"Al", null};
+if (names != null) {
+  for (String n : names) {
+    System.out.println(n.toUpperCase());
+  }
+}
+'''
+verify = "throws"
+throws = "NullPointerException"
+prints = "AL"
+right = ['''`AL` appears, then an exception''', '''The check covers only the array. Its second element is `null`, and `toUpperCase` is called on it.''']
+wrong = [
+  ['''`AL` appears, then `NULL`''', '''There are no characters to capitalize. Calling a method on a `null` element throws.'''],
+  ['''`AL` appears, and nothing else''', '''The enhanced `for` loop does not skip `null` elements. It hands them to the body like any other.'''],
+  ['''Nothing appears, as the check fails''', '''`names` refers to an array, so it is not `null` even though one element is.'''],
+]
+
+[[mcq]]
+id = "length-guard"
+after = "Comparing two strings by letters"
+ask = '''What happens when this runs?'''
+code = '''
+String a = "boat";
+String b = "bo";
+int same = 0;
+for (int i = 0; i < a.length(); i++) {
+  if (a.charAt(i) == b.charAt(i)) {
+    same++;
+  }
+}
+System.out.println(same);
+'''
+verify = "throws"
+throws = "StringIndexOutOfBoundsException"
+right = ['''It stops with an exception''', '''The loop runs to the length of `a`. At index 2, `b` has no character, so lengths must be compared first.''']
+wrong = [
+  ['''It prints `2`''', '''The first two letters match, but the loop keeps going and asks `b` for index 2.'''],
+  ['''It prints `4`''', '''Missing characters are not treated as matching. They cannot be read at all.'''],
+  ['''It throws `NullPointerException`''', '''Neither variable is `null`. The problem is an index past the end of the shorter string.'''],
+]
+
+[[type]]
+id = "null-test"
+after = "Checking before you use it"
+ask = '''Fill in the condition so that it is `true` when `city` refers to no string.'''
+code = '''
+String city = null;
+System.out.println(____);
+'''
+verify = "fill"
+prints = "true"
+answers = ["city == null", "null == city"]
+why = '''A `null` test uses `==`, because it asks about the reference itself. There is no object to call `equals` on.'''
+
+[[code]]
+id = "safe-initial"
+after = "The order of checks"
+title = "A first letter, safely"
+kind = "function"
+prompt = '''Write `initial`, which returns the first character of `name` as a capital. Return `'?'` if `name` is `null` or empty.'''
+starter = '''
+char initial(String name) {
+  return name.charAt(0);
+}
+'''
+solution = '''
+char initial(String name) {
+  if (name == null || name.length() == 0) {
+    return '?';
+  }
+  return Character.toUpperCase(name.charAt(0));
+}
+'''
+hint = '''Two things can go wrong, and one must be tested before the other.'''
+takeaway = '''In `x == null || x.isEmpty()`, the order is what keeps it safe.'''
+[[code.tests]]
+run = '''System.out.println(initial("vik"));'''
+expect = "V"
+[[code.tests]]
+run = '''System.out.println(initial(""));'''
+expect = "?"
+[[code.tests]]
+run = '''System.out.println(initial(null));'''
+expect = "?"
+
+[[code]]
+id = "count-nulls"
+after = "Arrays with gaps"
+title = "Count the empty slots"
+kind = "function"
+prompt = '''Write `emptySlots`, which returns how many elements of `slots` are `null`. If there is no array at all, return -1.'''
+starter = '''
+int emptySlots(String[] slots) {
+  return 0;
+}
+'''
+solution = '''
+int emptySlots(String[] slots) {
+  if (slots == null) {
+    return -1;
+  }
+  int count = 0;
+  for (String slot : slots) {
+    if (slot == null) {
+      count++;
+    }
+  }
+  return count;
+}
+'''
+hint = '''Deal with the missing array before the loop.'''
+takeaway = '''The array and its elements are checked separately.'''
+[[code.tests]]
+run = '''System.out.println(emptySlots(new String[] {"a", null, "", null}));'''
+expect = "2"
+[[code.tests]]
+run = '''System.out.println(emptySlots(new String[3]));'''
+expect = "3"
+[[code.tests]]
+run = '''System.out.println(emptySlots(null));'''
+expect = "-1"
+
+[[mcq]]
+id = "returned-null"
+after = "Returning null"
+ask = '''What does this print?'''
+code = '''
+String pick(String[] list) {
+  if (list.length == 0) {
+    return null;
+  }
+  return list[0];
+}
+String got = pick(new String[0]);
+if (got == null) {
+  System.out.println("none");
+} else {
+  System.out.println(got.length());
+}
+'''
+verify = "output"
+right = ['''`none`''', '''The array has no elements, so the method returns `null`. The caller tests for it before using the dot.''']
+wrong = [
+  ['''`0`''', '''Returning `null` is not the same as returning an empty string, so `got == null` is `true`.'''],
+  ['''It stops with an exception''', '''`list` is an empty array, not `null`, so reading `.length` is safe. `list[0]` is never reached.'''],
+  ['''`null`''', '''The `if` catches the `null` result and prints a different word.'''],
+]
+
+# ---- recall
+
+[[mcq]]
+id = "r-three-values"
+recall = true
+ask = '''Which value of `s` makes this print `false true`?'''
+code = '''
+String s = ____;
+System.out.println(s.isEmpty() + " " + s.trim().isEmpty());
+'''
+verify = "fill"
+prints = "false true"
+right = ['''`"  "`''', '''Two spaces are characters, so the string is not empty, but trimming removes them both.''']
+wrong = [
+  ['''`""`''', '''This string has length 0, so both tests give `true`.'''],
+  ['''`null`''', '''There is no object to ask. The call to `isEmpty` throws.'''],
+  ['''`"0"`''', '''A zero is an ordinary character that `trim` keeps, so both tests give `false`.'''],
+]
+
+[[mcq]]
+id = "r-null-concat"
+recall = true
+ask = '''What does this print?'''
+code = '''
+String[] parts = new String[2];
+parts[1] = "x";
+String out = "";
+for (String p : parts) {
+  out += p;
+}
+System.out.println(out);
+'''
+verify = "output"
+right = ['''`nullx`''', '''Joining does not crash on `null`; it writes the word `null`. Only using the dot would throw.''']
+wrong = [
+  ['''`x`''', '''A `null` element is not skipped or treated as empty by `+`. It becomes text.'''],
+  ['''It stops with an exception''', '''No method is called on the element. `+` accepts a `null` reference.'''],
+  ['''`xnull`''', '''The loop goes from index 0 upward, and the `null` element comes first.'''],
+]
+
+[[mcq]]
+id = "r-not-found"
+recall = true
+ask = '''This search returns `null` when nothing matches. What happens here?'''
+code = '''
+String find(String[] list, char first) {
+  for (String item : list) {
+    if (item.charAt(0) == first) {
+      return item;
+    }
+  }
+  return null;
+}
+String[] pets = {"cat", "dog"};
+System.out.println(find(pets, 'e').length());
+'''
+verify = "throws"
+throws = "NullPointerException"
+right = ['''It stops with an exception''', '''Nothing starts with `e`, so `find` returns `null`, and calling `length` on that result throws.''']
+wrong = [
+  ['''It prints `0`''', '''`null` is not an empty string and has no length.'''],
+  ['''It prints `4`''', '''The reference is not the word `null`. No characters exist to count.'''],
+  ['''It does not compile''', '''A method whose return type is `String` may return `null`.'''],
+]
+
+[[mcq]]
+id = "r-swapped-guard"
+recall = true
+ask = '''Which argument makes this method throw?'''
+code = '''
+boolean isShort(String s) {
+  return s.length() < 3 || s == null;
+}
+'''
+verify = "compiles"
+right = ['''`null`''', '''The length is read first, so the `null` test on the right never gets a chance to run.''']
+wrong = [
+  ['''`""`''', '''An empty string has length 0, so the method returns `true` without any trouble.'''],
+  ['''`"null"`''', '''This is a real string of four characters. The method returns `false`.'''],
+  ['''`"   "`''', '''Spaces count as characters. The length is 3 and the method returns `false`.'''],
+]

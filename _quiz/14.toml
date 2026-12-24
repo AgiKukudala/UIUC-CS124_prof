@@ -1,0 +1,375 @@
+[[mcq]]
+id = "what-to-remember"
+after = "From words to a method"
+ask = '''You must find the **second largest** of many different numbers, seeing them one at a time. What do you need to remember as you go?'''
+right = ['''The largest and second largest so far''', '''A new value can displace either one. With both kept, nothing already seen needs to be looked at again.''']
+wrong = [
+  ['''Only the largest number seen so far''', '''The second largest may come after the largest, so it has to be tracked separately.'''],
+  ['''The largest and the position it was at''', '''Knowing where the largest was says nothing about the value of the runner-up.'''],
+  ['''The number of values larger than zero''', '''A count of positive values does not identify either of the two largest.'''],
+]
+
+[[mcq]]
+id = "tie-first"
+after = "Searching with a twist"
+ask = '''What does this print?'''
+code = '''
+int nearest(int[] a, int t) {
+  int best = a[0];
+  for (int v : a) {
+    int d = v - t;
+    int e = best - t;
+    if (d * d <= e * e) {
+      best = v;
+    }
+  }
+  return best;
+}
+System.out.println(nearest(new int[] {20, 7, 13}, 10));
+'''
+verify = "output"
+right = ['''`13`''', '''7 and 13 are both 3 away. With `<=`, a later tie replaces the earlier one, so the last of the equally close values wins.''']
+wrong = [
+  ['''`7`''', '''This is what `<` would give, keeping the first of a tie. `<=` lets the later value take over.'''],
+  ['''`20`''', '''20 is only the starting value. Both 7 and 13 are closer to 10.'''],
+  ['''`10`''', '''The method returns an element of the array, and 10 is not one of them.'''],
+]
+
+[[mcq]]
+id = "all-empty"
+after = "When every element must pass"
+ask = '''What does this print?'''
+code = '''
+boolean allOdd(int[] a) {
+  for (int v : a) {
+    if (v % 2 == 0) {
+      return false;
+    }
+  }
+  return true;
+}
+System.out.println(allOdd(new int[0]) + " " + allOdd(new int[] {3, 4, 5}));
+'''
+verify = "output"
+right = ['''`true false`''', '''An empty array holds no even number, so nothing returns `false`. In the second array, 4 does.''']
+wrong = [
+  ['''`false false`''', '''With no elements the loop does not run and control reaches `return true`.'''],
+  ['''`true true`''', '''The loop keeps going past 3 and finds 4, which returns `false` immediately.'''],
+  ['''`false true`''', '''This reverses both: 3 passing alone does not make the whole array pass.'''],
+]
+
+[[mcq]]
+id = "all-bug"
+after = "When every element must pass"
+ask = '''This should say whether all values are positive. What does it print?'''
+code = '''
+boolean allPositive(int[] a) {
+  boolean result = true;
+  for (int v : a) {
+    result = v > 0;
+  }
+  return result;
+}
+System.out.println(allPositive(new int[] {5, -2, 8}));
+'''
+verify = "output"
+right = ['''`true`''', '''Each pass overwrites `result`, so only the last element decides. A `false` must be returned, or kept, once found.''']
+wrong = [
+  ['''`false`''', '''-2 does set `result` to `false`, but the next pass, for 8, sets it back.'''],
+  ['''`8`''', '''The method returns a `boolean`, not an element.'''],
+  ['''`-2`''', '''No value from the array is returned, only whether the last one was positive.'''],
+]
+
+[[mcq]]
+id = "bounds-order"
+after = "Comparing two arrays"
+ask = '''Which condition can crash when the arrays have different lengths?'''
+right = ['''`a[i] == b[i] && i < a.length && i < b.length`''', '''The elements are read before the bounds are checked, so the read can already be out of range.''']
+wrong = [
+  ['''`i < a.length && i < b.length && a[i] == b[i]`''', '''Both bounds are checked first, and `&&` skips the comparison when either fails.'''],
+  ['''`i < b.length && i < a.length && b[i] == a[i]`''', '''The order of the two bound checks does not matter, only that both come before the reads.'''],
+  ['''`i < a.length && i < b.length && a[i] != b[i]`''', '''This has the opposite meaning, but it still checks both bounds before reading.'''],
+]
+
+[[mcq]]
+id = "covered-repeats"
+after = "Comparing two arrays"
+ask = '''What does this print?'''
+code = '''
+boolean inside(int[] a, int[] b) {
+  for (int v : a) {
+    boolean found = false;
+    for (int w : b) {
+      if (v == w) {
+        found = true;
+      }
+    }
+    if (!found) {
+      return false;
+    }
+  }
+  return true;
+}
+System.out.println(inside(new int[] {6, 6, 6}, new int[] {1, 6}));
+'''
+verify = "output"
+right = ['''`true`''', '''Each element of `a` is looked up on its own, and every one is a 6 that `b` contains. Repeats are not used up.''']
+wrong = [
+  ['''`false`''', '''This would need three 6s in `b`. The search does not remove or mark a matched element.'''],
+  ['''It does not compile''', '''Returning from inside an outer loop is legal, and both paths through the method return a value.'''],
+  ['''`6`''', '''The `return` statements hand back `true` or `false`. No element is ever returned.'''],
+]
+
+[[mcq]]
+id = "passes-disagree"
+after = "Building a new array"
+ask = '''The counting pass and the filling pass here use slightly different conditions. What happens?'''
+code = '''
+int[] a = {3, 5, 8};
+int count = 0;
+for (int v : a) {
+  if (v > 5) {
+    count++;
+  }
+}
+int[] r = new int[count];
+int next = 0;
+for (int v : a) {
+  if (v >= 5) {
+    r[next] = v;
+    next++;
+  }
+}
+System.out.println(r[0]);
+'''
+verify = "throws"
+throws = "ArrayIndexOutOfBoundsException"
+right = ['''It crashes while filling `r`''', '''Only 8 is counted, so `r` has one place, but 5 and 8 both pass the second test. Storing 8 at index 1 is out of bounds.''']
+wrong = [
+  ['''It prints `5`''', '''5 is stored first, but the loop goes on to store 8 before anything is printed.'''],
+  ['''It prints `8`''', '''This is what matching conditions with `>` would give. The second loop also keeps 5.'''],
+  ['''The array grows and it prints `5`''', '''A Java array never grows. Writing past its end is an error.'''],
+]
+
+[[mcq]]
+id = "write-index"
+after = "Building a new array"
+ask = '''What does this print?'''
+code = '''
+int[] a = {0, 4, 0, 9};
+int[] r = new int[a.length];
+int next = 0;
+for (int v : a) {
+  if (v != 0) {
+    r[next] = v;
+    next++;
+  }
+}
+System.out.println(r[0] + " " + r[1] + " " + r[3] + " " + next);
+'''
+verify = "output"
+right = ['''`4 9 0 2`''', '''Kept values are packed at the front. `next` advances only when something is stored, and the unused places stay 0.''']
+wrong = [
+  ['''`0 4 9 2`''', '''This stores each value at the position it was read from. `next` is a separate write position that starts at 0.'''],
+  ['''`4 9 9 4`''', '''`next` moves only for kept values, so it ends at 2, and the last place is never written.'''],
+  ['''`4 9 0 4`''', '''`next++` is inside the `if`, so zeros do not advance it.'''],
+]
+
+[[code]]
+id = "keep-at-least"
+after = "Building a new array"
+title = "Keep the big ones"
+kind = "function"
+prompt = '''
+Write `atLeast(int[] a, int bar)`: return a new array holding the elements of `a` that are `bar` or more, in their original order.
+'''
+starter = '''
+int[] atLeast(int[] a, int bar) {
+  return new int[0];
+}
+'''
+solution = '''
+int[] atLeast(int[] a, int bar) {
+  int count = 0;
+  for (int v : a) {
+    if (v >= bar) {
+      count++;
+    }
+  }
+  int[] result = new int[count];
+  int next = 0;
+  for (int v : a) {
+    if (v >= bar) {
+      result[next] = v;
+      next++;
+    }
+  }
+  return result;
+}
+'''
+hint = '''Count first, then create the array, then fill it using a second index for writing.'''
+takeaway = '''Filtering into an array is count, create, fill.'''
+[[code.tests]]
+run = '''int[] r = atLeast(new int[] {2, 9, 5, 1}, 5);
+System.out.println(r.length + " " + r[0] + " " + r[1]);'''
+expect = "2 9 5"
+[[code.tests]]
+run = '''System.out.println(atLeast(new int[] {1, 2}, 10).length);'''
+expect = "0"
+
+[[mcq]]
+id = "shift-order"
+after = "Changing an array in place"
+ask = '''This is meant to shift each element one place to the right. What does it print?'''
+code = '''
+int[] a = {1, 2, 3, 4};
+for (int i = 1; i < a.length; i++) {
+  a[i] = a[i - 1];
+}
+System.out.println(a[0] + " " + a[1] + " " + a[2] + " " + a[3]);
+'''
+verify = "output"
+right = ['''`1 1 1 1`''', '''Each pass copies the value just written in the previous pass, so the 1 spreads. Going from the back would preserve the values.''']
+wrong = [
+  ['''`1 1 2 3`''', '''This assumes the loop reads the old values. It reads the array as it is now, already overwritten.'''],
+  ['''`4 1 2 3`''', '''Nothing saves the 4 or writes to index 0, so a rotation cannot happen.'''],
+  ['''`1 2 3 4`''', '''The assignments do change the array from index 1 on.'''],
+]
+
+[[mcq]]
+id = "sentinel-count"
+after = "Handling special values"
+ask = '''`-1` marks a missing reading. What does this print?'''
+code = '''
+int[] r = {8, -1, 4};
+int total = 0;
+int known = 0;
+for (int v : r) {
+  if (v != -1) {
+    total = total + v;
+    known++;
+  }
+}
+System.out.println(total / known + " " + total / r.length);
+'''
+verify = "output"
+right = ['''`6 4`''', '''The sum of real values is 12. Over 2 known readings that is 6; over all 3 positions it is 4, which counts the gap as a zero.''']
+wrong = [
+  ['''`6 6`''', '''`r.length` is 3 and includes the missing position, unlike `known`.'''],
+  ['''`3 3`''', '''This adds the -1 into the total. The `if` keeps it out.'''],
+  ['''`4 4`''', '''`known` is 2, not 3, because the sentinel pass skips the increment.'''],
+]
+
+[[type]]
+id = "no-answer"
+after = "Handling special values"
+ask = '''A search for a position in an array returns which `int` to mean "not found"?'''
+answers = ["-1"]
+why = '''No index is negative, so -1 can never be confused with a real position.'''
+
+[[code]]
+id = "smallest-known"
+after = "Handling special values"
+title = "Ignore the missing"
+kind = "function"
+prompt = '''
+In `times`, the value -1 means a runner did not finish. Write `fastest(int[] times)`: return the smallest real time, or -1 if nobody finished.
+'''
+starter = '''
+int fastest(int[] times) {
+  return 0;
+}
+'''
+solution = '''
+int fastest(int[] times) {
+  int best = -1;
+  for (int t : times) {
+    if (t != -1 && (best == -1 || t < best)) {
+      best = t;
+    }
+  }
+  return best;
+}
+'''
+hint = '''Start `best` at -1 to mean "none yet". The first real time should be taken whatever it is.'''
+takeaway = '''A sentinel in the data has to be skipped before values are compared.'''
+[[code.tests]]
+run = '''System.out.println(fastest(new int[] {-1, 62, 58, -1}));'''
+expect = "58"
+[[code.tests]]
+run = '''System.out.println(fastest(new int[] {-1, -1}));'''
+expect = "-1"
+[[code.tests]]
+run = '''System.out.println(fastest(new int[] {70}));'''
+expect = "70"
+
+# ---- recall
+
+[[mcq]]
+id = "r-design-first"
+recall = true
+ask = '''A task says: "return the index of the cheapest price". Which array shows that this description leaves something undecided?'''
+right = ['''`{5, 3, 3}`''', '''Two positions hold the lowest price, and the task does not say which index to return. Settle that before coding.''']
+wrong = [
+  ['''`{3, 5, 8}`''', '''There is one cheapest price, at index 0, so the answer is clear.'''],
+  ['''`{8, 5, 3}`''', '''There is one cheapest price, at the last index, so the answer is clear.'''],
+  ['''`{4}`''', '''A single price is the cheapest, and its index is 0. An empty array would be a different matter.'''],
+]
+
+[[mcq]]
+id = "r-new-or-change"
+recall = true
+ask = '''What does this print?'''
+code = '''
+int[] plusOne(int[] a) {
+  int[] r = new int[a.length];
+  for (int i = 0; i < a.length; i++) {
+    r[i] = a[i] + 1;
+  }
+  return r;
+}
+int[] x = {5};
+plusOne(x);
+int[] y = plusOne(x);
+System.out.println(x[0] + " " + y[0]);
+'''
+verify = "output"
+right = ['''`5 6`''', '''Each call makes a new array and leaves `x` alone. The first result is discarded, so `y` is based on 5.''']
+wrong = [
+  ['''`7 7`''', '''The method never writes into `a`, so `x` does not change.'''],
+  ['''`5 7`''', '''The first call did not change `x`, so the second call starts from 5 again.'''],
+  ['''`6 6`''', '''`x` and `y` are different arrays; only `y` holds the incremented value.'''],
+]
+
+[[mcq]]
+id = "r-all-any"
+recall = true
+ask = '''Which method answers "is **at least one** element negative?"'''
+right = ['''Return `true` on the first negative, else `false` at the end''', '''One example is enough for "at least one", and "none" is known only after all have been checked.''']
+wrong = [
+  ['''Return `false` on the first non-negative, else `true` at the end''', '''That answers "are all elements negative?".'''],
+  ['''Return `true` on the first negative, else `false` right away''', '''Returning `false` inside the loop judges the whole array by its first element.'''],
+  ['''Set a flag to `v < 0` on every pass and return the flag''', '''Each pass overwrites the flag, so only the last element counts.'''],
+]
+
+[[mcq]]
+id = "r-shared-values"
+recall = true
+ask = '''What does this print?'''
+code = '''
+int agree(int[] a, int[] b) {
+  int i = 0;
+  while (i < a.length && i < b.length && a[i] == b[i]) {
+    i++;
+  }
+  return i;
+}
+System.out.println(agree(new int[] {2, 3, 4}, new int[] {2, 9, 4}));
+'''
+verify = "output"
+right = ['''`1`''', '''The loop stops at the first difference, index 1. The later match at index 2 is never reached.''']
+wrong = [
+  ['''`2`''', '''This counts every matching position. The loop ends at the first mismatch instead.'''],
+  ['''`3`''', '''Equal lengths do not mean the loop runs to the end. The mismatch stops it.'''],
+  ['''`0`''', '''Index 0 matches, so `i` is increased once before the loop stops.'''],
+]

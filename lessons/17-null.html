@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="cs124-token" content="__CS124_TOKEN__">
+<title>null: Java lesson and practice | CS 124 UIUC</title>
+<meta name="description" content="null means a variable refers to no object at all; learn where it comes from, why it causes crashes, and how to check for it in the right order.">
+<link rel="canonical" href="https://agikukudala.github.io/UIUC-CS124_prof/lessons/17-null.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="null: Java lesson and practice | CS 124 UIUC">
+<meta property="og:url" content="https://agikukudala.github.io/UIUC-CS124_prof/lessons/17-null.html">
+<meta property="og:image" content="https://agikukudala.github.io/UIUC-CS124_prof/docs/question.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="null means a variable refers to no object at all; learn where it comes from, why it causes crashes, and how to check for it in the right order.">
+<script>try{var t=localStorage.getItem('cs124:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body class="lesson" data-lesson="17">
+<header class="topbar">
+  <a class="brand" href="../index.html"><strong>CS 124</strong><span>Study site</span></a>
+  <nav aria-label="Site">
+    <a href="../index.html">Lessons</a>
+    <a href="../review.html">Review<span class="badge" data-due hidden></span></a>
+    <a href="../playground.html">Playground</a>
+    <a href="../proficiency-exam.html">Prof exam</a>
+  </nav>
+  <div class="tools">
+    <span class="compiler" data-compiler><i></i><span>Compiler</span></span>
+    <button class="theme" type="button" data-theme-toggle aria-label="Switch between light and dark mode"><i aria-hidden="true"></i></button>
+  </div>
+</header>
+<div class="offline" data-offline hidden></div>
+
+<div class="layout">
+  <aside class="toc" aria-label="On this page">
+    <p class="tag">Reading</p><ol><li><a href="#a-variable-with-nothing-to-refer-to" data-marks="q:17.quoted-null"><span>A variable with nothing to refer to</span></a></li><li><a href="#what-can-be-null" data-marks="q:17.unassigned-or-null q:17.new-string-array"><span>What can be null</span></a></li><li><a href="#the-nullpointerexception" data-marks="q:17.which-line-crashes"><span>The NullPointerException</span></a></li><li><a href="#checking-before-you-use-it" data-marks="q:17.guard-line q:17.null-test"><span>Checking before you use it</span></a></li><li><a href="#the-order-of-checks" data-marks="q:17.and-order q:17.or-shortcut c:17.safe-initial"><span>The order of checks</span></a></li><li><a href="#null-empty-and-blank" data-marks="q:17.empty-array"><span>Null, empty and blank</span></a></li><li><a href="#arrays-with-gaps" data-marks="q:17.gap-check c:17.count-nulls"><span>Arrays with gaps</span></a></li><li><a href="#comparing-two-strings-by-letters" data-marks="q:17.length-guard"><span>Comparing two strings by letters</span></a></li><li><a href="#returning-null" data-marks="q:17.returned-null"><span>Returning null</span></a></li><li><a href="#recap" data-marks=""><span>Recap</span></a></li></ol>
+    <p class="tag">Then</p><ol><li><a href="#drill" data-marks="q:17.r-three-values q:17.r-null-concat q:17.r-not-found q:17.r-swapped-guard"><span>Drill</span></a></li></ol>
+    <p class="tag">In VS Code</p><ol><li><a href="#problem-1" data-pmark="17-1"><span>Display Name</span></a></li><li><a href="#problem-2" data-pmark="17-2"><span>Survey Replies</span></a></li><li><a href="#problem-3" data-pmark="17-3"><span>Longest Title</span></a></li><li><a href="#problem-4" data-pmark="17-4"><span>Fill The Log</span></a></li></ol>
+  </aside>
+  <main>
+    <header class="lesson-head">
+      <p class="eyebrow">Week 4, lesson 17 of 70</p>
+      <h1><code>null</code></h1>
+      <p class="lede">null means a variable refers to no object at all; learn where it comes from, why it causes crashes, and how to check for it in the right order.</p>
+    </header>
+    <section class="warmup" data-warmup hidden></section>
+    <article class="prose tutorial">
+<h2 id="a-variable-with-nothing-to-refer-to">A variable with nothing to refer to</h2>
+<p>Think of a sign-up form with a box for a middle name. Some people type one. Some leave the box blank because they have none. And sometimes the program never asked. These are different situations, and a program needs a way to say the last one: there is no string here at all.</p>
+<p>Java's word for that is <strong><code>null</code></strong>. A <code>String</code> variable or an array variable holds a reference to an object, and <code>null</code> is the special reference that points to no object.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="n">String</span><span class="w"> </span><span class="n">middle</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">null</span><span class="p">;</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">middle</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">middle</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">null</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>null
+true</pre></div>
+<p>Printing a <code>null</code> reference shows the four letters <code>null</code>, but the variable does not contain that word. It contains no string at all. Writing <code>null</code> needs no quotes. <code>"null"</code> with quotes is an ordinary string of length 4.</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>  String a = "hi";       a -----&gt;  "hi"
+  String b = "";         b -----&gt;  ""     (a string with no characters)
+  String c = null;       c -----&gt;  nothing</code></pre></div>
+<section class="deck" data-deck="17.quoted-null" aria-label="Check yourself"></section>
+<h2 id="what-can-be-null">What can be null</h2>
+<p>Any variable of a <strong>reference type</strong> can be <code>null</code>. So far those are strings and arrays. The <strong>primitive types</strong>, such as <code>int</code>, <code>double</code>, <code>boolean</code> and <code>char</code>, cannot. They hold their value directly, so there is always a value there.</p>
+<div class="code bad"><div class="code-bar"><span class="code-lang">Java</span><span class="code-flag">Won't compile</span><button class="run" type="button" data-run>See the error</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="n">count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">null</span><span class="p">;</span><span class="w">   </span><span class="c1">// error: an int cannot be null</span></code></pre></div>
+<p>You also meet <code>null</code> without writing it. A new array of numbers is filled with zeros and a new array of <code>boolean</code> with <code>false</code>. A new array of strings is filled with <code>null</code>:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="n">seats</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">String</span><span class="o">[</span><span class="mi">3</span><span class="o">]</span><span class="p">;</span>
+<span class="n">seats</span><span class="o">[</span><span class="mi">1</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Mina"</span><span class="p">;</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">seats</span><span class="o">[</span><span class="mi">0</span><span class="o">]</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">seats</span><span class="o">[</span><span class="mi">1</span><span class="o">]</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">seats</span><span class="p">.</span><span class="na">length</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>null
+Mina
+3</pre></div>
+<p>The array exists and has three places. Two of them refer to nothing yet. The same is true of an array of any reference type: <code>new</code> makes the slots, not what goes in them.</p>
+<p><code>null</code> is also not the same as never assigning a variable. If you declare <code>String s;</code> and read it before giving it a value, the code does not compile. <code>String s = null;</code> is an assignment, so it compiles.</p>
+<section class="deck" data-deck="17.unassigned-or-null 17.new-string-array" aria-label="Check yourself"></section>
+<h2 id="the-nullpointerexception">The NullPointerException</h2>
+<p>A <code>null</code> reference has no characters, no length and no methods. If you use the dot on it, or index into it as an array, the program stops with a <strong><code>NullPointerException</code></strong>:</p>
+<div class="code bad"><div class="code-bar"><span class="code-lang">Java</span><span class="code-flag">Throws an exception</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="n">String</span><span class="w"> </span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">null</span><span class="p">;</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"start"</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">name</span><span class="p">.</span><span class="na">length</span><span class="p">());</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"end"</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>start</pre></div>
+<p>The message names what could not be done, along these lines:</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>java.lang.NullPointerException: Cannot invoke "String.length()"
+because "name" is null</code></pre></div>
+<p>The code compiles, because the compiler only knows that <code>name</code> is a <code>String</code>. It does not track whether there is an object behind it at this moment. Each of these fails the same way when the variable is <code>null</code>:</p>
+<ul>
+<li><code>name.equals("Ada")</code>, or any other method call</li>
+<li><code>values.length</code> and <code>values[0]</code> on an array</li>
+<li><code>for (int v : values)</code>, since the loop has to ask the array for its elements</li>
+</ul>
+<p>Some things are fine. You may assign <code>null</code>, pass it to a function, return it, compare it with <code>==</code>, and join it with <code>+</code>, which produces the text <code>null</code>.</p>
+<section class="deck" data-deck="17.which-line-crashes" aria-label="Check yourself"></section>
+<h2 id="checking-before-you-use-it">Checking before you use it</h2>
+<p>The cure is to ask first. <code>==</code> and <code>!=</code> are exactly right here, because the question is about the reference and not about any characters:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="nf">letters</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">word</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">word</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">null</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">word</span><span class="p">.</span><span class="na">length</span><span class="p">();</span>
+<span class="p">}</span>
+
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">letters</span><span class="p">(</span><span class="s">"plum"</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">letters</span><span class="p">(</span><span class="kc">null</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>4
+0</pre></div>
+<p>Handling the unusual case at the top and returning early keeps the rest of the function simple: after the <code>if</code>, you know <code>word</code> refers to a string. What the function should do with <code>null</code> depends on its job. It might return 0, return <code>null</code>, skip the item, or use <code>assert word != null;</code> if receiving <code>null</code> can only mean that the caller has a bug.</p>
+<div class="admonition warning">
+<p class="admonition-title">Common mistake: testing with equals</p>
+<p><code>word.equals(null)</code> cannot detect a <code>null</code>. If <code>word</code> is <code>null</code>, the call itself crashes. If it is not, the answer is always <code>false</code>. Write <code>word == null</code>.</p>
+</div>
+<section class="deck" data-deck="17.guard-line 17.null-test" aria-label="Check yourself"></section>
+<h2 id="the-order-of-checks">The order of checks</h2>
+<p>A guard and a use often share one condition. It works because <code>&amp;&amp;</code> <strong>short-circuits</strong>: if the left side is <code>false</code>, the right side is never evaluated.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="n">String</span><span class="w"> </span><span class="n">code</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">null</span><span class="p">;</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">code</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="kc">null</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">code</span><span class="p">.</span><span class="na">length</span><span class="p">()</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">3</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"long"</span><span class="p">);</span>
+<span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"missing or short"</span><span class="p">);</span>
+<span class="p">}</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>missing or short</pre></div>
+<p>Reverse the two sides and the program crashes, because Java evaluates left to right and reaches <code>code.length()</code> before the test:</p>
+<div class="code bad"><div class="code-bar"><span class="code-lang">Java</span><span class="code-flag">Throws an exception</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="n">String</span><span class="w"> </span><span class="n">code</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">null</span><span class="p">;</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">code</span><span class="p">.</span><span class="na">length</span><span class="p">()</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">3</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">code</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="kc">null</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"long"</span><span class="p">);</span>
+<span class="p">}</span></code></pre></div>
+<p>With <code>||</code> the pattern turns around. The right side runs only when the left is <code>false</code>, so you test for <code>== null</code>:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="n">String</span><span class="w"> </span><span class="n">code</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">null</span><span class="p">;</span>
+<span class="kt">boolean</span><span class="w"> </span><span class="n">unusable</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">code</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">null</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">code</span><span class="p">.</span><span class="na">length</span><span class="p">()</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">unusable</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>true</pre></div>
+<p>Read the first as "there is a string <strong>and</strong> it is long", and the second as "there is no string <strong>or</strong> it is empty". In both, the <code>null</code> test comes first.</p>
+<section class="deck" data-deck="17.and-order 17.or-shortcut" aria-label="Check yourself"></section><section class="exercise" id="ex-safe-initial" data-exercise="17.safe-initial" aria-label="Exercise"></section>
+<h2 id="null-empty-and-blank">Null, empty and blank</h2>
+<p>Three values that look like "nothing" behave quite differently:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Value</th>
+<th><code>length</code></th>
+<th>Methods</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>null</code></td>
+<td>none</td>
+<td>any call crashes</td>
+</tr>
+<tr>
+<td><code>""</code></td>
+<td>0</td>
+<td>all work</td>
+</tr>
+<tr>
+<td><code>"   "</code></td>
+<td>3</td>
+<td>all work</td>
+</tr>
+</tbody>
+</table></div>
+<p>The method <code>isEmpty()</code> is <code>true</code> when the length is 0. A string of spaces is not empty, so to treat it as blank, trim it first: <code>s.trim().isEmpty()</code>.</p>
+<p>Arrays have the same split. <code>new int[0]</code> is an <strong>empty array</strong>: a real array with length 0. A loop over it runs zero times with no trouble. A loop over a <code>null</code> array crashes. So the full check for "is there anything here?" has two parts:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">boolean</span><span class="w"> </span><span class="nf">hasData</span><span class="p">(</span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">values</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">values</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="kc">null</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">values</span><span class="p">.</span><span class="na">length</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">hasData</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="kt">int</span><span class="o">[</span><span class="mi">0</span><span class="o">]</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">hasData</span><span class="p">(</span><span class="kc">null</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">hasData</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="p">{</span><span class="mi">5</span><span class="p">}));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>false
+false
+true</pre></div>
+<section class="deck" data-deck="17.empty-array" aria-label="Check yourself"></section>
+<h2 id="arrays-with-gaps">Arrays with gaps</h2>
+<p>An array of strings can exist while some of its elements are <code>null</code>. Then there are two levels to check: the array itself, and each element before you use it.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="nf">totalLetters</span><span class="p">(</span><span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="n">words</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">words</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">null</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">total</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">word</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">words</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">word</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="kc">null</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">total</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">word</span><span class="p">.</span><span class="na">length</span><span class="p">();</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">total</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="n">list</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="s">"fig"</span><span class="p">,</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span><span class="w"> </span><span class="s">"kiwi"</span><span class="p">};</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">totalLetters</span><span class="p">(</span><span class="n">list</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>7</pre></div>
+<p>Checking <code>words != null</code> says nothing about <code>words[1]</code>. Each reference is separate. An enhanced <code>for</code> loop visits <code>null</code> elements like any others, so the test goes inside the body. If you also need to fill a gap or report where it is, use an index loop, because assigning to the loop variable would not change the array.</p>
+<section class="deck" data-deck="17.gap-check" aria-label="Check yourself"></section><section class="exercise" id="ex-count-nulls" data-exercise="17.count-nulls" aria-label="Exercise"></section>
+<h2 id="comparing-two-strings-by-letters">Comparing two strings by letters</h2>
+<p>Suppose you want to count the positions at which two strings have the same character. Before the loop, settle every case in which an index could fail: either string may be <code>null</code>, and the two may have different lengths.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="nf">matches</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">b</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">a</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">null</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">null</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">a</span><span class="p">.</span><span class="na">length</span><span class="p">()</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="na">length</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">a</span><span class="p">.</span><span class="na">length</span><span class="p">();</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">a</span><span class="p">.</span><span class="na">charAt</span><span class="p">(</span><span class="n">i</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="na">charAt</span><span class="p">(</span><span class="n">i</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">count</span><span class="o">++</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">count</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">matches</span><span class="p">(</span><span class="s">"cart"</span><span class="p">,</span><span class="w"> </span><span class="s">"card"</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">matches</span><span class="p">(</span><span class="s">"cart"</span><span class="p">,</span><span class="w"> </span><span class="s">"car"</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>3
+-1</pre></div>
+<p>The order of the three tests matters. The lengths are only asked for once both strings are known to exist. After the guard, one index is safe for both strings, because they are the same length. Looping over one length without that check would step past the end of a shorter partner.</p>
+<section class="deck" data-deck="17.length-guard" aria-label="Check yourself"></section>
+<h2 id="returning-null">Returning null</h2>
+<p>A function that looks for something needs a way to say that there was nothing to find. When it returns a reference type, <code>null</code> is a natural answer:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="n">String</span><span class="w"> </span><span class="nf">firstLong</span><span class="p">(</span><span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="n">words</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">size</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">word</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">words</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">word</span><span class="p">.</span><span class="na">length</span><span class="p">()</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="n">size</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="n">word</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="kc">null</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="n">fruit</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="s">"fig"</span><span class="p">,</span><span class="w"> </span><span class="s">"banana"</span><span class="p">,</span><span class="w"> </span><span class="s">"date"</span><span class="p">};</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">firstLong</span><span class="p">(</span><span class="n">fruit</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">firstLong</span><span class="p">(</span><span class="n">fruit</span><span class="p">,</span><span class="w"> </span><span class="mi">9</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>banana
+null</pre></div>
+<p>This is better than returning <code>""</code>, which a caller could mistake for a real result that happens to be empty. The price is that every caller has to remember the possibility. <code>firstLong(fruit, 9).length()</code> compiles and then crashes. Store the result in a variable and test it first:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="n">String</span><span class="w"> </span><span class="n">found</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">null</span><span class="p">;</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">found</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">null</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"nothing found"</span><span class="p">);</span>
+<span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">found</span><span class="p">.</span><span class="na">toUpperCase</span><span class="p">());</span>
+<span class="p">}</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>nothing found</pre></div>
+<p>The same choice exists for arrays, but there an empty array is often the kinder answer. If a function collects matches and finds none, returning <code>new String[0]</code> lets the caller loop over the result with no special case. Keep <code>null</code> for a situation that really differs from "none", such as "there was no input at all", and say in a comment which one your function returns.</p>
+<p>Functions that receive <code>null</code> also need a decision. Guard against it when <code>null</code> is an expected input, for instance an optional field. When <code>null</code> can only mean that some other code is broken, letting the program stop early is often better than returning a made-up answer that hides the bug.</p>
+<section class="deck" data-deck="17.returned-null" aria-label="Check yourself"></section>
+<h2 id="recap">Recap</h2>
+<ul>
+<li><code>null</code> is a reference to no object. It is not <code>""</code>, not <code>"null"</code> and not 0.</li>
+<li>Reference types can be <code>null</code>. Primitives cannot.</li>
+<li>A new <code>String[]</code> is filled with <code>null</code>.</li>
+<li>Calling a method, reading <code>.length</code>, indexing or looping over <code>null</code> throws a <code>NullPointerException</code>.</li>
+<li>Test with <code>== null</code> or <code>!= null</code>.</li>
+<li>In <code>x != null &amp;&amp; ...</code> and <code>x == null || ...</code>, the <code>null</code> test must come first.</li>
+<li>Empty strings and empty arrays are real objects with length 0.</li>
+<li>Check an array and each of its elements separately, and compare lengths before walking two strings together.</li>
+</ul>
+    </article>
+    <section class="drill-section" id="drill">
+      <h2>Drill</h2>
+      <p>New questions on what you just read, plus anything you missed on the way and a few from earlier lessons. Misses come back at the end.</p>
+      <div data-drill="17.r-three-values 17.r-null-concat 17.r-not-found 17.r-swapped-guard"></div>
+    </section>
+    <section class="problems" id="problems">
+      <h2>Four problems</h2>
+      <p>Do these in VS Code. <strong>Open in VS Code</strong> creates the file with the starting code and both examples, and <strong>Check my file</strong> compiles what you saved and compares the output.</p>
+      
+<article class="problem" id="problem-1" data-key="17-1">
+  <header><p class="eyebrow">Problem 1 <span class="pill easy">Easy</span></p>
+    <h3>Display Name</h3>
+    <label class="solved"><input type="checkbox" data-solved="17-1"><span>Solved</span></label></header>
+  <div class="prose"><p>A chat app decides what to show above a message. Write <code>displayName</code>, which returns the nickname if there is one that is not blank. Otherwise it returns the full name if that is not <code>null</code>. Otherwise it returns <code>"Guest"</code>.</p>
+<p>A nickname is <strong>blank</strong> if it has no characters other than spaces.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>String nickname</code>: may be <code>null</code>, empty or blank.</li>
+<li><code>String fullName</code>: may be <code>null</code>. When present it is not blank.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>The <code>String</code> to show.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(displayName(&quot;Zig&quot;, &quot;Zainab Idris&quot;));
+System.out.println(displayName(&quot;   &quot;, &quot;Zainab Idris&quot;));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>Zig
+Zainab Idris</pre></div></div></div><div class="why"><p>A nickname of spaces only does not count.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(displayName(null, null));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>Guest</pre></div></div></div><div class="why"><p>With neither name available, the fallback is used.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>A usable nickname is returned exactly as given.</li>
+</ul></div>
+  <div class="vs" data-vs="17-1"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>One condition can ask both "is it there?" and "does it contain anything?". Which must be asked first?</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="n">String</span><span class="w"> </span><span class="nf">displayName</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">nickname</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">fullName</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">nickname</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="kc">null</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="o">!</span><span class="n">nickname</span><span class="p">.</span><span class="na">trim</span><span class="p">().</span><span class="na">isEmpty</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">nickname</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">fullName</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="kc">null</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">fullName</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="s">"Guest"</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p>The <code>null</code> test stands to the left of <code>&amp;&amp;</code>, so <code>trim</code> is never called on <code>null</code>. <code>trim</code> is used only for the test, and the nickname itself is returned unchanged.</p></div></details>
+</article>
+<article class="problem" id="problem-2" data-key="17-2">
+  <header><p class="eyebrow">Problem 2 <span class="pill medium">Medium</span></p>
+    <h3>Survey Replies</h3>
+    <label class="solved"><input type="checkbox" data-solved="17-2"><span>Solved</span></label></header>
+  <div class="prose"><p>A survey stores one reply per person in an array. A person who was never reached is <code>null</code>, and a person who submitted nothing but spaces left an empty reply. Write <code>answered</code>, which counts the replies that contain something.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>String[] replies</code>: may itself be <code>null</code>, and any element may be <code>null</code>.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>An <code>int</code>: the number of elements that are not <code>null</code>, not empty and not only spaces. A <code>null</code> array gives 0.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>String[] replies = {&quot;yes&quot;, null, &quot;  &quot;, &quot;maybe&quot;, &quot;&quot;};
+System.out.println(answered(replies));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>2</pre></div></div></div><div class="why"><p>Only <code>yes</code> and <code>maybe</code> contain something.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(answered(null));
+System.out.println(answered(new String[3]));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>0
+0</pre></div></div></div><div class="why"><p>There is no array in the first call. In the second there is an array of three <code>null</code> elements.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Do not change the array.</li>
+</ul></div>
+  <div class="vs" data-vs="17-2"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>There are two places where something can be missing. Guard each one before you touch it.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="nf">answered</span><span class="p">(</span><span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="n">replies</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">replies</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">null</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">reply</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">replies</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">reply</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="kc">null</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="o">!</span><span class="n">reply</span><span class="p">.</span><span class="na">trim</span><span class="p">().</span><span class="na">isEmpty</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">count</span><span class="o">++</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">count</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p>The array is checked before the loop, and each element inside it.</p></div></details>
+</article>
+<article class="problem" id="problem-3" data-key="17-3">
+  <header><p class="eyebrow">Problem 3 <span class="pill medium">Medium</span></p>
+    <h3>Longest Title</h3>
+    <label class="solved"><input type="checkbox" data-solved="17-3"><span>Solved</span></label></header>
+  <div class="prose"><p>A library shelf is listed as an array of book titles, with <code>null</code> in the empty slots. Write <code>longestTitle</code>, which returns the longest title. If several are equally long, return the first of them. If there is no title at all, return <code>null</code>.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>String[] shelf</code>: may be <code>null</code>, may have length 0, and may contain <code>null</code> elements.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>The longest <code>String</code> in the array, or <code>null</code>.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>String[] shelf = {null, &quot;Emma&quot;, &quot;Dracula&quot;, &quot;Beloved&quot;};
+System.out.println(longestTitle(shelf));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>Dracula</pre></div></div></div><div class="why"><p><code>Dracula</code> and <code>Beloved</code> both have seven characters, and <code>Dracula</code> comes first.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(longestTitle(new String[2]));
+System.out.println(longestTitle(null));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>null
+null</pre></div></div></div><div class="why"><p>Neither an array of empty slots nor a missing array has a title.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>The empty string is a title of length 0.</li>
+</ul></div>
+  <div class="vs" data-vs="17-3"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Keep the best title so far in a variable that starts as <code>null</code>, meaning "none yet". Your comparison has to cope with that.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="n">String</span><span class="w"> </span><span class="nf">longestTitle</span><span class="p">(</span><span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="n">shelf</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">shelf</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">null</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="kc">null</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="n">String</span><span class="w"> </span><span class="n">best</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">null</span><span class="p">;</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">title</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">shelf</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">title</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="kc">null</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="p">(</span><span class="n">best</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">null</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">title</span><span class="p">.</span><span class="na">length</span><span class="p">()</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">best</span><span class="p">.</span><span class="na">length</span><span class="p">()))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">best</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">title</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">best</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p><code>best == null</code> stands before <code>best.length()</code> on the left of <code>||</code>, so the length is only read once there is a title to read it from. Using <code>&gt;</code> keeps the first of equally long titles.</p></div></details>
+</article>
+<article class="problem" id="problem-4" data-key="17-4">
+  <header><p class="eyebrow">Problem 4 <span class="pill hard">Hard</span></p>
+    <h3>Fill The Log</h3>
+    <label class="solved"><input type="checkbox" data-solved="17-4"><span>Solved</span></label></header>
+  <div class="prose"><p>A weather station writes down the sky condition every hour. When the sensor fails, the entry is <code>null</code> or blank. Write <code>fillGaps</code>, which returns a <strong>new</strong> array of the same length in which each missing entry is replaced by the most recent real entry before it. Missing entries that come before any real one become <code>"unknown"</code>.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>String[] log</code>: may be <code>null</code>. Elements may be <code>null</code>, empty or only spaces.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>A new <code>String[]</code>, or <code>null</code> if <code>log</code> is <code>null</code>. Real entries are copied exactly.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>String[] log = {&quot;sun&quot;, null, &quot;  &quot;, &quot;rain&quot;, &quot;&quot;};
+for (String entry : fillGaps(log)) {
+  System.out.println(entry);
+}</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>sun
+sun
+sun
+rain
+rain</pre></div></div></div><div class="why"><p>Each gap takes the last condition that was actually recorded.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>String[] log = {null, &quot;fog&quot;};
+for (String entry : fillGaps(log)) {
+  System.out.println(entry);
+}
+System.out.println(log[0]);
+System.out.println(fillGaps(null));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>unknown
+fog
+null
+null</pre></div></div></div><div class="why"><p>The first entry has nothing before it. The original array still holds its <code>null</code>, and a missing log gives <code>null</code>.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Do not change <code>log</code>.</li>
+</ul></div>
+  <div class="vs" data-vs="17-4"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>As you walk along the array, carry one variable that holds what a gap should be filled with. When should it change?</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="nf">fillGaps</span><span class="p">(</span><span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="n">log</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">log</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">null</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="kc">null</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="n">filled</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">String</span><span class="o">[</span><span class="n">log</span><span class="p">.</span><span class="na">length</span><span class="o">]</span><span class="p">;</span>
+<span class="w">  </span><span class="n">String</span><span class="w"> </span><span class="n">last</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"unknown"</span><span class="p">;</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">log</span><span class="p">.</span><span class="na">length</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">log</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="kc">null</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="o">!</span><span class="n">log</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="p">.</span><span class="na">trim</span><span class="p">().</span><span class="na">isEmpty</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">last</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">log</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="n">filled</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">last</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">filled</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p><code>last</code> starts as the value for leading gaps and is updated only by a real entry. Every position then receives <code>last</code>, which is its own entry when it has one. Writing into a new array leaves the original alone.</p></div></details>
+</article>
+    </section>
+    <nav class="pager" aria-label="Previous and next lesson"><a class="prev" href="16-algorithms-and-strings.html"><span>Previous</span><strong>Algorithms and Strings</strong></a><a class="next" href="18-practice-with-strings.html"><span>Next lesson</span><strong>Practice with Strings</strong></a></nav>
+  </main>
+</div>
+<script src="../assets/manifest.js"></script>
+<script src="../assets/core.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/editor.js"></script>
+<script src="../assets/code.js"></script>
+<script src="../assets/bank/17.js"></script>
+<script src="../assets/lesson.js"></script>
+</body>
+</html>

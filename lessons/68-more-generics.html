@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="cs124-token" content="__CS124_TOKEN__">
+<title>More Generics: Java lesson and practice | CS 124 UIUC</title>
+<meta name="description" content="Use generic interfaces and bounded type parameters so that generic code can call methods such as compareTo, and learn why generic arrays are awkward.">
+<link rel="canonical" href="https://agikukudala.github.io/UIUC-CS124_prof/lessons/68-more-generics.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="More Generics: Java lesson and practice | CS 124 UIUC">
+<meta property="og:url" content="https://agikukudala.github.io/UIUC-CS124_prof/lessons/68-more-generics.html">
+<meta property="og:image" content="https://agikukudala.github.io/UIUC-CS124_prof/docs/question.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="Use generic interfaces and bounded type parameters so that generic code can call methods such as compareTo, and learn why generic arrays are awkward.">
+<script>try{var t=localStorage.getItem('cs124:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body class="lesson" data-lesson="68">
+<header class="topbar">
+  <a class="brand" href="../index.html"><strong>CS 124</strong><span>Study site</span></a>
+  <nav aria-label="Site">
+    <a href="../index.html">Lessons</a>
+    <a href="../review.html">Review<span class="badge" data-due hidden></span></a>
+    <a href="../playground.html">Playground</a>
+    <a href="../proficiency-exam.html">Prof exam</a>
+  </nav>
+  <div class="tools">
+    <span class="compiler" data-compiler><i></i><span>Compiler</span></span>
+    <button class="theme" type="button" data-theme-toggle aria-label="Switch between light and dark mode"><i aria-hidden="true"></i></button>
+  </div>
+</header>
+<div class="offline" data-offline hidden></div>
+
+<div class="layout">
+  <aside class="toc" aria-label="On this page">
+    <p class="tag">Reading</p><ol><li><a href="#the-limit-of-a-plain-t" data-marks="q:68.plain-t-compare q:68.method-param"><span>The limit of a plain T</span></a></li><li><a href="#comparable-takes-a-type" data-marks="q:68.comparable-param q:68.sign-only c:68.comparable-card"><span>Comparable takes a type</span></a></li><li><a href="#bounded-type-parameters" data-marks="q:68.bound-reject q:68.bound-fill c:68.bounded-between"><span>Bounded type parameters</span></a></li><li><a href="#the-trouble-with-generic-arrays" data-marks="q:68.generic-array q:68.array-leak"><span>The trouble with generic arrays</span></a></li><li><a href="#reading-generics-in-documentation" data-marks="q:68.read-signature q:68.wildcard-number"><span>Reading generics in documentation</span></a></li><li><a href="#recap" data-marks=""><span>Recap</span></a></li></ol>
+    <p class="tag">Then</p><ol><li><a href="#drill" data-marks="q:68.r-infer q:68.r-why-bound q:68.r-raw-compare q:68.r-object-bound"><span>Drill</span></a></li></ol>
+    <p class="tag">In VS Code</p><ol><li><a href="#problem-1" data-pmark="68-1"><span>Count the Heavier</span></a></li><li><a href="#problem-2" data-pmark="68-2"><span>Ranked Songs</span></a></li><li><a href="#problem-3" data-pmark="68-3"><span>Smallest and Largest</span></a></li><li><a href="#problem-4" data-pmark="68-4"><span>Merge Two Rosters</span></a></li></ol>
+  </aside>
+  <main>
+    <header class="lesson-head">
+      <p class="eyebrow">Week 15, lesson 68 of 70</p>
+      <h1>More Generics</h1>
+      <p class="lede">Use generic interfaces and bounded type parameters so that generic code can call methods such as compareTo, and learn why generic arrays are awkward.</p>
+    </header>
+    <section class="warmup" data-warmup hidden></section>
+    <article class="prose tutorial">
+<h2 id="the-limit-of-a-plain-t">The limit of a plain <code>T</code></h2>
+<p>A generic class can store any type and hand it back, but it cannot do much else with it. Suppose you want one method that returns the larger of two values, whether they are numbers or words. A method can have its own type parameter, written in angle brackets <strong>before the return type</strong>, and Java works out the type from the arguments:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="w"> </span><span class="n">T</span><span class="w"> </span><span class="nf">second</span><span class="p">(</span><span class="n">T</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">T</span><span class="w"> </span><span class="n">b</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">b</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="n">String</span><span class="w"> </span><span class="n">word</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">second</span><span class="p">(</span><span class="s">"left"</span><span class="p">,</span><span class="w"> </span><span class="s">"right"</span><span class="p">);</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">number</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">second</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">8</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">word</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">number</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>right 8</pre></div>
+<p>That is a <strong>generic method</strong>. It works because it never asks anything of <code>a</code> and <code>b</code>. Choosing the larger one does:</p>
+<div class="code bad"><div class="code-bar"><span class="code-lang">Java</span><span class="code-flag">Won't compile</span><button class="run" type="button" data-run>See the error</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="w"> </span><span class="n">T</span><span class="w"> </span><span class="nf">larger</span><span class="p">(</span><span class="n">T</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">T</span><span class="w"> </span><span class="n">b</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">a</span><span class="p">.</span><span class="na">compareTo</span><span class="p">(</span><span class="n">b</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">   </span><span class="c1">// error: T has no compareTo</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">a</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">b</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p>The compiler knows nothing about <code>T</code>, so only the methods of <code>Object</code> are available. You need a way to say "any type, as long as it can be compared". That takes two tools: a generic interface and a bound.</p>
+<section class="deck" data-deck="68.plain-t-compare 68.method-param" aria-label="Check yourself"></section>
+<h2 id="comparable-takes-a-type"><code>Comparable</code> takes a type</h2>
+<p>You have used <code>Comparable</code> without a type argument, writing <code>compareTo(Object other)</code> and casting inside. The interface is in fact generic. In outline, Java declares it like this:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">public</span><span class="w"> </span><span class="kd">interface</span> <span class="nc">Comparable</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="nf">compareTo</span><span class="p">(</span><span class="n">T</span><span class="w"> </span><span class="n">other</span><span class="p">);</span>
+<span class="p">}</span></code></pre></div>
+<p>An interface with a type parameter is a <strong>parameterized interface</strong>. A class that implements it says which type it can be compared with, and that is usually the class itself.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">class</span> <span class="nc">Version</span><span class="w"> </span><span class="kd">implements</span><span class="w"> </span><span class="n">Comparable</span><span class="o">&lt;</span><span class="n">Version</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">major</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">minor</span><span class="p">;</span>
+
+<span class="w">  </span><span class="n">Version</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">setMajor</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">setMinor</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">major</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setMajor</span><span class="p">;</span>
+<span class="w">    </span><span class="n">minor</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setMinor</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">compareTo</span><span class="p">(</span><span class="n">Version</span><span class="w"> </span><span class="n">other</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">major</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">other</span><span class="p">.</span><span class="na">major</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="n">Integer</span><span class="p">.</span><span class="na">compare</span><span class="p">(</span><span class="n">major</span><span class="p">,</span><span class="w"> </span><span class="n">other</span><span class="p">.</span><span class="na">major</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">Integer</span><span class="p">.</span><span class="na">compare</span><span class="p">(</span><span class="n">minor</span><span class="p">,</span><span class="w"> </span><span class="n">other</span><span class="p">.</span><span class="na">minor</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">Version</span><span class="w"> </span><span class="n">old</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Version</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">9</span><span class="p">);</span>
+<span class="n">Version</span><span class="w"> </span><span class="n">next</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Version</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">old</span><span class="p">.</span><span class="na">compareTo</span><span class="p">(</span><span class="n">next</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>true</pre></div>
+<p>The parameter is a <code>Version</code>, so there is no cast and no chance of a <code>ClassCastException</code>. Passing a <code>String</code> to it is a compile error. <code>Integer.compare(x, y)</code> returns a negative number, zero or a positive number as <code>x</code> is less than, equal to or greater than <code>y</code>. As always with <code>compareTo</code>, only the sign of the result has a meaning.</p>
+<p><code>String</code> implements <code>Comparable&lt;String&gt;</code>, and <code>Integer</code> implements <code>Comparable&lt;Integer&gt;</code>. Your own generic interfaces work the same way: <code>interface Shape&lt;T&gt;</code> declares the parameter, and <code>class Circle implements Shape&lt;Circle&gt;</code> supplies it.</p>
+<section class="deck" data-deck="68.comparable-param 68.sign-only" aria-label="Check yourself"></section><section class="exercise" id="ex-comparable-card" data-exercise="68.comparable-card" aria-label="Exercise"></section>
+<h2 id="bounded-type-parameters">Bounded type parameters</h2>
+<p>Now you can state the requirement. Writing <code>&lt;T extends Comparable&lt;T&gt;&gt;</code> says that <code>T</code> may be any type that implements <code>Comparable&lt;T&gt;</code>, meaning a type that can be compared with its own kind.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="o">&lt;</span><span class="n">T</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">Comparable</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="n">T</span><span class="w"> </span><span class="nf">larger</span><span class="p">(</span><span class="n">T</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">T</span><span class="w"> </span><span class="n">b</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">a</span><span class="p">.</span><span class="na">compareTo</span><span class="p">(</span><span class="n">b</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">a</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">b</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">larger</span><span class="p">(</span><span class="mi">17</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">larger</span><span class="p">(</span><span class="s">"pear"</span><span class="p">,</span><span class="w"> </span><span class="s">"plum"</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>17
+plum</pre></div>
+<p>This is a <strong>bounded type parameter</strong>, and the part after <code>extends</code> is the <strong>bound</strong>. It does two jobs. Inside the method, you may call <code>compareTo</code> on a <code>T</code>, because every possible <code>T</code> has it. Outside, a type that lacks it is rejected:</p>
+<div class="code bad"><div class="code-bar"><span class="code-lang">Java</span><span class="code-flag">Won't compile</span><button class="run" type="button" data-run>See the error</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="o">&lt;</span><span class="n">T</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">Comparable</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="n">T</span><span class="w"> </span><span class="nf">larger</span><span class="p">(</span><span class="n">T</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">T</span><span class="w"> </span><span class="n">b</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">a</span><span class="p">.</span><span class="na">compareTo</span><span class="p">(</span><span class="n">b</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">a</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">b</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="n">Object</span><span class="w"> </span><span class="n">first</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Object</span><span class="p">();</span>
+<span class="n">larger</span><span class="p">(</span><span class="n">first</span><span class="p">,</span><span class="w"> </span><span class="n">first</span><span class="p">);</span><span class="w">   </span><span class="c1">// error: Object is not Comparable</span></code></pre></div>
+<p>Read the declaration in pieces. <code>&lt;T extends Comparable&lt;T&gt;&gt;</code> introduces the name <code>T</code> and states the rule. The next <code>T</code> is the return type, and <code>(T a, T b)</code> are the parameters. Because all three use the same letter, the method takes two values of one type and returns that type, so the result of <code>larger("pear", "plum")</code> can be stored in a <code>String</code> without a cast.</p>
+<p>In a bound, the word is always <code>extends</code>, even when the bound is an interface and the class says <code>implements</code>.</p>
+<p>A class can have a bounded parameter too, such as <code>class SortedPair&lt;T extends Comparable&lt;T&gt;&gt;</code>. A bound may also be a class: with <code>&lt;T extends Number&gt;</code>, the code can call <code>doubleValue()</code> on a <code>T</code>, and <code>T</code> can be <code>Integer</code> or <code>Double</code>.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="o">&lt;</span><span class="n">T</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">Number</span><span class="o">&gt;</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="nf">total</span><span class="p">(</span><span class="n">T</span><span class="o">[]</span><span class="w"> </span><span class="n">values</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">double</span><span class="w"> </span><span class="n">sum</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">T</span><span class="w"> </span><span class="n">value</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">values</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">sum</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">value</span><span class="p">.</span><span class="na">doubleValue</span><span class="p">();</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">sum</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">total</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">Integer</span><span class="o">[]</span><span class="w"> </span><span class="p">{</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">}));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">total</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">Double</span><span class="o">[]</span><span class="w"> </span><span class="p">{</span><span class="mf">0.5</span><span class="p">,</span><span class="w"> </span><span class="mf">0.25</span><span class="p">}));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>5.0
+0.75</pre></div>
+<section class="deck" data-deck="68.bound-reject 68.bound-fill" aria-label="Check yourself"></section><section class="exercise" id="ex-bounded-between" data-exercise="68.bounded-between" aria-label="Exercise"></section>
+<h3 id="bounds-on-a-whole-class">Bounds on a whole class</h3>
+<p>Put the bound on the class when several of its methods need it. This class remembers the greatest value it has been shown, and it works for any comparable type:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.ArrayList</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.List</span><span class="p">;</span>
+
+<span class="kd">class</span> <span class="nc">Champion</span><span class="o">&lt;</span><span class="n">T</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">Comparable</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="n">T</span><span class="w"> </span><span class="n">best</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">null</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kt">void</span><span class="w"> </span><span class="nf">offer</span><span class="p">(</span><span class="n">T</span><span class="w"> </span><span class="n">value</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">best</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">null</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">value</span><span class="p">.</span><span class="na">compareTo</span><span class="p">(</span><span class="n">best</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">best</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">value</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="n">T</span><span class="w"> </span><span class="nf">best</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">best</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="o">&lt;</span><span class="n">T</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">Comparable</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="n">T</span><span class="w"> </span><span class="nf">largestOf</span><span class="p">(</span><span class="n">List</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="w"> </span><span class="n">values</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">Champion</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="w"> </span><span class="n">champion</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Champion</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">T</span><span class="w"> </span><span class="n">value</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">values</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">champion</span><span class="p">.</span><span class="na">offer</span><span class="p">(</span><span class="n">value</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">champion</span><span class="p">.</span><span class="na">best</span><span class="p">();</span>
+<span class="p">}</span>
+
+<span class="n">Champion</span><span class="o">&lt;</span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">high</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Champion</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+<span class="n">high</span><span class="p">.</span><span class="na">offer</span><span class="p">(</span><span class="mi">61</span><span class="p">);</span>
+<span class="n">high</span><span class="p">.</span><span class="na">offer</span><span class="p">(</span><span class="mi">88</span><span class="p">);</span>
+<span class="n">high</span><span class="p">.</span><span class="na">offer</span><span class="p">(</span><span class="mi">70</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">high</span><span class="p">.</span><span class="na">best</span><span class="p">());</span>
+
+<span class="n">List</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">birds</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ArrayList</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+<span class="n">birds</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="s">"wren"</span><span class="p">);</span>
+<span class="n">birds</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="s">"ibis"</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">largestOf</span><span class="p">(</span><span class="n">birds</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>88
+wren</pre></div>
+<p>The bound is written once, after the class name. Inside the class you then use plain <code>T</code>, without repeating <code>extends</code>. Notice that the method <code>largestOf</code> declares a bound of its own. It creates a <code>Champion&lt;T&gt;</code>, so it has to promise that its <code>T</code> satisfies the requirement of <code>Champion</code>; with only <code>&lt;T&gt;</code>, that line would not compile.</p>
+<p>The first check in <code>offer</code> handles the empty record. Calling <code>compareTo(null)</code> on a comparable value normally throws a <code>NullPointerException</code>, so test for <code>null</code> before comparing. The method <code>largestOf</code> returns <code>null</code> for an empty list, because nothing was ever offered.</p>
+<p>A bound is a trade. The more you require of <code>T</code>, the more the code can do with it and the fewer types can use it. Ask only for what the code calls. A class that just stores values needs no bound, and adding one would shut out types that have no order, such as a <code>Box</code> of game players.</p>
+<h2 id="the-trouble-with-generic-arrays">The trouble with generic arrays</h2>
+<p>A generic class that stores many values naturally reaches for an array. You cannot create one of type <code>T</code>:</p>
+<div class="code bad"><div class="code-bar"><span class="code-lang">Java</span><span class="code-flag">Won't compile</span><button class="run" type="button" data-run>See the error</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">class</span> <span class="nc">Shelf</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="n">T</span><span class="o">[]</span><span class="w"> </span><span class="n">items</span><span class="p">;</span>
+
+<span class="w">  </span><span class="n">Shelf</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">items</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">T</span><span class="o">[</span><span class="mi">10</span><span class="o">]</span><span class="p">;</span><span class="w">   </span><span class="c1">// error: generic array creation</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span></code></pre></div>
+<p>The reason is a clash between two features. An array remembers its element type while the program runs and checks every value stored in it. A type parameter is erased, so at run time there is no <code>T</code> to remember. Java refuses to create an array it could not check.</p>
+<p>The usual workaround is to use an <code>Object[]</code> inside the class and cast when a value comes out:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">class</span> <span class="nc">Shelf</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="n">Object</span><span class="o">[]</span><span class="w"> </span><span class="n">items</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Object</span><span class="o">[</span><span class="mi">10</span><span class="o">]</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kt">void</span><span class="w"> </span><span class="nf">add</span><span class="p">(</span><span class="n">T</span><span class="w"> </span><span class="n">item</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">items</span><span class="o">[</span><span class="n">count</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">item</span><span class="p">;</span>
+<span class="w">    </span><span class="n">count</span><span class="o">++</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="nd">@SuppressWarnings</span><span class="p">(</span><span class="s">"unchecked"</span><span class="p">)</span>
+<span class="w">  </span><span class="n">T</span><span class="w"> </span><span class="nf">get</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">index</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="p">(</span><span class="n">T</span><span class="p">)</span><span class="w"> </span><span class="n">items</span><span class="o">[</span><span class="n">index</span><span class="o">]</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">Shelf</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">shelf</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Shelf</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+<span class="n">shelf</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="s">"atlas"</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">shelf</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="mi">0</span><span class="p">).</span><span class="na">length</span><span class="p">());</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>5</pre></div>
+<p>The cast to <code>T</code> cannot be tested at run time, so the compiler warns that it is <strong>unchecked</strong>. The annotation <code>@SuppressWarnings</code> hides the warning. That is reasonable here, and only here, because <code>add</code> accepts nothing but a <code>T</code>, so everything in the array is one. The private array must never be handed to outside code.</p>
+<p>You may also see <code>T[] items = (T[]) new Object[10];</code>. It works only while the array stays inside the class. An <code>Object[]</code> is not a <code>String[]</code>, so returning it to code that expects <code>String[]</code> throws a <code>ClassCastException</code>. An <code>ArrayList&lt;T&gt;</code> avoids the whole problem and is usually the better choice.</p>
+<section class="deck" data-deck="68.generic-array 68.array-leak" aria-label="Check yourself"></section>
+<h2 id="reading-generics-in-documentation">Reading generics in documentation</h2>
+<p>Documentation for Java's libraries is full of angle brackets. Read a signature from left to right and identify each part.</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>V getOrDefault(Object key, V defaultValue)               in Map&lt;K, V&gt;
+public void addFirst(E e)                                in LinkedList&lt;E&gt;
+public static &lt;T&gt; void reverse(T[] items)                a generic method
+public static &lt;T extends Comparable&lt;? super T&gt;&gt; void sort(List&lt;T&gt; list)</code></pre></div>
+<p>The letters declared by the class, such as <code>K</code>, <code>V</code> and <code>E</code>, are replaced by the type arguments of your variable. On a <code>Map&lt;String, Integer&gt;</code>, <code>getOrDefault</code> returns an <code>Integer</code>. A <code>&lt;T&gt;</code> before the return type belongs to the method, and Java infers it from what you pass.</p>
+<p>When you meet an unfamiliar method, ask three questions. Which letters does the class supply, and what did I declare them to be? Which letters belong to the method, and which of my arguments will decide them? And what does any bound require of the type I am about to pass? For <code>sort</code>, passing a list of objects that do not implement <code>Comparable</code> fails the third question, and the compiler says so, often in a long message that mentions "inference". Look in that message for the name of the bound.</p>
+<p>A <code>?</code> is a <strong>wildcard</strong>, meaning some type that is not named. <code>List&lt;?&gt;</code> is a list of anything. <code>? extends Number</code> means <code>Number</code> or a subtype, and <code>? super T</code> means <code>T</code> or one of its supertypes. So the last line, which is <code>Collections.sort</code>, says: give me a list of <code>T</code>, where <code>T</code> can be compared using a <code>compareTo</code> declared for <code>T</code> itself or for a parent of <code>T</code>. You rarely need to write such a signature, but you should be able to tell what it asks of you.</p>
+<section class="deck" data-deck="68.read-signature 68.wildcard-number" aria-label="Check yourself"></section>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>A generic method declares its parameter before the return type: <code>&lt;T&gt; T second(T a, T b)</code>.</li>
+<li>Implement <code>Comparable&lt;YourClass&gt;</code> to get a <code>compareTo</code> that needs no cast. Only the sign of its result matters.</li>
+<li><code>&lt;T extends Comparable&lt;T&gt;&gt;</code> limits <code>T</code> to comparable types and lets the code call <code>compareTo</code>.</li>
+<li>A bound always uses <code>extends</code>, for classes and interfaces alike.</li>
+<li><code>new T[n]</code> does not compile. Keep an <code>Object[]</code> private, or use an <code>ArrayList&lt;T&gt;</code>.</li>
+<li>In documentation, <code>?</code> stands for an unnamed type, with <code>extends</code> or <code>super</code> limiting it.</li>
+</ul>
+    </article>
+    <section class="drill-section" id="drill">
+      <h2>Drill</h2>
+      <p>New questions on what you just read, plus anything you missed on the way and a few from earlier lessons. Misses come back at the end.</p>
+      <div data-drill="68.r-infer 68.r-why-bound 68.r-raw-compare 68.r-object-bound"></div>
+    </section>
+    <section class="problems" id="problems">
+      <h2>Four problems</h2>
+      <p>Do these in VS Code. <strong>Open in VS Code</strong> creates the file with the starting code and both examples, and <strong>Check my file</strong> compiles what you saved and compares the output.</p>
+      
+<article class="problem" id="problem-1" data-key="68-1">
+  <header><p class="eyebrow">Problem 1 <span class="pill easy">Easy</span></p>
+    <h3>Count the Heavier</h3>
+    <label class="solved"><input type="checkbox" data-solved="68-1"><span>Solved</span></label></header>
+  <div class="prose"><p>A post room sorts things by comparing them with a limit. Write a generic method <code>countAbove(T[] items, T limit)</code> that returns how many items are strictly greater than <code>limit</code>, according to <code>compareTo</code>. It must work for any type that is comparable with its own kind.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>items</code>: an array, possibly empty, with no <code>null</code> elements.</li>
+<li><code>limit</code>: the value to compare against, not <code>null</code>.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>The number of items greater than the limit.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(countAbove(new Integer[] {4, 9, 6, 9}, 6));
+System.out.println(countAbove(new String[] {&quot;ant&quot;, &quot;yak&quot;, &quot;cow&quot;}, &quot;cow&quot;));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>2
+1</pre></div></div></div><div class="why"><p>Two integers are greater than 6, and only <code>yak</code> comes after <code>cow</code>. Values equal to the limit do not count.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(countAbove(new Integer[0], 1));
+System.out.println(countAbove(new Double[] {0.5, -2.0}, -5.0));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>0
+2</pre></div></div></div><div class="why"><p>An empty array has nothing above anything. Both doubles are greater than -5.0.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Write one method, with a bounded type parameter.</li>
+<li>Use <code>compareTo</code>, not <code>&gt;</code>.</li>
+</ul></div>
+  <div class="vs" data-vs="68-1"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p><code>&gt;</code> does not work on objects. What must the type parameter promise before you may call <code>compareTo</code>, and what does a result greater than 0 mean?</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="o">&lt;</span><span class="n">T</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">Comparable</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">countAbove</span><span class="p">(</span><span class="n">T</span><span class="o">[]</span><span class="w"> </span><span class="n">items</span><span class="p">,</span><span class="w"> </span><span class="n">T</span><span class="w"> </span><span class="n">limit</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">T</span><span class="w"> </span><span class="n">item</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">items</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">item</span><span class="p">.</span><span class="na">compareTo</span><span class="p">(</span><span class="n">limit</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">count</span><span class="o">++</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">count</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p>The bound <code>T extends Comparable&lt;T&gt;</code> is what allows the call to <code>compareTo</code>. Test the sign with <code>&gt; 0</code> rather than <code>== 1</code>, since <code>compareTo</code> may return any positive number.</p></div></details>
+</article>
+<article class="problem" id="problem-2" data-key="68-2">
+  <header><p class="eyebrow">Problem 2 <span class="pill medium">Medium</span></p>
+    <h3>Ranked Songs</h3>
+    <label class="solved"><input type="checkbox" data-solved="68-2"><span>Solved</span></label></header>
+  <div class="prose"><p>A music player orders tracks by number of plays. Finish the class <code>Track</code> so that it implements <code>Comparable&lt;Track&gt;</code>: a track with <strong>more</strong> plays comes first (counts as smaller). Tracks with equal plays are ordered by title, alphabetically as <code>String.compareTo</code> orders them.</p>
+<p>The method <code>playlist</code>, already written, sorts the tracks and lists their titles.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li>A title is never <code>null</code>, and plays is 0 or more.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>The titles in order, most played first.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Track[] tracks = {new Track(&quot;Rain&quot;, 12), new Track(&quot;Dune&quot;, 40), new Track(&quot;Aria&quot;, 12)};
+System.out.println(playlist(tracks));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>Dune Aria Rain </pre></div></div></div><div class="why"><p><code>Dune</code> has the most plays. The other two tie on 12, so they are ordered by title.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Track a = new Track(&quot;Echo&quot;, 3);
+Track b = new Track(&quot;Echo&quot;, 3);
+System.out.println(a.compareTo(b));
+System.out.println(a.compareTo(new Track(&quot;Echo&quot;, 1)) &lt; 0);</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>0
+true</pre></div></div></div><div class="why"><p>Equal plays and titles give 0. A track with more plays than another is the smaller one.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Implement <code>Comparable&lt;Track&gt;</code>, with no casts.</li>
+<li>Do not change <code>playlist</code>.</li>
+</ul></div>
+  <div class="vs" data-vs="68-2"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Handle the plays first and only look at titles if they are equal. To put larger numbers first, think about which argument of <code>Integer.compare</code> goes first.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.Arrays</span><span class="p">;</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Track</span><span class="w"> </span><span class="kd">implements</span><span class="w"> </span><span class="n">Comparable</span><span class="o">&lt;</span><span class="n">Track</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">title</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">plays</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">Track</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">setTitle</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">setPlays</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">title</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setTitle</span><span class="p">;</span>
+<span class="w">    </span><span class="n">plays</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setPlays</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">getTitle</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">title</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">compareTo</span><span class="p">(</span><span class="n">Track</span><span class="w"> </span><span class="n">other</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">plays</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">other</span><span class="p">.</span><span class="na">plays</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="n">Integer</span><span class="p">.</span><span class="na">compare</span><span class="p">(</span><span class="n">other</span><span class="p">.</span><span class="na">plays</span><span class="p">,</span><span class="w"> </span><span class="n">plays</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">title</span><span class="p">.</span><span class="na">compareTo</span><span class="p">(</span><span class="n">other</span><span class="p">.</span><span class="na">title</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">String</span><span class="w"> </span><span class="nf">playlist</span><span class="p">(</span><span class="n">Track</span><span class="o">[]</span><span class="w"> </span><span class="n">tracks</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">Arrays</span><span class="p">.</span><span class="na">sort</span><span class="p">(</span><span class="n">tracks</span><span class="p">);</span>
+<span class="w">  </span><span class="n">String</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">""</span><span class="p">;</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">Track</span><span class="w"> </span><span class="n">track</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">tracks</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">track</span><span class="p">.</span><span class="na">getTitle</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" "</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">result</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p>Swapping the arguments of <code>Integer.compare</code> reverses the order for plays, while the titles keep the usual order. <code>Arrays.sort</code> uses your <code>compareTo</code>.</p></div></details>
+</article>
+<article class="problem" id="problem-3" data-key="68-3">
+  <header><p class="eyebrow">Problem 3 <span class="pill medium">Medium</span></p>
+    <h3>Smallest and Largest</h3>
+    <label class="solved"><input type="checkbox" data-solved="68-3"><span>Solved</span></label></header>
+  <div class="prose"><p>A weather station wants the extremes of its readings, of whatever type they are. Write a generic class <code>Range&lt;T&gt;</code> for comparable values.</p>
+<ul>
+<li><code>include(T value)</code> takes a value into account.</li>
+<li><code>low()</code> returns the smallest value included so far, and <code>high()</code> the largest. Both return <code>null</code> if nothing has been included.</li>
+</ul></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>include</code> is never given <code>null</code>.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>The smallest and largest values seen.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Range&lt;Integer&gt; temps = new Range&lt;&gt;();
+temps.include(14);
+temps.include(3);
+temps.include(22);
+temps.include(9);
+System.out.println(temps.low() + &quot; &quot; + temps.high());</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>3 22</pre></div></div></div><div class="why"><p>3 is the smallest of the four readings and 22 the largest.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Range&lt;String&gt; names = new Range&lt;&gt;();
+System.out.println(names.low() + &quot; &quot; + names.high());
+names.include(&quot;Oslo&quot;);
+System.out.println(names.low() + &quot; &quot; + names.high());</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>null null
+Oslo Oslo</pre></div></div></div><div class="why"><p>Before anything is included both are <code>null</code>. A single value is both the smallest and the largest.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Put a bound on the class.</li>
+<li>Do not store all the values.</li>
+</ul></div>
+  <div class="vs" data-vs="68-3"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Two fields are enough. The first value has nothing to be compared with, so handle it separately from the rest. Update the two ends independently.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Range</span><span class="o">&lt;</span><span class="n">T</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">Comparable</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="n">T</span><span class="w"> </span><span class="n">low</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">null</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="n">T</span><span class="w"> </span><span class="n">high</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">null</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">include</span><span class="p">(</span><span class="n">T</span><span class="w"> </span><span class="n">value</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">low</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">null</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">value</span><span class="p">.</span><span class="na">compareTo</span><span class="p">(</span><span class="n">low</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">low</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">value</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">high</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">null</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">value</span><span class="p">.</span><span class="na">compareTo</span><span class="p">(</span><span class="n">high</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">high</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">value</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">T</span><span class="w"> </span><span class="nf">low</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">low</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">T</span><span class="w"> </span><span class="nf">high</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">high</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span></code></pre></div>
+<p>The two tests are separate <code>if</code> statements, not <code>if</code> and <code>else if</code>, because the first value has to set both ends.</p></div></details>
+</article>
+<article class="problem" id="problem-4" data-key="68-4">
+  <header><p class="eyebrow">Problem 4 <span class="pill hard">Hard</span></p>
+    <h3>Merge Two Rosters</h3>
+    <label class="solved"><input type="checkbox" data-solved="68-4"><span>Solved</span></label></header>
+  <div class="prose"><p>Two clubs each keep a sorted list of members or member numbers, and they are joining. Write a generic method <code>mergeUnique(List&lt;T&gt; a, List&lt;T&gt; b)</code> that returns a new sorted list containing every value from both, with each value appearing only once.</p>
+<p>Both lists are already sorted in increasing order, and either may contain repeats.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>a</code>, <code>b</code>: sorted lists with no <code>null</code> elements, possibly empty.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>A new sorted list without repeated values.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(mergeUnique(List.of(1, 3, 3, 7), List.of(2, 3, 8)));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>[1, 2, 3, 7, 8]</pre></div></div></div><div class="why"><p>The value 3 appears three times in the input and once in the result.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(mergeUnique(List.of(&quot;ada&quot;, &quot;bo&quot;), new ArrayList&lt;&gt;()));
+System.out.println(mergeUnique(new ArrayList&lt;Integer&gt;(), List.of(5, 5, 5)));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>[ada, bo]
+[5]</pre></div></div></div><div class="why"><p>One side may be empty, and repeats within a single list are removed too.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Do not change <code>a</code> or <code>b</code>.</li>
+<li>Walk each list once. Do not call <code>sort</code>, <code>contains</code> or use a set.</li>
+<li><code>List.of(...)</code> makes a list that cannot be changed.</li>
+</ul></div>
+  <div class="vs" data-vs="68-4"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Keep one index into each list and always take the smaller of the two front values. Before adding it, compare it with the last value already in the result.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.ArrayList</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.List</span><span class="p">;</span>
+
+<span class="o">&lt;</span><span class="n">T</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">Comparable</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">mergeUnique</span><span class="p">(</span><span class="n">List</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="w"> </span><span class="n">b</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">List</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ArrayList</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">j</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">a</span><span class="p">.</span><span class="na">size</span><span class="p">()</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">j</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="na">size</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">T</span><span class="w"> </span><span class="n">next</span><span class="p">;</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">j</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="na">size</span><span class="p">()</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="p">(</span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">a</span><span class="p">.</span><span class="na">size</span><span class="p">()</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">a</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="n">i</span><span class="p">).</span><span class="na">compareTo</span><span class="p">(</span><span class="n">b</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="n">j</span><span class="p">))</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">0</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">next</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">a</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="n">i</span><span class="p">);</span>
+<span class="w">      </span><span class="n">i</span><span class="o">++</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">next</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="n">j</span><span class="p">);</span>
+<span class="w">      </span><span class="n">j</span><span class="o">++</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">result</span><span class="p">.</span><span class="na">isEmpty</span><span class="p">()</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">result</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="n">result</span><span class="p">.</span><span class="na">size</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">).</span><span class="na">compareTo</span><span class="p">(</span><span class="n">next</span><span class="p">)</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">result</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="n">next</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">result</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p>This is the merge step of merge sort, written once for every comparable type. Because the values arrive in order, a repeat can only be equal to the last one added.</p></div></details>
+</article>
+    </section>
+    <nav class="pager" aria-label="Previous and next lesson"><a class="prev" href="67-working-with-agents-take-responsibility.html"><span>Previous</span><strong>Working With Agents: Take Responsibility</strong></a><a class="next" href="69-streams.html"><span>Next lesson</span><strong>Streams</strong></a></nav>
+  </main>
+</div>
+<script src="../assets/manifest.js"></script>
+<script src="../assets/core.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/editor.js"></script>
+<script src="../assets/code.js"></script>
+<script src="../assets/bank/68.js"></script>
+<script src="../assets/lesson.js"></script>
+</body>
+</html>

@@ -1,0 +1,322 @@
+[[mcq]]
+id = "name-or-text"
+after = "Remembering a value"
+ask = '''What does this print?'''
+code = '''
+int apples = 6;
+System.out.print("apples");
+System.out.println(apples);
+'''
+verify = "output"
+right = ['''`apples6`''', '''The quoted word is printed as text. The unquoted name is looked up, giving 6. `print` adds no space between them.''']
+wrong = [
+  ['''`66`''', '''This treats `"apples"` as the variable. Inside quotes it is only six letters of text.'''],
+  ['''`applesapples`''', '''Without quotes, `apples` is a name, so Java prints the value it holds.'''],
+  ['''`apples 6`''', '''Nothing puts a space there. Only characters inside quotes, or in a value, are printed.'''],
+]
+
+[[mcq]]
+id = "uninitialized"
+after = "Declaring and initializing"
+ask = '''What happens with this code?'''
+code = '''
+int coins;
+System.out.println(coins);
+coins = 5;
+'''
+verify = "error"
+error_line = 2
+right = ['''It does not compile''', '''At line 2 `coins` has no value yet. The compiler refuses to read it, even though a value is assigned afterwards.''']
+wrong = [
+  ['''It prints `0`''', '''A variable declared this way has no default value. Java will not guess zero for you.'''],
+  ['''It prints `5`''', '''Statements run from top to bottom. The assignment on line 3 cannot affect line 2.'''],
+  ['''It prints an empty line''', '''An `int` cannot be empty. The problem is found before anything runs.'''],
+]
+
+[[mcq]]
+id = "reassign"
+after = "Assigning new values"
+ask = '''`count` holds 3. Which statement, placed in the blank, makes the program print 8?'''
+code = '''
+int count = 3;
+int extra = 8;
+____
+System.out.println(count);
+'''
+verify = "fill"
+prints = "8"
+right = ['''`count = extra;`''', '''The value on the right, 8, is copied into the variable on the left, replacing the 3.''']
+wrong = [
+  ['''`extra = count;`''', '''This copies the 3 into `extra`. `count` is on the right side, so it does not change.'''],
+  ['''`int count = extra;`''', '''The type in front declares a new variable, and `count` already exists, so this does not compile.'''],
+  ['''`8 = count;`''', '''The left side of `=` must be a variable that can receive a value. A literal cannot.'''],
+]
+
+[[mcq]]
+id = "copy-not-link"
+after = "Assigning new values"
+ask = '''What does this print?'''
+code = '''
+int x = 3;
+int y = 7;
+x = y;
+y = 1;
+System.out.println(x);
+System.out.println(y);
+'''
+verify = "output"
+right = ['''
+7
+1''', '''`x = y;` copies the 7 into `x`. Changing `y` afterwards has no effect on `x`.''']
+wrong = [
+  ['''
+1
+1''', '''This treats `x = y` as linking the two names for good. It copies the value once, at that moment.'''],
+  ['''
+3
+1''', '''This reads `x = y` as copying left to right. The value moves from the right side into `x`.'''],
+  ['''
+7
+3''', '''This treats the line as a swap. The old 3 in `x` is simply overwritten and lost.'''],
+]
+
+[[mcq]]
+id = "which-type"
+after = "The types you will use most"
+ask = '''A program stores the middle initial of a person. Which declaration fits?'''
+right = ['''`char initial = 'M';`''', '''A single character is a `char`, and its literal uses single quotes.''']
+wrong = [
+  ['''`char initial = "M";`''', '''Double quotes make a string, even with one character inside, so it does not fit in a `char`.'''],
+  ['''`char initial = M;`''', '''Without quotes, `M` is read as the name of a variable, and there is none.'''],
+  ['''`int initial = 'MJ';`''', '''Single quotes hold exactly one character, so `'MJ'` does not compile.'''],
+]
+
+[[mcq]]
+id = "double-from-int"
+after = "The types you will use most"
+ask = '''What does this print?'''
+code = '''
+int whole = 12;
+double exact = whole;
+System.out.println(exact);
+'''
+verify = "output"
+right = ['''`12.0`''', '''The `int` value is converted to a `double` when stored, and a `double` prints with a decimal point.''']
+wrong = [
+  ['''`12`''', '''The value is equal to 12, but the variable is a `double`, so `.0` is shown.'''],
+  ['''`whole`''', '''Without quotes, `whole` is a name, and its value is what gets copied.'''],
+  ['''Nothing, it does not compile''', '''Going from `int` to `double` loses nothing, so Java allows it. The other direction is the one rejected.'''],
+]
+
+[[type]]
+id = "declare-flag"
+after = "The types you will use most"
+ask = '''Write one statement that declares a `boolean` variable named `raining` and gives it the value false.'''
+answers = ["boolean raining = false;", "boolean raining = false"]
+why = '''The type comes first, then the name, then `=` and the literal `false` with no quotes.'''
+
+[[mcq]]
+id = "long-suffix"
+after = "The eight primitive types"
+ask = '''Which declaration compiles?'''
+right = ['''`long views = 5000000000L;`''', '''The `L` makes the literal a `long`, which is large enough for five billion.''']
+wrong = [
+  ['''`long views = 5000000000;`''', '''Without `L` the literal is read as an `int`, and five billion is too large for one.'''],
+  ['''`int views = 5000000000L;`''', '''An `int` stops at about 2.1 billion, and a `long` value cannot be stored in it.'''],
+  ['''`byte views = 5000000000L;`''', '''A `byte` holds only -128 to 127, far less than this.'''],
+]
+
+[[mcq]]
+id = "char-is-number"
+after = "The eight primitive types"
+ask = '''What does this print?'''
+code = '''
+char symbol = 66;
+System.out.println(symbol);
+'''
+verify = "output"
+right = ['''`B`''', '''A `char` is stored as a number, and 66 is the code of `B`. Printing a `char` shows the character.''']
+wrong = [
+  ['''`66`''', '''The number is what is stored, but the type is `char`, so `println` shows the character with that code.'''],
+  ['''`symbol`''', '''Without quotes, `symbol` is a variable name, so its value is printed.'''],
+  ['''Nothing, it does not compile''', '''A small whole number literal may be stored in a `char`, because characters are numbers underneath.'''],
+]
+
+[[mcq]]
+id = "reject-line"
+after = "Why types matter"
+ask = '''Which line stops this code from compiling?'''
+code = '''
+int seats = 30;
+double fare = 4;
+boolean full = false;
+seats = 2.0;
+fare = seats;
+'''
+verify = "error"
+error_line = 4
+right = ['''`seats = 2.0;`''', '''`2.0` is a `double`, and storing a `double` in an `int` is rejected even when nothing comes after the point.''']
+wrong = [
+  ['''`double fare = 4;`''', '''A whole number can be stored in a `double`. It becomes 4.0.'''],
+  ['''`boolean full = false;`''', '''`false` is a `boolean` literal, so the types match.'''],
+  ['''`fare = seats;`''', '''This stores an `int` in a `double`, which loses nothing and is allowed.'''],
+]
+
+[[mcq]]
+id = "legal-name"
+after = "Names and style"
+ask = '''Which name is legal and follows the usual Java style for a variable?'''
+right = ['''`roomNumber2`''', '''It starts with a small letter, uses camel case, and digits are fine after the first character.''']
+wrong = [
+  ['''`2ndRoomNum`''', '''A name cannot start with a digit, so this does not compile.'''],
+  ['''`room number`''', '''A space would split this into two words. Names cannot contain spaces.'''],
+  ['''`RoomNumber`''', '''This compiles, but a capital first letter is not the style for variable names.'''],
+]
+
+[[code]]
+id = "declare-four"
+after = "The eight primitive types"
+title = "Declare the right types"
+kind = "snippet"
+prompt = '''
+Declare four variables, each with the type that fits it best:
+
+- `floors`, holding 12
+- `height`, holding 40.5
+- `exit`, holding the single character `N`
+- `open`, holding true
+'''
+starter = '''
+// declare floors, height, exit and open
+'''
+solution = '''
+int floors = 12;
+double height = 40.5;
+char exit = 'N';
+boolean open = true;
+'''
+starter_broken = true
+hint = '''Whole number, decimal, one character, truth value. Check which of them needs quotes, and which kind.'''
+takeaway = '''Choose the type by what the value is: `int`, `double`, `char` or `boolean`.'''
+[[code.tests]]
+after = '''System.out.println(floors);
+System.out.println(height);
+System.out.println(exit);
+System.out.println(open);'''
+expect = '''12
+40.5
+N
+true'''
+
+[[code]]
+id = "fix-types"
+after = "Why types matter"
+title = "Make the types agree"
+kind = "snippet"
+prompt = '''
+These three declarations do not compile. Fix each one **without renaming anything**, so that `price` is the number 4.75, `sold` is the truth value false and `grade` is the character `B`.
+'''
+starter = '''
+int price = 4.75;
+boolean sold = "false";
+char grade = "B";
+'''
+solution = '''
+double price = 4.75;
+boolean sold = false;
+char grade = 'B';
+'''
+starter_broken = true
+hint = '''For one line the type is wrong. For the other two the way the value is written is wrong.'''
+takeaway = '''Quotes decide the type: none for numbers and `boolean`, single for `char`, double for strings.'''
+[[code.tests]]
+after = '''System.out.println(price);
+System.out.println(sold);
+System.out.println(grade);'''
+expect = '''4.75
+false
+B'''
+
+# ---- recall
+
+[[mcq]]
+id = "r-swap-without-spare"
+recall = true
+ask = '''This was meant to exchange two letters. What does it print?'''
+code = '''
+char left = 'L';
+char right = 'R';
+right = left;
+left = right;
+System.out.print(left);
+System.out.println(right);
+'''
+verify = "output"
+right = ['''`LL`''', '''`right = left;` overwrites the `R`, so it is lost. The next line copies `L` back onto `L`.''']
+wrong = [
+  ['''`RL`''', '''This is the intended swap. By the second assignment there is no `R` left anywhere.'''],
+  ['''`LR`''', '''This assumes nothing changes. The first assignment really does replace the value in `right`.'''],
+  ['''`RR`''', '''The value moves from the right side of `=` to the left, so `L` is what gets copied first.'''],
+]
+
+[[mcq]]
+id = "r-declare-twice"
+recall = true
+ask = '''Which line stops this code from compiling?'''
+code = '''
+int age = 18;
+age = 19;
+int age = 20;
+int Age = 21;
+'''
+verify = "error"
+error_line = 3
+right = ['''`int age = 20;`''', '''`age` is already declared. A new value is assigned without repeating the type.''']
+wrong = [
+  ['''`age = 19;`''', '''This is an ordinary assignment to an existing variable.'''],
+  ['''`int Age = 21;`''', '''Capitals count, so `Age` is a different name from `age`. Confusing, but legal.'''],
+  ['''`int age = 18;`''', '''This is the first declaration of `age`, with a starting value.'''],
+]
+
+[[mcq]]
+id = "r-four-literals"
+recall = true
+ask = '''What does this print?'''
+code = '''
+char digit = '4';
+double amount = 4;
+boolean four = false;
+System.out.print(digit);
+System.out.print(amount);
+System.out.println(four);
+'''
+verify = "output"
+right = ['''`44.0false`''', '''The `char` shows its character, the `double` shows a decimal point, and `false` prints as a word, with no spaces between.''']
+wrong = [
+  ['''`44false`''', '''The literal 4 was stored in a `double`, so it prints as `4.0`.'''],
+  ['''`'4'4.0false`''', '''The single quotes mark a `char` literal in the code. They are not printed.'''],
+  ['''`524.0false`''', '''52 is the code stored for the character `4`, but printing a `char` shows the character.'''],
+]
+
+[[mcq]]
+id = "r-trace-three"
+recall = true
+ask = '''What does this print?'''
+code = '''
+int a = 1;
+int b = 2;
+int c = a;
+a = b;
+b = c;
+c = a;
+System.out.print(a);
+System.out.print(b);
+System.out.println(c);
+'''
+verify = "output"
+right = ['''`212`''', '''`c` saves 1, `a` becomes 2, `b` gets the saved 1, and finally `c` is replaced by the current `a`, 2.''']
+wrong = [
+  ['''`211`''', '''This keeps the old value in `c`. The last assignment replaces it with 2.'''],
+  ['''`222`''', '''`b` receives the value saved in `c`, which is still the 1 copied earlier.'''],
+  ['''`121`''', '''This ignores the swap. `a` takes the value of `b` on the fourth line.'''],
+]

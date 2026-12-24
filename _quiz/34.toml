@@ -1,0 +1,459 @@
+[[mcq]]
+id = "why-split"
+after = "One class is not enough"
+ask = '''A program tracks pets as `List<String> names`, `List<Integer> ages` and `List<String> owners`, matched by position. What is the main risk?'''
+right = ['''One update can leave the lists out of step''', '''Nothing ties the three entries together. Removing or sorting one list without the others gives a pet the wrong age or owner.''']
+wrong = [
+  ['''Lists of different types cannot coexist''', '''A program may declare any number of lists of different types. The problem is keeping them matched.'''],
+  ['''A list cannot be searched by position''', '''`get(i)` does exactly that. The danger is that position is the only link between the values.'''],
+  ['''The three lists must be the same object''', '''They hold different kinds of values, so they are separate. A `Pet` class would join them into one list.'''],
+]
+
+[[mcq]]
+id = "which-class"
+after = "Finding the classes"
+ask = '''In "A guest books a room; a room holds a limited number of guests", which should track the limit?'''
+right = ['''`Room`, which knows who is already in it''', '''The rule is about the room's contents, so the class that holds that data is the one that can enforce it.''']
+wrong = [
+  ['''`Guest`, since guests do the booking''', '''A guest knows nothing about the other people in the room, so it cannot tell whether there is space.'''],
+  ['''The code that calls the booking method''', '''Then every caller has to remember the rule, and one that forgets overfills the room.'''],
+  ['''A `Limit` class with no other data''', '''A single number is a field, not a class. It belongs with the data it limits.'''],
+]
+
+[[mcq]]
+id = "has-or-is"
+after = "Has-a and is-a"
+ask = '''Which line does **not** compile?'''
+code = '''
+public class Engine {
+  public void start() { }
+}
+public class Car {
+  private Engine engine = new Engine();
+  public void drive() { engine.start(); }
+}
+Car car = new Car();
+car.drive();
+car.start();
+'''
+verify = "error"
+error_line = 10
+right = ['''`car.start();`''', '''A car has an engine but is not one, so it does not receive the engine's methods. `Car` would have to offer a method of its own.''']
+wrong = [
+  ['''`public void drive() { engine.start(); }`''', '''Inside `Car`, the field refers to an `Engine`, and `start` is public there.'''],
+  ['''`private Engine engine = new Engine();`''', '''A field may hold a reference to an object of another class. This is composition.'''],
+  ['''`car.drive();`''', '''`drive` is a public method declared in `Car`, so it can be called on any car.'''],
+]
+
+[[mcq]]
+id = "is-a-choice"
+after = "Has-a and is-a"
+ask = '''Which pair is the best fit for `extends`?'''
+right = ['''`SavingsAccount` and `Account`''', '''A savings account is an account, with the same operations and a few rules of its own.''']
+wrong = [
+  ['''`Library` and `Book`''', '''A library has books. It is not a kind of book.'''],
+  ['''`Wheel` and `Bicycle`''', '''A wheel is a part of a bicycle, so the bicycle should have a field for it.'''],
+  ['''`Playlist` and `Song`''', '''A playlist holds songs. It cannot sensibly stand in where one song is expected.'''],
+]
+
+[[mcq]]
+id = "two-sides-agree"
+after = "Giving each class its job"
+ask = '''What does this print?'''
+code = '''
+public class Key {
+  private boolean taken;
+  public boolean take() {
+    if (taken) { return false; }
+    taken = true;
+    return true;
+  }
+}
+public class Guest {
+  private int keys;
+  public void grab(Key k) { if (k.take()) { keys++; } }
+  public int count() { return keys; }
+}
+Key k = new Key();
+Guest a = new Guest();
+Guest b = new Guest();
+a.grab(k);
+b.grab(k);
+System.out.println(a.count() + " " + b.count());
+'''
+verify = "output"
+right = ['''`1 0`''', '''Both guests use the same `Key` object, which remembers that it was taken and refuses the second request.''']
+wrong = [
+  ['''`1 1`''', '''This assumes each guest gets a fresh key. There is one `new Key()`, and its flag is already `true`.'''],
+  ['''`2 0`''', '''Each guest counts separately. The first `grab` adds one to `a` only.'''],
+  ['''`0 1`''', '''The calls run in order, so `a` takes the key before `b` asks.'''],
+]
+
+[[mcq]]
+id = "ask-dont-reach"
+after = "Giving each class its job"
+ask = '''`Order` reads an `Item`'s stock, checks it, then lowers it itself. Which change improves the design?'''
+right = ['''Give `Item` a method that sells and refuses''', '''The item owns the stock, so one method there can check and change it together, for every caller.''']
+wrong = [
+  ['''Make the stock field of `Item` public''', '''That removes even the need to go through the item, so any code can break the rule.'''],
+  ['''Copy the stock into a field of `Order`''', '''The same fact would then live in two places and could disagree.'''],
+  ['''Have `Order` extend `Item` to see stock''', '''An order is not an item. It would gain a stock of its own, unrelated to the item being sold.'''],
+]
+
+[[mcq]]
+id = "shared-element"
+after = "Objects that hold many objects"
+ask = '''What does this print?'''
+code = '''
+public class Lamp {
+  private boolean on;
+  public void flip() { on = !on; }
+  public boolean isOn() { return on; }
+}
+Lamp desk = new Lamp();
+List<Lamp> room = new ArrayList<>();
+room.add(desk);
+room.add(desk);
+room.get(0).flip();
+System.out.println(room.get(1).isOn() + " " + desk.isOn());
+'''
+verify = "output"
+right = ['''`true true`''', '''The list holds two references to one lamp, and `desk` is a third. Flipping through any of them changes that lamp.''']
+wrong = [
+  ['''`false false`''', '''`add` stores a reference, not a copy, so the flip is not confined to a private duplicate.'''],
+  ['''`false true`''', '''Index 1 holds the same lamp as index 0. Adding it twice does not create a second lamp.'''],
+  ['''`true false`''', '''`desk` refers to the object in the list, so it sees the change too.'''],
+]
+
+[[mcq]]
+id = "null-result"
+after = "Objects that hold many objects"
+ask = '''What happens here?'''
+code = '''
+public class Pet {
+  public String name() { return "Mo"; }
+}
+public class Kennel {
+  private Pet[] pens = new Pet[2];
+  public Pet first() { return pens[0]; }
+}
+Pet p = new Kennel().first();
+System.out.println("got");
+System.out.println(p.name());
+'''
+verify = "throws"
+throws = "NullPointerException"
+prints = "got"
+right = ['''`got`, then an error''', '''A new array of objects holds `null`. Returning it is fine; calling a method on it is what fails.''']
+wrong = [
+  ['''`got`, then `Mo`''', '''No `Pet` was ever created. `new Pet[2]` makes two empty places, not two pets.'''],
+  ['''An error before `got`''', '''Storing `null` in `p` is legal. The exception waits until a method is called on it.'''],
+  ['''It does not compile''', '''The compiler cannot know that the element will be `null` when the program runs.'''],
+]
+
+[[mcq]]
+id = "subclass-plugs-in"
+after = "Adding a kind with inheritance"
+ask = '''What does this print?'''
+code = '''
+public class Room {
+  public int rate() { return 80; }
+}
+public class Suite extends Room {
+  @Override
+  public int rate() { return super.rate() * 2; }
+}
+int bill(Room r, int nights) {
+  return r.rate() * nights;
+}
+System.out.println(bill(new Suite(), 2) + bill(new Room(), 1));
+'''
+verify = "output"
+right = ['''`400`''', '''The suite rate is 160, so two nights cost 320. Adding one ordinary night at 80 gives 400.''']
+wrong = [
+  ['''`240`''', '''This prices the suite at the `Room` rate because the parameter is typed `Room`. The object's override runs.'''],
+  ['''`32080`''', '''Both results are `int` values, so `+` adds them instead of joining their digits.'''],
+  ['''`480`''', '''The second booking is a plain `Room`, so its rate is not doubled.'''],
+]
+
+[[mcq]]
+id = "request-chain"
+after = "Following one request through"
+ask = '''What does this print?'''
+code = '''
+public class Printer {
+  private int sheets = 1;
+  public boolean print() {
+    if (sheets == 0) { return false; }
+    sheets--;
+    return true;
+  }
+}
+public class Office {
+  private Printer[] printers = {new Printer(), new Printer()};
+  public boolean submit() {
+    for (Printer p : printers) {
+      if (p.print()) { return true; }
+    }
+    return false;
+  }
+}
+Office o = new Office();
+System.out.println(o.submit() + " " + o.submit() + " " + o.submit());
+'''
+verify = "output"
+right = ['''`true true false`''', '''The first job uses the first printer's sheet, the second moves on to the other printer, and then neither has paper.''']
+wrong = [
+  ['''`true false false`''', '''A refusal from the first printer does not end the search. The loop goes on to the second one.'''],
+  ['''`true true true`''', '''Each printer lowers its own count and keeps it between calls, so the paper does run out.'''],
+  ['''`false false false`''', '''Each printer starts with one sheet, so the first call finds one that accepts.'''],
+]
+
+[[mcq]]
+id = "design-smell"
+after = "Checking your design"
+ask = '''`Invoice.total()` reads every field of each `Line` and multiplies price by quantity itself. What would be better?'''
+right = ['''`Line` offers `cost()` and `Invoice` adds it''', '''The line has the data, so it can do its own arithmetic. The invoice then only needs to sum the results.''']
+wrong = [
+  ['''`Line` extends `Invoice` to share the total''', '''A line is not an invoice. This is a has-a relation.'''],
+  ['''Move every field of `Line` into `Invoice`''', '''That brings back parallel data and removes the object that grouped it.'''],
+  ['''Store each line's cost in both classes''', '''Two copies of a fact can drift apart when the quantity changes.'''],
+]
+
+[[type]]
+id = "relation-word"
+after = "Has-a and is-a"
+ask = '''Using a field to build one object out of others is called what?'''
+answers = ["composition", "has-a", "has a"]
+why = '''Composition is the "has a" relationship: an object keeps references to other objects and uses their methods.'''
+
+[[code]]
+id = "parking-rule"
+after = "Giving each class its job"
+title = "Put the rule where the data is"
+kind = "function"
+prompt = '''
+Write `park(Car car)` in `Lot`. It accepts the car and returns `true` only if fewer than `size` cars are inside and this same car is not already inside.
+'''
+given = '''
+public class Car { }
+'''
+starter = '''
+public class Lot {
+  private List<Car> cars = new ArrayList<>();
+  private int size;
+
+  public Lot(int setSize) {
+    size = setSize;
+  }
+
+  public boolean park(Car car) {
+    return false;
+  }
+}
+'''
+solution = '''
+public class Lot {
+  private List<Car> cars = new ArrayList<>();
+  private int size;
+
+  public Lot(int setSize) {
+    size = setSize;
+  }
+
+  public boolean park(Car car) {
+    if (cars.size() >= size || cars.contains(car)) {
+      return false;
+    }
+    cars.add(car);
+    return true;
+  }
+}
+'''
+hint = '''A list has a method that tells you whether it already holds something.'''
+takeaway = '''The class that holds the collection is the one that guards it.'''
+[[code.tests]]
+run = '''Lot lot = new Lot(1);
+System.out.println(lot.park(new Car()) + " " + lot.park(new Car()));'''
+expect = "true false"
+[[code.tests]]
+run = '''Lot lot = new Lot(3);
+Car c = new Car();
+System.out.println(lot.park(c) + " " + lot.park(c) + " " + lot.park(new Car()));'''
+expect = "true false true"
+[[code.tests]]
+run = '''Lot lot = new Lot(0);
+System.out.println(lot.park(new Car()));'''
+expect = "false"
+
+[[code]]
+id = "home-area"
+after = "Objects that hold many objects"
+title = "Let the rooms do the math"
+kind = "function"
+prompt = '''
+Write `area()` in `Room` (width times length) and `totalArea()` in `Home` (the sum over its rooms).
+'''
+starter = '''
+public class Room {
+  private int width;
+  private int length;
+
+  public Room(int setWidth, int setLength) {
+    width = setWidth;
+    length = setLength;
+  }
+
+  public int area() {
+    return 0;
+  }
+}
+
+public class Home {
+  private List<Room> rooms = new ArrayList<>();
+
+  public void add(Room room) {
+    rooms.add(room);
+  }
+
+  public int totalArea() {
+    return 0;
+  }
+}
+'''
+solution = '''
+public class Room {
+  private int width;
+  private int length;
+
+  public Room(int setWidth, int setLength) {
+    width = setWidth;
+    length = setLength;
+  }
+
+  public int area() {
+    return width * length;
+  }
+}
+
+public class Home {
+  private List<Room> rooms = new ArrayList<>();
+
+  public void add(Room room) {
+    rooms.add(room);
+  }
+
+  public int totalArea() {
+    int sum = 0;
+    for (Room room : rooms) {
+      sum += room.area();
+    }
+    return sum;
+  }
+}
+'''
+hint = '''`Home` never needs to see a width or a length.'''
+takeaway = '''Each object computes what it knows; the container combines the answers.'''
+[[code.tests]]
+run = '''Home h = new Home();
+h.add(new Room(3, 4));
+h.add(new Room(5, 2));
+System.out.println(h.totalArea());'''
+expect = "22"
+[[code.tests]]
+run = '''System.out.println(new Home().totalArea());'''
+expect = "0"
+
+# ---- recall
+
+[[mcq]]
+id = "r-copy-in-getter"
+recall = true
+ask = '''What does this print?'''
+code = '''
+public class Deck {
+  private List<String> cards = new ArrayList<>();
+  public void add(String c) { cards.add(c); }
+  public List<String> cards() { return cards; }
+  public int size() { return cards.size(); }
+}
+Deck d = new Deck();
+d.add("ace");
+d.cards().clear();
+System.out.println(d.size());
+'''
+verify = "output"
+right = ['''`0`''', '''The getter returns a reference to the deck's own list, so clearing it empties the deck. A private field does not prevent this.''']
+wrong = [
+  ['''`1`''', '''This expects the getter to hand out a copy. It returns the list itself unless you write `new ArrayList<>(cards)`.'''],
+  ['''It does not compile''', '''The field is private, but the public method legally gives its value to outside code.'''],
+  ['''An exception is thrown''', '''`clear` is an ordinary operation on an `ArrayList`, and the size of an empty list is 0.'''],
+]
+
+[[mcq]]
+id = "r-counts"
+recall = true
+ask = '''What does this print?'''
+code = '''
+public class Seat {
+  private boolean taken;
+  public void take() { taken = true; }
+  public boolean isTaken() { return taken; }
+}
+Seat[] row = {new Seat(), new Seat(), new Seat()};
+Seat mine = row[1];
+mine.take();
+int free = 0;
+for (Seat s : row) {
+  if (!s.isTaken()) { free++; }
+}
+System.out.println(free);
+'''
+verify = "output"
+right = ['''`2`''', '''`mine` refers to the same seat as `row[1]`, so taking it leaves two of the three free.''']
+wrong = [
+  ['''`3`''', '''This treats `mine` as a copy of the seat. Assigning an element to a variable copies only the reference.'''],
+  ['''`1`''', '''Only one seat was taken, so only one is missing from the count of three.'''],
+  ['''`0`''', '''`take` is called on one object, not on every seat in the row.'''],
+]
+
+[[mcq]]
+id = "r-field-vs-extend"
+recall = true
+ask = '''A `Robot` needs the logging ability of a `Logger` class. A robot is not a logger. What should you do?'''
+right = ['''Give `Robot` a `Logger` field''', '''The robot can call the logger's methods without claiming to be one. This is composition.''']
+wrong = [
+  ['''Make `Robot extends Logger`''', '''This says every robot is a logger and can be used wherever one is expected, just to reuse code.'''],
+  ['''Make `Logger extends Robot`''', '''That would give a logger everything a robot can do, which is even further from the facts.'''],
+  ['''Copy the logging code into `Robot`''', '''Two copies must then be fixed together. Using the existing class avoids that.'''],
+]
+
+[[mcq]]
+id = "r-null-places"
+recall = true
+ask = '''What does this print?'''
+code = '''
+public class Egg { }
+public class Carton {
+  private Egg[] slots = new Egg[3];
+  public void put(int i) { slots[i] = new Egg(); }
+  public int eggs() {
+    int n = 0;
+    for (Egg e : slots) {
+      if (e != null) { n++; }
+    }
+    return n;
+  }
+}
+Carton c = new Carton();
+c.put(2);
+c.put(2);
+System.out.println(c.eggs());
+'''
+verify = "output"
+right = ['''`1`''', '''Both calls store into the same element. The second egg replaces the first, and the other two places stay `null`.''']
+wrong = [
+  ['''`2`''', '''Two eggs are created, but an array element holds one reference. The first one is overwritten.'''],
+  ['''`3`''', '''`new Egg[3]` makes three empty places, not three eggs.'''],
+  ['''`0`''', '''`put` assigns a real object into the carton's own array, so one place is filled.'''],
+]

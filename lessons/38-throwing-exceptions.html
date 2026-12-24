@@ -1,0 +1,546 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="cs124-token" content="__CS124_TOKEN__">
+<title>Throwing Exceptions: Java lesson and practice | CS 124 UIUC</title>
+<meta name="description" content="Throw an exception when your code cannot do what was asked; learn which type to use, what throws declares and how to write your own.">
+<link rel="canonical" href="https://agikukudala.github.io/UIUC-CS124_prof/lessons/38-throwing-exceptions.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Throwing Exceptions: Java lesson and practice | CS 124 UIUC">
+<meta property="og:url" content="https://agikukudala.github.io/UIUC-CS124_prof/lessons/38-throwing-exceptions.html">
+<meta property="og:image" content="https://agikukudala.github.io/UIUC-CS124_prof/docs/question.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="Throw an exception when your code cannot do what was asked; learn which type to use, what throws declares and how to write your own.">
+<script>try{var t=localStorage.getItem('cs124:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body class="lesson" data-lesson="38">
+<header class="topbar">
+  <a class="brand" href="../index.html"><strong>CS 124</strong><span>Study site</span></a>
+  <nav aria-label="Site">
+    <a href="../index.html">Lessons</a>
+    <a href="../review.html">Review<span class="badge" data-due hidden></span></a>
+    <a href="../playground.html">Playground</a>
+    <a href="../proficiency-exam.html">Prof exam</a>
+  </nav>
+  <div class="tools">
+    <span class="compiler" data-compiler><i></i><span>Compiler</span></span>
+    <button class="theme" type="button" data-theme-toggle aria-label="Switch between light and dark mode"><i aria-hidden="true"></i></button>
+  </div>
+</header>
+<div class="offline" data-offline hidden></div>
+
+<div class="layout">
+  <aside class="toc" aria-label="On this page">
+    <p class="tag">Reading</p><ol><li><a href="#refusing-to-continue" data-marks="q:38.sentinel-ignored"><span>Refusing to continue</span></a></li><li><a href="#the-throw-statement" data-marks="q:38.throw-skips q:38.forgot-throw q:38.throws-keyword"><span>The throw statement</span></a></li><li><a href="#two-standard-choices" data-marks="q:38.wrong-kind-caught q:38.guard-order"><span>Two standard choices</span></a></li><li><a href="#checked-and-unchecked" data-marks="q:38.which-is-checked"><span>Checked and unchecked</span></a></li><li><a href="#declaring-with-throws" data-marks="q:38.unreported q:38.fix-header c:38.guard-volume"><span>Declaring with throws</span></a></li><li><a href="#your-own-exception-classes" data-marks="q:38.missing-super c:38.make-exception"><span>Your own exception classes</span></a></li><li><a href="#following-a-throw-outward" data-marks="q:38.propagate-loop"><span>Following a throw outward</span></a></li><li><a href="#recap" data-marks=""><span>Recap</span></a></li></ol>
+    <p class="tag">Then</p><ol><li><a href="#drill" data-marks="q:38.r-state-or-argument q:38.r-assert-not-caught q:38.r-custom-catch-order q:38.r-constructor-throws"><span>Drill</span></a></li></ol>
+    <p class="tag">In VS Code</p><ol><li><a href="#problem-1" data-pmark="38-1"><span>Split the Bill</span></a></li><li><a href="#problem-2" data-pmark="38-2"><span>Coffee Machine</span></a></li><li><a href="#problem-3" data-pmark="38-3"><span>Menu Prices</span></a></li><li><a href="#problem-4" data-pmark="38-4"><span>Campsite Booking</span></a></li></ol>
+  </aside>
+  <main>
+    <header class="lesson-head">
+      <p class="eyebrow">Week 8, lesson 38 of 70</p>
+      <h1>Throwing Exceptions</h1>
+      <p class="lede">Throw an exception when your code cannot do what was asked; learn which type to use, what throws declares and how to write your own.</p>
+    </header>
+    <section class="warmup" data-warmup hidden></section>
+    <article class="prose tutorial">
+<h2 id="refusing-to-continue">Refusing to continue</h2>
+<p>A method sometimes receives a request it cannot honestly carry out. Suppose a class keeps the balance of a bus card, and someone asks it to add -20 dollars:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">class</span> <span class="nc">BusCard</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">dollars</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">10</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kt">void</span><span class="w"> </span><span class="nf">add</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">amount</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">amount</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">dollars</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">dollars</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">amount</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="nf">getDollars</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">dollars</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">BusCard</span><span class="w"> </span><span class="n">card</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">BusCard</span><span class="p">();</span>
+<span class="n">card</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="o">-</span><span class="mi">20</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">card</span><span class="p">.</span><span class="na">getDollars</span><span class="p">());</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>10</pre></div>
+<p>The object is safe, but the caller has been misled. Their call looked as if it worked, so whatever bug produced -20 goes unnoticed. Returning <code>false</code> or <code>-1</code> helps only if the caller remembers to look. A constructor cannot even do that, since it returns nothing. What you want is a failure that cannot be overlooked, and that is what exceptions are for.</p>
+<section class="deck" data-deck="38.sentinel-ignored" aria-label="Check yourself"></section>
+<h2 id="the-throw-statement">The <code>throw</code> statement</h2>
+<p>An exception is an object, so you create one with <code>new</code>. The word <code>throw</code> then sends it on its way:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">class</span> <span class="nc">BusCard</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">dollars</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">10</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kt">void</span><span class="w"> </span><span class="nf">add</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">amount</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">amount</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">throw</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">IllegalArgumentException</span><span class="p">(</span><span class="s">"amount must be positive, got "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">amount</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="n">dollars</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">dollars</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">amount</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="nf">getDollars</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">dollars</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">BusCard</span><span class="w"> </span><span class="n">card</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">BusCard</span><span class="p">();</span>
+<span class="k">try</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">card</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="o">-</span><span class="mi">20</span><span class="p">);</span>
+<span class="w">  </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"added"</span><span class="p">);</span>
+<span class="p">}</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="n">IllegalArgumentException</span><span class="w"> </span><span class="n">e</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">e</span><span class="p">.</span><span class="na">getMessage</span><span class="p">());</span>
+<span class="p">}</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">card</span><span class="p">.</span><span class="na">getDollars</span><span class="p">());</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>amount must be positive, got -20
+10</pre></div>
+<p><code>throw</code> ends the method at once, like <code>return</code>, except that no value goes back. The line after the <code>if</code> does not run, and the exception travels to the caller, where the rules of <code>try</code> and <code>catch</code> apply. <code>added</code> is skipped for the same reason.</p>
+<p>No <code>else</code> is needed after the <code>if</code>, because reaching the line below already means the check passed. Checks written this way, at the top of a method, are often called <strong>guards</strong>.</p>
+<p>Creating an exception is not the same as throwing it. The statement <code>new IllegalArgumentException("bad");</code> makes an object and then ignores it, and the method carries on as if nothing were wrong.</p>
+<p>Write the message for the person who has to find the bug: say what was expected and what arrived.</p>
+<section class="deck" data-deck="38.throw-skips 38.forgot-throw 38.throws-keyword" aria-label="Check yourself"></section>
+<h2 id="two-standard-choices">Two standard choices</h2>
+<p>Java has many exception classes ready made. Two of them cover most refusals.</p>
+<ul>
+<li><strong><code>IllegalArgumentException</code></strong>: a value passed in is not acceptable. A negative amount, an empty name, a month of 13.</li>
+<li><strong><code>IllegalStateException</code></strong>: the values are fine, but the object is not in a condition to do this now. Removing from an empty stack of orders, or starting a machine that is already running.</li>
+</ul>
+<p>A good test is to ask whether a different argument could have made the call succeed. If yes, the argument is at fault. If no argument would help, the state is.</p>
+<div class="code bad"><div class="code-bar"><span class="code-lang">Java</span><span class="code-flag">Throws an exception</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">class</span> <span class="nc">Player</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="n">playing</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kt">void</span><span class="w"> </span><span class="nf">play</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">playing</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">throw</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">IllegalStateException</span><span class="p">(</span><span class="s">"already playing"</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="n">playing</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
+<span class="w">    </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"started"</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">Player</span><span class="w"> </span><span class="n">radio</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Player</span><span class="p">();</span>
+<span class="n">radio</span><span class="p">.</span><span class="na">play</span><span class="p">();</span>
+<span class="n">radio</span><span class="p">.</span><span class="na">play</span><span class="p">();</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>started</pre></div>
+<p>The second call is identical to the first. Only the object has changed, so this is a state problem. Nothing catches the exception, and the program ends with a stack trace showing your message.</p>
+<p>Both of these classes are unchecked, so you can throw them anywhere without announcing it, a point the next section explains. A constructor can throw them too, and then no object is created at all: the caller never receives a half-made or nonsensical instance.</p>
+<p>Throw when the method cannot keep its promise. Do not throw for ordinary results: a search that finds nothing can return <code>-1</code> or <code>null</code>, as long as that is documented as a normal answer. Check before you change anything, so that a refused call leaves the object as it was.</p>
+<section class="deck" data-deck="38.wrong-kind-caught 38.guard-order" aria-label="Check yourself"></section>
+<h2 id="checked-and-unchecked">Checked and unchecked</h2>
+<p>All exceptions descend from a class named <code>Throwable</code>. Below it, Java sorts failures into three groups:</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>Throwable
+  Error                       serious trouble in the Java machine
+    AssertionError
+    OutOfMemoryError
+    StackOverflowError
+  Exception                   checked, except for the branch below
+    RuntimeException          unchecked
+      IllegalArgumentException
+      IllegalStateException
+      NullPointerException</code></pre></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Group</th>
+<th>Which classes</th>
+<th>Usually means</th>
+<th>Must you deal with it?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Unchecked</td>
+<td><code>RuntimeException</code> and subclasses</td>
+<td>A bug in the program</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Checked</td>
+<td>Other subclasses of <code>Exception</code></td>
+<td>A failure that can happen even in correct code</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Error</td>
+<td><code>Error</code> and subclasses</td>
+<td>The program is in deep trouble</td>
+<td>No, and do not try</td>
+</tr>
+</tbody>
+</table></div>
+<p>A <strong>checked</strong> exception is one the compiler checks for: code that may throw it has to say what happens to it. An example is a missing file, which a correct program can still run into. An <strong>unchecked</strong> exception, such as the two above, needs no such statement. An <code>Error</code> is something like running out of memory, or a <code>StackOverflowError</code> from a method that keeps calling itself without end. You do not normally catch those.</p>
+<p><code>catch (Exception e)</code> catches checked and unchecked exceptions but not errors. That is one reason a failed <code>assert</code> gets through it.</p>
+<section class="deck" data-deck="38.which-is-checked" aria-label="Check yourself"></section>
+<h2 id="declaring-with-throws">Declaring with <code>throws</code></h2>
+<p>If a method can let a checked exception out, its header must say so with <code>throws</code>. Without it, the code does not compile:</p>
+<div class="code bad"><div class="code-bar"><span class="code-lang">Java</span><span class="code-flag">Won't compile</span><button class="run" type="button" data-run>See the error</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">void</span><span class="w"> </span><span class="nf">admit</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">age</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">age</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">18</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">throw</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Exception</span><span class="p">(</span><span class="s">"too young"</span><span class="p">);</span><span class="w">   </span><span class="c1">// error: unreported exception</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span></code></pre></div>
+<p>The compiler offers two ways out, often called <strong>catch or declare</strong>. Either surround the code with a <code>try</code> that catches it, or announce it in the header:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">void</span><span class="w"> </span><span class="nf">admit</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">age</span><span class="p">)</span><span class="w"> </span><span class="kd">throws</span><span class="w"> </span><span class="n">Exception</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">age</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">18</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">throw</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Exception</span><span class="p">(</span><span class="s">"too young"</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"welcome"</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="k">try</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">admit</span><span class="p">(</span><span class="mi">20</span><span class="p">);</span>
+<span class="w">  </span><span class="n">admit</span><span class="p">(</span><span class="mi">15</span><span class="p">);</span>
+<span class="p">}</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="n">Exception</span><span class="w"> </span><span class="n">e</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">e</span><span class="p">.</span><span class="na">getMessage</span><span class="p">());</span>
+<span class="p">}</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>welcome
+too young</pre></div>
+<p>The words look alike and do different jobs. <code>throw</code> is a statement that throws one object, now. <code>throws</code> is part of a method header and only warns callers. The duty then passes to them: any method that calls <code>admit</code> must itself catch the exception or declare <code>throws</code>. This is true even if the particular argument could never cause the failure, because the compiler reads the header, not your values.</p>
+<p>On this site, statements written outside any method may throw checked exceptions freely. Inside your methods the rule applies in full.</p>
+<section class="deck" data-deck="38.unreported 38.fix-header" aria-label="Check yourself"></section><section class="exercise" id="ex-guard-volume" data-exercise="38.guard-volume" aria-label="Exercise"></section>
+<h2 id="your-own-exception-classes">Your own exception classes</h2>
+<p>The standard types cannot say everything. A caller may need to tell an empty shelf apart from other failures, or to know which title was missing. Make a class that extends an exception type:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">class</span> <span class="nc">OutOfStockException</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">Exception</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">title</span><span class="p">;</span>
+
+<span class="w">  </span><span class="n">OutOfStockException</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">setTitle</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">super</span><span class="p">(</span><span class="s">"no copies of "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">setTitle</span><span class="p">);</span>
+<span class="w">    </span><span class="n">title</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setTitle</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="n">String</span><span class="w"> </span><span class="nf">getTitle</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">title</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kt">void</span><span class="w"> </span><span class="nf">sell</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">copies</span><span class="p">)</span><span class="w"> </span><span class="kd">throws</span><span class="w"> </span><span class="n">OutOfStockException</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">copies</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">throw</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">OutOfStockException</span><span class="p">(</span><span class="s">"Dune"</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"sold"</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="k">try</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">sell</span><span class="p">(</span><span class="mi">0</span><span class="p">);</span>
+<span class="p">}</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="n">OutOfStockException</span><span class="w"> </span><span class="n">e</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">e</span><span class="p">.</span><span class="na">getMessage</span><span class="p">());</span>
+<span class="w">  </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"reorder "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="na">getTitle</span><span class="p">());</span>
+<span class="p">}</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>no copies of Dune
+reorder Dune</pre></div>
+<p><code>super(...)</code> hands the message to the parent class, which is what makes <code>getMessage()</code> work. Without that call the message is <code>null</code>.</p>
+<p>The parent you pick decides the rules. Extending <code>Exception</code> makes a checked exception, which callers are forced to consider. Extending <code>RuntimeException</code> makes an unchecked one. Choose checked when a reasonable caller can recover, and unchecked when the fix is to correct the code that made the call. End the class name in <code>Exception</code>.</p>
+<section class="deck" data-deck="38.missing-super" aria-label="Check yourself"></section><section class="exercise" id="ex-make-exception" data-exercise="38.make-exception" aria-label="Exercise"></section>
+<h2 id="following-a-throw-outward">Following a throw outward</h2>
+<p>A thrown exception passes through every method on the way until a <code>catch</code> fits. Each method it leaves is abandoned at that point. Methods in between need no code to pass it along:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">void</span><span class="w"> </span><span class="nf">check</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">weight</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">weight</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">20</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">throw</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">IllegalArgumentException</span><span class="p">(</span><span class="s">"too heavy: "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">weight</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kt">void</span><span class="w"> </span><span class="nf">loadAll</span><span class="p">(</span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">bags</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">bag</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">bags</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">check</span><span class="p">(</span><span class="n">bag</span><span class="p">);</span>
+<span class="w">    </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"loaded "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">bag</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"all aboard"</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="k">try</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">loadAll</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="p">{</span><span class="mi">12</span><span class="p">,</span><span class="w"> </span><span class="mi">25</span><span class="p">,</span><span class="w"> </span><span class="mi">8</span><span class="p">});</span>
+<span class="p">}</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="n">IllegalArgumentException</span><span class="w"> </span><span class="n">e</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">e</span><span class="p">.</span><span class="na">getMessage</span><span class="p">());</span>
+<span class="p">}</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>loaded 12
+too heavy: 25</pre></div>
+<p>The second bag makes <code>check</code> throw. <code>check</code> ends, then <code>loadAll</code> ends in the middle of its loop, and only then is a matching <code>catch</code> found. The bag of 8 is never looked at, and <code>all aboard</code> is not printed.</p>
+<p>This lets the two halves of error handling live apart. The method that detects a problem usually does not know what should happen next: whether to ask again, skip the bag or cancel the flight. It only reports, and a caller that does know decides.</p>
+<p>A header can list several checked types, separated by commas, as in <code>throws OutOfStockException, ShopClosedException</code>. List the specific types instead of writing <code>throws Exception</code>. A broad declaration forces every caller to prepare for anything and tells them nothing about what can really go wrong.</p>
+<p>Your own exception classes are caught exactly like the built-in ones, and the ordering rule still holds. If <code>ExpiredCardException</code> extends <code>CardException</code>, then a <code>catch</code> for the child has to come before a <code>catch</code> for the parent, while a single <code>catch (CardException e)</code> handles the whole family.</p>
+<section class="deck" data-deck="38.propagate-loop" aria-label="Check yourself"></section>
+<h2 id="recap">Recap</h2>
+<ul>
+<li><code>throw new SomeException("message");</code> ends the method and sends the exception to the caller.</li>
+<li>Use <code>IllegalArgumentException</code> for a bad argument and <code>IllegalStateException</code> for a bad moment.</li>
+<li>Check first, change afterwards.</li>
+<li><code>RuntimeException</code> and <code>Error</code> with their subclasses are unchecked. Other exceptions are checked.</li>
+<li>A method that may let a checked exception escape must declare it with <code>throws</code>, and its callers must catch or declare it.</li>
+<li>A custom exception extends an exception class and passes its message to <code>super</code>.</li>
+</ul>
+    </article>
+    <section class="drill-section" id="drill">
+      <h2>Drill</h2>
+      <p>New questions on what you just read, plus anything you missed on the way and a few from earlier lessons. Misses come back at the end.</p>
+      <div data-drill="38.r-state-or-argument 38.r-assert-not-caught 38.r-custom-catch-order 38.r-constructor-throws"></div>
+    </section>
+    <section class="problems" id="problems">
+      <h2>Four problems</h2>
+      <p>Do these in VS Code. <strong>Open in VS Code</strong> creates the file with the starting code and both examples, and <strong>Check my file</strong> compiles what you saved and compares the output.</p>
+      
+<article class="problem" id="problem-1" data-key="38-1">
+  <header><p class="eyebrow">Problem 1 <span class="pill easy">Easy</span></p>
+    <h3>Split the Bill</h3>
+    <label class="solved"><input type="checkbox" data-solved="38-1"><span>Solved</span></label></header>
+  <div class="prose"><p>Write <code>int share(int cents, int people)</code> that returns how many cents each person pays when a bill is split, rounded <strong>up</strong> to a whole cent.</p>
+<p>If <code>people</code> is less than 1, or <code>cents</code> is negative, throw an <code>IllegalArgumentException</code> with the message <code>"bad split"</code>.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>cents</code>: the bill.</li>
+<li><code>people</code>: how many are paying.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>The amount each person pays.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(share(1000, 3));
+System.out.println(share(900, 3));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>334
+300</pre></div></div></div><div class="why"><p>1000 does not divide evenly, so each pays one cent more than 333.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>try {
+  share(500, 0);
+} catch (IllegalArgumentException e) {
+  System.out.println(e.getMessage());
+}</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>bad split</pre></div></div></div><div class="why"><p>A bill cannot be split among nobody.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li><code>cents</code> is at most 1,000,000.</li>
+<li>Do not print anything inside <code>share</code>.</li>
+</ul></div>
+  <div class="vs" data-vs="38-1"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Refuse the bad cases first. For rounding up, <code>%</code> tells you whether anything is left over.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="nf">share</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">cents</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">people</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">people</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">cents</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">throw</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">IllegalArgumentException</span><span class="p">(</span><span class="s">"bad split"</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">each</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">cents</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">people</span><span class="p">;</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">cents</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="n">people</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">each</span><span class="o">++</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">each</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p>The guard comes before the division, so a zero never reaches it. The caller gets an exception that names a bad argument, which is more useful than an <code>ArithmeticException</code> from deep inside.</p></div></details>
+</article>
+<article class="problem" id="problem-2" data-key="38-2">
+  <header><p class="eyebrow">Problem 2 <span class="pill medium">Medium</span></p>
+    <h3>Coffee Machine</h3>
+    <label class="solved"><input type="checkbox" data-solved="38-2"><span>Solved</span></label></header>
+  <div class="prose"><p>Write a class <code>CoffeeMachine</code> that starts with no beans.</p>
+<ul>
+<li><code>void load(int scoops)</code> adds beans. If <code>scoops</code> is not positive, throw an <code>IllegalArgumentException</code>.</li>
+<li><code>void brew(int strength)</code> uses <code>strength</code> scoops. A strength must be 1, 2 or 3, otherwise throw an <code>IllegalArgumentException</code>. If there are fewer scoops than that, throw an <code>IllegalStateException</code>.</li>
+<li><code>int getScoops()</code> returns the scoops left.</li>
+</ul>
+<p>A refused call changes nothing.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>load</code> and <code>brew</code> take any <code>int</code>.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>Only <code>getScoops</code> returns a value.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>CoffeeMachine m = new CoffeeMachine();
+m.load(4);
+m.brew(3);
+try {
+  m.brew(2);
+} catch (IllegalStateException e) {
+  System.out.println(&quot;refill&quot;);
+}
+System.out.println(m.getScoops());</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>refill
+1</pre></div></div></div><div class="why"><p>One scoop is left, which is not enough for strength 2.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>CoffeeMachine m = new CoffeeMachine();
+try {
+  m.brew(5);
+} catch (IllegalArgumentException e) {
+  System.out.println(&quot;bad strength&quot;);
+}
+try {
+  m.load(0);
+} catch (IllegalArgumentException e) {
+  System.out.println(&quot;bad load&quot;);
+}</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>bad strength
+bad load</pre></div></div></div><div class="why"><p>Strength 5 is wrong however many beans there are, so it is the argument that is reported.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>The field is <code>private</code>.</li>
+<li>Check the argument before the state.</li>
+</ul></div>
+  <div class="vs" data-vs="38-2"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>For each <code>throw</code>, ask whether a different argument could have made the call work.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">CoffeeMachine</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">scoops</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">load</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">added</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">added</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">throw</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">IllegalArgumentException</span><span class="p">(</span><span class="s">"must add at least one scoop"</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="n">scoops</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">scoops</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">added</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">brew</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">strength</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">strength</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">strength</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">3</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">throw</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">IllegalArgumentException</span><span class="p">(</span><span class="s">"strength must be 1 to 3"</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">scoops</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">strength</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">throw</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">IllegalStateException</span><span class="p">(</span><span class="s">"not enough beans"</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="n">scoops</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">scoops</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">strength</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">getScoops</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">scoops</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span></code></pre></div>
+<p>All checks come before the subtraction, so the count never changes on a failed call. An impossible strength is reported as such even when the machine is empty.</p></div></details>
+</article>
+<article class="problem" id="problem-3" data-key="38-3">
+  <header><p class="eyebrow">Problem 3 <span class="pill medium">Medium</span></p>
+    <h3>Menu Prices</h3>
+    <label class="solved"><input type="checkbox" data-solved="38-3"><span>Solved</span></label></header>
+  <div class="prose"><p>A food truck keeps its menu in two arrays: <code>items[i]</code> costs <code>prices[i]</code> cents.</p>
+<ol>
+<li>Write a <strong>checked</strong> exception class <code>NotOnMenuException</code> whose constructor takes the missing name and produces the message <code>"not on the menu: "</code> followed by that name.</li>
+<li>Write <code>int priceOf(String[] items, int[] prices, String wanted)</code>, which returns the price or throws <code>NotOnMenuException</code>.</li>
+<li>Write <code>int orderTotal(String[] items, int[] prices, String[] order)</code>, which adds up the prices of everything ordered. If any item is missing, the exception should reach the caller of <code>orderTotal</code>.</li>
+</ol></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>items</code> and <code>prices</code> have the same length. <code>order</code> may be empty.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>Prices and totals in cents.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>String[] items = {&quot;taco&quot;, &quot;soup&quot;};
+int[] prices = {350, 500};
+System.out.println(orderTotal(items, prices, new String[] {&quot;soup&quot;, &quot;taco&quot;, &quot;taco&quot;}));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>1200</pre></div></div></div><div class="why"><p>500 and two times 350.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>String[] items = {&quot;taco&quot;, &quot;soup&quot;};
+int[] prices = {350, 500};
+try {
+  orderTotal(items, prices, new String[] {&quot;taco&quot;, &quot;pie&quot;});
+} catch (NotOnMenuException e) {
+  System.out.println(e.getMessage());
+}</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>not on the menu: pie</pre></div></div></div><div class="why"><p>The whole order fails; no partial total is returned.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Compare names with <code>equals</code>.</li>
+<li><code>orderTotal</code> must not contain <code>try</code> or <code>catch</code>.</li>
+</ul></div>
+  <div class="vs" data-vs="38-3"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p><code>orderTotal</code> cannot handle the problem, so what does its header need to say?</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">NotOnMenuException</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">Exception</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">NotOnMenuException</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">name</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">super</span><span class="p">(</span><span class="s">"not on the menu: "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">name</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">priceOf</span><span class="p">(</span><span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="n">items</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">prices</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">wanted</span><span class="p">)</span><span class="w"> </span><span class="kd">throws</span><span class="w"> </span><span class="n">NotOnMenuException</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">items</span><span class="p">.</span><span class="na">length</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">items</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="p">.</span><span class="na">equals</span><span class="p">(</span><span class="n">wanted</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="n">prices</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">throw</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">NotOnMenuException</span><span class="p">(</span><span class="n">wanted</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">orderTotal</span><span class="p">(</span><span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="n">items</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">prices</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="n">order</span><span class="p">)</span><span class="w"> </span><span class="kd">throws</span><span class="w"> </span><span class="n">NotOnMenuException</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">total</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">name</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">order</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">total</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">total</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">priceOf</span><span class="p">(</span><span class="n">items</span><span class="p">,</span><span class="w"> </span><span class="n">prices</span><span class="p">,</span><span class="w"> </span><span class="n">name</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">total</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p>The <code>throw</code> after the loop is reached only when nothing matched, and the compiler accepts it in place of a <code>return</code>. <code>orderTotal</code> declares the same checked exception, so it passes through to whoever can decide what to tell the customer.</p></div></details>
+</article>
+<article class="problem" id="problem-4" data-key="38-4">
+  <header><p class="eyebrow">Problem 4 <span class="pill hard">Hard</span></p>
+    <h3>Campsite Booking</h3>
+    <label class="solved"><input type="checkbox" data-solved="38-4"><span>Solved</span></label></header>
+  <div class="prose"><p>A campground has numbered sites, starting at 1. Write a checked exception <code>SiteTakenException</code> with a method <code>int getSite()</code> and the message <code>"site 2 is taken"</code> (with the right number). Then write a class <code>Campground</code>.</p>
+<ul>
+<li><code>Campground(int count)</code> creates that many free sites. If <code>count</code> is less than 1, throw an <code>IllegalArgumentException</code>.</li>
+<li><code>void book(int site, String name)</code> books a site. A site number that does not exist, or a <code>name</code> that is <code>null</code> or empty, is an <code>IllegalArgumentException</code>. A site that already has a booking is a <code>SiteTakenException</code>.</li>
+<li><code>int bookFirstFree(String name)</code> books the free site with the lowest number and returns that number. If every site is taken, throw an <code>IllegalStateException</code>. A bad name is refused as above, even when the campground is full.</li>
+</ul>
+<p>A refused call changes nothing.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li>Site numbers may be any <code>int</code>, names any string or <code>null</code>.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p><code>bookFirstFree</code> returns a site number.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Campground camp = new Campground(2);
+try {
+  camp.book(1, &quot;Noor&quot;);
+  camp.book(1, &quot;Sam&quot;);
+} catch (SiteTakenException e) {
+  System.out.println(e.getMessage());
+}
+System.out.println(camp.bookFirstFree(&quot;Sam&quot;));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>site 1 is taken
+2</pre></div></div></div><div class="why"><p>Sam could not have site 1, and gets the next free one.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Campground camp = new Campground(1);
+System.out.println(camp.bookFirstFree(&quot;Lee&quot;));
+try {
+  camp.bookFirstFree(&quot;Kim&quot;);
+} catch (IllegalStateException e) {
+  System.out.println(&quot;full&quot;);
+}
+try {
+  camp.bookFirstFree(&quot;&quot;);
+} catch (IllegalArgumentException e) {
+  System.out.println(&quot;no name&quot;);
+}</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>1
+full
+no name</pre></div></div></div><div class="why"><p>The empty name is rejected before anyone looks for a free site.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Fields are <code>private</code>.</li>
+<li><code>bookFirstFree</code> has no <code>throws</code> clause.</li>
+</ul></div>
+  <div class="vs" data-vs="38-4"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>A <code>String</code> array with one slot per site can record who has what, with <code>null</code> for free. Write the name check once, in a private method. <code>bookFirstFree</code> can write to the array directly.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">SiteTakenException</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">Exception</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">site</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">SiteTakenException</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">setSite</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">super</span><span class="p">(</span><span class="s">"site "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">setSite</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" is taken"</span><span class="p">);</span>
+<span class="w">    </span><span class="n">site</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setSite</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">getSite</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">site</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Campground</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="n">guests</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">Campground</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">count</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">count</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">throw</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">IllegalArgumentException</span><span class="p">(</span><span class="s">"need at least one site"</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="n">guests</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">String</span><span class="o">[</span><span class="n">count</span><span class="o">]</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">checkName</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">name</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">name</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">null</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">name</span><span class="p">.</span><span class="na">isEmpty</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">throw</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">IllegalArgumentException</span><span class="p">(</span><span class="s">"a name is required"</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">book</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">site</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">name</span><span class="p">)</span><span class="w"> </span><span class="kd">throws</span><span class="w"> </span><span class="n">SiteTakenException</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">checkName</span><span class="p">(</span><span class="n">name</span><span class="p">);</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">site</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">site</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">guests</span><span class="p">.</span><span class="na">length</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">throw</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">IllegalArgumentException</span><span class="p">(</span><span class="s">"no site "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">site</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">guests</span><span class="o">[</span><span class="n">site</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="o">]</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="kc">null</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">throw</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">SiteTakenException</span><span class="p">(</span><span class="n">site</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="n">guests</span><span class="o">[</span><span class="n">site</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">name</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">bookFirstFree</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">name</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">checkName</span><span class="p">(</span><span class="n">name</span><span class="p">);</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">guests</span><span class="p">.</span><span class="na">length</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">guests</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">null</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">guests</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">name</span><span class="p">;</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">      </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">throw</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">IllegalStateException</span><span class="p">(</span><span class="s">"campground is full"</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span></code></pre></div>
+<p>Bad arguments are unchecked because the caller's code should be fixed. A taken site can happen in a correct program, so it is checked and carries the number. <code>bookFirstFree</code> only ever writes to a free slot, so it has nothing checked to declare.</p></div></details>
+</article>
+    </section>
+    <nav class="pager" aria-label="Previous and next lesson"><a class="prev" href="37-catching-exceptions.html"><span>Previous</span><strong>Catching Exceptions</strong></a><a class="next" href="39-working-with-exceptions.html"><span>Next lesson</span><strong>Working with Exceptions</strong></a></nav>
+  </main>
+</div>
+<script src="../assets/manifest.js"></script>
+<script src="../assets/core.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/editor.js"></script>
+<script src="../assets/code.js"></script>
+<script src="../assets/bank/38.js"></script>
+<script src="../assets/lesson.js"></script>
+</body>
+</html>

@@ -1,0 +1,417 @@
+[[mcq]]
+id = "pass-implementer"
+after = "Writing `implements`"
+ask = '''What does this print?'''
+code = '''
+interface Openable {
+  void open();
+}
+class Gate implements Openable {
+  private int times = 0;
+  public void open() {
+    times++;
+  }
+  int times() {
+    return times;
+  }
+}
+void rattle(Openable thing) {
+  thing.open();
+  thing.open();
+}
+Gate gate = new Gate();
+rattle(gate);
+System.out.println(gate.times());
+'''
+verify = "output"
+right = ['''`2`''', '''The parameter refers to the same `Gate` that `gate` does, so both calls change its field.''']
+wrong = [
+  ['''`0`''', '''This assumes the method received a copy of the gate. Only the reference is copied.'''],
+  ['''`1`''', '''`rattle` calls `open` twice, and each call adds one.'''],
+  ['''It does not compile''', '''A `Gate` is accepted where an `Openable` is expected, and `times` is called through the `Gate` variable.'''],
+]
+
+[[mcq]]
+id = "implement-dispatch"
+after = "Writing `implements`"
+ask = '''What does this print?'''
+code = '''
+interface Fare {
+  int cost(int stops);
+}
+class Flat implements Fare {
+  public int cost(int stops) {
+    return 5;
+  }
+}
+class PerStop implements Fare {
+  public int cost(int stops) {
+    return stops * 2;
+  }
+}
+Fare f = new PerStop();
+int a = f.cost(4);
+f = new Flat();
+System.out.println(a + f.cost(4));
+'''
+verify = "output"
+right = ['''`13`''', '''The first call uses `PerStop` and gives 8. The variable then refers to a `Flat`, which gives 5, and the two `int`s are added.''']
+wrong = [
+  ['''`16`''', '''This assumes `f` keeps behaving as a `PerStop`. The method follows the object the variable refers to now.'''],
+  ['''`10`''', '''This applies `Flat` to both calls. The first call was made and stored before `f` changed.'''],
+  ['''`85`''', '''The two values are `int`s and there is no string to the left, so `+` adds them.'''],
+]
+
+[[mcq]]
+id = "missing-public"
+after = "Keeping the whole contract"
+ask = '''Which line does **not** compile?'''
+code = '''
+interface Named {
+  String name();
+}
+class Cat implements Named {
+  private String n = "Miso";
+
+  String name() {
+    return n;
+  }
+}
+'''
+verify = "error"
+error_line = 7
+right = ['''`String name() {`''', '''Interface methods are public. Without the word `public`, the class would make the method less visible, which is not allowed.''']
+wrong = [
+  ['''`private String n = "Miso";`''', '''An implementing class may have private fields. The contract says nothing about fields.'''],
+  ['''`class Cat implements Named {`''', '''The header is written correctly. The problem is inside the class.'''],
+  ['''`String name();`''', '''A method in an interface needs no modifier and no body. This is the normal way to declare one.'''],
+]
+
+[[mcq]]
+id = "wrong-signature"
+after = "Keeping the whole contract"
+ask = '''An interface declares `void move(int steps);`. An implementing class has only `public void move(double steps)`. What is the result?'''
+right = ['''The class fails to compile''', '''The parameter type differs, so this is a separate method. `move(int)` is still missing from the class.''']
+wrong = [
+  ['''It works, since `int` widens to `double`''', '''Widening applies to arguments at a call. It does not make two method headers match.'''],
+  ['''It works until `move` is called''', '''Missing interface methods are found by the compiler, before anything runs.'''],
+  ['''`move(int)` is created and does nothing''', '''Java never writes a method body for you. Every promised method must be provided.'''],
+]
+
+[[mcq]]
+id = "meaning-not-checked"
+after = "Keeping the whole contract"
+ask = '''An interface says in a comment: "`area` never returns a negative number". A class implements `public int area()` with `return -1;`. What happens?'''
+right = ['''It compiles, but breaks the promise''', '''The compiler compares headers only. Code that trusts the comment may now give wrong results.''']
+wrong = [
+  ['''It does not compile, due to the comment''', '''Comments are ignored by the compiler, so no rule written there is enforced.'''],
+  ['''It throws an exception on the first call''', '''Returning a negative `int` is ordinary Java. Nothing is checked when it happens.'''],
+  ['''Java replaces the result with `0`''', '''Return values are passed back unchanged. Java knows nothing about the intended range.'''],
+]
+
+[[type]]
+id = "access-word"
+after = "Keeping the whole contract"
+ask = '''Which word must you write in front of every method that implements an interface method?'''
+answers = ["public"]
+why = '''Interface methods are public, and the implementation may not be less visible.'''
+
+[[mcq]]
+id = "constructor-contract"
+after = "Declaring your own interface"
+ask = '''Class `Poster` implements `Listing`, which declares `String title();`. `Poster` also needs its title to be chosen when it is created. Where does the constructor go?'''
+right = ['''In `Poster` only''', '''Interfaces have no constructors. Each implementing class decides how its own objects are made.''']
+wrong = [
+  ['''In `Listing`, without a body''', '''An interface cannot declare a constructor, with or without a body.'''],
+  ['''In both, with matching parameters''', '''Nothing needs to match, because the interface has no constructor to begin with.'''],
+  ['''Nowhere, as it would break the contract''', '''A class may add constructors, fields and extra methods. The contract only sets a minimum.'''],
+]
+
+[[mcq]]
+id = "sort-own-class"
+after = "Implementing a library interface"
+ask = '''`Arrays.sort` is given an array of three objects of your class `Bid`, which has a field and a method `int compareTo(Object other)` but does **not** say `implements Comparable`. What happens?'''
+right = ['''It throws `ClassCastException`''', '''`sort` treats each element as a `Comparable`. Having a method with the right name does not make the class one.''']
+wrong = [
+  ['''It sorts using your `compareTo`''', '''Java goes by the declared interfaces, not by method names. `implements Comparable` is required.'''],
+  ['''It sorts by the value of the field''', '''Java never guesses an ordering from your fields.'''],
+  ['''It leaves the array unchanged''', '''The failure is not silent. The first attempt to treat an element as `Comparable` throws.'''],
+]
+
+[[mcq]]
+id = "two-views"
+after = "Several interfaces at once"
+ask = '''What does this print?'''
+code = '''
+interface Filler {
+  void fill();
+}
+interface Pourer {
+  int pour();
+}
+class Jug implements Filler, Pourer {
+  private int cups = 0;
+  public void fill() {
+    cups = cups + 3;
+  }
+  public int pour() {
+    cups--;
+    return cups;
+  }
+}
+Jug jug = new Jug();
+Filler in = jug;
+Pourer out = jug;
+in.fill();
+in.fill();
+System.out.println(out.pour());
+'''
+verify = "output"
+right = ['''`5`''', '''`in` and `out` refer to the same jug. Two fills make 6 cups, and pouring removes one.''']
+wrong = [
+  ['''`-1`''', '''This gives `out` its own empty jug. There was one `new`, so there is one object.'''],
+  ['''`6`''', '''`pour` decreases the field before returning it.'''],
+  ['''`2`''', '''Both calls to `fill` count, since each adds 3 to the same field.'''],
+]
+
+[[mcq]]
+id = "extends-and-implements"
+after = "Several interfaces at once"
+ask = '''Which class header is legal, if `Robot` is a class and `Talker` and `Walker` are interfaces?'''
+right = ['''`class Bot extends Robot implements Talker, Walker`''', '''One superclass after `extends`, then any number of interfaces after a single `implements`.''']
+wrong = [
+  ['''`class Bot implements Talker, Walker extends Robot`''', '''The order is fixed: `extends` comes before `implements`.'''],
+  ['''`class Bot extends Robot, Talker implements Walker`''', '''`extends` takes one class. Interfaces belong in the `implements` list.'''],
+  ['''`class Bot extends Robot implements Talker implements Walker`''', '''`implements` is written once, with the interfaces separated by commas.'''],
+]
+
+[[mcq]]
+id = "barrier-call"
+after = "The abstraction barrier"
+ask = '''Which line fails to compile?'''
+code = '''
+interface Timer {
+  void start();
+}
+class Egg implements Timer {
+  public void start() {}
+  public void crack() {}
+}
+Timer t = new Egg();
+t.start();
+t.crack();
+if (t instanceof Egg egg) {
+  egg.crack();
+}
+'''
+verify = "error"
+error_line = 10
+right = ['''`t.crack();`''', '''`t` has type `Timer`, which declares no `crack`. The object's real class does not widen what the compiler allows.''']
+wrong = [
+  ['''`egg.crack();`''', '''The pattern variable `egg` has type `Egg`, so every method of `Egg` is available through it.'''],
+  ['''`t.start();`''', '''`start` is declared in `Timer`, so it can be called through `t`.'''],
+  ['''`if (t instanceof Egg egg) {`''', '''Testing whether a `Timer` variable holds an `Egg` is allowed, since `Egg` implements `Timer`.'''],
+]
+
+[[mcq]]
+id = "what-changes-on-swap"
+after = "Using against implementing"
+ask = '''A program creates `Mailer m = new FakeMailer();` once, where `Mailer` is an interface. Everything else uses the type `Mailer`. What must change to use `SmtpMailer`, another implementation?'''
+right = ['''Only the line that creates the object''', '''The rest of the program depends on the interface alone, so it works with any implementing class.''']
+wrong = [
+  ['''Every method that takes a `Mailer`''', '''Their parameters name the interface, which the new class also implements.'''],
+  ['''The `Mailer` interface must be rewritten''', '''The new class is written to fit the existing interface, not the reverse.'''],
+  ['''Every call made on `m` needs a cast''', '''The calls are declared in `Mailer`, so they compile unchanged.'''],
+]
+
+[[code]]
+id = "implement-counter"
+after = "Keeping the whole contract"
+title = "Fulfil the contract"
+kind = "function"
+prompt = '''Write the class `Tally`, which implements `Counter`. `click()` adds one, and `count()` returns the number of clicks so far. A new tally starts at 0.'''
+given = '''
+interface Counter {
+  void click();
+
+  int count();
+}
+'''
+starter = '''
+class Tally {
+}
+'''
+solution = '''
+class Tally implements Counter {
+  private int clicks = 0;
+
+  public void click() {
+    clicks++;
+  }
+
+  public int count() {
+    return clicks;
+  }
+}
+'''
+starter_broken = true
+hint = '''Start with the header, then write both methods as `public`.'''
+takeaway = '''`implements` in the header, and `public` on every promised method.'''
+[[code.tests]]
+run = '''Counter c = new Tally();
+System.out.println(c.count());'''
+expect = "0"
+[[code.tests]]
+run = '''Counter c = new Tally();
+c.click();
+c.click();
+System.out.println(c.count());'''
+expect = "2"
+[[code.tests]]
+run = '''Counter a = new Tally();
+Counter b = new Tally();
+a.click();
+System.out.println(a.count() + " " + b.count());'''
+expect = "1 0"
+
+[[code]]
+id = "implement-filter"
+after = "Declaring your own interface"
+title = "A rule with a setting"
+kind = "function"
+prompt = '''Write the class `LongerThan`, which implements `WordRule`. It is created with a number `min`, and `accepts(word)` returns `true` when the word has **more than** `min` characters.'''
+given = '''
+interface WordRule {
+  boolean accepts(String word);
+}
+'''
+starter = '''
+class LongerThan implements WordRule {
+  LongerThan(int min) {
+  }
+
+  public boolean accepts(String word) {
+    return false;
+  }
+}
+'''
+solution = '''
+class LongerThan implements WordRule {
+  private int min;
+
+  LongerThan(int setMin) {
+    min = setMin;
+  }
+
+  public boolean accepts(String word) {
+    return word.length() > min;
+  }
+}
+'''
+hint = '''The constructor's number has to be kept somewhere for `accepts` to use later.'''
+takeaway = '''Fields let objects of one implementing class behave differently.'''
+[[code.tests]]
+run = '''System.out.println(new LongerThan(3).accepts("tree"));'''
+expect = "true"
+[[code.tests]]
+run = '''System.out.println(new LongerThan(4).accepts("tree"));'''
+expect = "false"
+[[code.tests]]
+run = '''System.out.println(new LongerThan(0).accepts(""));'''
+expect = "false"
+
+# ---- recall
+
+[[mcq]]
+id = "r-two-missing"
+recall = true
+ask = '''`Pen` implements `Writes` (method `write()`) and `Caps` (method `cap()`), but defines only `public void write()`. `Pen` is not abstract. What happens?'''
+right = ['''`Pen` does not compile''', '''Each listed interface adds to what the class must provide, and `cap()` is missing.''']
+wrong = [
+  ['''It works as a `Writes` but not as a `Caps`''', '''A class cannot fulfil half of its header. The whole class is rejected.'''],
+  ['''It fails only if `cap()` is ever called''', '''The check happens at compile time, whether or not anyone calls the method.'''],
+  ['''`cap()` is inherited from `Caps`''', '''`Caps` has only a header, so there is no body to inherit.'''],
+]
+
+[[mcq]]
+id = "r-fix-blank"
+recall = true
+ask = '''Which header completes the class so that the code prints `ding`?'''
+code = '''
+interface Bell {
+  String ring();
+}
+class Bike {}
+class Cycle ____ {
+  public String ring() {
+    return "ding";
+  }
+}
+Bell b = new Cycle();
+System.out.println(b.ring());
+'''
+verify = "fill"
+prints = "ding"
+right = ['''`extends Bike implements Bell`''', '''The class gets its superclass with `extends` and its contract with `implements`, in that order.''']
+wrong = [
+  ['''`implements Bell extends Bike`''', '''`extends` must be written before `implements`.'''],
+  ['''`extends Bike, Bell`''', '''A class extends one class. An interface cannot be added to that list.'''],
+  ['''`extends Bike`''', '''Having a matching `ring` method is not enough. Without `implements Bell`, a `Cycle` is not a `Bell`.'''],
+]
+
+[[mcq]]
+id = "r-state-per-object"
+recall = true
+ask = '''What does this print?'''
+code = '''
+interface Step {
+  int next();
+}
+class By implements Step {
+  private int size;
+  private int at = 0;
+  By(int setSize) {
+    size = setSize;
+  }
+  public int next() {
+    at = at + size;
+    return at;
+  }
+}
+Step two = new By(2);
+Step five = new By(5);
+two.next();
+System.out.println(two.next() + " " + five.next());
+'''
+verify = "output"
+right = ['''`4 5`''', '''Each object has its own `at`. `two` is on its second call, while `five` is on its first.''']
+wrong = [
+  ['''`4 9`''', '''This shares `at` between the objects. It is not `static`, so each has its own.'''],
+  ['''`2 5`''', '''The earlier call to `two.next()` changed the field even though its result was not used.'''],
+  ['''`4 10`''', '''`five` has been called only once, so it has taken one step of 5.'''],
+]
+
+[[mcq]]
+id = "r-return-type"
+recall = true
+ask = '''What happens with this code?'''
+code = '''
+interface Stock {
+  int left();
+}
+class Shelf implements Stock {
+  private int items = 3;
+  public String left() {
+    return "" + items;
+  }
+}
+Stock s = new Shelf();
+System.out.println(s.left());
+'''
+verify = "error"
+right = ['''It does not compile''', '''The interface promises an `int` result. A method with the same name and parameters that returns a `String` cannot fulfil that.''']
+wrong = [
+  ['''It prints `3`''', '''The text would look the same, but the headers must agree before anything can run.'''],
+  ['''It throws `ClassCastException`''', '''The mismatch is between two method headers, which the compiler checks. No cast happens at run time.'''],
+  ['''It prints `0`''', '''Java does not add a second `int left()` for you. The two could not even exist side by side.'''],
+]

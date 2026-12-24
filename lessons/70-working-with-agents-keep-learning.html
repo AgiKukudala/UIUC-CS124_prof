@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="cs124-token" content="__CS124_TOKEN__">
+<title>Working With Agents: Keep Learning: Java lesson and practice | CS 124 UIUC</title>
+<meta name="description" content="Stay curious about what your agent builds, and have it teach you, so that you grow along with your program.">
+<link rel="canonical" href="https://agikukudala.github.io/UIUC-CS124_prof/lessons/70-working-with-agents-keep-learning.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Working With Agents: Keep Learning: Java lesson and practice | CS 124 UIUC">
+<meta property="og:url" content="https://agikukudala.github.io/UIUC-CS124_prof/lessons/70-working-with-agents-keep-learning.html">
+<meta property="og:image" content="https://agikukudala.github.io/UIUC-CS124_prof/docs/question.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="Stay curious about what your agent builds, and have it teach you, so that you grow along with your program.">
+<script>try{var t=localStorage.getItem('cs124:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body class="lesson" data-lesson="70">
+<header class="topbar">
+  <a class="brand" href="../index.html"><strong>CS 124</strong><span>Study site</span></a>
+  <nav aria-label="Site">
+    <a href="../index.html">Lessons</a>
+    <a href="../review.html">Review<span class="badge" data-due hidden></span></a>
+    <a href="../playground.html">Playground</a>
+    <a href="../proficiency-exam.html">Prof exam</a>
+  </nav>
+  <div class="tools">
+    <span class="compiler" data-compiler><i></i><span>Compiler</span></span>
+    <button class="theme" type="button" data-theme-toggle aria-label="Switch between light and dark mode"><i aria-hidden="true"></i></button>
+  </div>
+</header>
+<div class="offline" data-offline hidden></div>
+
+<div class="layout">
+  <aside class="toc" aria-label="On this page">
+    <p class="tag">Reading</p><ol><li><a href="#it-works-and-you-cannot-say-why" data-marks=""><span>It works, and you cannot say why</span></a></li><li><a href="#ask-it-to-teach" data-marks="q:70.when-it-shows q:70.have-it-ask"><span>Ask it to teach</span></a></li><li><a href="#predict-then-run" data-marks="q:70.predict-recursion q:70.wrong-prediction q:70.predict-first"><span>Predict, then run</span></a></li><li><a href="#rewrite-it-your-way" data-marks="q:70.what-counts q:70.same-result c:70.rewrite-sum"><span>Rewrite it your way</span></a></li><li><a href="#ask-about-choices" data-marks="q:70.both-sides q:70.set-surprise c:70.unpack-method"><span>Ask about choices</span></a></li><li><a href="#keep-what-you-bring" data-marks="q:70.your-part q:70.teach-note"><span>Keep what you bring</span></a></li><li><a href="#recap" data-marks=""><span>Recap</span></a></li></ol>
+    <p class="tag">Then</p><ol><li><a href="#drill" data-marks="q:70.r-growth q:70.r-smooth q:70.r-hint q:70.r-reference"><span>Drill</span></a></li></ol>
+    <p class="tag">In VS Code</p><ol><li><a href="#problem-1" data-pmark="70-1"><span>Ask To Be Taught</span></a></li><li><a href="#problem-2" data-pmark="70-2"><span>Loop Instead Of Stream</span></a></li><li><a href="#problem-3" data-pmark="70-3"><span>Test Your Picture</span></a></li><li><a href="#problem-4" data-pmark="70-4"><span>Untangle The Summary</span></a></li></ol>
+  </aside>
+  <main>
+    <header class="lesson-head">
+      <p class="eyebrow">Week 16, lesson 70 of 70</p>
+      <h1>Working With Agents: Keep Learning</h1>
+      <p class="lede">Stay curious about what your agent builds, and have it teach you, so that you grow along with your program.</p>
+    </header>
+    <section class="warmup" data-warmup hidden></section>
+    <article class="prose tutorial">
+<h2 id="it-works-and-you-cannot-say-why">It works, and you cannot say why</h2>
+<p>Your agent added a weekly summary to your workout log. You ran it, the numbers were right, and you moved on. A month later you want the summary to skip rest days, and you find that you cannot even guess where to start. The program has grown and you have not.</p>
+<p>That is easy to let happen, because nothing fails. A working feature feels like your own achievement. The difference shows only when you have to change it, explain it, judge a suggestion about it or write something like it without help.</p>
+<p>You do not need to understand every line. You do need to keep learning on purpose, and your agent is a patient teacher if you ask it to be one. It does not get tired of the fourth explanation, and it can use your own program as the example.</p>
+<h2 id="ask-it-to-teach">Ask it to teach</h2>
+<p>"Explain this" often brings back the code retold in English. Say what you already know, what confuses you and what kind of help you want.</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>Weak:    Explain the summary code.
+Better:  I understand loops and maps, but not this stream. Walk me through
+         what each step receives and passes on, using my three test entries.</code></pre></div>
+<p>The better request starts from your knowledge, names the confusing part and ties the explanation to data you can check. Here is the code it might be about:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.List</span><span class="p">;</span>
+
+<span class="n">List</span><span class="o">&lt;</span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">minutes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">List</span><span class="p">.</span><span class="na">of</span><span class="p">(</span><span class="mi">30</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">45</span><span class="p">);</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">active</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">minutes</span><span class="p">.</span><span class="na">stream</span><span class="p">()</span>
+<span class="w">    </span><span class="p">.</span><span class="na">filter</span><span class="p">(</span><span class="n">m</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">m</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span>
+<span class="w">    </span><span class="p">.</span><span class="na">reduce</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">b</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">active</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>75</pre></div>
+<p>A good walk-through says that <code>filter</code> receives 30, 0 and 45 and passes on 30 and 45. <code>reduce</code> starts at 0 and adds them one at a time: 0 and 30 give 30, then 30 and 45 give 75. If any step of the explanation surprises you, stop there and ask about that step only.</p>
+<p>You can also turn the direction around: <strong>have it ask you</strong>. "Ask me three questions about this method, one at a time, and tell me what I got wrong" shows you gaps that reading never will. Understanding grows in conversation: you say what you think, it corrects one thing, you try again.</p>
+<p>Check the explanation against the program as you go. Ask the agent to add a temporary line that prints what reaches a step, run it, and see whether it matches what you were told. When you can say what comes out of each step before it is printed, remove the line.</p>
+<section class="deck" data-deck="70.when-it-shows 70.have-it-ask" aria-label="Check yourself"></section>
+<h2 id="predict-then-run">Predict, then run</h2>
+<p>Reading an explanation and nodding is not the same as knowing. Test yourself cheaply: before you run something, say what you expect.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="nf">countDown</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">n</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">n</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">countDown</span><span class="p">(</span><span class="n">n</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">countDown</span><span class="p">(</span><span class="mi">4</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>10</pre></div>
+<p>If you predicted 10, your picture of recursion holds for this case. If you predicted 4 or 24, you have found precisely what to ask about, which is far more useful than a general sense of being lost. Then change the code and predict again: what if the base case returned 1? Tell your agent your prediction and your reasoning, and ask where the reasoning went wrong.</p>
+<p>Pick inputs that could prove you wrong. An ordinary case often comes out as expected even when your picture is faulty, so try the edges: an empty list, a single entry, a tie, a session of 0 minutes. Edge cases are where a vague idea of the code and the real code part ways. If you cannot make any prediction at all, that is useful too. Say so, and ask for a smaller example that you can trace by hand before returning to your own.</p>
+<section class="deck" data-deck="70.predict-recursion 70.wrong-prediction 70.predict-first" aria-label="Check yourself"></section>
+<h2 id="rewrite-it-your-way">Rewrite it your way</h2>
+<p>The strongest test is to write it yourself. Close the agent's version, write your own, and compare. It does not matter if yours is longer. This loop does the job of the stream above:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.List</span><span class="p">;</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">activeMinutes</span><span class="p">(</span><span class="n">List</span><span class="o">&lt;</span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">minutes</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">total</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">m</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">minutes</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">m</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">total</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">m</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">total</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">activeMinutes</span><span class="p">(</span><span class="n">List</span><span class="p">.</span><span class="na">of</span><span class="p">(</span><span class="mi">30</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">45</span><span class="p">)));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>75</pre></div>
+<p>Now you have two forms of one idea, and you can ask good questions about the difference. When would the stream be clearer? Which would you rather change to skip short sessions? If your version gives a different result on some input, you have learned something that neither reading nor nodding would have shown.</p>
+<div class="admonition warning">
+<p class="admonition-title">Common mistake: copying is not rewriting</p>
+<p>Retyping code while looking at it practises typing. Look away, write it from your understanding, and only then compare.</p>
+</div>
+<p>Start small if a whole method is too much. Rewrite one condition, or the body of one loop, with the rest given. You can also ask your agent to set the exercise: "Give me the signature of this method and three example calls, and do not show the body until I have tried." When your version works, ask for comments on it. A review of code you wrote teaches far more than a tour of code you did not.</p>
+<section class="deck" data-deck="70.what-counts 70.same-result" aria-label="Check yourself"></section><section class="exercise" id="ex-rewrite-sum" data-exercise="70.rewrite-sum" aria-label="Exercise"></section>
+<h2 id="ask-about-choices">Ask about choices</h2>
+<p>Code is a set of decisions, and each one had alternatives. Asking about them teaches design, which you cannot pick up from syntax.</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>Why did you keep the cards in a map and not in a list? What would be
+worse with a list, and when would a list be the better choice?</code></pre></div>
+<p>The second half matters. Asking only "why did you do this" invites a defense of whatever was done. Asking when the other choice would win gives you the trade-off, and lets you notice if your project is in that other case. A small flash card deck that you only ever shuffle and walk through may not need a map at all.</p>
+<p>Keep your own judgment switched on. An explanation can sound smooth and still be wrong. Check a surprising claim by running a small example, the same way you checked your prediction.</p>
+<section class="deck" data-deck="70.both-sides 70.set-surprise" aria-label="Check yourself"></section><section class="exercise" id="ex-unpack-method" data-exercise="70.unpack-method" aria-label="Exercise"></section>
+<h2 id="keep-what-you-bring">Keep what you bring</h2>
+<p>Your agent knows a lot of code. You know what the program is for, who uses it, what annoyed you last Tuesday and what you are willing to live without. Those judgments are your part, and they improve as your technical knowledge does, because you can see more of the choices.</p>
+<p>What you bring also decides what is worth learning. You do not have to master the drawing code of a chart you will change once a year. The rule that counts your training days is something you will want to adjust often, so it is worth knowing well. Follow your curiosity too: if something your agent built seems clever or strange, that is reason enough to ask how it works.</p>
+<p>So make learning a small habit and not a project. After a feature, spend five minutes on one thing you did not understand. Keep a short list of ideas you met and want to practise. Write some code with no help each week, even a tiny method, so that you know what you can do on your own.</p>
+<p>It also helps to write down how you like to be taught, in a note your agent reads at the start of each session:</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>When you teach me: start from what I know. Use my project's data.
+Give one idea at a time, then ask me to try it before the next one.
+If I ask for a hint, do not give the whole solution.</code></pre></div>
+<p>The last line protects your learning when you are tired and tempted to take the answer. You can always ask for the solution on purpose.</p>
+<section class="deck" data-deck="70.your-part 70.teach-note" aria-label="Check yourself"></section>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>A program can grow without you growing. Learning has to be deliberate.</li>
+<li>Ask for teaching that starts from what you know and uses your own data.</li>
+<li>Have the agent ask you questions, and correct your answers one at a time.</li>
+<li>Predict the output before running, and follow up where you were wrong.</li>
+<li>Rewrite without looking, then compare results and choices.</li>
+<li>Ask why a choice was made and when the other one would be better.</li>
+<li>Write down how you like to be taught, and keep your own judgment about what the program is for.</li>
+</ul>
+    </article>
+    <section class="drill-section" id="drill">
+      <h2>Drill</h2>
+      <p>New questions on what you just read, plus anything you missed on the way and a few from earlier lessons. Misses come back at the end.</p>
+      <div data-drill="70.r-growth 70.r-smooth 70.r-hint 70.r-reference"></div>
+    </section>
+    <section class="problems" id="problems">
+      <h2>Four problems</h2>
+      <p>Do these in VS Code. <strong>Open in VS Code</strong> creates the file with the starting code and both examples, and <strong>Check my file</strong> compiles what you saved and compares the output.</p>
+      
+<article class="problem" id="problem-1" data-key="70-1">
+  <header><p class="eyebrow">Problem 1 <span class="pill easy">Easy</span></p>
+    <h3>Ask To Be Taught</h3>
+    <label class="solved"><input type="checkbox" data-solved="70-1"><span>Solved</span></label></header>
+  <div class="prose"><p>Each request below asks for help in a way that teaches little. Rewrite it so that you would learn something. Two are done. Rewrite this third one:</p>
+<p><strong>Request C:</strong> "My bus page's sorting is confusing. Explain it."</p>
+<p>Say what you know, what confuses you and how you want to be taught.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><p>A request that would mostly produce a retelling.</p></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>A better request that states your starting point, the confusing part and the kind of help.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Explain recursion.</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>I can write loops but lose track of recursive calls. Trace countDown(3)
+call by call, then let me trace countDown(4) and check me.</pre></div></div></div><div class="why"><p>It gives a starting point, a concrete case and a turn for you to try.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Fix my broken method.</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>My total is off by one day and I want to find it myself. Ask me questions
+that lead me there, and do not show the fix.</pre></div></div></div><div class="why"><p>The goal is to learn to find such faults, so the request asks for guidance and not the answer.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Name something specific that confuses you.</li>
+<li>Leave yourself something to do.</li>
+</ul></div>
+  <p class="muted">Work this one out by hand, then compare with the solution.</p>
+  <details><summary>Hint</summary><div class="prose"><p>Which part of sorting times could confuse someone who knows loops?</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><p>One good answer: "I know how to loop over a list, but I don't see why the page compares hours before minutes. Show me with the times 9:50 and 10:05, then give me two times and ask which comes first and why."</p>
+<p>It states what you know, points at one puzzle, asks for concrete data and ends with your turn. Any wording with those four things will teach you more than "explain it".</p></div></details>
+</article>
+<article class="problem" id="problem-2" data-key="70-2">
+  <header><p class="eyebrow">Problem 2 <span class="pill medium">Medium</span></p>
+    <h3>Loop Instead Of Stream</h3>
+    <label class="solved"><input type="checkbox" data-solved="70-2"><span>Solved</span></label></header>
+  <div class="prose"><p>Your agent wrote a method for your flash card app using a stream, and you want to be sure you understand it. Here it is in words and code:</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>cards.stream()
+     .filter(card -&gt; card.endsWith("?"))
+     .map(card -&gt; card.length())
+     .toList()</code></pre></div>
+<p>Write <code>questionLengths(List&lt;String&gt; cards)</code> with a <code>for</code> loop instead. It returns a new list holding, in order, the length of every card that ends with a question mark.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>cards</code>: a list of non-null strings, possibly empty.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>A new list of numbers. The given list stays unchanged.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(questionLengths(List.of(&quot;Why?&quot;, &quot;Note&quot;, &quot;Who is it?&quot;)));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>[4, 10]</pre></div></div></div><div class="why"><p><code>Note</code> has no question mark, so it is left out. The other two have 4 and 10 characters.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(questionLengths(List.of(&quot;oak&quot;, &quot;?!&quot;)));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>[]</pre></div></div></div><div class="why"><p>Neither card ends with <code>?</code>, so the result is empty.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Do not use streams.</li>
+<li>Do not change the given list.</li>
+</ul></div>
+  <div class="vs" data-vs="70-2"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p><code>filter</code> becomes an <code>if</code>, and <code>map</code> becomes what you add.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.ArrayList</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.List</span><span class="p">;</span>
+
+<span class="n">List</span><span class="o">&lt;</span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">questionLengths</span><span class="p">(</span><span class="n">List</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">cards</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">List</span><span class="o">&lt;</span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ArrayList</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">card</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">cards</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">card</span><span class="p">.</span><span class="na">endsWith</span><span class="p">(</span><span class="s">"?"</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">result</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="n">card</span><span class="p">.</span><span class="na">length</span><span class="p">());</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">result</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p>Each step of the pipeline has one place in the loop: the source is the loop header, <code>filter</code> is the condition, <code>map</code> is the call inside <code>add</code>, and <code>toList</code> is the list you return. If you can point to each, you understand the stream.</p></div></details>
+</article>
+<article class="problem" id="problem-3" data-key="70-3">
+  <header><p class="eyebrow">Problem 3 <span class="pill medium">Medium</span></p>
+    <h3>Test Your Picture</h3>
+    <label class="solved"><input type="checkbox" data-solved="70-3"><span>Solved</span></label></header>
+  <div class="prose"><p>Predicting before running shows what you really understand. For each piece of code, write your prediction and, if a likely wrong one exists, name the idea behind the mistake. Two are done. Do this third one:</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>Code C:
+  List&lt;Integer&gt; a = new ArrayList&lt;&gt;(List.of(1, 2));
+  List&lt;Integer&gt; b = a;
+  b.add(3);
+  System.out.println(a.size());</code></pre></div></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><p>A short piece of code.</p></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>The printed value, followed by the idea that a wrong guess would miss.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(7 / 2);</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>3</pre></div></div></div><div class="why"><p>Both numbers are <code>int</code>, so the result drops the fraction. A guess of 3.5 misses integer division.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>int n = 5; int m = n; m++; System.out.println(n);</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>5</pre></div></div></div><div class="why"><p>An <code>int</code> variable holds its value directly, so changing the copy leaves <code>n</code> alone. A guess of 6 treats <code>m</code> as another name for <code>n</code>.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Predict before running anything.</li>
+<li>Explain the mechanism in a sentence.</li>
+</ul></div>
+  <p class="muted">Work this one out by hand, then compare with the solution.</p>
+  <details><summary>Hint</summary><div class="prose"><p>Count how many lists are created.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><p><strong>3.</strong></p>
+<p><code>new</code> runs once, so there is one list. <code>b = a</code> copies the reference, and both variables refer to that list. Adding through <code>b</code> is visible through <code>a</code>. A guess of 2 treats <code>b = a</code> as copying the list. If that was your guess, a good next request is: "Show me with a diagram what <code>b = a</code> copies, then give me a case with a real copy and let me predict it."</p></div></details>
+</article>
+<article class="problem" id="problem-4" data-key="70-4">
+  <header><p class="eyebrow">Problem 4 <span class="pill hard">Hard</span></p>
+    <h3>Untangle The Summary</h3>
+    <label class="solved"><input type="checkbox" data-solved="70-4"><span>Solved</span></label></header>
+  <div class="prose"><p>Your agent wrote <code>summary</code> for your workout log. Its totals look right, but you cannot explain it. The starter's version is dense, and it also ignores one of your rules: it counts every session, whatever its length. Write a clear version that follows the rule.</p>
+<p><code>summary(List&lt;String&gt; types, List&lt;Integer&gt; minutes)</code> returns a map from each activity type to the total minutes spent on it, with the types in alphabetical order. A session of <strong>0 minutes is a rest entry</strong> and must not appear in the result, not even as a type with total 0.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>types</code> and <code>minutes</code>: two lists of the same length. Position <code>i</code> of each belongs to one session.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>A <code>TreeMap</code> from type to total minutes.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(summary(List.of(&quot;run&quot;, &quot;swim&quot;, &quot;run&quot;), List.of(20, 30, 15)));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>{run=35, swim=30}</pre></div></div></div><div class="why"><p>The two runs are added. A <code>TreeMap</code> keeps its keys sorted.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(summary(List.of(&quot;yoga&quot;, &quot;bike&quot;), List.of(0, 40)));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>{bike=40}</pre></div></div></div><div class="why"><p>The yoga entry has no minutes, so yoga does not appear at all.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Minutes are zero or more.</li>
+<li>Do not change the given lists.</li>
+</ul></div>
+  <div class="vs" data-vs="70-4"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Go through the positions one at a time. Skip first, then add. <code>getOrDefault</code> handles a type you have not seen.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.List</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.Map</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.TreeMap</span><span class="p">;</span>
+
+<span class="n">Map</span><span class="o">&lt;</span><span class="n">String</span><span class="p">,</span><span class="w"> </span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">summary</span><span class="p">(</span><span class="n">List</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">types</span><span class="p">,</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">minutes</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">Map</span><span class="o">&lt;</span><span class="n">String</span><span class="p">,</span><span class="w"> </span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">totals</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">TreeMap</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">types</span><span class="p">.</span><span class="na">size</span><span class="p">();</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">length</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">minutes</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="n">i</span><span class="p">);</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">length</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">continue</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="n">String</span><span class="w"> </span><span class="n">type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">types</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="n">i</span><span class="p">);</span>
+<span class="w">    </span><span class="n">totals</span><span class="p">.</span><span class="na">put</span><span class="p">(</span><span class="n">type</span><span class="p">,</span><span class="w"> </span><span class="n">totals</span><span class="p">.</span><span class="na">getOrDefault</span><span class="p">(</span><span class="n">type</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">length</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">totals</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p>The starter packs the work into the header of the loop, which hides that nothing checks for rest entries. Giving names to the type and the length makes each step visible, and the rule has one obvious place. If you can say what every line is for, the code is yours to change.</p></div></details>
+</article>
+    </section>
+    <nav class="pager" aria-label="Previous and next lesson"><a class="prev" href="69-streams.html"><span>Previous</span><strong>Streams</strong></a><span></span></nav>
+  </main>
+</div>
+<script src="../assets/manifest.js"></script>
+<script src="../assets/core.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/editor.js"></script>
+<script src="../assets/code.js"></script>
+<script src="../assets/bank/70.js"></script>
+<script src="../assets/lesson.js"></script>
+</body>
+</html>

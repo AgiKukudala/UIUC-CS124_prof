@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="cs124-token" content="__CS124_TOKEN__">
+<title>Errors and Debugging: Java lesson and practice | CS 124 UIUC</title>
+<meta name="description" content="Learn to tell compiler errors, runtime errors and wrong answers apart, read what Java tells you, and track down a bug calmly and methodically.">
+<link rel="canonical" href="https://agikukudala.github.io/UIUC-CS124_prof/lessons/11-errors-and-debugging.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Errors and Debugging: Java lesson and practice | CS 124 UIUC">
+<meta property="og:url" content="https://agikukudala.github.io/UIUC-CS124_prof/lessons/11-errors-and-debugging.html">
+<meta property="og:image" content="https://agikukudala.github.io/UIUC-CS124_prof/docs/question.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="Learn to tell compiler errors, runtime errors and wrong answers apart, read what Java tells you, and track down a bug calmly and methodically.">
+<script>try{var t=localStorage.getItem('cs124:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body class="lesson" data-lesson="11">
+<header class="topbar">
+  <a class="brand" href="../index.html"><strong>CS 124</strong><span>Study site</span></a>
+  <nav aria-label="Site">
+    <a href="../index.html">Lessons</a>
+    <a href="../review.html">Review<span class="badge" data-due hidden></span></a>
+    <a href="../playground.html">Playground</a>
+    <a href="../proficiency-exam.html">Prof exam</a>
+  </nav>
+  <div class="tools">
+    <span class="compiler" data-compiler><i></i><span>Compiler</span></span>
+    <button class="theme" type="button" data-theme-toggle aria-label="Switch between light and dark mode"><i aria-hidden="true"></i></button>
+  </div>
+</header>
+<div class="offline" data-offline hidden></div>
+
+<div class="layout">
+  <aside class="toc" aria-label="On this page">
+    <p class="tag">Reading</p><ol><li><a href="#three-ways-to-be-wrong" data-marks="q:11.caught-early"><span>Three ways to be wrong</span></a></li><li><a href="#reading-compiler-errors" data-marks="q:11.nothing-runs q:11.cannot-find q:11.lossy-type q:11.style-only"><span>Reading compiler errors</span></a></li><li><a href="#runtime-errors-and-stack-traces" data-marks="q:11.trace-origin q:11.crash-output"><span>Runtime errors and stack traces</span></a></li><li><a href="#when-the-answer-is-just-wrong" data-marks="q:11.revealing-test"><span>When the answer is just wrong</span></a></li><li><a href="#print-debugging" data-marks="q:11.read-debug-print"><span>Print debugging</span></a></li><li><a href="#checking-requirements-with-assert" data-marks="q:11.assert-meaning q:11.assert-or-if c:11.require-positive"><span>Checking requirements with assert</span></a></li><li><a href="#a-method-for-finding-bugs" data-marks="c:11.fix-count-long"><span>A method for finding bugs</span></a></li><li><a href="#recap" data-marks=""><span>Recap</span></a></li></ol>
+    <p class="tag">Then</p><ol><li><a href="#drill" data-marks="q:11.r-double-by-zero q:11.r-uninit q:11.r-assert-index q:11.r-silent-division"><span>Drill</span></a></li></ol>
+    <p class="tag">In VS Code</p><ol><li><a href="#problem-1" data-pmark="11-1"><span>Ticket Booth</span></a></li><li><a href="#problem-2" data-pmark="11-2"><span>Daily Rainfall</span></a></li><li><a href="#problem-3" data-pmark="11-3"><span>Follow the Trace</span></a></li><li><a href="#problem-4" data-pmark="11-4"><span>Longest Dry Spell</span></a></li></ol>
+  </aside>
+  <main>
+    <header class="lesson-head">
+      <p class="eyebrow">Week 3, lesson 11 of 70</p>
+      <h1>Errors and Debugging</h1>
+      <p class="lede">Learn to tell compiler errors, runtime errors and wrong answers apart, read what Java tells you, and track down a bug calmly and methodically.</p>
+    </header>
+    <section class="warmup" data-warmup hidden></section>
+    <article class="prose tutorial">
+<h2 id="three-ways-to-be-wrong">Three ways to be wrong</h2>
+<p>Every programmer writes code that does not work, many times a day. What separates someone who gets stuck for an hour from someone who is moving again in five minutes is rarely talent. It is knowing what kind of problem they are looking at and what to do about it.</p>
+<p>A <strong>bug</strong> is any difference between what your program does and what it should do. <strong>Debugging</strong> is finding the cause of a bug and fixing it. Bugs show up in three ways:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Kind</th>
+<th>When you find out</th>
+<th>What you see</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Compiler error</strong></td>
+<td>Before anything runs</td>
+<td>A message naming a line</td>
+</tr>
+<tr>
+<td><strong>Runtime error</strong></td>
+<td>While the program runs</td>
+<td>A crash, with a message and a stack trace</td>
+</tr>
+<tr>
+<td><strong>Wrong answer</strong></td>
+<td>Only if you check</td>
+<td>Output that is not what you expected</td>
+</tr>
+</tbody>
+</table></div>
+<p>They get harder as you go down the table. The compiler points at the problem for you. A crash at least tells you where it happened. A wrong answer says nothing at all, and you have to notice it yourself.</p>
+<section class="deck" data-deck="11.caught-early" aria-label="Check yourself"></section>
+<h2 id="reading-compiler-errors">Reading compiler errors</h2>
+<p>Java checks your whole program before running any of it. If something breaks the rules of the language, you get a <strong>compiler error</strong> and nothing runs, not even the lines above the mistake.</p>
+<div class="code bad"><div class="code-bar"><span class="code-lang">Java</span><span class="code-flag">Won't compile</span><button class="run" type="button" data-run>See the error</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="n">apples</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">6</span><span class="p">;</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">pears</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">4</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">apples</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">pears</span><span class="p">);</span></code></pre></div>
+<p>The message looks like this:</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>your code:2:14: error: ';' expected
+int pears = 4
+             ^</code></pre></div>
+<p>Read it in three parts. <code>2:14</code> is the line number and the position along that line. <code>';' expected</code> says what the compiler wanted. The <code>^</code> points at the spot where it noticed the problem.</p>
+<p>"Noticed" matters. The compiler points where the code stopped making sense, which is sometimes a little after the real mistake. A missing brace may only be noticed at the very end of the file. If the marked line looks fine, look at the lines just above it.</p>
+<p>When there are several errors, <strong>fix the first one and run again</strong>. One missing symbol can confuse the compiler into reporting problems that are not really there.</p>
+<section class="deck" data-deck="11.nothing-runs" aria-label="Check yourself"></section>
+<h3 id="messages-you-will-meet-often">Messages you will meet often</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Message</th>
+<th>What it usually means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>';' expected</code></td>
+<td>A statement was not ended</td>
+</tr>
+<tr>
+<td><code>cannot find symbol</code></td>
+<td>A name is misspelled, has the wrong capitals, or was never declared here</td>
+</tr>
+<tr>
+<td><code>incompatible types</code></td>
+<td>A value of one type is used where another is required</td>
+</tr>
+<tr>
+<td><code>variable x might not have been initialized</code></td>
+<td>Some path reads <code>x</code> before anything is assigned to it</td>
+</tr>
+<tr>
+<td><code>missing return statement</code></td>
+<td>Some path reaches the end of a method without returning</td>
+</tr>
+</tbody>
+</table></div>
+<p>The last one is worth a closer look, because the code often seems complete:</p>
+<div class="code bad"><div class="code-bar"><span class="code-lang">Java</span><span class="code-flag">Won't compile</span><button class="run" type="button" data-run>See the error</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="nf">firstEven</span><span class="p">(</span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">values</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">values</span><span class="p">.</span><span class="na">length</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">values</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="n">values</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span></code></pre></div>
+<p>The rule is that every way through a method that returns a value must end in a <code>return</code>. If no element is even, the loop finishes and the method falls off the end. Adding <code>return -1;</code> after the loop fixes it.</p>
+<p><code>incompatible types</code> often appears when a <code>double</code> meets an <code>int</code>. <code>int half = 7 / 2.0;</code> is rejected with <code>possible lossy conversion from double to int</code>, because storing 3.5 in an <code>int</code> would lose the fraction.</p>
+<section class="deck" data-deck="11.cannot-find 11.lossy-type" aria-label="Check yourself"></section>
+<h3 id="style-errors">Style errors</h3>
+<p>Some tools, including the ones used in programming courses, also check <strong>style</strong>: indentation, spacing, names and braces. Writing <code>if(x&gt;0){</code> in place of <code>if (x &gt; 0) {</code> does not change what the program does, and the compiler accepts it. A style checker reports it as a <strong>style error</strong>, naming a line and a rule. Fix these too, since evenly formatted code makes real bugs easier to see.</p>
+<section class="deck" data-deck="11.style-only" aria-label="Check yourself"></section>
+<h2 id="runtime-errors-and-stack-traces">Runtime errors and stack traces</h2>
+<p>A program can follow every rule of the language and still ask for something impossible while it runs. Java then stops with a <strong>runtime error</strong>. The official name for what it raises is an <strong>exception</strong>. You will learn much more about exceptions later; for now, read them as detailed crash reports.</p>
+<div class="code bad"><div class="code-bar"><span class="code-lang">Java</span><span class="code-flag">Throws an exception</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="nf">share</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">total</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">people</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">total</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">people</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">share</span><span class="p">(</span><span class="mi">20</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">share</span><span class="p">(</span><span class="mi">20</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>5</pre></div>
+<p>The first call works. The second divides an <code>int</code> by zero, which has no answer:</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>Exception in thread "main" java.lang.ArithmeticException: / by zero
+	at share (your code:2)
+	at (your code:6)</code></pre></div>
+<p>The first line gives the <strong>name</strong> of the exception and a short explanation. The lines below it are the <strong>stack trace</strong>: the chain of calls that were in progress when the crash happened. The top line is where it failed, inside <code>share</code> on line 2. The line under it says who made that call: line 6.</p>
+<p>So line 2 is where the program broke, but the bad value came from line 6. Read a trace from the top down until you find the place where something wrong was handed over. When you run a file in VS Code, each line of the trace also names the file and class, but you read it the same way.</p>
+<p>These are the exceptions you are most likely to see now:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Exception</th>
+<th>Typical cause</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ArrayIndexOutOfBoundsException</code></td>
+<td>An index below 0, or equal to the length or above</td>
+</tr>
+<tr>
+<td><code>ArithmeticException</code></td>
+<td>An <code>int</code> divided by zero, or <code>%</code> by zero</td>
+</tr>
+<tr>
+<td><code>NegativeArraySizeException</code></td>
+<td><code>new int[n]</code> with a negative <code>n</code></td>
+</tr>
+<tr>
+<td><code>AssertionError</code></td>
+<td>An <code>assert</code> found its condition false</td>
+</tr>
+</tbody>
+</table></div>
+<p>Dividing a <code>double</code> by zero does not crash. It produces <code>Infinity</code> or <code>NaN</code> ("not a number"), and the program carries on with a useless value.</p>
+<section class="deck" data-deck="11.trace-origin 11.crash-output" aria-label="Check yourself"></section>
+<h2 id="when-the-answer-is-just-wrong">When the answer is just wrong</h2>
+<p>The hardest bugs produce no message. The program compiles, runs, finishes, and prints the wrong thing. These are often called <strong>logic errors</strong>.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">double</span><span class="w"> </span><span class="nf">average</span><span class="p">(</span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">values</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">sum</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">values</span><span class="p">.</span><span class="na">length</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">sum</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">sum</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">values</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">sum</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">values</span><span class="p">.</span><span class="na">length</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">marks</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">};</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">average</span><span class="p">(</span><span class="n">marks</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>3.0</pre></div>
+<p>The average of 3 and 4 is 3.5. Java did exactly what was written: <code>sum / values.length</code> divides two <code>int</code> values, so the fraction is thrown away before the result is turned into a <code>double</code>. Either divide <code>(double) sum</code> by the length, or declare <code>sum</code> as a <code>double</code>.</p>
+<p>You only catch this if you <strong>know the right answer in advance</strong>. Before you run a method, work out by hand what it should return for a few inputs. Pick them to be revealing:</p>
+<ul>
+<li>an ordinary case,</li>
+<li>the smallest case, such as an array with one element or none,</li>
+<li>a case on a boundary, such as a value exactly equal to a limit,</li>
+<li>a case where the answer sits at the very first or very last position.</li>
+</ul>
+<p>A <strong>test</strong> is one of these cases written as code: it calls your method and compares the result with the expected one. When a test fails, read its report before touching anything. It usually gives you three things: the input or call, the expected value and the actual value.</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>largest({-8, -3, -12})
+  expected: -3
+  actual:   0</code></pre></div>
+<p>Compare the last two. Here the answer is 0, which is not even in the array, so look for a 0 that the method made up. A difference of exactly one element, or a missing fraction, is a clue of the same kind.</p>
+<p>A method that works for <code>{4, 4, 4}</code> may still be badly wrong, because identical values hide many mistakes.</p>
+<section class="deck" data-deck="11.revealing-test" aria-label="Check yourself"></section>
+<h2 id="print-debugging">Print debugging</h2>
+<p>When the answer is wrong, you need to see what the program is actually doing. The simplest tool is to print values at points along the way. This is <strong>print debugging</strong>.</p>
+<p>This method is supposed to find the largest value:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="nf">largest</span><span class="p">(</span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">values</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">best</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">values</span><span class="p">.</span><span class="na">length</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"i="</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" value="</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">values</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" best="</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">best</span><span class="p">);</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">values</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">best</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">best</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">values</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">best</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">lows</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="o">-</span><span class="mi">8</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="mi">12</span><span class="p">};</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">largest</span><span class="p">(</span><span class="n">lows</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>i=0 value=-8 best=0
+i=1 value=-3 best=0
+i=2 value=-12 best=0
+0</pre></div>
+<p>The trace shows the problem at a glance. <code>best</code> is already 0 before the first element, and nothing negative can beat it. Starting with <code>int best = values[0];</code> fixes it.</p>
+<p>Good debugging prints are labeled, so that you know which number is which, and placed where they test an idea. "Is <code>best</code> what I think it is when the loop starts?" is a question a print can answer.</p>
+<div class="admonition warning">
+<p class="admonition-title">Common mistake: leaving the prints in</p>
+<p>A method that returns the right value but still prints debugging lines is not finished. Those lines end up mixed into the output of whoever calls it. Delete them once the bug is found.</p>
+</div>
+<section class="deck" data-deck="11.read-debug-print" aria-label="Check yourself"></section>
+<h2 id="checking-requirements-with-assert">Checking requirements with <code>assert</code></h2>
+<p>Some methods only make sense for certain arguments. A method that finds the largest value needs at least one value. Such a requirement is called a <strong>precondition</strong>, and an <code>assert</code> statement lets you write it down where Java can check it:</p>
+<div class="code bad"><div class="code-bar"><span class="code-lang">Java</span><span class="code-flag">Throws an exception</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="nf">largest</span><span class="p">(</span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">values</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">assert</span><span class="w"> </span><span class="n">values</span><span class="p">.</span><span class="na">length</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="s">"need at least one value"</span><span class="p">;</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">best</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">values</span><span class="o">[</span><span class="mi">0</span><span class="o">]</span><span class="p">;</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">values</span><span class="p">.</span><span class="na">length</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">values</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">best</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">best</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">values</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">best</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">some</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">9</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">};</span>
+<span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">none</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="kt">int</span><span class="o">[</span><span class="mi">0</span><span class="o">]</span><span class="p">;</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">largest</span><span class="p">(</span><span class="n">some</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">largest</span><span class="p">(</span><span class="n">none</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>9</pre></div>
+<p><code>assert condition : "message";</code> does nothing when the condition is true. When it is false, the program stops with an <code>AssertionError</code> that carries your message. The <code>: "message"</code> part is optional.</p>
+<p>Read an assert as a statement of what the method <strong>requires</strong>: "do not call me without at least one value". If it fails, the mistake is usually in the caller. Without the assert, the same call would crash on <code>values[0]</code> with a message about indices, which says much less about what went wrong.</p>
+<p>Two cautions. An <code>assert</code> checks for programming mistakes, not for situations your method is supposed to handle. If the description says "return -1 for an empty array", write an <code>if</code>. And Java leaves assertions <strong>off by default</strong>: they are checked only when switched on with the <code>-ea</code> option. Course tools and this site switch them on, but elsewhere an <code>assert</code> may do nothing at all.</p>
+<section class="deck" data-deck="11.assert-meaning 11.assert-or-if" aria-label="Check yourself"></section><section class="exercise" id="ex-require-positive" data-exercise="11.require-positive" aria-label="Exercise"></section>
+<h2 id="a-method-for-finding-bugs">A method for finding bugs</h2>
+<p>Changing things at random until the output looks right takes a long time and tends to leave new bugs behind. Do this instead.</p>
+<ol>
+<li><strong>Read the message</strong>, all of it, including line numbers.</li>
+<li><strong>Reproduce</strong> the problem with the smallest input that still shows it.</li>
+<li><strong>State what you expected</strong> and what happened, as specific values.</li>
+<li><strong>Narrow it down.</strong> Print or trace by hand to find the first point where a value differs from what you expected. The bug is at or before that point.</li>
+<li><strong>Form one explanation</strong> and make one change that tests it.</li>
+<li><strong>Run your earlier cases again</strong>, to see that the fix did not break them.</li>
+</ol>
+<p>Tracing by hand means writing each variable in a column and updating it as you go through the lines, doing what the code says and not what you meant. It is slow for big inputs and very fast for small ones, which is why step 2 comes early.</p>
+<section class="exercise" id="ex-fix-count-long" data-exercise="11.fix-count-long" aria-label="Exercise"></section>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>A compiler error stops the program before it starts. Fix the first message first.</li>
+<li>A runtime error stops it partway. The exception name says what went wrong, and the top of the stack trace says where.</li>
+<li>A wrong answer produces no message. Know the expected result before you run.</li>
+<li>Print labeled values to find where the program first differs from your expectation, then remove the prints.</li>
+<li><code>assert condition : "message";</code> states what a method requires and stops the program if a caller breaks it.</li>
+<li>Shrink the input, change one thing at a time, and retest.</li>
+</ul>
+    </article>
+    <section class="drill-section" id="drill">
+      <h2>Drill</h2>
+      <p>New questions on what you just read, plus anything you missed on the way and a few from earlier lessons. Misses come back at the end.</p>
+      <div data-drill="11.r-double-by-zero 11.r-uninit 11.r-assert-index 11.r-silent-division"></div>
+    </section>
+    <section class="problems" id="problems">
+      <h2>Four problems</h2>
+      <p>Do these in VS Code. <strong>Open in VS Code</strong> creates the file with the starting code and both examples, and <strong>Check my file</strong> compiles what you saved and compares the output.</p>
+      
+<article class="problem" id="problem-1" data-key="11-1">
+  <header><p class="eyebrow">Problem 1 <span class="pill easy">Easy</span></p>
+    <h3>Ticket Booth</h3>
+    <label class="solved"><input type="checkbox" data-solved="11-1"><span>Solved</span></label></header>
+  <div class="prose"><p>A cinema program has a method that works out the price of one ticket, but it does not compile. Repair it so that it does what it is meant to do.</p>
+<p><code>ticketPrice(int age, boolean matinee)</code> returns a price in dollars:</p>
+<ul>
+<li>a child under 12 pays 7,</li>
+<li>everyone else pays 11,</li>
+<li>a matinee showing takes 2 dollars off either price.</li>
+</ul></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>age</code>: the age of the customer.</li>
+<li><code>matinee</code>: <code>true</code> for a matinee showing.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>The price of the ticket as an <code>int</code>.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(ticketPrice(30, false));
+System.out.println(ticketPrice(8, true));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>11
+5</pre></div></div></div><div class="why"><p>An adult at an evening showing pays the full 11. A child pays 7, less 2 for the matinee.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(ticketPrice(12, true));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>9</pre></div></div></div><div class="why"><p>12 is not under 12, so the full price applies, minus the matinee discount.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li><code>0 &lt;= age &lt;= 120</code></li>
+<li>Keep the name and the parameters of the method.</li>
+</ul></div>
+  <div class="vs" data-vs="11-1"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Compile, read only the first message, fix that line, and compile again. There are several separate mistakes.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="nf">ticketPrice</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">age</span><span class="p">,</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="n">matinee</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">price</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">11</span><span class="p">;</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">age</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">12</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">price</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">7</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">matinee</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">price</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">price</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">2</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">price</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p>There were five mistakes: a missing semicolon, <code>Price</code> with a capital, <code>=</code> in the condition (a <code>boolean</code> can stand there by itself), a <code>double</code> being stored in an <code>int</code>, and no <code>return</code>. One of them does not even cause an error: <code>if (matinee = true)</code> assigns <code>true</code> and then takes the branch every time, so you would only find it by testing an evening ticket.</p></div></details>
+</article>
+<article class="problem" id="problem-2" data-key="11-2">
+  <header><p class="eyebrow">Problem 2 <span class="pill medium">Medium</span></p>
+    <h3>Daily Rainfall</h3>
+    <label class="solved"><input type="checkbox" data-solved="11-2"><span>Solved</span></label></header>
+  <div class="prose"><p>A weather station records the rainfall for several days in whole millimetres. <code>averageRain(int[] drops)</code> should return the average rainfall per day as a <code>double</code>, or <code>0.0</code> if no days were recorded.</p>
+<p>The code in your file compiles but does not work. Find out what is wrong and fix it.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>drops</code>: one <code>int</code> for each recorded day. It may be empty.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>The average as a <code>double</code>, including any fraction.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>int[] week = {4, 0, 3};
+System.out.println(averageRain(week));
+int[] two = {1, 2};
+System.out.println(averageRain(two));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>2.3333333333333335
+1.5</pre></div></div></div><div class="why"><p>Seven millimetres over three days, and three millimetres over two days. The fraction is kept.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>int[] none = new int[0];
+System.out.println(averageRain(none));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>0.0</pre></div></div></div><div class="why"><p>With no days there is nothing to divide, so the method returns 0.0.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li><code>drops.length</code> is between 0 and 1000, and every element is 0 or more.</li>
+<li>The method must not print anything.</li>
+</ul></div>
+  <div class="vs" data-vs="11-2"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Run it and read the crash first. When that is gone, compare the result for <code>{1, 2}</code> with the result you work out by hand.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">double</span><span class="w"> </span><span class="nf">averageRain</span><span class="p">(</span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">drops</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">drops</span><span class="p">.</span><span class="na">length</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mf">0.0</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="kt">double</span><span class="w"> </span><span class="n">total</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">drops</span><span class="p">.</span><span class="na">length</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">total</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">total</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">drops</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">total</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">drops</span><span class="p">.</span><span class="na">length</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p>There were three problems of three kinds. <code>&lt;=</code> read one element past the end, which crashes. Two <code>int</code> values divided as integers, which silently drops the fraction, so <code>total</code> is now a <code>double</code>. An empty array would divide by zero, so it is handled first.</p></div></details>
+</article>
+<article class="problem" id="problem-3" data-key="11-3">
+  <header><p class="eyebrow">Problem 3 <span class="pill medium">Medium</span></p>
+    <h3>Follow the Trace</h3>
+    <label class="solved"><input type="checkbox" data-solved="11-3"><span>Solved</span></label></header>
+  <div class="prose"><p>A friend sends you this program and the crash it produces.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="nf">pick</span><span class="p">(</span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">shelf</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">slot</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">shelf</span><span class="o">[</span><span class="n">slot</span><span class="o">]</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">lastBook</span><span class="p">(</span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">shelf</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">pick</span><span class="p">(</span><span class="n">shelf</span><span class="p">,</span><span class="w"> </span><span class="n">shelf</span><span class="p">.</span><span class="na">length</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">books</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mi">41</span><span class="p">,</span><span class="w"> </span><span class="mi">17</span><span class="p">,</span><span class="w"> </span><span class="mi">88</span><span class="p">};</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"Looking"</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">lastBook</span><span class="p">(</span><span class="n">books</span><span class="p">));</span></code></pre></div>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>Exception in thread "main" java.lang.ArrayIndexOutOfBoundsException: Index 3 out of bounds for length 3
+	at pick (your code:2)
+	at lastBook (your code:6)
+	at (your code:11)</code></pre></div>
+<p>Answer three questions. What is printed before the crash? Which line should be changed, and to what? Why is it not the line at the top of the trace?</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><p>The program and the stack trace above.</p></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>After the correct one-line fix, the program prints <code>Looking</code> and then the last book number.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>int[] books = {41, 17, 88};</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>Looking
+88</pre></div></div></div><div class="why"><p>The last element of this array is 88, at index 2.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>int[] books = {5};</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>Looking
+5</pre></div></div></div><div class="why"><p>With a single book, the last index is 0. A correct fix works here without any special case.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Change one line only.</li>
+<li>The method <code>pick</code> must still work for any valid slot.</li>
+</ul></div>
+  <p class="muted">Work this one out by hand, then compare with the solution.</p>
+  <details><summary>Hint</summary><div class="prose"><p>Read the trace from the top down. At each line, ask whether the value that line was given already wrong.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><p>Only <code>Looking</code> is printed before the crash. The call on line 11 never finishes, so nothing from that <code>println</code> appears.</p>
+<p>The top of the trace is line 2, where the array was read. That line is fine: <code>shelf[slot]</code> is correct for any valid slot. The wrong value was created one step further down the trace, on line 6, which passes <code>shelf.length</code> as the slot. The fix is:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="k">return</span><span class="w"> </span><span class="n">pick</span><span class="p">(</span><span class="n">shelf</span><span class="p">,</span><span class="w"> </span><span class="n">shelf</span><span class="p">.</span><span class="na">length</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span></code></pre></div>
+<p>The message backs this up. <code>Index 3 out of bounds for length 3</code> says the index equals the length, which is the usual sign that someone forgot to subtract 1.</p></div></details>
+</article>
+<article class="problem" id="problem-4" data-key="11-4">
+  <header><p class="eyebrow">Problem 4 <span class="pill hard">Hard</span></p>
+    <h3>Longest Dry Spell</h3>
+    <label class="solved"><input type="checkbox" data-solved="11-4"><span>Solved</span></label></header>
+  <div class="prose"><p>A farmer wants to know the longest run of days in a row with no rain. <code>drySpell(int[] rain)</code> receives the rainfall for each day and should return the length of the longest stretch of consecutive zeros.</p>
+<p>The method requires at least one day of data. State that with an <code>assert</code>, and then find and fix the bugs in the code you are given. It never crashes. It just gives wrong answers.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>rain</code>: the rainfall on each day, in order, with at least one element.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>The number of days in the longest dry stretch, which is 0 if it rained every day.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>int[] april = {0, 0, 3, 0, 0, 0, 5, 0};
+System.out.println(drySpell(april));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>3</pre></div></div></div><div class="why"><p>There are dry runs of 2, 3 and 1 days. The longest is 3.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>int[] may = {2, 0, 0};
+System.out.println(drySpell(may));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>2</pre></div></div></div><div class="why"><p>The longest run is at the very end of the array, with no rain after it.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li><code>rain.length &gt;= 1</code>, and every element is 0 or more.</li>
+<li>The method must not print anything when you are done.</li>
+</ul></div>
+  <div class="vs" data-vs="11-4"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Trace <code>{0, 0, 3, 0}</code> by hand with a column for <code>run</code> and one for <code>best</code>. Then think about which days the loop looks at, and at what moment a run should be compared with the best one.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="nf">drySpell</span><span class="p">(</span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">rain</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">assert</span><span class="w"> </span><span class="n">rain</span><span class="p">.</span><span class="na">length</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="s">"need at least one day"</span><span class="p">;</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">run</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">best</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">rain</span><span class="p">.</span><span class="na">length</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">rain</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">run</span><span class="o">++</span><span class="p">;</span>
+<span class="w">      </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">run</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">best</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">best</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">run</span><span class="p">;</span>
+<span class="w">      </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">run</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">best</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p>There were three bugs. The loop started at index 1 and skipped the first day. A rainy day never reset <code>run</code>, so separate dry spells were added together. And <code>best</code> was only updated when rain arrived, so a dry spell at the end of the array was never counted. Comparing inside the dry branch covers every run, wherever it ends.</p></div></details>
+</article>
+    </section>
+    <nav class="pager" aria-label="Previous and next lesson"><a class="prev" href="10-functions.html"><span>Previous</span><strong>Functions</strong></a><a class="next" href="12-more-about-functions.html"><span>Next lesson</span><strong>More About Functions</strong></a></nav>
+  </main>
+</div>
+<script src="../assets/manifest.js"></script>
+<script src="../assets/core.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/editor.js"></script>
+<script src="../assets/code.js"></script>
+<script src="../assets/bank/11.js"></script>
+<script src="../assets/lesson.js"></script>
+</body>
+</html>

@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="cs124-token" content="__CS124_TOKEN__">
+<title>Working With Agents: Find the Right Level: Java lesson and practice | CS 124 UIUC</title>
+<meta name="description" content="Choose how much detail to work at with your agent, and learn what to ask when you return to something it built.">
+<link rel="canonical" href="https://agikukudala.github.io/UIUC-CS124_prof/lessons/62-working-with-agents-find-the-right-level.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Working With Agents: Find the Right Level: Java lesson and practice | CS 124 UIUC">
+<meta property="og:url" content="https://agikukudala.github.io/UIUC-CS124_prof/lessons/62-working-with-agents-find-the-right-level.html">
+<meta property="og:image" content="https://agikukudala.github.io/UIUC-CS124_prof/docs/question.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="Choose how much detail to work at with your agent, and learn what to ask when you return to something it built.">
+<script>try{var t=localStorage.getItem('cs124:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body class="lesson" data-lesson="62">
+<header class="topbar">
+  <a class="brand" href="../index.html"><strong>CS 124</strong><span>Study site</span></a>
+  <nav aria-label="Site">
+    <a href="../index.html">Lessons</a>
+    <a href="../review.html">Review<span class="badge" data-due hidden></span></a>
+    <a href="../playground.html">Playground</a>
+    <a href="../proficiency-exam.html">Prof exam</a>
+  </nav>
+  <div class="tools">
+    <span class="compiler" data-compiler><i></i><span>Compiler</span></span>
+    <button class="theme" type="button" data-theme-toggle aria-label="Switch between light and dark mode"><i aria-hidden="true"></i></button>
+  </div>
+</header>
+<div class="offline" data-offline hidden></div>
+
+<div class="layout">
+  <aside class="toc" aria-label="On this page">
+    <p class="tag">Reading</p><ol><li><a href="#two-ways-to-get-lost" data-marks=""><span>Two ways to get lost</span></a></li><li><a href="#four-levels-of-detail" data-marks="q:62.name-the-level q:62.too-low-request q:62.name-behavior"><span>Four levels of detail</span></a></li><li><a href="#match-the-level-to-the-risk" data-marks="q:62.where-to-look q:62.boundary-case c:62.next-or-none"><span>Match the level to the risk</span></a></li><li><a href="#talking-at-the-right-level" data-marks="q:62.vague-reply q:62.go-lower q:62.one-at-a-time"><span>Talking at the right level</span></a></li><li><a href="#coming-back-to-built-code" data-marks="q:62.first-question q:62.summary-wrong"><span>Coming back to built code</span></a></li><li><a href="#zooming-into-one-method" data-marks="q:62.narrow-question q:62.compare-result c:62.fix-compare"><span>Zooming into one method</span></a></li><li><a href="#recap" data-marks=""><span>Recap</span></a></li></ol>
+    <p class="tag">Then</p><ol><li><a href="#drill" data-marks="q:62.r-layout q:62.r-quiet q:62.r-ask-level q:62.r-map-then-run"><span>Drill</span></a></li></ol>
+    <p class="tag">In VS Code</p><ol><li><a href="#problem-1" data-pmark="62-1"><span>Pick The Level</span></a></li><li><a href="#problem-2" data-pmark="62-2"><span>The Next Departure</span></a></li><li><a href="#problem-3" data-pmark="62-3"><span>Back After A Month</span></a></li><li><a href="#problem-4" data-pmark="62-4"><span>Streak Counter</span></a></li></ol>
+  </aside>
+  <main>
+    <header class="lesson-head">
+      <p class="eyebrow">Week 13, lesson 62 of 70</p>
+      <h1>Working With Agents: Find the Right Level</h1>
+      <p class="lede">Choose how much detail to work at with your agent, and learn what to ask when you return to something it built.</p>
+    </header>
+    <section class="warmup" data-warmup hidden></section>
+    <article class="prose tutorial">
+<h2 id="two-ways-to-get-lost">Two ways to get lost</h2>
+<p>Your agent has built a small page that shows when the next bus leaves your stop. It works. Now you can work with it in two bad ways.</p>
+<p>In the first, you read every line of every file before you accept anything. A week later you have understood the date formatting code very well and added nothing. In the second, you read nothing and describe wishes: "make it better", "fix the times". The page changes, you are not sure how, and one morning it sends you to a bus that stopped running an hour ago.</p>
+<p>The skill between these is choosing a <strong>level of detail</strong>: how close to the code you are working at a given moment. The right level depends on what is at stake, what you already know and what you are trying to decide. You will move between levels many times in one sitting.</p>
+<h2 id="four-levels-of-detail">Four levels of detail</h2>
+<p>It helps to have names for the levels.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Level</th>
+<th>You are talking about</th>
+<th>Bus page example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Goal</td>
+<td>What it is for</td>
+<td>"I want to know whether to run for the bus"</td>
+</tr>
+<tr>
+<td>Behavior</td>
+<td>What it does, seen from outside</td>
+<td>"Show the next two departures, and say when there are no more today"</td>
+</tr>
+<tr>
+<td>Design</td>
+<td>The main parts and how data moves</td>
+<td>"Where do the times come from, and what if they can't be fetched?"</td>
+</tr>
+<tr>
+<td>Code</td>
+<td>Particular lines</td>
+<td>"Why is this comparison <code>&gt;</code> and not <code>&gt;=</code>?"</td>
+</tr>
+</tbody>
+</table></div>
+<p>Most of your requests belong at the goal and behavior levels. They say what you can judge for yourself: you know what you need at the bus stop, and you can check the page against a clock. Design questions are for when the shape of the program affects you, for example whether it still works with no connection. Code questions are for the few places where a small mistake matters a lot.</p>
+<p>A request can also be at the wrong level by being too low:</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>Too low:  In the loop, change i &lt; times.size() to i &lt; times.size() - 1.
+Better:   After the last bus of the day, the page shows that bus again.
+          It should say that there are no more buses today.</code></pre></div>
+<p>The first tells your agent what to type, based on your guess about the cause. If the guess is wrong, you get exactly the wrong line. The second says what you need and leaves the lines to the agent.</p>
+<section class="deck" data-deck="62.name-the-level 62.too-low-request 62.name-behavior" aria-label="Check yourself"></section>
+<h2 id="match-the-level-to-the-risk">Match the level to the risk</h2>
+<p>Ask two things about a piece of the program: <strong>what happens if it is wrong</strong>, and <strong>would you notice</strong>. A wrong color is obvious and harmless. A wrong rule for the last bus of the night is rare, hard to see and leaves you standing in the cold.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Piece</th>
+<th>If wrong</th>
+<th>Would you notice?</th>
+<th>Level to work at</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Page layout</td>
+<td>Looks odd</td>
+<td>At once</td>
+<td>Behavior: look at it</td>
+</tr>
+<tr>
+<td>Choosing the next departure</td>
+<td>You miss a bus</td>
+<td>Only at some times of day</td>
+<td>Code and tests</td>
+</tr>
+<tr>
+<td>Removing saved stops</td>
+<td>Data is gone</td>
+<td>Too late</td>
+<td>Code, plus a confirmation</td>
+</tr>
+</tbody>
+</table></div>
+<p>The second and third rows deserve your attention. Here is the heart of the bus page, with times written as minutes after midnight:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="nf">nextBus</span><span class="p">(</span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">departures</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">now</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">time</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">departures</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">time</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="n">now</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="n">time</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">today</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mi">480</span><span class="p">,</span><span class="w"> </span><span class="mi">510</span><span class="p">,</span><span class="w"> </span><span class="mi">555</span><span class="p">};</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">nextBus</span><span class="p">(</span><span class="n">today</span><span class="p">,</span><span class="w"> </span><span class="mi">500</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">nextBus</span><span class="p">(</span><span class="n">today</span><span class="p">,</span><span class="w"> </span><span class="mi">510</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">nextBus</span><span class="p">(</span><span class="n">today</span><span class="p">,</span><span class="w"> </span><span class="mi">600</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>510
+510
+-1</pre></div>
+<p>It is short and worth reading closely. The <code>&gt;=</code> means a bus leaving this very minute still counts. The <code>-1</code> means there is nothing left today, and whatever displays the result has to handle it. You would not learn either fact from a screenshot taken at noon.</p>
+<p>Notice the three calls. They ask about a normal time, the exact departure minute and after the last bus. Choosing those cases is often faster than reading, and it checks the behavior directly.</p>
+<div class="admonition warning">
+<p class="admonition-title">Common mistake: one level for everything</p>
+<p>Reading every line makes you slow on the parts that do not matter. Reading none leaves you blind on the parts that do. Spend your care where a mistake is costly and quiet.</p>
+</div>
+<section class="deck" data-deck="62.where-to-look 62.boundary-case" aria-label="Check yourself"></section><section class="exercise" id="ex-next-or-none" data-exercise="62.next-or-none" aria-label="Exercise"></section>
+<h2 id="talking-at-the-right-level">Talking at the right level</h2>
+<p>When a reply is too detailed, say which level you want. When it is too vague, ask for more.</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>Too much detail:  I don't need the code yet. In a few sentences, what
+                  are the parts and which one decides the next bus?
+
+Too little:       "It handles the edge cases." Which cases? For each one,
+                  what does the page show?</code></pre></div>
+<p>You can also set the level before the work starts: "Explain the plan as if I will not read the code" or "Show me only the method that decides which bus is next". Your agent cannot know whether you want a summary or a walk through the lines unless you say.</p>
+<p>The level should rise when things are going well and drop when they are not. If the same problem survives two rounds of behavior-level requests, it is time to go lower: ask where in the program the decision is made, and look at it together.</p>
+<p>One sign that you are too low is that you are choosing variable names for your agent or arguing about two lines that do the same thing. One sign that you are too high is that you cannot say what you would check to know the work is right. When you notice either, move: ask for a summary in the first case, and for the specific rule in the second.</p>
+<p>Level also has a partner, which is <strong>size</strong>. Asking for more at once means there is more to check. "Add a second stop" is something you can try in a minute. "Add a second stop, favorites, alerts and a new layout" comes back as one large change, and when the times look wrong you do not know which part did it. Ask for a piece you can check, check it, then ask for the next.</p>
+<section class="deck" data-deck="62.vague-reply 62.go-lower 62.one-at-a-time" aria-label="Check yourself"></section>
+<h2 id="coming-back-to-built-code">Coming back to built code</h2>
+<p>A month later you return to the bus page to add a second stop. You remember what it does and almost nothing about how. The tempting moves are to type your request straight away or to open the first file and start reading.</p>
+<p>Ask for a map first. Three questions are usually enough:</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>1. What does this program do today, in a few lines, including anything
+   I might have forgotten?
+2. What are the main parts, and where does the information come from?
+3. For adding a second stop, which parts matter, and what is fragile?</code></pre></div>
+<p>The first question recovers the behavior, including decisions you made and forgot. The second gives the design. The third points you to the one or two places worth reading. Each question goes a step lower than the one before.</p>
+<p>Then check the map against reality. Run the program and try what the summary claims. A description can be out of date or plainly mistaken, and running it takes a minute. If the description and the program disagree, the program is what you have.</p>
+<p>Ask your agent to write the map down in a short note inside the project, a few lines on what it does and why the odd choices were made. The next time, you and the agent both start from it.</p>
+<section class="deck" data-deck="62.first-question 62.summary-wrong" aria-label="Check yourself"></section>
+<h2 id="zooming-into-one-method">Zooming into one method</h2>
+<p>When you do go down to the code, choose a small target and read it with a question. "Is this right?" is too wide. "What happens when two cards are due on the same day?" is a question a method can answer.</p>
+<p>A flash card app decides which card to review first by comparing due days:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">class</span> <span class="nc">Card</span><span class="w"> </span><span class="kd">implements</span><span class="w"> </span><span class="n">Comparable</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">dueDay</span><span class="p">;</span>
+
+<span class="w">  </span><span class="n">Card</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">setDueDay</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">dueDay</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setDueDay</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">compareTo</span><span class="p">(</span><span class="n">Object</span><span class="w"> </span><span class="n">other</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">Card</span><span class="w"> </span><span class="n">card</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">Card</span><span class="p">)</span><span class="w"> </span><span class="n">other</span><span class="p">;</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">dueDay</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">card</span><span class="p">.</span><span class="na">dueDay</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">Card</span><span class="p">(</span><span class="mi">3</span><span class="p">).</span><span class="na">compareTo</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">Card</span><span class="p">(</span><span class="mi">8</span><span class="p">)));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">Card</span><span class="p">(</span><span class="mi">8</span><span class="p">).</span><span class="na">compareTo</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">Card</span><span class="p">(</span><span class="mi">8</span><span class="p">)));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>-5
+0</pre></div>
+<p>A negative result puts the first card earlier. Equal days give <code>0</code>, so neither must come first. If your app should break ties by the card you missed most often, this is the place where that rule is missing, and now you can say so at the behavior level: "when two cards are due the same day, show the one I have missed more often first".</p>
+<p>You do not have to understand everything around this method to read it. After you have your answer, go back up: ask for a test of the case you cared about, and return to talking about behavior.</p>
+<section class="deck" data-deck="62.narrow-question 62.compare-result" aria-label="Check yourself"></section><section class="exercise" id="ex-fix-compare" data-exercise="62.fix-compare" aria-label="Exercise"></section>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Goal, behavior, design and code are levels of detail. Choose one on purpose.</li>
+<li>Make most requests at the goal and behavior levels, and leave the lines to your agent.</li>
+<li>Go lower where a mistake is costly and hard to notice.</li>
+<li>Asking for more at once means more to check, so ask in pieces you can try.</li>
+<li>Good example inputs, such as the exact boundary, often check more than reading does.</li>
+<li>When a reply is at the wrong level, say which level you want.</li>
+<li>Coming back, ask what it does, how it is arranged and what matters for today's change, then run it.</li>
+<li>At the code level, read one small piece with one question, then climb back up.</li>
+</ul>
+    </article>
+    <section class="drill-section" id="drill">
+      <h2>Drill</h2>
+      <p>New questions on what you just read, plus anything you missed on the way and a few from earlier lessons. Misses come back at the end.</p>
+      <div data-drill="62.r-layout 62.r-quiet 62.r-ask-level 62.r-map-then-run"></div>
+    </section>
+    <section class="problems" id="problems">
+      <h2>Four problems</h2>
+      <p>Do these in VS Code. <strong>Open in VS Code</strong> creates the file with the starting code and both examples, and <strong>Check my file</strong> compiles what you saved and compares the output.</p>
+      
+<article class="problem" id="problem-1" data-key="62-1">
+  <header><p class="eyebrow">Problem 1 <span class="pill easy">Easy</span></p>
+    <h3>Pick The Level</h3>
+    <label class="solved"><input type="checkbox" data-solved="62-1"><span>Solved</span></label></header>
+  <div class="prose"><p>Use four levels of detail: <strong>goal</strong> (what it is for), <strong>behavior</strong> (what it does, seen from outside), <strong>design</strong> (the main parts and how data moves) and <strong>code</strong> (particular lines).</p>
+<p>For each situation, name the level you should work at with your agent and give one question you would ask there. Two situations are answered below. Answer this third one:</p>
+<p><strong>Situation C:</strong> Your grocery list is shared between two phones. Sometimes an item you added disappears after your flatmate opens the app, and describing what you saw has not fixed it twice.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><p>A situation in a small project.</p></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>One level name, followed by one question at that level.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>The title of your workout log should be larger.</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>behavior</pre></div></div></div><div class="why"><p>You can judge the result by looking, and a wrong size costs nothing. "Make the title stand out more" is enough.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>You are about to let your flash card app delete cards in bulk.</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>code</pre></div></div></div><div class="why"><p>A mistake loses data and shows up too late. Read the lines that choose which cards go, and ask what happens when the choice is empty.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Name exactly one of the four levels.</li>
+<li>The question must be about this situation.</li>
+</ul></div>
+  <p class="muted">Work this one out by hand, then compare with the solution.</p>
+  <details><summary>Hint</summary><div class="prose"><p>What has already been tried, and what does that tell you about where to go next?</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><p><strong>design.</strong> "Where is the list stored, and what happens when both phones save a change?"</p>
+<p>Two rounds of describing the behavior have not fixed it, so it is time to go lower. The disappearing item points to how data moves between the phones, which is a question of design. Perhaps one phone saves its whole copy over the other's. Reading lines at random would be too low: you do not yet know which lines matter. Once the answer names the place where the two lists are combined, that small piece is worth reading as code.</p></div></details>
+</article>
+<article class="problem" id="problem-2" data-key="62-2">
+  <header><p class="eyebrow">Problem 2 <span class="pill medium">Medium</span></p>
+    <h3>The Next Departure</h3>
+    <label class="solved"><input type="checkbox" data-solved="62-2"><span>Solved</span></label></header>
+  <div class="prose"><p>The rule that picks the next bus is the one part of your page you decided to check closely. Write it yourself.</p>
+<p>Write <code>nextBus(List&lt;Integer&gt; departures, int now)</code>. Times are minutes after midnight and the list is in increasing order. Return the first departure that is at <code>now</code> or later. If there is none today, return the <strong>first</strong> departure of the list, since that is tomorrow's first bus. If the list is empty, return -1.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>departures</code>: departure times from 0 to 1439, in increasing order, possibly empty.</li>
+<li><code>now</code>: the current time, from 0 to 1439.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>The time of the next bus as minutes after midnight, or -1 if the list is empty.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>List&lt;Integer&gt; times = List.of(360, 720, 1380);
+System.out.println(nextBus(times, 720));
+System.out.println(nextBus(times, 721));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>720
+1380</pre></div></div></div><div class="why"><p>A bus leaving this minute still counts. One minute later, the next one is at 1380.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(nextBus(List.of(360, 720), 1000));
+System.out.println(nextBus(new ArrayList&lt;&gt;(), 100));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>360
+-1</pre></div></div></div><div class="why"><p>After the last bus the answer wraps to the first of the day. With no departures at all there is no bus to report.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Do not change the list.</li>
+<li>The list is already in order.</li>
+</ul></div>
+  <div class="vs" data-vs="62-2"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Handle the empty list first. Then a loop can return as soon as it finds a late enough time, and the line after the loop has a meaning of its own.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.ArrayList</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.List</span><span class="p">;</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">nextBus</span><span class="p">(</span><span class="n">List</span><span class="o">&lt;</span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">departures</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">now</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">departures</span><span class="p">.</span><span class="na">isEmpty</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">time</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">departures</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">time</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="n">now</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="n">time</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">departures</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="mi">0</span><span class="p">);</span>
+<span class="p">}</span></code></pre></div>
+<p>The three boundaries are the whole job: a departure exactly at <code>now</code>, a time after the last departure and an empty list. Those are the cases to ask your agent about when it writes a rule like this, and the cases to put in a test.</p></div></details>
+</article>
+<article class="problem" id="problem-3" data-key="62-3">
+  <header><p class="eyebrow">Problem 3 <span class="pill medium">Medium</span></p>
+    <h3>Back After A Month</h3>
+    <label class="solved"><input type="checkbox" data-solved="62-3"><span>Solved</span></label></header>
+  <div class="prose"><p>You return to a project after a month. Before changing it, you have these questions to ask your agent. Put them in the best order, from the widest view to the closest. Two orderings are shown below. Order this third set, for a flash card app where you want to add pictures to cards:</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>P: Show me the method that writes a card to the file.
+Q: What does the app do today, in a few lines?
+R: Which parts would pictures affect?
+S: What are the main parts, and where are cards kept?</code></pre></div></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><p>A set of questions, each with a letter.</p></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>The four letters in the order you would ask them.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>A: Why does this line use &gt;= ?   B: What is this program for?   C: What are its parts?</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>B C A</pre></div></div></div><div class="why"><p>Purpose comes first, then the arrangement, then one line that only makes sense once you know both.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>A: Which part handles the weekly total?   B: What does the log do today?   C: Show me that method.</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>B A C</pre></div></div></div><div class="why"><p>You learn the behavior, then find the part that matters, and only then open it.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Use every letter exactly once.</li>
+<li>Start with the widest question.</li>
+</ul></div>
+  <p class="muted">Work this one out by hand, then compare with the solution.</p>
+  <details><summary>Hint</summary><div class="prose"><p>A question is better asked after you know enough to understand its answer. Which question here depends on the answers to the others?</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><p><strong>Q S R P.</strong></p>
+<p>Q recovers what the app does, including choices you may have forgotten. S gives its arrangement and shows where cards live. R uses that arrangement to narrow things to the parts pictures touch. Only then is P worth asking, because you know that saving matters: the file format was made for text.</p>
+<p>After P, run the app and try what the answer to Q claimed. A summary can be wrong, and a minute of running it will tell you.</p></div></details>
+</article>
+<article class="problem" id="problem-4" data-key="62-4">
+  <header><p class="eyebrow">Problem 4 <span class="pill hard">Hard</span></p>
+    <h3>Streak Counter</h3>
+    <label class="solved"><input type="checkbox" data-solved="62-4"><span>Solved</span></label></header>
+  <div class="prose"><p>Your agent wrote a streak counter for your workout log. The screen looks fine, but you decided this is a part worth reading, because a wrong streak is easy to believe.</p>
+<p><code>streak(boolean[] trained, int today)</code> should return how many days in a row you have trained, ending today. <code>trained[i]</code> says whether you trained on day <code>i</code>. One rule makes it friendly: if you have <strong>not yet</strong> trained today, the streak is the run that ended yesterday, so it does not drop to zero every morning.</p>
+<p>The code in the starter is what the agent wrote. It is wrong in more than one case. Repair it.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>trained</code>: at least one day.</li>
+<li><code>today</code>: an index of <code>trained</code>. Days after <code>today</code> are in the future and must be ignored.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>The length of the streak, which can be 0.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>boolean[] days = {false, true, true, true};
+System.out.println(streak(days, 3));
+boolean[] morning = {true, true, false};
+System.out.println(streak(morning, 2));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>3
+2</pre></div></div></div><div class="why"><p>In the first case you trained today and the two days before. In the second, today is not done yet, and the two days before still count.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>boolean[] broken = {true, false, false};
+System.out.println(streak(broken, 2));
+boolean[] future = {true, true, false, false};
+System.out.println(streak(future, 1));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>0
+2</pre></div></div></div><div class="why"><p>Yesterday was missed, so no streak is left. In the second case only days 0 and 1 have happened.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Keep the method's name, parameters and return type.</li>
+<li>Do not change the array.</li>
+</ul></div>
+  <div class="vs" data-vs="62-4"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Pick the day the run ends on first: <code>today</code> or the day before. Then walk backwards while there are days left to walk. Check what happens at index 0.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="nf">streak</span><span class="p">(</span><span class="kt">boolean</span><span class="o">[]</span><span class="w"> </span><span class="n">trained</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">today</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">day</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">today</span><span class="p">;</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">trained</span><span class="o">[</span><span class="n">day</span><span class="o">]</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">day</span><span class="o">--</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="n">day</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">trained</span><span class="o">[</span><span class="n">day</span><span class="o">]</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">count</span><span class="o">++</span><span class="p">;</span>
+<span class="w">    </span><span class="n">day</span><span class="o">--</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">count</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p>The agent's version had three faults: it started at the end of the array and ignored <code>today</code>, it had no rule for a morning not yet trained, and <code>day &gt; 0</code> never counted the first day. All three stay hidden if you only try a long array where today is the last entry, you trained today and the first day was missed. Cases at the edges find them.</p></div></details>
+</article>
+    </section>
+    <nav class="pager" aria-label="Previous and next lesson"><a class="prev" href="61-quicksort-performance-and-sorting-review.html"><span>Previous</span><strong>Quicksort Performance and Sorting Review</strong></a><a class="next" href="63-binary-search.html"><span>Next lesson</span><strong>Binary Search</strong></a></nav>
+  </main>
+</div>
+<script src="../assets/manifest.js"></script>
+<script src="../assets/core.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/editor.js"></script>
+<script src="../assets/code.js"></script>
+<script src="../assets/bank/62.js"></script>
+<script src="../assets/lesson.js"></script>
+</body>
+</html>

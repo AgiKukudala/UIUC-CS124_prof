@@ -1,0 +1,335 @@
+[[mcq]]
+id = "size-changes"
+after = "When an array is too rigid"
+ask = '''What does this print?'''
+code = '''
+List<String> cart = new ArrayList<>();
+cart.add("tea");
+cart.add("jam");
+cart.remove("tea");
+cart.add("oat");
+System.out.println(cart.size() + " " + cart);
+'''
+verify = "output"
+right = ['''`2 [jam, oat]`''', '''Removing "tea" closes the gap, leaving "jam" first. "oat" then joins at the end.''']
+wrong = [
+  ['''`3 [null, jam, oat]`''', '''A list does not leave an empty slot behind. Later elements move down.'''],
+  ['''`2 [oat, jam]`''', '''`add` with one argument puts the value at the end. It does not refill the removed position.'''],
+  ['''`3 [tea, jam, oat]`''', '''`remove` really takes the value out, and `size` counts only what is left.'''],
+]
+
+[[mcq]]
+id = "declare-list"
+after = "Type parameters"
+ask = '''Which declaration compiles and gives an empty list that can hold decimal numbers and grow?'''
+code = '''
+____
+values.add(2.5);
+System.out.println(values);
+'''
+verify = "fill"
+prints = "[2.5]"
+right = ['''`List<Double> values = new ArrayList<>();`''', '''The type parameter is the wrapper class `Double`, and the diamond copies it to the right side.''']
+wrong = [
+  ['''`ArrayList<double> values = new ArrayList<>();`''', '''A type parameter must be a class. The primitive `double` is rejected.'''],
+  ['''`List<Double> values = new List<>();`''', '''`List` only describes behavior, so no object can be created from it directly. `ArrayList` is needed.'''],
+  ['''`List<Integer> values = new ArrayList<>();`''', '''This list accepts whole numbers only, so adding 2.5 does not compile.'''],
+]
+
+[[mcq]]
+id = "of-unchangeable"
+after = "Type parameters"
+ask = '''What happens when this runs?'''
+code = '''
+List<String> sizes = List.of("S", "M");
+System.out.println(sizes.size());
+sizes.add("L");
+System.out.println(sizes.size());
+'''
+verify = "throws"
+throws = "UnsupportedOperationException"
+prints = "2"
+right = ['''It prints `2`, then throws''', '''`List.of` builds a list that cannot be changed, so `add` compiles but fails at run time.''']
+wrong = [
+  ['''It prints `2`, then `3`''', '''That would need a changeable copy, such as `new ArrayList<>(List.of("S", "M"))`.'''],
+  ['''It prints `2`, then `2`''', '''The call is not ignored quietly. An exception stops the program.'''],
+  ['''It does not compile''', '''The variable's type is `List`, which has an `add` method, so the compiler accepts the call.'''],
+]
+
+[[mcq]]
+id = "add-versus-set"
+after = "The basic operations"
+ask = '''What does this print?'''
+code = '''
+List<String> x = new ArrayList<>(List.of("a", "b", "c"));
+x.add(1, "d");
+x.set(2, "e");
+System.out.println(x);
+'''
+verify = "output"
+right = ['''`[a, d, e, c]`''', '''`add` inserts "d" at index 1, pushing "b" to index 2. `set` then overwrites that "b" with "e".''']
+wrong = [
+  ['''`[a, d, e]`''', '''This treats `add(1, "d")` as a replacement. Inserting makes the list longer.'''],
+  ['''`[a, d, b, e]`''', '''`set(2, ...)` changes index 2, which after the insertion holds "b", not "c".'''],
+  ['''`[a, d, b, e, c]`''', '''`set` never inserts. It replaces one element and keeps the size.'''],
+]
+
+[[mcq]]
+id = "boxing-null"
+after = "Wrapper classes and boxing"
+ask = '''Where does this program fail?'''
+code = '''
+List<Integer> data = new ArrayList<>();
+data.add(null);
+Integer first = data.get(0);
+int number = first;
+'''
+verify = "throws"
+throws = "NullPointerException"
+right = ['''On line 4, when unboxing''', '''Turning `null` into an `int` is impossible, so the hidden unboxing step throws a `NullPointerException`.''']
+wrong = [
+  ['''On line 2, when adding `null`''', '''An `ArrayList` accepts `null` as an element without complaint.'''],
+  ['''On line 3, when reading it''', '''`first` is an `Integer`, which can hold `null`. No conversion happens here.'''],
+  ['''Nowhere, `number` becomes 0''', '''A missing value is never turned into 0. The program stops instead.'''],
+]
+
+[[mcq]]
+id = "equals-boxed"
+after = "Comparing boxed values"
+ask = '''`prices` is a `List<Integer>` with at least two elements of any size. Which condition reliably tests whether the first two hold the same number?'''
+right = ['''`prices.get(0).equals(prices.get(1))`''', '''`equals` compares the numbers inside the two objects, however large they are.''']
+wrong = [
+  ['''`prices.get(0) == prices.get(1)`''', '''Both sides are `Integer` objects, so this compares identity. It may work for small numbers only.'''],
+  ['''`prices.indexOf(0) == prices.indexOf(1)`''', '''`indexOf` searches for the values 0 and 1. It does not read the elements at those positions.'''],
+  ['''`prices.contains(prices.get(1))`''', '''This is always `true`, because the element at index 1 is in the list. It says nothing about index 0.'''],
+]
+
+[[type]]
+id = "remove-value"
+after = "Remove by index or value"
+ask = '''`ids` is a `List<Integer>`. Fill in the argument so that the value 7 is removed, not the element at index 7.'''
+code = '''
+List<Integer> ids = new ArrayList<>(List.of(7, 8));
+ids.remove(____);
+System.out.println(ids);
+'''
+verify = "fill"
+prints = "[8]"
+answers = ["Integer.valueOf(7)", "(Integer) 7", "(Integer)7"]
+why = '''An `int` argument selects `remove(int index)`. Passing an `Integer` selects the method that removes a matching value.'''
+
+[[mcq]]
+id = "remove-int"
+after = "Remove by index or value"
+ask = '''What does this print?'''
+code = '''
+List<Integer> n = new ArrayList<>(List.of(2, 0, 1));
+n.remove(0);
+n.remove(Integer.valueOf(2));
+System.out.println(n);
+'''
+verify = "output"
+right = ['''`[0, 1]`''', '''`remove(0)` removes index 0, which held 2. The second call looks for the value 2, finds none, and does nothing.''']
+wrong = [
+  ['''`[1]`''', '''This reads `remove(0)` as removing the value 0. A plain `int` argument is an index.'''],
+  ['''`[0]`''', '''The second call looks for the value 2, not for index 2, so the 1 stays.'''],
+  ['''`[2, 1]`''', '''Index 0 holds 2, so that is what the first call takes out, not the value 0.'''],
+]
+
+[[mcq]]
+id = "skip-neighbor"
+after = "Removing while looping"
+ask = '''What does this print?'''
+code = '''
+List<String> s = new ArrayList<>(List.of("z", "z", "a", "z"));
+for (int i = 0; i < s.size(); i++) {
+  if (s.get(i).equals("z")) {
+    s.remove(i);
+  }
+}
+System.out.println(s);
+'''
+verify = "output"
+right = ['''`[z, a]`''', '''Removing index 0 slides the second "z" into index 0, and the loop moves on without checking it. The last "z" is caught.''']
+wrong = [
+  ['''`[a]`''', '''This is the intended result. It needs a backwards loop, because a forward one skips the element that slides down.'''],
+  ['''`[z, a, z]`''', '''The loop goes on after the first removal, and later reaches the final "z".'''],
+  ['''`[a, z]`''', '''The element that gets skipped is the one right after a removal, near the front.'''],
+]
+
+[[code]]
+id = "drop-short"
+after = "Removing while looping"
+title = "Drop the short words"
+kind = "function"
+prompt = '''Write `dropShort`, which removes from `words` every word with fewer than `min` characters. Change the list itself.'''
+starter = '''
+void dropShort(List<String> words, int min) {
+  for (int i = 0; i < words.size(); i++) {
+    if (words.get(i).length() < min) {
+      words.remove(i);
+    }
+  }
+}
+'''
+solution = '''
+void dropShort(List<String> words, int min) {
+  for (int i = words.size() - 1; i >= 0; i--) {
+    if (words.get(i).length() < min) {
+      words.remove(i);
+    }
+  }
+}
+'''
+hint = '''Run the tests and see which word survives. What moved into its place?'''
+takeaway = '''When removing by index, loop from the end.'''
+[[code.tests]]
+run = '''List<String> w = new ArrayList<>(List.of("a", "of", "river", "it"));
+dropShort(w, 3);
+System.out.println(w);'''
+expect = "[river]"
+[[code.tests]]
+run = '''List<String> w = new ArrayList<>(List.of("sun", "sky"));
+dropShort(w, 3);
+System.out.println(w);'''
+expect = "[sun, sky]"
+
+[[code]]
+id = "count-matches"
+after = "Comparing boxed values"
+title = "Matching neighbors"
+kind = "function"
+prompt = '''Write `equalNeighbors`, which counts the positions `i` where the element at `i` holds the same number as the element at `i + 1`. No element is `null`.'''
+starter = '''
+int equalNeighbors(List<Integer> values) {
+  int count = 0;
+  for (int i = 0; i < values.size() - 1; i++) {
+    if (values.get(i) == values.get(i + 1)) {
+      count++;
+    }
+  }
+  return count;
+}
+'''
+solution = '''
+int equalNeighbors(List<Integer> values) {
+  int count = 0;
+  for (int i = 0; i < values.size() - 1; i++) {
+    if (values.get(i).equals(values.get(i + 1))) {
+      count++;
+    }
+  }
+  return count;
+}
+'''
+hint = '''The loop is fine. Look at how the two values are compared, and at which test fails.'''
+takeaway = '''Compare two `Integer` values with `equals`.'''
+[[code.tests]]
+run = '''System.out.println(equalNeighbors(List.of(4, 4, 5, 5, 5)));'''
+expect = "3"
+[[code.tests]]
+run = '''System.out.println(equalNeighbors(List.of(900, 900, 1)));'''
+expect = "1"
+
+[[mcq]]
+id = "reassigned-parameter"
+after = "Arrays or lists"
+ask = '''What does this print?'''
+code = '''
+void change(List<Integer> items) {
+  items.add(5);
+  items = new ArrayList<>();
+  items.add(6);
+}
+List<Integer> mine = new ArrayList<>(List.of(4));
+change(mine);
+System.out.println(mine);
+'''
+verify = "output"
+right = ['''`[4, 5]`''', '''The first `add` reaches the caller's list. Then the parameter is pointed at a new list, which only the method can see.''']
+wrong = [
+  ['''`[4]`''', '''The method did not receive a copy of the list, so its first `add` changes `mine`.'''],
+  ['''`[6]`''', '''Assigning to a parameter does not change which list the caller's variable refers to.'''],
+  ['''`[4, 5, 6]`''', '''The 6 goes into the new list, not into the one `mine` refers to.'''],
+]
+
+[[mcq]]
+id = "mixed-compare"
+after = "Comparing boxed values"
+ask = '''What does this print?'''
+code = '''
+Integer boxed = 1000;
+int plain = 1000;
+System.out.println((boxed == plain) + " " + boxed.equals(plain));
+'''
+verify = "output"
+right = ['''`true true`''', '''With a primitive on one side, `==` unboxes and compares numbers. `equals` boxes `plain` and compares numbers too.''']
+wrong = [
+  ['''`false true`''', '''`==` compares identity only when both sides are objects. Here `plain` is an `int`.'''],
+  ['''`true false`''', '''`equals` accepts the `int` by boxing it, and two `Integer` objects with 1000 are equal.'''],
+  ['''`false false`''', '''Neither comparison depends on the two being the same object.'''],
+]
+
+# ---- recall
+
+[[mcq]]
+id = "r-shared-list"
+recall = true
+ask = '''What does this print?'''
+code = '''
+void grow(List<Integer> items) {
+  items.add(9);
+}
+List<Integer> mine = new ArrayList<>();
+grow(mine);
+grow(mine);
+System.out.println(mine.size());
+'''
+verify = "output"
+right = ['''`2`''', '''The parameter refers to the same list as `mine`, so each call adds to that one list.''']
+wrong = [
+  ['''`0`''', '''The method gets a copy of the reference, not of the list. Changes to the list are visible outside.'''],
+  ['''`1`''', '''The second call adds another element. A list keeps repeated values.'''],
+  ['''`18`''', '''`size` counts elements. It does not add up their values.'''],
+]
+
+[[mcq]]
+id = "r-foreach-remove"
+recall = true
+ask = '''A method must delete every negative number from a list. Which approach is safe?'''
+right = ['''Loop by index from last to first''', '''A removal only shifts elements after it, and those have already been checked.''']
+wrong = [
+  ['''Remove inside a for-each loop''', '''Changing a list while a for-each loop walks it usually throws `ConcurrentModificationException`.'''],
+  ['''Loop by index from first to last''', '''Each removal slides the next element into the current index, where the loop will not look again.'''],
+  ['''Set each negative value to `null`''', '''The elements are still in the list, and unboxing one of them later would throw.'''],
+]
+
+[[mcq]]
+id = "r-which-count"
+recall = true
+ask = '''`int[] a`, `String s` and `List<String> t` exist. Which expression compiles and adds up their three sizes?'''
+code = '''
+int[] a = {1, 2};
+String s = "abc";
+List<String> t = List.of("x");
+System.out.println(____);
+'''
+verify = "fill"
+prints = "6"
+right = ['''`a.length + s.length() + t.size()`''', '''An array has the field `length`, a string has the method `length()`, and a list has `size()`.''']
+wrong = [
+  ['''`a.length() + s.length() + t.size()`''', '''An array's length is not a method, so the parentheses are an error.'''],
+  ['''`a.length + s.length + t.size()`''', '''A string's length is a method and needs parentheses.'''],
+  ['''`a.length + s.length() + t.length()`''', '''A list has no `length` of any kind. It uses `size()`.'''],
+]
+
+[[mcq]]
+id = "r-index-bounds"
+recall = true
+ask = '''A list has `size()` equal to 3. Which call throws an exception?'''
+right = ['''`list.get(3)`''', '''The valid indices are 0 to 2, so index 3 is past the end.''']
+wrong = [
+  ['''`list.get(2)`''', '''This is the last element, at `size() - 1`.'''],
+  ['''`list.add(3, "new")`''', '''Inserting at the index equal to the size is allowed. It appends at the end.'''],
+  ['''`list.contains("zzz")`''', '''Searching for a value that is not there simply returns `false`.'''],
+]

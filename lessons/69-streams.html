@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="cs124-token" content="__CS124_TOKEN__">
+<title>Streams: Java lesson and practice | CS 124 UIUC</title>
+<meta name="description" content="Describe work on a collection as a pipeline of steps, using filter, map, reduce and collect, and know when a plain loop is better.">
+<link rel="canonical" href="https://agikukudala.github.io/UIUC-CS124_prof/lessons/69-streams.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Streams: Java lesson and practice | CS 124 UIUC">
+<meta property="og:url" content="https://agikukudala.github.io/UIUC-CS124_prof/lessons/69-streams.html">
+<meta property="og:image" content="https://agikukudala.github.io/UIUC-CS124_prof/docs/question.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="Describe work on a collection as a pipeline of steps, using filter, map, reduce and collect, and know when a plain loop is better.">
+<script>try{var t=localStorage.getItem('cs124:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body class="lesson" data-lesson="69">
+<header class="topbar">
+  <a class="brand" href="../index.html"><strong>CS 124</strong><span>Study site</span></a>
+  <nav aria-label="Site">
+    <a href="../index.html">Lessons</a>
+    <a href="../review.html">Review<span class="badge" data-due hidden></span></a>
+    <a href="../playground.html">Playground</a>
+    <a href="../proficiency-exam.html">Prof exam</a>
+  </nav>
+  <div class="tools">
+    <span class="compiler" data-compiler><i></i><span>Compiler</span></span>
+    <button class="theme" type="button" data-theme-toggle aria-label="Switch between light and dark mode"><i aria-hidden="true"></i></button>
+  </div>
+</header>
+<div class="offline" data-offline hidden></div>
+
+<div class="layout">
+  <aside class="toc" aria-label="On this page">
+    <p class="tag">Reading</p><ol><li><a href="#loops-that-all-look-alike" data-marks="q:69.terminal-step"><span>Loops that all look alike</span></a></li><li><a href="#keeping-and-changing-values" data-marks="q:69.filter-then-map q:69.source-kept q:69.method-ref"><span>Keeping and changing values</span></a></li><li><a href="#combining-with-reduce" data-marks="q:69.reduce-trace q:69.reduce-start"><span>Combining with reduce</span></a></li><li><a href="#collecting-results" data-marks="q:69.tolist-fixed c:69.squares-of-odds"><span>Collecting results</span></a></li><li><a href="#laziness-and-single-use" data-marks="q:69.lazy-nothing q:69.element-order"><span>Laziness and single use</span></a></li><li><a href="#streams-or-loops" data-marks="q:69.best-tool c:69.loop-to-stream"><span>Streams or loops</span></a></li><li><a href="#recap" data-marks=""><span>Recap</span></a></li></ol>
+    <p class="tag">Then</p><ol><li><a href="#drill" data-marks="q:69.r-reuse q:69.r-equivalent q:69.r-type-flow q:69.r-max-start"><span>Drill</span></a></li></ol>
+    <p class="tag">In VS Code</p><ol><li><a href="#problem-1" data-pmark="69-1"><span>Shout the Short Ones</span></a></li><li><a href="#problem-2" data-pmark="69-2"><span>Sum of Big Orders</span></a></li><li><a href="#problem-3" data-pmark="69-3"><span>Guest Badges</span></a></li><li><a href="#problem-4" data-pmark="69-4"><span>Longest Streak Word</span></a></li></ol>
+  </aside>
+  <main>
+    <header class="lesson-head">
+      <p class="eyebrow">Week 15, lesson 69 of 70</p>
+      <h1>Streams</h1>
+      <p class="lede">Describe work on a collection as a pipeline of steps, using filter, map, reduce and collect, and know when a plain loop is better.</p>
+    </header>
+    <section class="warmup" data-warmup hidden></section>
+    <article class="prose tutorial">
+<h2 id="loops-that-all-look-alike">Loops that all look alike</h2>
+<p>A great deal of code does the same few things to a collection: keep some of the elements, change each one, and combine them into a result. Here is a loop that collects the lengths of the long words:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.ArrayList</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.List</span><span class="p">;</span>
+
+<span class="n">List</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">words</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">List</span><span class="p">.</span><span class="na">of</span><span class="p">(</span><span class="s">"otter"</span><span class="p">,</span><span class="w"> </span><span class="s">"ox"</span><span class="p">,</span><span class="w"> </span><span class="s">"gazelle"</span><span class="p">,</span><span class="w"> </span><span class="s">"ant"</span><span class="p">);</span>
+<span class="n">List</span><span class="o">&lt;</span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">lengths</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ArrayList</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">word</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">words</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">word</span><span class="p">.</span><span class="na">length</span><span class="p">()</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">3</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">lengths</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="n">word</span><span class="p">.</span><span class="na">length</span><span class="p">());</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">lengths</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>[5, 7]</pre></div>
+<p>The loop says <strong>how</strong>: make an empty list, walk, test, add. A <strong>stream</strong> lets you say <strong>what</strong> you want instead. A stream is a sequence of values that you pass through a series of steps, called a <strong>pipeline</strong>:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.List</span><span class="p">;</span>
+
+<span class="n">List</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">words</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">List</span><span class="p">.</span><span class="na">of</span><span class="p">(</span><span class="s">"otter"</span><span class="p">,</span><span class="w"> </span><span class="s">"ox"</span><span class="p">,</span><span class="w"> </span><span class="s">"gazelle"</span><span class="p">,</span><span class="w"> </span><span class="s">"ant"</span><span class="p">);</span>
+<span class="n">List</span><span class="o">&lt;</span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">lengths</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">words</span><span class="p">.</span><span class="na">stream</span><span class="p">()</span>
+<span class="w">    </span><span class="p">.</span><span class="na">filter</span><span class="p">(</span><span class="n">word</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">word</span><span class="p">.</span><span class="na">length</span><span class="p">()</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">3</span><span class="p">)</span>
+<span class="w">    </span><span class="p">.</span><span class="na">map</span><span class="p">(</span><span class="n">word</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">word</span><span class="p">.</span><span class="na">length</span><span class="p">())</span>
+<span class="w">    </span><span class="p">.</span><span class="na">toList</span><span class="p">();</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">lengths</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>[5, 7]</pre></div>
+<p>Both programs give the same list. The pipeline has no empty list to create and no variable that changes as it goes.</p>
+<p>Read it from top to bottom: take the words as a stream, keep the long ones, turn each into its length, and gather the results in a list. (<code>List.of</code> makes a fixed list with the values given.)</p>
+<p>A pipeline has three parts: a <strong>source</strong> (<code>words.stream()</code>), any number of <strong>intermediate operations</strong> that each produce another stream (<code>filter</code>, <code>map</code>), and one <strong>terminal operation</strong> that produces the result (<code>toList</code>).</p>
+<p>Each step takes a lambda, which is the part of the loop that differs from one job to the next. The walking, the testing and the adding are done by the library. Put each step on its own line, starting with the dot, so that the pipeline can be read as a list of actions.</p>
+<p>You can also start from an array with <code>Arrays.stream(array)</code>, or from values listed directly with <code>Stream.of("a", "b")</code>. The type is <code>Stream&lt;T&gt;</code>, from <code>java.util.stream</code>.</p>
+<section class="deck" data-deck="69.terminal-step" aria-label="Check yourself"></section>
+<h2 id="keeping-and-changing-values">Keeping and changing values</h2>
+<p><code>filter</code> takes a lambda that returns a <code>boolean</code> and lets through only the values for which it is <code>true</code>. <code>map</code> takes a lambda that turns each value into something else. It keeps the number of values the same, but the type may change.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.stream.Stream</span><span class="p">;</span>
+
+<span class="n">Stream</span><span class="p">.</span><span class="na">of</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">)</span>
+<span class="w">    </span><span class="p">.</span><span class="na">filter</span><span class="p">(</span><span class="n">n</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span>
+<span class="w">    </span><span class="p">.</span><span class="na">map</span><span class="p">(</span><span class="n">n</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="s">"item "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">n</span><span class="p">)</span>
+<span class="w">    </span><span class="p">.</span><span class="na">forEach</span><span class="p">(</span><span class="n">text</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">text</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>item 8
+item 10</pre></div>
+<p><code>forEach</code> is a terminal operation that runs a lambda on every value and returns nothing. Before the <code>map</code>, the stream holds integers. After it, strings.</p>
+<p>The order of steps matters. Filtering after mapping would test the strings, which have no remainder.</p>
+<p>Two more operations are often useful. <code>sorted()</code> is an intermediate operation that puts the values in their natural order, the one <code>compareTo</code> defines. <code>count()</code> is a terminal operation that returns how many values arrive, as a <code>long</code>.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.List</span><span class="p">;</span>
+
+<span class="n">List</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">names</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">List</span><span class="p">.</span><span class="na">of</span><span class="p">(</span><span class="s">"Uma"</span><span class="p">,</span><span class="w"> </span><span class="s">"Bo"</span><span class="p">,</span><span class="w"> </span><span class="s">"Kai"</span><span class="p">,</span><span class="w"> </span><span class="s">"Al"</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">names</span><span class="p">.</span><span class="na">stream</span><span class="p">().</span><span class="na">sorted</span><span class="p">().</span><span class="na">toList</span><span class="p">());</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">names</span><span class="p">.</span><span class="na">stream</span><span class="p">().</span><span class="na">filter</span><span class="p">(</span><span class="n">name</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">name</span><span class="p">.</span><span class="na">length</span><span class="p">()</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">2</span><span class="p">).</span><span class="na">count</span><span class="p">());</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">names</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>[Al, Bo, Kai, Uma]
+2
+[Uma, Bo, Kai, Al]</pre></div>
+<p>The last line shows something important: a pipeline <strong>does not change its source</strong>. <code>sorted</code> produced a new sequence, and the original list is as it was.</p>
+<section class="deck" data-deck="69.filter-then-map 69.source-kept" aria-label="Check yourself"></section>
+<h3 id="method-references">Method references</h3>
+<p>When a lambda only calls one method, Java lets you name the method with <code>::</code>. This is a <strong>method reference</strong>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Lambda</th>
+<th>Method reference</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>word -&gt; word.length()</code></td>
+<td><code>String::length</code></td>
+</tr>
+<tr>
+<td><code>word -&gt; word.toUpperCase()</code></td>
+<td><code>String::toUpperCase</code></td>
+</tr>
+<tr>
+<td><code>text -&gt; System.out.println(text)</code></td>
+<td><code>System.out::println</code></td>
+</tr>
+</tbody>
+</table></div>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.stream.Stream</span><span class="p">;</span>
+
+<span class="n">Stream</span><span class="p">.</span><span class="na">of</span><span class="p">(</span><span class="s">"red"</span><span class="p">,</span><span class="w"> </span><span class="s">"teal"</span><span class="p">)</span>
+<span class="w">    </span><span class="p">.</span><span class="na">map</span><span class="p">(</span><span class="n">String</span><span class="p">::</span><span class="n">toUpperCase</span><span class="p">)</span>
+<span class="w">    </span><span class="p">.</span><span class="na">forEach</span><span class="p">(</span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">::</span><span class="n">println</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>RED
+TEAL</pre></div>
+<p>There are no parentheses after the method name, because you are naming the method for the stream to call, not calling it yourself.</p>
+<section class="deck" data-deck="69.method-ref" aria-label="Check yourself"></section>
+<h3 id="the-type-at-each-step">The type at each step</h3>
+<p>When a pipeline does not compile, work out what flows between the steps. <code>words.stream()</code> on a <code>List&lt;String&gt;</code> is a <code>Stream&lt;String&gt;</code>. After <code>filter</code> it is still a <code>Stream&lt;String&gt;</code>, because filtering never changes the values. After <code>map(String::length)</code> it is a <code>Stream&lt;Integer&gt;</code>, so a later lambda receives numbers and cannot call <code>toUpperCase</code> on them.</p>
+<div class="code bad"><div class="code-bar"><span class="code-lang">Java</span><span class="code-flag">Won't compile</span><button class="run" type="button" data-run>See the error</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.List</span><span class="p">;</span>
+
+<span class="n">List</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">words</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">List</span><span class="p">.</span><span class="na">of</span><span class="p">(</span><span class="s">"fern"</span><span class="p">,</span><span class="w"> </span><span class="s">"moss"</span><span class="p">);</span>
+<span class="n">words</span><span class="p">.</span><span class="na">stream</span><span class="p">()</span>
+<span class="w">    </span><span class="p">.</span><span class="na">map</span><span class="p">(</span><span class="n">word</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">word</span><span class="p">.</span><span class="na">length</span><span class="p">())</span>
+<span class="w">    </span><span class="p">.</span><span class="na">map</span><span class="p">(</span><span class="n">value</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">value</span><span class="p">.</span><span class="na">toUpperCase</span><span class="p">());</span><span class="w">   </span><span class="c1">// error: value is an Integer</span></code></pre></div>
+<p>To do something with the text and something with its length, do the text work first, while the values are still strings.</p>
+<h2 id="combining-with-reduce">Combining with reduce</h2>
+<p><code>reduce</code> boils a whole stream down to one value. You give it a starting value and a lambda that combines the result so far with the next element.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.List</span><span class="p">;</span>
+
+<span class="n">List</span><span class="o">&lt;</span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">prices</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">List</span><span class="p">.</span><span class="na">of</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">9</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">);</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">total</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">prices</span><span class="p">.</span><span class="na">stream</span><span class="p">().</span><span class="na">reduce</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="n">sum</span><span class="p">,</span><span class="w"> </span><span class="n">price</span><span class="p">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">sum</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">price</span><span class="p">);</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="n">same</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">price</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">prices</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">same</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">same</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">price</span><span class="p">;</span>
+<span class="p">}</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">total</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">same</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>15 15</pre></div>
+<p>The lambda has two parameters. The first is the result built so far, and the second is the next element of the stream. Whatever the lambda returns becomes the first argument of the next call.</p>
+<p>The two do the same thing. <code>0</code> is the starting value of the variable, and the lambda is the loop body. The values of <code>sum</code> are 0, then 4, then 13, and the result is 15. On an empty stream, <code>reduce</code> returns the starting value.</p>
+<p>Choose a starting value that changes nothing: 0 for adding, 1 for multiplying, <code>""</code> for joining strings. For finding a maximum, 0 would be wrong if all the numbers are negative.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.List</span><span class="p">;</span>
+
+<span class="n">List</span><span class="o">&lt;</span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">depths</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">List</span><span class="p">.</span><span class="na">of</span><span class="p">(</span><span class="o">-</span><span class="mi">7</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="mi">9</span><span class="p">);</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">wrong</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">depths</span><span class="p">.</span><span class="na">stream</span><span class="p">().</span><span class="na">reduce</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="n">best</span><span class="p">,</span><span class="w"> </span><span class="n">d</span><span class="p">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">Math</span><span class="p">.</span><span class="na">max</span><span class="p">(</span><span class="n">best</span><span class="p">,</span><span class="w"> </span><span class="n">d</span><span class="p">));</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">right</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">depths</span><span class="p">.</span><span class="na">stream</span><span class="p">().</span><span class="na">reduce</span><span class="p">(</span><span class="n">Integer</span><span class="p">.</span><span class="na">MIN_VALUE</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="n">best</span><span class="p">,</span><span class="w"> </span><span class="n">d</span><span class="p">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">Math</span><span class="p">.</span><span class="na">max</span><span class="p">(</span><span class="n">best</span><span class="p">,</span><span class="w"> </span><span class="n">d</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">wrong</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">right</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>0 -2</pre></div>
+<section class="deck" data-deck="69.reduce-trace 69.reduce-start" aria-label="Check yourself"></section>
+<h2 id="collecting-results">Collecting results</h2>
+<p>Turning a stream back into a collection is called <strong>collecting</strong>. <code>toList()</code> is the short way. The list it returns cannot be changed: calling <code>add</code> on it throws an <code>UnsupportedOperationException</code>.</p>
+<p>The general method is <code>collect</code>, which takes a description of the container from the class <code>Collectors</code>. Use it when you want something else, such as a set, one joined string or a map of groups.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.List</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.Set</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.stream.Collectors</span><span class="p">;</span>
+
+<span class="n">List</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">pets</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">List</span><span class="p">.</span><span class="na">of</span><span class="p">(</span><span class="s">"cat"</span><span class="p">,</span><span class="w"> </span><span class="s">"dog"</span><span class="p">,</span><span class="w"> </span><span class="s">"cat"</span><span class="p">,</span><span class="w"> </span><span class="s">"eel"</span><span class="p">);</span>
+<span class="n">Set</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">kinds</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">pets</span><span class="p">.</span><span class="na">stream</span><span class="p">().</span><span class="na">collect</span><span class="p">(</span><span class="n">Collectors</span><span class="p">.</span><span class="na">toSet</span><span class="p">());</span>
+<span class="n">String</span><span class="w"> </span><span class="n">line</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">pets</span><span class="p">.</span><span class="na">stream</span><span class="p">().</span><span class="na">collect</span><span class="p">(</span><span class="n">Collectors</span><span class="p">.</span><span class="na">joining</span><span class="p">(</span><span class="s">", "</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">kinds</span><span class="p">.</span><span class="na">size</span><span class="p">());</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">line</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>3
+cat, dog, cat, eel</pre></div>
+<p><code>Collectors.toList()</code> also works with <code>collect</code>, and you will see it in older code.</p>
+<section class="deck" data-deck="69.tolist-fixed" aria-label="Check yourself"></section><section class="exercise" id="ex-squares-of-odds" data-exercise="69.squares-of-odds" aria-label="Exercise"></section>
+<h2 id="laziness-and-single-use">Laziness and single use</h2>
+<p>Intermediate operations do no work by themselves. They only describe a step. Nothing happens until a terminal operation asks for results. This is called <strong>laziness</strong>.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.stream.Stream</span><span class="p">;</span>
+
+<span class="n">Stream</span><span class="o">&lt;</span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">plan</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Stream</span><span class="p">.</span><span class="na">of</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">)</span>
+<span class="w">    </span><span class="p">.</span><span class="na">filter</span><span class="p">(</span><span class="n">n</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"test "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">n</span><span class="p">);</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="mi">2</span><span class="p">;</span>
+<span class="w">    </span><span class="p">})</span>
+<span class="w">    </span><span class="p">.</span><span class="na">map</span><span class="p">(</span><span class="n">n</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"times "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">n</span><span class="p">);</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">10</span><span class="p">;</span>
+<span class="w">    </span><span class="p">});</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"built"</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">plan</span><span class="p">.</span><span class="na">toList</span><span class="p">());</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>built
+test 1
+times 1
+test 2
+test 3
+times 3
+[10, 30]</pre></div>
+<p><code>built</code> appears first, although it comes after the pipeline in the code. Look also at the order that follows: each value goes through <strong>all</strong> the steps before the next one starts. The stream does not filter everything and then map everything.</p>
+<p>A stream can be used <strong>once</strong>. After a terminal operation it is finished, and using it again throws an <code>IllegalStateException</code>.</p>
+<div class="code bad"><div class="code-bar"><span class="code-lang">Java</span><span class="code-flag">Throws an exception</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.stream.Stream</span><span class="p">;</span>
+
+<span class="n">Stream</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">letters</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Stream</span><span class="p">.</span><span class="na">of</span><span class="p">(</span><span class="s">"a"</span><span class="p">,</span><span class="w"> </span><span class="s">"b"</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">letters</span><span class="p">.</span><span class="na">count</span><span class="p">());</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">letters</span><span class="p">.</span><span class="na">count</span><span class="p">());</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>2</pre></div>
+<p>To go through the data again, build a new stream from the source. That costs little, since a stream holds no copy of the data. It reads the source while the terminal operation runs, so think of a stream as a plan for one trip through a collection, and keep the collection, not the stream, in a variable or field.</p>
+<p>Laziness can also save work. If a terminal operation such as <code>findFirst</code>, which returns the first value that arrives, is satisfied early, the remaining elements are never processed.</p>
+<section class="deck" data-deck="69.lazy-nothing 69.element-order" aria-label="Check yourself"></section>
+<h2 id="streams-or-loops">Streams or loops</h2>
+<p>Anything a stream does, a loop can do. A pipeline is usually clearer for filtering, transforming and combining, since each step is named. A loop is usually clearer when you need the index, must compare neighboring elements, change several variables at once, or stop in a complicated way.</p>
+<p>Neither form is faster in a way you will notice in ordinary programs. Choose the one a reader understands at once. A pipeline of three or four short steps is easy to follow. One with long block lambdas is often better written as a loop, or with each block moved into a method with a good name.</p>
+<p>Do not change outside data from inside a <code>filter</code> or <code>map</code>. The lambdas cannot even reassign a local variable, and hidden changes make a pipeline hard to follow. Get the result from the terminal operation.</p>
+<p>You may also see <code>parallelStream()</code>, which splits the work across several processor cores. It can help with very large jobs, but the lambdas must be independent of each other and of the order they run in. Use an ordinary <code>stream()</code> unless you have measured a need.</p>
+<section class="deck" data-deck="69.best-tool" aria-label="Check yourself"></section><section class="exercise" id="ex-loop-to-stream" data-exercise="69.loop-to-stream" aria-label="Exercise"></section>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>A pipeline has a source, intermediate operations and one terminal operation.</li>
+<li><code>filter</code> keeps values, <code>map</code> transforms them, <code>sorted</code> orders them.</li>
+<li><code>reduce(start, combine)</code> folds the values into one result; <code>count</code> counts them; <code>forEach</code> acts on each.</li>
+<li><code>toList()</code> and <code>collect(...)</code> gather results. The source is never changed.</li>
+<li><code>Type::method</code> can replace a lambda that only calls that method.</li>
+<li>Streams are lazy and can be used only once.</li>
+</ul>
+    </article>
+    <section class="drill-section" id="drill">
+      <h2>Drill</h2>
+      <p>New questions on what you just read, plus anything you missed on the way and a few from earlier lessons. Misses come back at the end.</p>
+      <div data-drill="69.r-reuse 69.r-equivalent 69.r-type-flow 69.r-max-start"></div>
+    </section>
+    <section class="problems" id="problems">
+      <h2>Four problems</h2>
+      <p>Do these in VS Code. <strong>Open in VS Code</strong> creates the file with the starting code and both examples, and <strong>Check my file</strong> compiles what you saved and compares the output.</p>
+      
+<article class="problem" id="problem-1" data-key="69-1">
+  <header><p class="eyebrow">Problem 1 <span class="pill easy">Easy</span></p>
+    <h3>Shout the Short Ones</h3>
+    <label class="solved"><input type="checkbox" data-solved="69-1"><span>Solved</span></label></header>
+  <div class="prose"><p>A sign maker prints only short words, in capital letters. Write <code>shortLoud(List&lt;String&gt; words)</code>, which returns the words of at most 4 characters, converted to upper case, in their original order.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>words</code>: a list of strings, none <code>null</code>.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>A list of the short words in upper case.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(shortLoud(List.of(&quot;stop&quot;, &quot;danger&quot;, &quot;go&quot;, &quot;exit&quot;)));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>[STOP, GO, EXIT]</pre></div></div></div><div class="why"><p><code>danger</code> has six characters. The others have at most four.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(shortLoud(List.of(&quot;caution&quot;)));
+System.out.println(shortLoud(List.of()));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>[]
+[]</pre></div></div></div><div class="why"><p>Nothing short enough, or nothing at all, gives an empty list.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Use one stream pipeline. No loops.</li>
+</ul></div>
+  <div class="vs" data-vs="69-1"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Two intermediate steps and one terminal step: which keeps words, and which changes them?</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.List</span><span class="p">;</span>
+
+<span class="n">List</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">shortLoud</span><span class="p">(</span><span class="n">List</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">words</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">words</span><span class="p">.</span><span class="na">stream</span><span class="p">()</span>
+<span class="w">      </span><span class="p">.</span><span class="na">filter</span><span class="p">(</span><span class="n">word</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">word</span><span class="p">.</span><span class="na">length</span><span class="p">()</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">4</span><span class="p">)</span>
+<span class="w">      </span><span class="p">.</span><span class="na">map</span><span class="p">(</span><span class="n">String</span><span class="p">::</span><span class="n">toUpperCase</span><span class="p">)</span>
+<span class="w">      </span><span class="p">.</span><span class="na">toList</span><span class="p">();</span>
+<span class="p">}</span></code></pre></div>
+<p><code>filter</code> comes first so that only the surviving words are converted. The source list is left unchanged.</p></div></details>
+</article>
+<article class="problem" id="problem-2" data-key="69-2">
+  <header><p class="eyebrow">Problem 2 <span class="pill medium">Medium</span></p>
+    <h3>Sum of Big Orders</h3>
+    <label class="solved"><input type="checkbox" data-solved="69-2"><span>Solved</span></label></header>
+  <div class="prose"><p>A shop gives free delivery on large orders. Write <code>bigTotal(List&lt;Integer&gt; orders, int minimum)</code>, which returns the sum of all the order amounts that are at least <code>minimum</code>.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>orders</code>: amounts in cents, none <code>null</code>.</li>
+<li><code>minimum</code>: the smallest amount that counts.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>The sum, or 0 if no order is large enough.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(bigTotal(List.of(500, 1200, 90, 800), 500));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>2500</pre></div></div></div><div class="why"><p>500, 1200 and 800 qualify, and their sum is 2500.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(bigTotal(List.of(10, 20), 100));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>0</pre></div></div></div><div class="why"><p>No order qualifies, so there is nothing to add.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Use one stream pipeline ending in <code>reduce</code>. No loops.</li>
+</ul></div>
+  <div class="vs" data-vs="69-2"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>What should the starting value be so that an empty stream gives the right answer?</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.List</span><span class="p">;</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">bigTotal</span><span class="p">(</span><span class="n">List</span><span class="o">&lt;</span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">orders</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">minimum</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">orders</span><span class="p">.</span><span class="na">stream</span><span class="p">()</span>
+<span class="w">      </span><span class="p">.</span><span class="na">filter</span><span class="p">(</span><span class="n">amount</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">amount</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="n">minimum</span><span class="p">)</span>
+<span class="w">      </span><span class="p">.</span><span class="na">reduce</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="n">sum</span><span class="p">,</span><span class="w"> </span><span class="n">amount</span><span class="p">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">sum</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">amount</span><span class="p">);</span>
+<span class="p">}</span></code></pre></div>
+<p>The starting value 0 is also the answer for an empty stream. The lambda in <code>filter</code> can use the parameter <code>minimum</code> because it is never reassigned.</p></div></details>
+</article>
+<article class="problem" id="problem-3" data-key="69-3">
+  <header><p class="eyebrow">Problem 3 <span class="pill medium">Medium</span></p>
+    <h3>Guest Badges</h3>
+    <label class="solved"><input type="checkbox" data-solved="69-3"><span>Solved</span></label></header>
+  <div class="prose"><p>A conference prints one line listing its speakers. Write <code>badgeLine(List&lt;String&gt; names)</code>: remove surrounding spaces from each name, drop names that are then empty, sort the rest, and join them with <code>" / "</code>.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>names</code>: raw text from a form, none <code>null</code>.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>One string. It is empty if no names remain.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(badgeLine(List.of(&quot; Noa&quot;, &quot;Eli &quot;, &quot;  &quot;, &quot;Ben&quot;)));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>Ben / Eli / Noa</pre></div></div></div><div class="why"><p>The blank entry is dropped, the spaces are trimmed and the names are sorted.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(&quot;[&quot; + badgeLine(List.of(&quot;&quot;, &quot;   &quot;)) + &quot;]&quot;);</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>[]</pre></div></div></div><div class="why"><p>Every entry is blank, so the line is empty.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Use one stream pipeline. No loops.</li>
+</ul></div>
+  <div class="vs" data-vs="69-3"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>The order of the steps matters: when should you check whether a name is empty? <code>Collectors.joining</code> takes the separator.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.List</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.stream.Collectors</span><span class="p">;</span>
+
+<span class="n">String</span><span class="w"> </span><span class="nf">badgeLine</span><span class="p">(</span><span class="n">List</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">names</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">names</span><span class="p">.</span><span class="na">stream</span><span class="p">()</span>
+<span class="w">      </span><span class="p">.</span><span class="na">map</span><span class="p">(</span><span class="n">String</span><span class="p">::</span><span class="n">trim</span><span class="p">)</span>
+<span class="w">      </span><span class="p">.</span><span class="na">filter</span><span class="p">(</span><span class="n">name</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="o">!</span><span class="n">name</span><span class="p">.</span><span class="na">isEmpty</span><span class="p">())</span>
+<span class="w">      </span><span class="p">.</span><span class="na">sorted</span><span class="p">()</span>
+<span class="w">      </span><span class="p">.</span><span class="na">collect</span><span class="p">(</span><span class="n">Collectors</span><span class="p">.</span><span class="na">joining</span><span class="p">(</span><span class="s">" / "</span><span class="p">));</span>
+<span class="p">}</span></code></pre></div>
+<p>Trimming must come before the emptiness test, or a name made of spaces would get through.</p></div></details>
+</article>
+<article class="problem" id="problem-4" data-key="69-4">
+  <header><p class="eyebrow">Problem 4 <span class="pill hard">Hard</span></p>
+    <h3>Longest Streak Word</h3>
+    <label class="solved"><input type="checkbox" data-solved="69-4"><span>Solved</span></label></header>
+  <div class="prose"><p>A word game awards a bonus to the word with the most vowels. Write two methods.</p>
+<ol>
+<li><code>vowels(String word)</code> returns how many characters of the word are one of <code>a e i o u</code>. Words are in lower case.</li>
+<li><code>champion(List&lt;String&gt; words)</code> returns the word with the most vowels. Ties go to the word that comes first. For an empty list it returns <code>""</code>.</li>
+</ol>
+<p>Write <code>champion</code> as a stream with <code>reduce</code>.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>words</code>: lower-case words, none empty or <code>null</code>.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>The winning word.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(vowels(&quot;queue&quot;));
+System.out.println(champion(List.of(&quot;tree&quot;, &quot;audio&quot;, &quot;igloo&quot;)));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>4
+audio</pre></div></div></div><div class="why"><p><code>queue</code> has u, e, u, e. <code>audio</code> has four vowels, more than the others.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(champion(List.of(&quot;sky&quot;, &quot;by&quot;)));
+System.out.println(champion(List.of(&quot;tea&quot;, &quot;oat&quot;)));
+System.out.println(&quot;[&quot; + champion(List.of()) + &quot;]&quot;);</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>sky
+tea
+[]</pre></div></div></div><div class="why"><p>When counts tie, including at zero, the first word wins.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li><code>champion</code> uses <code>reduce</code> and no loop.</li>
+<li><code>vowels</code> may use a loop.</li>
+</ul></div>
+  <div class="vs" data-vs="69-4"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>The starting value can be the empty string. Then think about the first real word: it must replace the empty start even when it has no vowels.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.List</span><span class="p">;</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">vowels</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">word</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">word</span><span class="p">.</span><span class="na">length</span><span class="p">();</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="s">"aeiou"</span><span class="p">.</span><span class="na">indexOf</span><span class="p">(</span><span class="n">word</span><span class="p">.</span><span class="na">charAt</span><span class="p">(</span><span class="n">i</span><span class="p">))</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">count</span><span class="o">++</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">count</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="n">String</span><span class="w"> </span><span class="nf">champion</span><span class="p">(</span><span class="n">List</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">words</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">words</span><span class="p">.</span><span class="na">stream</span><span class="p">().</span><span class="na">reduce</span><span class="p">(</span><span class="s">""</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="n">best</span><span class="p">,</span><span class="w"> </span><span class="n">word</span><span class="p">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">best</span><span class="p">.</span><span class="na">isEmpty</span><span class="p">()</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">vowels</span><span class="p">(</span><span class="n">word</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">vowels</span><span class="p">(</span><span class="n">best</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="n">word</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">best</span><span class="p">;</span>
+<span class="w">  </span><span class="p">});</span>
+<span class="p">}</span></code></pre></div>
+<p>The result so far is the best word. The <code>isEmpty</code> test lets the first word in even with no vowels, and <code>&gt;</code> keeps the earlier word on a tie.</p></div></details>
+</article>
+    </section>
+    <nav class="pager" aria-label="Previous and next lesson"><a class="prev" href="68-more-generics.html"><span>Previous</span><strong>More Generics</strong></a><a class="next" href="70-working-with-agents-keep-learning.html"><span>Next lesson</span><strong>Working With Agents: Keep Learning</strong></a></nav>
+  </main>
+</div>
+<script src="../assets/manifest.js"></script>
+<script src="../assets/core.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/editor.js"></script>
+<script src="../assets/code.js"></script>
+<script src="../assets/bank/69.js"></script>
+<script src="../assets/lesson.js"></script>
+</body>
+</html>

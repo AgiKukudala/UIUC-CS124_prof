@@ -1,0 +1,248 @@
+[[mcq]]
+id = "before-retrying"
+after = "\"It doesn't work\""
+ask = '''Your sign-up program has just shown something strange. You want to report it. What should you do first?'''
+right = ['''Note what is on screen and what you just did''', '''These are the facts the agent needs, and they are easiest to get before the screen changes or your memory fades.''']
+wrong = [
+  ['''Restart the program to see if it goes away''', '''Restarting clears the screen and whatever state led there. You may lose the only view of the fault.'''],
+  ['''Open the code and work out which part broke''', '''You may spend a long time and still guess wrong, while forgetting what you actually did.'''],
+  ['''Tell the agent at once that something broke''', '''Speed does not help if the message holds nothing it can act on.'''],
+]
+
+[[mcq]]
+id = "observation-pick"
+after = "Guesses send it astray"
+ask = '''Which of these is an observation about your budget tracker?'''
+right = ['''`After I added 4.50, the total still read 12.`''', '''It states an action and what was on the screen. Anyone watching could confirm it.''']
+wrong = [
+  ['''`The total is not being updated by the add code.`''', '''This says what the code is doing, which you worked out and did not see.'''],
+  ['''`Decimal amounts are being thrown away somewhere.`''', '''This is a likely explanation, but it is still an explanation.'''],
+  ['''`The add button is wired to the wrong function.`''', '''Nothing on the screen shows how a button is wired.'''],
+]
+
+[[mcq]]
+id = "wrong-guess-cost"
+after = "Guesses send it astray"
+ask = '''You tell the agent "your sorting is wrong" when a name actually vanishes during saving. What is a likely result?'''
+right = ['''It changes the sorting and the name still vanishes''', '''Your conclusion points it at the wrong code. It may alter something that worked and leave the fault in place.''']
+wrong = [
+  ['''It ignores the claim and finds the saving fault''', '''It might, but you have told it where to look and given it nothing you saw that would lead elsewhere.'''],
+  ['''It cannot act until you paste it the code file''', '''It can read the project. The trouble is what it has been told to look for.'''],
+  ['''It fixes both, since it checks every method anyway''', '''A request about sorting does not make it examine saving.'''],
+]
+
+[[mcq]]
+id = "missing-part"
+after = "Did, saw, expected"
+ask = '''What is missing from this report?'''
+lang = "text"
+code = '''
+I opened the timer, set 10 minutes and pressed Start.
+The screen showed 9:59, then 9:58, and at the end 0:00.
+'''
+right = ['''What you expected to happen at the end''', '''Those lines look like a working countdown. Only the expectation, such as a message at zero, shows what is wrong.''']
+wrong = [
+  ['''The steps needed to repeat what you did''', '''They are there: open the timer, set 10 minutes, press Start.'''],
+  ['''The result that you saw on the screen''', '''The second line describes the display from start to finish.'''],
+  ['''Your idea of which method is at fault''', '''A guess is optional. The report can be complete without one.'''],
+]
+
+[[mcq]]
+id = "paste-exact"
+after = "Copy, don't retype"
+ask = '''Your recipe scaler stops with an error. What should go in your report?'''
+right = ['''The whole message and trace, pasted''', '''The exact text names the exception, the value and the line. Any of these may be the key.''']
+wrong = [
+  ['''The kind of error, in your own words''', '''A summary drops the value and the line number, and may name the wrong kind.'''],
+  ['''The first few words of the message''', '''The useful detail, such as the offending input, often comes later.'''],
+  ['''The line you think the error came from''', '''This is a guess unless the trace says so, and it leaves out what went wrong.'''],
+]
+
+[[type]]
+id = "brackets"
+after = "Narrow it down"
+ask = '''A name typed into the sign-up list seems right but is not found. What does this print?'''
+code = '''
+String name = "Ana ";
+System.out.println("[" + name + "] " + name.equals("Ana"));
+'''
+verify = "output"
+answers = ["[Ana ] false"]
+why = '''The brackets reveal the trailing space, which is why `equals` says the strings differ.'''
+
+[[mcq]]
+id = "most-useful-case"
+after = "Narrow it down"
+ask = '''Your sign-up list fails for one name in a long file. Which report narrows it down best?'''
+right = ['''`"Lee" is added, but "De Lee" crashes it.`''', '''A working case and a failing case that differ in one way point at that difference.''']
+wrong = [
+  ['''`It crashes with the file I have attached.`''', '''The agent can reproduce it, but has hundreds of lines to search.'''],
+  ['''`Some of the names seem to make it crash.`''', '''This gives no input to try.'''],
+  ['''`It worked last week and now it crashes.`''', '''The timing may help, but no failing input is identified.'''],
+]
+
+[[code]]
+id = "first-failing"
+after = "Narrow it down"
+title = "Find the line that breaks it"
+kind = "function"
+prompt = '''
+`total` adds up lines such as `"food:12"` and throws a `NumberFormatException` on a bad one. Write `String firstFailing(List<String> lines)`, which returns the first line that makes `total` throw when it is the only line given, or `"none"`.
+'''
+given = '''
+int total(List<String> lines) {
+  int sum = 0;
+  for (String line : lines) {
+    sum += Integer.parseInt(line.split(":")[1]);
+  }
+  return sum;
+}
+'''
+starter = '''
+String firstFailing(List<String> lines) {
+  return "none";
+}
+'''
+solution = '''
+String firstFailing(List<String> lines) {
+  for (String line : lines) {
+    try {
+      total(List.of(line));
+    } catch (NumberFormatException e) {
+      return line;
+    }
+  }
+  return "none";
+}
+'''
+hint = '''Call `total` on a list holding just one line, inside a `try`.'''
+takeaway = '''One failing input is a far better report than a whole failing file.'''
+[[code.tests]]
+run = '''System.out.println(firstFailing(List.of("food:12", "bus: 3", "fun:x")));'''
+expect = "bus: 3"
+[[code.tests]]
+run = '''System.out.println(firstFailing(List.of("food:12", "bus:3")));'''
+expect = "none"
+[[code.tests]]
+run = '''System.out.println(firstFailing(List.of("a:1", "b:two")));'''
+expect = "b:two"
+
+[[mcq]]
+id = "hunch"
+after = "Share a hunch, labeled"
+ask = '''You think a blank line may be causing the crash, but have not tried it. How should you put that in your report?'''
+right = ['''After what you saw, marked as a guess''', '''The agent can check the idea first and still has your observations if the guess is wrong.''']
+wrong = [
+  ['''In place of the error, to save it time''', '''Then it has an untested cause and nothing to check it against.'''],
+  ['''As a fact, so that it takes it seriously''', '''It may trust the claim and stop looking once something related is changed.'''],
+  ['''Nowhere, since guesses only mislead it''', '''A labeled guess is useful information. The harm comes from presenting it as seen.'''],
+]
+
+[[mcq]]
+id = "next-question"
+after = "Rewrite a vague report"
+ask = '''Your draft says: "I changed the serving size and the recipe looked wrong." What should you add first?'''
+right = ['''The sizes, and the amounts that appeared''', '''With real values the agent can repeat the change and see the same output. "Wrong" then has something to be compared with.''']
+wrong = [
+  ['''Your idea of why the amounts went wrong''', '''A guess can follow, marked as one. Without the values, the agent has nothing to test it against.'''],
+  ['''The name of the method that does scaling''', '''It can find that itself. It cannot find the values you typed.'''],
+  ['''A note that it has looked wrong more than once''', '''Frequency helps a little, but there is still nothing to repeat.'''],
+]
+
+[[mcq]]
+id = "cause-first"
+after = "Ask for the cause first"
+ask = '''The agent replies to your report with "Fixed! I added a null check." You never mentioned null. What should you do?'''
+right = ['''Repeat your steps and ask what the cause was''', '''Your own steps show whether the failure is gone, and an explanation shows whether the change is connected to it.''']
+wrong = [
+  ['''Accept it, since a null check does no harm''', '''It may be unrelated, leaving the fault where it was.'''],
+  ['''Reject it, since you did not report a null''', '''A null could well be the cause of what you saw. You do not know yet.'''],
+  ['''Ask it to add checks in the other places too''', '''This spreads a change that has not been shown to fix anything.'''],
+]
+
+[[code]]
+id = "smallest-bad"
+after = "Ask for the cause first"
+title = "Smallest failing number"
+kind = "function"
+prompt = '''
+Something goes wrong for large group sizes. Write `int smallestFailing(IntPredicate fails, int limit)`, which returns the smallest number from 1 to `limit` for which `fails` is true, or -1 if there is none.
+'''
+starter = '''
+int smallestFailing(IntPredicate fails, int limit) {
+  return -1;
+}
+'''
+solution = '''
+int smallestFailing(IntPredicate fails, int limit) {
+  for (int n = 1; n <= limit; n++) {
+    if (fails.test(n)) {
+      return n;
+    }
+  }
+  return -1;
+}
+'''
+hint = '''Try the numbers in increasing order and return as soon as one fails.'''
+takeaway = '''Report the smallest input that fails: it is the easiest one to study.'''
+[[code.tests]]
+run = '''System.out.println(smallestFailing(n -> n > 30, 100));'''
+expect = "31"
+[[code.tests]]
+run = '''System.out.println(smallestFailing(n -> n == 10, 10));'''
+expect = "10"
+[[code.tests]]
+run = '''System.out.println(smallestFailing(n -> false, 5));'''
+expect = "-1"
+
+# ---- recall
+
+[[mcq]]
+id = "r-rewrite-vague"
+recall = true
+ask = '''Which is the best rewrite of "the scaler acts weird with eggs"?'''
+right = ['''`3 eggs for 4, scaled to 8, shows 4. I expected 6.`''', '''It gives the input, the action, the result and the expectation in one line.''']
+wrong = [
+  ['''`Egg amounts are being divided before they are multiplied.`''', '''This is a diagnosis. Nothing tells the agent what you saw or how to see it.'''],
+  ['''`Egg amounts come out wrong for me nearly every time I scale.`''', '''It is more emphatic but still has no input or result.'''],
+  ['''`Please make eggs scale properly, like the other items do.`''', '''This asks for an outcome without showing where the present one fails.'''],
+]
+
+[[mcq]]
+id = "r-trace-value"
+recall = true
+ask = '''This stops with an error. Which line of a report gives the agent the most to work with?'''
+code = '''
+String minutes = "25min";
+int m = Integer.parseInt(minutes);
+'''
+verify = "throws"
+throws = "NumberFormatException"
+right = ['''`NumberFormatException: For input string: "25min"`''', '''It names the exception and shows the exact text that could not be read as a number.''']
+wrong = [
+  ['''`It says something about a number format problem`''', '''The offending text is gone, and that was the useful part.'''],
+  ['''`parseInt is broken and cannot read my minutes`''', '''`parseInt` is behaving as documented. This blames it and omits the message.'''],
+  ['''`The timer crashed right after I typed the time`''', '''This helps reproduce it but does not say what was typed or thrown.'''],
+]
+
+[[mcq]]
+id = "r-after-fix"
+recall = true
+ask = '''The agent says a crash is fixed. You run your steps again and now get a wrong total, with no crash. What do you send?'''
+right = ['''The same steps, the new total and the expected one''', '''The behavior has changed, so report what you see now in the same three parts.''']
+wrong = [
+  ['''"It is still broken, you did not fix anything."''', '''The crash is gone, so this is inaccurate, and it gives no new information.'''],
+  ['''The old error message again, to remind it of it''', '''That error no longer appears. Sending it sends the agent after the past.'''],
+  ['''Your theory of why the fix caused a wrong sum''', '''Without the numbers you saw, it has nothing to test the theory against.'''],
+]
+
+[[mcq]]
+id = "r-sometimes"
+recall = true
+ask = '''A timer fails only when you start it a second time without closing the program. Which detail must your report keep?'''
+right = ['''The first run that came before the failure''', '''Without that earlier step, the agent starts the timer once, sees it work and finds nothing.''']
+wrong = [
+  ['''The date on which you first noticed it''', '''The date does not help anyone make it happen again.'''],
+  ['''Your view that the second run is at fault''', '''The order of events is what matters. A view about fault adds no step.'''],
+  ['''The number of methods in the timer class''', '''The agent can read the code. It cannot know what you did before.'''],
+]

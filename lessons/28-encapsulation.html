@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="cs124-token" content="__CS124_TOKEN__">
+<title>Encapsulation: Java lesson and practice | CS 124 UIUC</title>
+<meta name="description" content="Encapsulation means an object looks after its own data; use private fields, getters and setters so that no other code can put an object into a state that…">
+<link rel="canonical" href="https://agikukudala.github.io/UIUC-CS124_prof/lessons/28-encapsulation.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Encapsulation: Java lesson and practice | CS 124 UIUC">
+<meta property="og:url" content="https://agikukudala.github.io/UIUC-CS124_prof/lessons/28-encapsulation.html">
+<meta property="og:image" content="https://agikukudala.github.io/UIUC-CS124_prof/docs/question.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="Encapsulation means an object looks after its own data; use private fields, getters and setters so that no other code can put an object into a state that…">
+<script>try{var t=localStorage.getItem('cs124:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body class="lesson" data-lesson="28">
+<header class="topbar">
+  <a class="brand" href="../index.html"><strong>CS 124</strong><span>Study site</span></a>
+  <nav aria-label="Site">
+    <a href="../index.html">Lessons</a>
+    <a href="../review.html">Review<span class="badge" data-due hidden></span></a>
+    <a href="../playground.html">Playground</a>
+    <a href="../proficiency-exam.html">Prof exam</a>
+  </nav>
+  <div class="tools">
+    <span class="compiler" data-compiler><i></i><span>Compiler</span></span>
+    <button class="theme" type="button" data-theme-toggle aria-label="Switch between light and dark mode"><i aria-hidden="true"></i></button>
+  </div>
+</header>
+<div class="offline" data-offline hidden></div>
+
+<div class="layout">
+  <aside class="toc" aria-label="On this page">
+    <p class="tag">Reading</p><ol><li><a href="#an-object-anyone-can-break" data-marks="q:28.why-direct-access"><span>An object anyone can break</span></a></li><li><a href="#public-and-private" data-marks="q:28.private-outside q:28.no-modifier"><span>public and private</span></a></li><li><a href="#getters-reading-a-private-field" data-marks="q:28.getter-copy q:28.boolean-getter"><span>Getters: reading a private field</span></a></li><li><a href="#setters-changing-it-on-your-terms" data-marks="q:28.setter-refuses q:28.constructor-gap c:28.guard-battery"><span>Setters: changing it on your terms</span></a></li><li><a href="#choosing-what-to-expose" data-marks="q:28.what-to-expose q:28.spend-over-set"><span>Choosing what to expose</span></a></li><li><a href="#changing-the-inside-later" data-marks="q:28.change-inside"><span>Changing the inside later</span></a></li><li><a href="#mistakes-to-watch-for" data-marks="q:28.same-class-access c:28.hide-the-count"><span>Mistakes to watch for</span></a></li><li><a href="#recap" data-marks=""><span>Recap</span></a></li></ol>
+    <p class="tag">Then</p><ol><li><a href="#drill" data-marks="q:28.r-shadowed-field q:28.r-which-private q:28.r-trust q:28.r-getter-computes"><span>Drill</span></a></li></ol>
+    <p class="tag">In VS Code</p><ol><li><a href="#problem-1" data-pmark="28-1"><span>Parking Garage Counter</span></a></li><li><a href="#problem-2" data-pmark="28-2"><span>Trail Rating</span></a></li><li><a href="#problem-3" data-pmark="28-3"><span>Three Strikes</span></a></li><li><a href="#problem-4" data-pmark="28-4"><span>Practice Log</span></a></li></ol>
+  </aside>
+  <main>
+    <header class="lesson-head">
+      <p class="eyebrow">Week 6, lesson 28 of 70</p>
+      <h1>Encapsulation</h1>
+      <p class="lede">Encapsulation means an object looks after its own data; use private fields, getters and setters so that no other code can put an object into a state that makes no sense.</p>
+    </header>
+    <section class="warmup" data-warmup hidden></section>
+    <article class="prose tutorial">
+<h2 id="an-object-anyone-can-break">An object anyone can break</h2>
+<p>You can now write a class with fields, methods and a constructor. Here is one for a coffee shop's gift card:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">class</span> <span class="nc">GiftCard</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">String</span><span class="w"> </span><span class="n">owner</span><span class="p">;</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">cents</span><span class="p">;</span>
+
+<span class="w">  </span><span class="n">GiftCard</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">setOwner</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">setCents</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">owner</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setOwner</span><span class="p">;</span>
+<span class="w">    </span><span class="n">cents</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setCents</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">GiftCard</span><span class="w"> </span><span class="n">card</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">GiftCard</span><span class="p">(</span><span class="s">"Priya"</span><span class="p">,</span><span class="w"> </span><span class="mi">2500</span><span class="p">);</span>
+<span class="n">card</span><span class="p">.</span><span class="na">cents</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">-</span><span class="mi">900</span><span class="p">;</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">card</span><span class="p">.</span><span class="na">owner</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" has "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">card</span><span class="p">.</span><span class="na">cents</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" cents"</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>Priya has -900 cents</pre></div>
+<p>A gift card with a negative balance makes no sense, but nothing prevented it. Any code that has a <code>GiftCard</code> can store anything in its fields, and the class has no say in the matter. In a program with one file you might remember not to do that. In a program with fifty files and six authors, somebody will do it by accident, and the bug will show up far away from the line that caused it.</p>
+<p>The fix is to make the object responsible for its own data. Other code is not allowed to touch the fields directly. It has to ask the object, by calling a method, and the object decides what happens. This idea is called <strong>encapsulation</strong>: putting data and the code that manages it together in one place, and controlling access from outside.</p>
+<section class="deck" data-deck="28.why-direct-access" aria-label="Check yourself"></section>
+<h2 id="public-and-private"><code>public</code> and <code>private</code></h2>
+<p>Java controls access with <strong>visibility modifiers</strong>, words you write in front of a field, a method, a constructor or a class. Two of them cover nearly everything you need:</p>
+<ul>
+<li><code>public</code> means that any code can use it.</li>
+<li><code>private</code> means that only code inside the same class can use it.</li>
+</ul>
+<p>Here is the gift card again with its fields closed off:</p>
+<div class="code bad"><div class="code-bar"><span class="code-lang">Java</span><span class="code-flag">Won't compile</span><button class="run" type="button" data-run>See the error</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">GiftCard</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">owner</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">cents</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">GiftCard</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">setOwner</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">setCents</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">owner</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setOwner</span><span class="p">;</span>
+<span class="w">    </span><span class="n">cents</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setCents</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">GiftCard</span><span class="w"> </span><span class="n">card</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">GiftCard</span><span class="p">(</span><span class="s">"Priya"</span><span class="p">,</span><span class="w"> </span><span class="mi">2500</span><span class="p">);</span>
+<span class="n">card</span><span class="p">.</span><span class="na">cents</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">-</span><span class="mi">900</span><span class="p">;</span><span class="w">   </span><span class="c1">// error: cents has private access in GiftCard</span></code></pre></div>
+<p>The last line no longer compiles. That is the point: a mistake that used to corrupt data while the program was running is now caught before it ever runs.</p>
+<p>Notice that the constructor still uses <code>owner</code> and <code>cents</code> freely. Code inside the class can always reach the class's own private fields. The boundary is around the class, not around each method.</p>
+<p>If you leave the modifier out, as in the first example, the field is <strong>package-private</strong>: every class in the same package (roughly, the same folder) can still use it. Leaving it out does <strong>not</strong> mean private. A fourth level, <code>protected</code>, comes up with inheritance. For now, get into the habit of always writing <code>public</code> or <code>private</code>.</p>
+<section class="deck" data-deck="28.private-outside 28.no-modifier" aria-label="Check yourself"></section>
+<h2 id="getters-reading-a-private-field">Getters: reading a private field</h2>
+<p>With both fields private, the class is safe but useless. Nobody can even find out how much money is left. The usual answer is a small public method that returns the value of a field. Such a method is called a <strong>getter</strong>, and by convention its name is <code>get</code> followed by the name of the field:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">GiftCard</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">owner</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">cents</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">GiftCard</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">setOwner</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">setCents</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">owner</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setOwner</span><span class="p">;</span>
+<span class="w">    </span><span class="n">cents</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setCents</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">getOwner</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">owner</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">getCents</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">cents</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">GiftCard</span><span class="w"> </span><span class="n">card</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">GiftCard</span><span class="p">(</span><span class="s">"Priya"</span><span class="p">,</span><span class="w"> </span><span class="mi">2500</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">card</span><span class="p">.</span><span class="na">getOwner</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" has "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">card</span><span class="p">.</span><span class="na">getCents</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" cents"</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>Priya has 2500 cents</pre></div>
+<p>A getter hands out the value without handing out control. <code>card.getCents()</code> gives you the number 2500, and you can do whatever you like with that number, but the field inside the card stays as it was. You cannot write <code>card.getCents() = 0;</code> either, because a method call is not something you can assign to.</p>
+<p>For a <code>boolean</code> field, the convention is <code>is</code> instead of <code>get</code>, so a field <code>active</code> has a getter named <code>isActive</code>.</p>
+<section class="deck" data-deck="28.getter-copy 28.boolean-getter" aria-label="Check yourself"></section>
+<h2 id="setters-changing-it-on-your-terms">Setters: changing it on your terms</h2>
+<p>If other code should be able to change a field, give it a <strong>setter</strong>: a public method that takes the new value as a parameter. Its name is <code>set</code> followed by the field's name, and it normally returns nothing.</p>
+<p>A setter that only copies its parameter into the field is allowed, but the reason to have one is that it can say no. This thermostat accepts only temperatures that make sense in a home:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Thermostat</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">target</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">68</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">getTarget</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">target</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">setTarget</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">setTarget</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">setTarget</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">50</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">setTarget</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">85</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">target</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setTarget</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">Thermostat</span><span class="w"> </span><span class="n">hall</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Thermostat</span><span class="p">();</span>
+<span class="n">hall</span><span class="p">.</span><span class="na">setTarget</span><span class="p">(</span><span class="mi">72</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">hall</span><span class="p">.</span><span class="na">getTarget</span><span class="p">());</span>
+<span class="n">hall</span><span class="p">.</span><span class="na">setTarget</span><span class="p">(</span><span class="mi">700</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">hall</span><span class="p">.</span><span class="na">getTarget</span><span class="p">());</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>72
+72</pre></div>
+<p>The second call asked for 700 degrees. The setter checked the value, found it out of range, and left the field alone. Every change to <code>target</code> has to go through this one method, so there is exactly one place in the whole program where the rule lives. If the limits change next year, you edit one line.</p>
+<p>What should a setter do with a bad value? Here are the choices you have at this point:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Response</th>
+<th>What happens</th>
+<th>When it fits</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ignore it</td>
+<td>The field keeps its old value</td>
+<td>The caller does not need to know</td>
+</tr>
+<tr>
+<td>Return a <code>boolean</code></td>
+<td>The caller can tell whether it worked</td>
+<td>The caller should react</td>
+</tr>
+<tr>
+<td><code>assert</code></td>
+<td>The program stops</td>
+<td>A bad value can only be a programming mistake</td>
+</tr>
+</tbody>
+</table></div>
+<p>Later you will meet exceptions, which are the usual answer in larger programs.</p>
+<div class="admonition warning">
+<p class="admonition-title">Common mistake: guarding only one door</p>
+<p>If the constructor stores its parameter without checking it, <code>new Thermostat(700)</code> would slip past the setter's rule. Every place that writes the field has to apply the check: the setters <strong>and</strong> the constructor.</p>
+</div>
+<section class="deck" data-deck="28.setter-refuses 28.constructor-gap" aria-label="Check yourself"></section><section class="exercise" id="ex-guard-battery" data-exercise="28.guard-battery" aria-label="Exercise"></section>
+<h2 id="choosing-what-to-expose">Choosing what to expose</h2>
+<p>Not every private field needs a getter and a setter. Decide for each one separately, by asking what other code has a good reason to do.</p>
+<ul>
+<li><strong>Getter and setter:</strong> the thermostat's target. People read it and change it.</li>
+<li><strong>Getter only:</strong> the owner of a gift card. It is worth knowing, but it should never change after the card is made. A field like this is called <strong>read-only</strong> from the outside.</li>
+<li><strong>Neither:</strong> a value that the object keeps only for its own bookkeeping. Nobody else needs to know that it exists.</li>
+</ul>
+<p>Very often, the best way to let other code change a field is not a setter at all but a method that says what is really happening. Nobody sets the balance of a gift card. They spend money:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">GiftCard</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">cents</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">GiftCard</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">setCents</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">cents</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setCents</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">getCents</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">cents</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">spend</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">price</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">price</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">price</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">cents</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="n">cents</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">cents</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">price</span><span class="p">;</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">GiftCard</span><span class="w"> </span><span class="n">card</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">GiftCard</span><span class="p">(</span><span class="mi">1000</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">card</span><span class="p">.</span><span class="na">spend</span><span class="p">(</span><span class="mi">450</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">card</span><span class="p">.</span><span class="na">spend</span><span class="p">(</span><span class="mi">800</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">card</span><span class="p">.</span><span class="na">getCents</span><span class="p">());</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>true
+false
+550</pre></div>
+<p>With this class, a negative balance is impossible. No sequence of calls can produce one, and you can convince yourself of that by reading a single method. That is what encapsulation buys you: to trust the data, you only need to read the class, not the whole program.</p>
+<p>Methods can be private too. If two public methods share a calculation, move it into a private helper method. Other code cannot call the helper, so you can rename or remove it later without breaking anything.</p>
+<section class="deck" data-deck="28.what-to-expose 28.spend-over-set" aria-label="Check yourself"></section>
+<h2 id="changing-the-inside-later">Changing the inside later</h2>
+<p>There is a second benefit, and it takes a while to appreciate. Because other code only ever sees the public methods, you can change how the class works inside without touching anything else.</p>
+<p>Suppose the thermostat should store its temperature in Celsius from now on. The field changes, but the public methods still speak Fahrenheit:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Thermostat</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">celsius</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">20.0</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="nf">getTarget</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">celsius</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">9</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">5</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">32</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">setTarget</span><span class="p">(</span><span class="kt">double</span><span class="w"> </span><span class="n">fahrenheit</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">celsius</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">fahrenheit</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">32</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">5</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">9</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">Thermostat</span><span class="w"> </span><span class="n">hall</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Thermostat</span><span class="p">();</span>
+<span class="n">hall</span><span class="p">.</span><span class="na">setTarget</span><span class="p">(</span><span class="mi">77</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">hall</span><span class="p">.</span><span class="na">getTarget</span><span class="p">());</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>77.0</pre></div>
+<p>Code that uses <code>getTarget</code> and <code>setTarget</code> cannot tell the difference. If the field had been public, every line that mentioned <code>hall.target</code> would now be wrong. A getter does not have to return a field at all: it can calculate its answer, and the caller never needs to know.</p>
+<section class="deck" data-deck="28.change-inside" aria-label="Check yourself"></section>
+<h2 id="mistakes-to-watch-for">Mistakes to watch for</h2>
+<p><strong>Making the methods private by reflex.</strong> A private getter compiles, but nobody can call it. The usual pattern is private fields and public methods.</p>
+<p><strong>Expecting <code>private</code> to separate two objects of the same class.</strong> It separates classes. A method in <code>GiftCard</code> can read the private fields of <strong>another</strong> <code>GiftCard</code>, which is useful for comparisons:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">GiftCard</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">cents</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">GiftCard</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">setCents</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">cents</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setCents</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">hasMoreThan</span><span class="p">(</span><span class="n">GiftCard</span><span class="w"> </span><span class="n">other</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">cents</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">other</span><span class="p">.</span><span class="na">cents</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">GiftCard</span><span class="w"> </span><span class="n">mine</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">GiftCard</span><span class="p">(</span><span class="mi">700</span><span class="p">);</span>
+<span class="n">GiftCard</span><span class="w"> </span><span class="n">yours</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">GiftCard</span><span class="p">(</span><span class="mi">300</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">mine</span><span class="p">.</span><span class="na">hasMoreThan</span><span class="p">(</span><span class="n">yours</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>true</pre></div>
+<p><strong>Giving the parameter the same name as the field.</strong> In <code>void setCents(int cents) { cents = cents; }</code>, both names refer to the parameter, so the field never changes. That is why the examples here use names like <code>setCents</code> for parameters. The next lesson shows another way to tell the two apart.</p>
+<section class="deck" data-deck="28.same-class-access" aria-label="Check yourself"></section><section class="exercise" id="ex-hide-the-count" data-exercise="28.hide-the-count" aria-label="Exercise"></section>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Encapsulation puts data and the code that manages it in one class, and controls how other code reaches it.</li>
+<li><code>private</code> members can be used only inside their class. <code>public</code> members can be used anywhere. Always write one of them.</li>
+<li>A getter returns a field's value. A setter changes it, and can refuse values that make no sense.</li>
+<li>Apply the same checks in the constructor, or bad values get in at the start.</li>
+<li>Do not add a setter out of habit. Prefer methods that describe what happens, such as <code>spend</code>.</li>
+<li>With private fields, you can change how a class works inside without changing the code that uses it.</li>
+</ul>
+    </article>
+    <section class="drill-section" id="drill">
+      <h2>Drill</h2>
+      <p>New questions on what you just read, plus anything you missed on the way and a few from earlier lessons. Misses come back at the end.</p>
+      <div data-drill="28.r-shadowed-field 28.r-which-private 28.r-trust 28.r-getter-computes"></div>
+    </section>
+    <section class="problems" id="problems">
+      <h2>Four problems</h2>
+      <p>Do these in VS Code. <strong>Open in VS Code</strong> creates the file with the starting code and both examples, and <strong>Check my file</strong> compiles what you saved and compares the output.</p>
+      
+<article class="problem" id="problem-1" data-key="28-1">
+  <header><p class="eyebrow">Problem 1 <span class="pill easy">Easy</span></p>
+    <h3>Parking Garage Counter</h3>
+    <label class="solved"><input type="checkbox" data-solved="28-1"><span>Solved</span></label></header>
+  <div class="prose"><p>A sign outside a parking garage shows how many spaces are free. Write a class <code>Garage</code> that keeps track of it. Its two fields must be private.</p>
+<ul>
+<li>The constructor takes the total number of spaces. The garage starts out empty.</li>
+<li><code>getFree()</code> returns how many spaces are free.</li>
+<li><code>enter()</code> is called when a car arrives. It uses up one space, unless the garage is full, in which case nothing changes.</li>
+<li><code>leave()</code> is called when a car drives out. It frees one space, unless the garage is already empty, in which case nothing changes.</li>
+</ul></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>Garage(int setTotal)</code>: creates an empty garage with that many spaces.</li>
+<li><code>enter()</code> and <code>leave()</code> take no parameters.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p><code>getFree()</code> returns the number of free spaces, always from 0 up to the total. The other two methods return nothing.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Garage garage = new Garage(3);
+garage.enter();
+garage.enter();
+System.out.println(garage.getFree());
+garage.leave();
+System.out.println(garage.getFree());</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>1
+2</pre></div></div></div><div class="why"><p>Two cars out of three spaces leave one free. When one of them drives out, there are two.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Garage garage = new Garage(1);
+garage.leave();
+System.out.println(garage.getFree());
+garage.enter();
+garage.enter();
+System.out.println(garage.getFree());</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>1
+0</pre></div></div></div><div class="why"><p>Nobody can leave an empty garage, so there is still one free space and not two. The second car finds the garage full, so the count stops at 0.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li><code>setTotal</code> is at least 1.</li>
+<li>Both fields are <code>private</code>.</li>
+<li>The class has no setters.</li>
+</ul></div>
+  <div class="vs" data-vs="28-1"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Store the total and the number of free spaces. Each of the two methods needs one <code>if</code>, and each <code>if</code> compares against a different limit.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Garage</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">total</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">free</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">Garage</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">setTotal</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">total</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setTotal</span><span class="p">;</span>
+<span class="w">    </span><span class="n">free</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setTotal</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">getFree</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">free</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">enter</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">free</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">free</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">free</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">leave</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">free</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">total</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">free</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">free</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span></code></pre></div>
+<p>The only ways to change <code>free</code> are <code>enter</code> and <code>leave</code>, and each one checks its own limit. So <code>free</code> can never leave the range from 0 to <code>total</code>, whatever other code does. The class needs <code>total</code> to know when the garage is empty, but nobody outside asks for it, so it has no getter.</p></div></details>
+</article>
+<article class="problem" id="problem-2" data-key="28-2">
+  <header><p class="eyebrow">Problem 2 <span class="pill medium">Medium</span></p>
+    <h3>Trail Rating</h3>
+    <label class="solved"><input type="checkbox" data-solved="28-2"><span>Solved</span></label></header>
+  <div class="prose"><p>A hiking app stores information about trails. Write a class <code>Trail</code> with private fields for a name and a difficulty from 1 (a stroll) to 5 (bring ropes).</p>
+<ul>
+<li>The constructor takes the name and the difficulty. If the difficulty is outside 1 to 5, use 3 instead.</li>
+<li><code>getName()</code> and <code>getDifficulty()</code> return the two values. The name can never change.</li>
+<li><code>setDifficulty(int setDifficulty)</code> changes the difficulty only if the new value is from 1 to 5. It returns <code>true</code> if the value was accepted and <code>false</code> if it was not.</li>
+</ul>
+<p>Write the range check only once.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>Trail(String setName, int setDifficulty)</code>: the name is any string that is not <code>null</code>, and the difficulty is any <code>int</code>.</li>
+<li><code>setDifficulty(int setDifficulty)</code>: any <code>int</code>.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>The getters return the current values. <code>setDifficulty</code> returns whether the change was made.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Trail ridge = new Trail(&quot;Eagle Ridge&quot;, 4);
+System.out.println(ridge.setDifficulty(5));
+System.out.println(ridge.setDifficulty(6));
+System.out.println(ridge.getName() + &quot;: &quot; + ridge.getDifficulty());</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>true
+false
+Eagle Ridge: 5</pre></div></div></div><div class="why"><p>5 is allowed, so the difficulty changes. 6 is not, so the second call reports <code>false</code> and the difficulty stays at 5.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Trail lake = new Trail(&quot;Lake Loop&quot;, 0);
+System.out.println(lake.getDifficulty());
+System.out.println(lake.setDifficulty(1));
+System.out.println(lake.getDifficulty());</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>3
+true
+1</pre></div></div></div><div class="why"><p>0 is not a valid difficulty, so the constructor falls back to 3. The lowest allowed value, 1, is accepted.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Both fields are <code>private</code>, and there is no way to change the name.</li>
+<li>The numbers 1 and 5 each appear in only one place in your class.</li>
+</ul></div>
+  <div class="vs" data-vs="28-2"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>A constructor can call the class's own methods. What does <code>difficulty</code> need to be before the constructor calls <code>setDifficulty</code>?</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Trail</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">name</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">difficulty</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">Trail</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">setName</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">setDifficulty</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setName</span><span class="p">;</span>
+<span class="w">    </span><span class="n">difficulty</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">3</span><span class="p">;</span>
+<span class="w">    </span><span class="n">setDifficulty</span><span class="p">(</span><span class="n">setDifficulty</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">getName</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">name</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">getDifficulty</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">difficulty</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">setDifficulty</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">setDifficulty</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">setDifficulty</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">setDifficulty</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">5</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="n">difficulty</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setDifficulty</span><span class="p">;</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span></code></pre></div>
+<p>The constructor starts with the fallback value and then asks the setter to replace it. If the setter refuses, the 3 stays. The rule lives in one method, so the constructor and the setter can never disagree about what is valid. The name has a getter but no setter, which makes it read-only.</p></div></details>
+</article>
+<article class="problem" id="problem-3" data-key="28-3">
+  <header><p class="eyebrow">Problem 3 <span class="pill medium">Medium</span></p>
+    <h3>Three Strikes</h3>
+    <label class="solved"><input type="checkbox" data-solved="28-3"><span>Solved</span></label></header>
+  <div class="prose"><p>A phone locks itself after three wrong passcodes in a row. Write a class <code>PhoneLock</code> that behaves this way and never reveals the passcode.</p>
+<ul>
+<li>The constructor takes the passcode, a <code>String</code>. The phone starts out not blocked.</li>
+<li><code>tryCode(String code)</code> returns <code>true</code> if the phone is not blocked and the code is right. Otherwise it returns <code>false</code>.</li>
+<li>A right code resets the count of wrong attempts. The third wrong code in a row blocks the phone for good.</li>
+<li><code>isBlocked()</code> returns whether the phone is blocked.</li>
+</ul></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>PhoneLock(String setPasscode)</code>: the passcode, never <code>null</code>.</li>
+<li><code>tryCode(String code)</code>: one attempt, never <code>null</code>.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p><code>tryCode</code> returns whether the phone opened, and <code>isBlocked</code> whether it is blocked.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>PhoneLock phone = new PhoneLock(&quot;2468&quot;);
+System.out.println(phone.tryCode(&quot;1111&quot;));
+System.out.println(phone.tryCode(&quot;2222&quot;));
+System.out.println(phone.tryCode(&quot;2468&quot;));
+System.out.println(phone.tryCode(&quot;3333&quot;));
+System.out.println(phone.isBlocked());</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>false
+false
+true
+false
+false</pre></div></div></div><div class="why"><p>There are three wrong codes, but not in a row. The right code in between reset the count, so the phone is not blocked.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>PhoneLock phone = new PhoneLock(&quot;0000&quot;);
+phone.tryCode(&quot;1&quot;);
+phone.tryCode(&quot;2&quot;);
+phone.tryCode(&quot;3&quot;);
+System.out.println(phone.isBlocked());
+System.out.println(phone.tryCode(&quot;0000&quot;));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>true
+false</pre></div></div></div><div class="why"><p>After three wrong codes in a row the phone is blocked, and even the right passcode no longer works.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>All fields are <code>private</code>.</li>
+<li>The class has no method that returns the passcode or changes it.</li>
+<li>Codes count as equal when their characters are the same.</li>
+</ul></div>
+  <div class="vs" data-vs="28-3"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>One counter is enough. Decide what it means for the phone to be blocked in terms of that counter, and check for it before you look at the code. Remember how strings are compared.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">PhoneLock</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">passcode</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">wrongInARow</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">PhoneLock</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">setPasscode</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">passcode</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setPasscode</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">tryCode</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">code</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">isBlocked</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">code</span><span class="p">.</span><span class="na">equals</span><span class="p">(</span><span class="n">passcode</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">wrongInARow</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="n">wrongInARow</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">wrongInARow</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">isBlocked</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">wrongInARow</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">3</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span></code></pre></div>
+<p><code>isBlocked</code> works out its answer from the counter, so no second field can get out of step with it. Once the counter reaches 3, <code>tryCode</code> returns before it can be reset, which is what makes the block permanent. The passcode has no getter on purpose: other code can test a guess, but it can never read the answer.</p></div></details>
+</article>
+<article class="problem" id="problem-4" data-key="28-4">
+  <header><p class="eyebrow">Problem 4 <span class="pill hard">Hard</span></p>
+    <h3>Practice Log</h3>
+    <label class="solved"><input type="checkbox" data-solved="28-4"><span>Solved</span></label></header>
+  <div class="prose"><p>A music student logs how many minutes they practice each day of a week. Write a class <code>PracticeLog</code> that stores the minutes in a private <code>int</code> array with seven elements. Outside the class nobody knows that there is an array: days are numbered 1 to 7.</p>
+<ul>
+<li>The constructor takes no parameters. Every day starts at 0 minutes.</li>
+<li><code>add(int day, int minutes)</code> adds minutes to that day. It ignores the call if the day is not from 1 to 7 or if the minutes are not positive.</li>
+<li><code>getMinutes(int day)</code> returns the minutes for that day, or -1 if the day does not exist.</li>
+<li><code>getTotal()</code> returns the total for the week.</li>
+<li><code>getBestDay()</code> returns the number of the day with the most minutes. If several days tie, it returns the earliest one.</li>
+</ul>
+<p>Use a private helper method for the check that both <code>add</code> and <code>getMinutes</code> need.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>add(int day, int minutes)</code> and <code>getMinutes(int day)</code> accept any <code>int</code> values.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>The three getters return <code>int</code> values as described above.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>PracticeLog log = new PracticeLog();
+log.add(2, 30);
+log.add(5, 45);
+log.add(2, 20);
+System.out.println(log.getMinutes(2));
+System.out.println(log.getTotal());
+System.out.println(log.getBestDay());</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>50
+95
+2</pre></div></div></div><div class="why"><p>Day 2 gets 30 and then 20 more minutes. Together with the 45 on day 5 that makes 95, and day 2 is the best day.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>PracticeLog log = new PracticeLog();
+log.add(8, 60);
+log.add(7, -15);
+System.out.println(log.getMinutes(0));
+System.out.println(log.getMinutes(7));
+System.out.println(log.getTotal());
+System.out.println(log.getBestDay());</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>-1
+0
+0
+1</pre></div></div></div><div class="why"><p>Both calls to <code>add</code> are ignored: there is no day 8, and minutes cannot be negative. Day 0 does not exist either. All seven days are tied at 0, so the earliest day wins.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>The array is <code>private</code>, and no method returns it.</li>
+<li><code>getTotal</code> and <code>getBestDay</code> calculate their answers from the array.</li>
+<li>The range check for days is written once, in a private method.</li>
+</ul></div>
+  <div class="vs" data-vs="28-4"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>The helper can be <code>private boolean isDay(int day)</code>. Every method that takes a day has to turn it into an index, and <code>getBestDay</code> has to do the opposite.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">PracticeLog</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">minutesByDay</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="kt">int</span><span class="o">[</span><span class="mi">7</span><span class="o">]</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">isDay</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">day</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">day</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">day</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">7</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">add</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">day</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">minutes</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">isDay</span><span class="p">(</span><span class="n">day</span><span class="p">)</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">minutes</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">minutesByDay</span><span class="o">[</span><span class="n">day</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">minutesByDay</span><span class="o">[</span><span class="n">day</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="o">]</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">minutes</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">getMinutes</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">day</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">isDay</span><span class="p">(</span><span class="n">day</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">minutesByDay</span><span class="o">[</span><span class="n">day</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="o">]</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">getTotal</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">total</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">minutes</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">minutesByDay</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">total</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">total</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">minutes</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">total</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">getBestDay</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">best</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">minutesByDay</span><span class="p">.</span><span class="na">length</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">minutesByDay</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">minutesByDay</span><span class="o">[</span><span class="n">best</span><span class="o">]</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">best</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">i</span><span class="p">;</span>
+<span class="w">      </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">best</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span></code></pre></div>
+<p>People using this class think in days from 1 to 7, and the class translates to indices from 0 to 6 at its border. The strict <code>&gt;</code> in <code>getBestDay</code> keeps the earlier day when there is a tie. A getter that returned the array itself would undo the encapsulation, because the caller could then change its elements directly.</p></div></details>
+</article>
+    </section>
+    <nav class="pager" aria-label="Previous and next lesson"><a class="prev" href="27-constructors.html"><span>Previous</span><strong>Constructors</strong></a><a class="next" href="29-static.html"><span>Next lesson</span><strong>Static</strong></a></nav>
+  </main>
+</div>
+<script src="../assets/manifest.js"></script>
+<script src="../assets/core.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/editor.js"></script>
+<script src="../assets/code.js"></script>
+<script src="../assets/bank/28.js"></script>
+<script src="../assets/lesson.js"></script>
+</body>
+</html>

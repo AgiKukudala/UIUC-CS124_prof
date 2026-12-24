@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="cs124-token" content="__CS124_TOKEN__">
+<title>Functions and Algorithms: Java lesson and practice | CS 124 UIUC</title>
+<meta name="description" content="Turn a problem statement into an algorithm and then into a method, through worked examples that search, compare arrays, build new ones and handle special…">
+<link rel="canonical" href="https://agikukudala.github.io/UIUC-CS124_prof/lessons/14-functions-and-algorithms.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Functions and Algorithms: Java lesson and practice | CS 124 UIUC">
+<meta property="og:url" content="https://agikukudala.github.io/UIUC-CS124_prof/lessons/14-functions-and-algorithms.html">
+<meta property="og:image" content="https://agikukudala.github.io/UIUC-CS124_prof/docs/question.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="Turn a problem statement into an algorithm and then into a method, through worked examples that search, compare arrays, build new ones and handle special…">
+<script>try{var t=localStorage.getItem('cs124:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body class="lesson" data-lesson="14">
+<header class="topbar">
+  <a class="brand" href="../index.html"><strong>CS 124</strong><span>Study site</span></a>
+  <nav aria-label="Site">
+    <a href="../index.html">Lessons</a>
+    <a href="../review.html">Review<span class="badge" data-due hidden></span></a>
+    <a href="../playground.html">Playground</a>
+    <a href="../proficiency-exam.html">Prof exam</a>
+  </nav>
+  <div class="tools">
+    <span class="compiler" data-compiler><i></i><span>Compiler</span></span>
+    <button class="theme" type="button" data-theme-toggle aria-label="Switch between light and dark mode"><i aria-hidden="true"></i></button>
+  </div>
+</header>
+<div class="offline" data-offline hidden></div>
+
+<div class="layout">
+  <aside class="toc" aria-label="On this page">
+    <p class="tag">Reading</p><ol><li><a href="#before-you-type" data-marks=""><span>Before you type</span></a></li><li><a href="#from-words-to-a-method" data-marks="q:14.what-to-remember"><span>From words to a method</span></a></li><li><a href="#searching-with-a-twist" data-marks="q:14.tie-first"><span>Searching with a twist</span></a></li><li><a href="#when-every-element-must-pass" data-marks="q:14.all-empty q:14.all-bug"><span>When every element must pass</span></a></li><li><a href="#comparing-two-arrays" data-marks="q:14.bounds-order q:14.covered-repeats"><span>Comparing two arrays</span></a></li><li><a href="#building-a-new-array" data-marks="q:14.passes-disagree q:14.write-index c:14.keep-at-least"><span>Building a new array</span></a></li><li><a href="#changing-an-array-in-place" data-marks="q:14.shift-order"><span>Changing an array in place</span></a></li><li><a href="#handling-special-values" data-marks="q:14.sentinel-count q:14.no-answer c:14.smallest-known"><span>Handling special values</span></a></li><li><a href="#recap" data-marks=""><span>Recap</span></a></li></ol>
+    <p class="tag">Then</p><ol><li><a href="#drill" data-marks="q:14.r-design-first q:14.r-new-or-change q:14.r-all-any q:14.r-shared-values"><span>Drill</span></a></li></ol>
+    <p class="tag">In VS Code</p><ol><li><a href="#problem-1" data-pmark="14-1"><span>Coupon Day</span></a></li><li><a href="#problem-2" data-pmark="14-2"><span>Star Ratings</span></a></li><li><a href="#problem-3" data-pmark="14-3"><span>Sensor Gaps</span></a></li><li><a href="#problem-4" data-pmark="14-4"><span>Still To Collect</span></a></li></ol>
+  </aside>
+  <main>
+    <header class="lesson-head">
+      <p class="eyebrow">Week 3, lesson 14 of 70</p>
+      <h1>Functions and Algorithms</h1>
+      <p class="lede">Turn a problem statement into an algorithm and then into a method, through worked examples that search, compare arrays, build new ones and handle special values.</p>
+    </header>
+    <section class="warmup" data-warmup hidden></section>
+    <article class="prose tutorial">
+<h2 id="before-you-type">Before you type</h2>
+<p>The hardest part of writing a method is often not Java. It is working out what the computer should do, step by step. If you start typing at once, you end up designing and coding at the same time, and patching each other's mistakes. It goes better to design first, even if the design is four lines on paper.</p>
+<p>An <strong>algorithm</strong> is a precise series of steps that solves a problem. A method is one way of writing an algorithm down.</p>
+<p>The problem statement describes a result, such as "the closest size" or "the songs in common". It seldom says how to get there, and it often leaves out what happens in unusual cases. Filling in both is your job, and the examples in this lesson each show one part of it.</p>
+<h2 id="from-words-to-a-method">From words to a method</h2>
+<p>Use the same route for every problem:</p>
+<ol>
+<li><strong>Restate it.</strong> What exactly goes in, and what comes out?</li>
+<li><strong>Solve small cases by hand</strong>, and notice what you actually did.</li>
+<li><strong>List the awkward cases</strong>: empty, one element, ties, no answer.</li>
+<li><strong>Write the steps</strong> in plain words.</li>
+<li><strong>Translate</strong> each step into Java, and test with your hand-solved cases.</li>
+</ol>
+<p>Step 2 is the one people skip. You can probably find the answer to a small case by looking at it, but the computer cannot "look". It sees one element at a time. So ask yourself: if the values were covered and uncovered one by one, what would I need to remember? The answer to that question becomes your variables.</p>
+<p>For the largest value, the memory is one number. For an average, it is two: a total and a count. For "where is the smallest?", it is a position. If you find that you would have to remember every value seen so far, you either need a new array or a second loop that goes back over the earlier elements.</p>
+<section class="deck" data-deck="14.what-to-remember" aria-label="Check yourself"></section>
+<h2 id="searching-with-a-twist">Searching with a twist</h2>
+<p>Problem: "A shop has shoes in certain sizes. Given a customer's size, return the size in stock that is closest to it."</p>
+<p>By hand, with stock <code>{36, 44, 39, 42}</code> and a customer of size 41: the differences are 5, 3, 2 and 1, so 42 wins. Uncovering values one at a time, you only need to remember the <strong>best size so far</strong>. Awkward cases: an empty stock has no answer, so require at least one size; with a tie, say that the one listed first wins.</p>
+<p>The steps: take the first size as the best; for every other size, if it is strictly closer than the best, it becomes the best; return the best.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="nf">gap</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">b</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">a</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">b</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">b</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">a</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">closest</span><span class="p">(</span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">sizes</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">wanted</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">assert</span><span class="w"> </span><span class="n">sizes</span><span class="p">.</span><span class="na">length</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="s">"nothing in stock"</span><span class="p">;</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">best</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">sizes</span><span class="o">[</span><span class="mi">0</span><span class="o">]</span><span class="p">;</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">size</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">sizes</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">gap</span><span class="p">(</span><span class="n">size</span><span class="p">,</span><span class="w"> </span><span class="n">wanted</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">gap</span><span class="p">(</span><span class="n">best</span><span class="p">,</span><span class="w"> </span><span class="n">wanted</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">best</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">size</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">best</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">stock</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mi">36</span><span class="p">,</span><span class="w"> </span><span class="mi">44</span><span class="p">,</span><span class="w"> </span><span class="mi">39</span><span class="p">,</span><span class="w"> </span><span class="mi">42</span><span class="p">};</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">closest</span><span class="p">(</span><span class="n">stock</span><span class="p">,</span><span class="w"> </span><span class="mi">41</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">closest</span><span class="p">(</span><span class="n">stock</span><span class="p">,</span><span class="w"> </span><span class="mi">30</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>42
+36</pre></div>
+<p>In the first call the best size changes from 36 to 44, then to 39 and finally to 42, each time because the new value is strictly closer. In the second call nothing beats 36, the first element, so it is returned unchanged. Both paths are worth testing: one where the answer is the starting value and one where it is found later.</p>
+<p>Notice the helper <code>gap</code>. "How far apart are two numbers" is a small question of its own, and giving it a name keeps the main loop readable. Whenever a step in your plan is more than a line or two, consider making it a method.</p>
+<section class="deck" data-deck="14.tie-first" aria-label="Check yourself"></section>
+<h2 id="when-every-element-must-pass">When every element must pass</h2>
+<p>Questions such as "are all the scores passing?" or "is every seat empty?" ask whether <strong>all</strong> elements satisfy a condition. One failure settles the answer as no. A yes can only be given after checking everything.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">boolean</span><span class="w"> </span><span class="nf">allAtLeast</span><span class="p">(</span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">scores</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">bar</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">scores</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">s</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">bar</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">exams</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mi">71</span><span class="p">,</span><span class="w"> </span><span class="mi">88</span><span class="p">,</span><span class="w"> </span><span class="mi">64</span><span class="p">};</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">allAtLeast</span><span class="p">(</span><span class="n">exams</span><span class="p">,</span><span class="w"> </span><span class="mi">60</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">allAtLeast</span><span class="p">(</span><span class="n">exams</span><span class="p">,</span><span class="w"> </span><span class="mi">70</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">allAtLeast</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="kt">int</span><span class="o">[</span><span class="mi">0</span><span class="o">]</span><span class="p">,</span><span class="w"> </span><span class="mi">70</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>true
+false
+true</pre></div>
+<p>The third line often surprises people. "Every score in an empty list is at least 70" counts as true, because nobody can point to a score that is not. If your task needs an empty array to give <code>false</code>, add a guard at the top and say so in the description of the method.</p>
+<p>Look for a <strong>counterexample</strong>, an element that breaks the rule, and return <code>false</code> the moment you find one. For an empty array there is no counterexample, so the answer is <code>true</code>. This is the mirror image of asking whether <strong>any</strong> element passes, where you return <code>true</code> on the first success and <code>false</code> at the end.</p>
+<section class="deck" data-deck="14.all-empty 14.all-bug" aria-label="Check yourself"></section>
+<h2 id="comparing-two-arrays">Comparing two arrays</h2>
+<p>Problem: "Two students each have a playlist of song numbers. How many songs do they have in common at the start, before the lists first differ?"</p>
+<p>The lists may have <strong>different lengths</strong>, which changes the design. By hand, <code>{5, 9, 2, 7}</code> and <code>{5, 9, 4}</code> agree on 5 and 9, then differ: the answer is 2. If one list is a complete beginning of the other, the answer is the shorter length. So the loop must stop at whichever array ends first:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="nf">sharedStart</span><span class="p">(</span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">b</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="n">count</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">a</span><span class="p">.</span><span class="na">length</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">count</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="na">length</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">a</span><span class="o">[</span><span class="n">count</span><span class="o">]</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">b</span><span class="o">[</span><span class="n">count</span><span class="o">]</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">count</span><span class="o">++</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">count</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">mine</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="mi">9</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">7</span><span class="p">};</span>
+<span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">yours</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="mi">9</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">};</span>
+<span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">short1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mi">5</span><span class="p">};</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">sharedStart</span><span class="p">(</span><span class="n">mine</span><span class="p">,</span><span class="w"> </span><span class="n">yours</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">sharedStart</span><span class="p">(</span><span class="n">mine</span><span class="p">,</span><span class="w"> </span><span class="n">short1</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>2
+1</pre></div>
+<p>The order of the three conditions matters. <code>&amp;&amp;</code> stops at the first false condition, so <code>a[count]</code> is only read after both length checks have passed.</p>
+<p>A <code>while</code> loop suits this job because the number of passes is not known in advance: it ends either at the first difference or at the end of the shorter array, and <code>count</code> holds the answer in both cases.</p>
+<p>A different question, "does every song of <code>a</code> appear somewhere in <code>b</code>?", ignores positions. That is an "all" pattern on <code>a</code> with an "any" search of <code>b</code> inside it. Writing the search as its own method leaves two simple loops:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">boolean</span><span class="w"> </span><span class="nf">has</span><span class="p">(</span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">values</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">target</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">v</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">values</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">v</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">target</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="kt">boolean</span><span class="w"> </span><span class="nf">coveredBy</span><span class="p">(</span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">b</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">v</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">a</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">has</span><span class="p">(</span><span class="n">b</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">small</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">};</span>
+<span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">big</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">8</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">};</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">coveredBy</span><span class="p">(</span><span class="n">small</span><span class="p">,</span><span class="w"> </span><span class="n">big</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">coveredBy</span><span class="p">(</span><span class="n">big</span><span class="p">,</span><span class="w"> </span><span class="n">small</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>true
+false</pre></div>
+<section class="deck" data-deck="14.bounds-order 14.covered-repeats" aria-label="Check yourself"></section>
+<h2 id="building-a-new-array">Building a new array</h2>
+<p>A method can create an array and return it. The return type is <code>int[]</code>. The first question is always <strong>how long</strong> it must be, because an array cannot grow.</p>
+<p>The caller receives the new array as the value of the call and can store it, loop over it or pass it on. An array of length 0 is a perfectly good result when there is nothing to report, and it lets the caller loop over the answer without a special check.</p>
+<p>If there is one result for each input element, the length is the same, and matching indices connect them:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="nf">doubledCopy</span><span class="p">(</span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">a</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="kt">int</span><span class="o">[</span><span class="n">a</span><span class="p">.</span><span class="na">length</span><span class="o">]</span><span class="p">;</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">a</span><span class="p">.</span><span class="na">length</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">result</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">a</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">2</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">result</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">base</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">};</span>
+<span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">twice</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">doubledCopy</span><span class="p">(</span><span class="n">base</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">base</span><span class="o">[</span><span class="mi">0</span><span class="o">]</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">twice</span><span class="o">[</span><span class="mi">0</span><span class="o">]</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">twice</span><span class="o">[</span><span class="mi">1</span><span class="o">]</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>3 6 8</pre></div>
+<p>If only <strong>some</strong> elements are kept, you do not know the length in advance. Work in two passes: count the keepers, then create the array and fill it. The position you write to is separate from the position you read from.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="nf">longerThan</span><span class="p">(</span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">songs</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">limit</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">songs</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">s</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">limit</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">count</span><span class="o">++</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="kt">int</span><span class="o">[</span><span class="n">count</span><span class="o">]</span><span class="p">;</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">next</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">songs</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">s</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">limit</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">result</span><span class="o">[</span><span class="n">next</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">s</span><span class="p">;</span>
+<span class="w">      </span><span class="n">next</span><span class="o">++</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">result</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">seconds</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mi">200</span><span class="p">,</span><span class="w"> </span><span class="mi">340</span><span class="p">,</span><span class="w"> </span><span class="mi">150</span><span class="p">,</span><span class="w"> </span><span class="mi">410</span><span class="p">};</span>
+<span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">long1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">longerThan</span><span class="p">(</span><span class="n">seconds</span><span class="p">,</span><span class="w"> </span><span class="mi">180</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">long1</span><span class="p">.</span><span class="na">length</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">long1</span><span class="o">[</span><span class="mi">0</span><span class="o">]</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">long1</span><span class="o">[</span><span class="mi">1</span><span class="o">]</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">long1</span><span class="o">[</span><span class="mi">2</span><span class="o">]</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>3
+200 340 410</pre></div>
+<p>The two loops must use exactly the same condition. If the first counted with <code>&gt;</code> and the second filled with <code>&gt;=</code>, the second could write past the end of <code>result</code>. When the condition is longer than one comparison, move it into a method and call that method from both loops.</p>
+<section class="deck" data-deck="14.passes-disagree 14.write-index" aria-label="Check yourself"></section><section class="exercise" id="ex-keep-at-least" data-exercise="14.keep-at-least" aria-label="Exercise"></section>
+<h2 id="changing-an-array-in-place">Changing an array in place</h2>
+<p>Sometimes the task is to modify the caller's array rather than return a new one. Read the problem for which is wanted: "return a copy with" means leave the original alone, "update" or "replace in" means change it.</p>
+<p>Changing in place needs care when elements depend on each other. To shift every element one step to the left and move the first to the end, save the first before it is overwritten:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">void</span><span class="w"> </span><span class="nf">rotateLeft</span><span class="p">(</span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">a</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">a</span><span class="p">.</span><span class="na">length</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">first</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">a</span><span class="o">[</span><span class="mi">0</span><span class="o">]</span><span class="p">;</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">a</span><span class="p">.</span><span class="na">length</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">a</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">a</span><span class="o">[</span><span class="n">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="o">]</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="n">a</span><span class="o">[</span><span class="n">a</span><span class="p">.</span><span class="na">length</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">first</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">turns</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">};</span>
+<span class="n">rotateLeft</span><span class="p">(</span><span class="n">turns</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">turns</span><span class="o">[</span><span class="mi">0</span><span class="o">]</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">turns</span><span class="o">[</span><span class="mi">1</span><span class="o">]</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">turns</span><span class="o">[</span><span class="mi">2</span><span class="o">]</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>2 3 1</pre></div>
+<p>Compare the loop bound with the body: it stops at <code>a.length - 2</code>, because the body reads <code>a[i + 1]</code>. The last element is filled in after the loop from the saved value. When you are unsure whether an in-place change is safe, trace three elements by hand and write the whole array after every pass.</p>
+<section class="deck" data-deck="14.shift-order" aria-label="Check yourself"></section>
+<h2 id="handling-special-values">Handling special values</h2>
+<p>Real data has gaps. A common choice is a <strong>sentinel value</strong>, a number that cannot be real data and stands for "nothing here", such as -1 for a missing step count. The algorithm has to skip it everywhere, both in the sum and in the count:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="nf">averageSteps</span><span class="p">(</span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">days</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">total</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">known</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">d</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">days</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">d</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">total</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">total</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">d</span><span class="p">;</span>
+<span class="w">      </span><span class="n">known</span><span class="o">++</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">known</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">total</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">known</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">week</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mi">4000</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">6000</span><span class="p">};</span>
+<span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">lost</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span><span class="p">};</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">averageSteps</span><span class="p">(</span><span class="n">week</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">averageSteps</span><span class="p">(</span><span class="n">lost</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>5000
+-1</pre></div>
+<p>Dividing by <code>days.length</code> would count the missing day as a day with no steps. And when nothing is known, there is no average: the method says so with the same sentinel, instead of dividing by zero.</p>
+<div class="admonition warning">
+<p class="admonition-title">Common mistake: a sentinel that can be real</p>
+<p>-1 works for step counts, which are never negative. It would be a poor choice for temperatures, where -1 is an ordinary value.</p>
+</div>
+<section class="deck" data-deck="14.sentinel-count 14.no-answer" aria-label="Check yourself"></section><section class="exercise" id="ex-smallest-known" data-exercise="14.smallest-known" aria-label="Exercise"></section>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Design before coding: restate the task, solve small cases by hand, list awkward cases, write steps, translate.</li>
+<li>What you must remember while seeing one element at a time becomes your variables.</li>
+<li>"All" returns <code>false</code> at the first failure and <code>true</code> after the loop.</li>
+<li>With two arrays of different lengths, check both bounds before reading either element.</li>
+<li>A result array needs its length first. For filtering, count and then fill, with a separate write position.</li>
+<li>Decide whether to change the given array or return a new one.</li>
+<li>Skip sentinel values, and decide what to return when there is no answer.</li>
+</ul>
+    </article>
+    <section class="drill-section" id="drill">
+      <h2>Drill</h2>
+      <p>New questions on what you just read, plus anything you missed on the way and a few from earlier lessons. Misses come back at the end.</p>
+      <div data-drill="14.r-design-first 14.r-new-or-change 14.r-all-any 14.r-shared-values"></div>
+    </section>
+    <section class="problems" id="problems">
+      <h2>Four problems</h2>
+      <p>Do these in VS Code. <strong>Open in VS Code</strong> creates the file with the starting code and both examples, and <strong>Check my file</strong> compiles what you saved and compares the output.</p>
+      
+<article class="problem" id="problem-1" data-key="14-1">
+  <header><p class="eyebrow">Problem 1 <span class="pill easy">Easy</span></p>
+    <h3>Coupon Day</h3>
+    <label class="solved"><input type="checkbox" data-solved="14-1"><span>Solved</span></label></header>
+  <div class="prose"><p>A bakery takes the same amount off every item for one day. Write <code>salePrices(int[] prices, int off)</code> that returns a <strong>new</strong> array with the sale price of each item. No price may go below 0.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>prices</code>: the usual price of each item in cents.</li>
+<li><code>off</code>: the number of cents taken off each item.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>A new <code>int[]</code> of the same length as <code>prices</code>, in the same order.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>int[] menu = {350, 120, 500};
+int[] sale = salePrices(menu, 150);
+System.out.println(sale[0] + &quot; &quot; + sale[1] + &quot; &quot; + sale[2]);
+System.out.println(menu[0]);</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>200 0 350
+350</pre></div></div></div><div class="why"><p>The second item costs less than the discount, so it becomes free. The original prices are unchanged.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>int[] none = new int[0];
+System.out.println(salePrices(none, 10).length);</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>0</pre></div></div></div><div class="why"><p>With no items, the result is an empty array.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Every price and <code>off</code> are 0 or more.</li>
+<li>Do not modify <code>prices</code>.</li>
+</ul></div>
+  <div class="vs" data-vs="14-1"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>The result has one element for each input element, so create it with the same length and use one index for both.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="nf">salePrices</span><span class="p">(</span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">prices</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">off</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">sale</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="kt">int</span><span class="o">[</span><span class="n">prices</span><span class="p">.</span><span class="na">length</span><span class="o">]</span><span class="p">;</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">prices</span><span class="p">.</span><span class="na">length</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">price</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">prices</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">off</span><span class="p">;</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">price</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">sale</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">price</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">sale</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p>Writing into a new array leaves the caller's prices alone. A new <code>int</code> array already holds zeros, so only the positive prices need to be stored.</p></div></details>
+</article>
+<article class="problem" id="problem-2" data-key="14-2">
+  <header><p class="eyebrow">Problem 2 <span class="pill medium">Medium</span></p>
+    <h3>Star Ratings</h3>
+    <label class="solved"><input type="checkbox" data-solved="14-2"><span>Solved</span></label></header>
+  <div class="prose"><p>Viewers rate a film from 1 to 5 stars. A 0 means the viewer watched it but did not rate it. Write <code>averageRating(int[] stars)</code> that returns the average of the real ratings, or -1.0 if there are none.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>stars</code>: one value from 0 to 5 for each viewer.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>The average as a <code>double</code>.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>int[] film = {5, 0, 4, 0};
+System.out.println(averageRating(film));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>4.5</pre></div></div></div><div class="why"><p>Only the 5 and the 4 are ratings. Their average is 4.5, not 9 divided by 4.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>int[] unrated = {0, 0};
+System.out.println(averageRating(unrated));
+int[] nobody = new int[0];
+System.out.println(averageRating(nobody));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>-1.0
+-1.0</pre></div></div></div><div class="why"><p>In both cases there is no rating to average.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li><code>stars</code> has between 0 and 1000 elements.</li>
+<li>Do not modify the array.</li>
+</ul></div>
+  <div class="vs" data-vs="14-2"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>You need two running values. Decide what to do when one of them is still zero at the end, and watch the type you divide with.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">double</span><span class="w"> </span><span class="nf">averageRating</span><span class="p">(</span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">stars</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">double</span><span class="w"> </span><span class="n">total</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">rated</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">stars</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">s</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">total</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">total</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">s</span><span class="p">;</span>
+<span class="w">      </span><span class="n">rated</span><span class="o">++</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">rated</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="o">-</span><span class="mf">1.0</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">total</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">rated</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p>The 0 is a sentinel, so it is left out of both the total and the count. Keeping <code>total</code> as a <code>double</code> preserves the fraction. The check on <code>rated</code> covers both the empty array and one with only unrated views.</p></div></details>
+</article>
+<article class="problem" id="problem-3" data-key="14-3">
+  <header><p class="eyebrow">Problem 3 <span class="pill medium">Medium</span></p>
+    <h3>Sensor Gaps</h3>
+    <label class="solved"><input type="checkbox" data-solved="14-3"><span>Solved</span></label></header>
+  <div class="prose"><p>A sensor records a water level every hour. When it fails to read, it stores -1. Write <code>fillGaps(int[] levels)</code> that repairs the array <strong>in place</strong>: each -1 is replaced by the last real reading before it. A -1 with no real reading before it stays -1.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>levels</code>: the readings in order. Real readings are 0 or more.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>The method returns nothing. The caller's array holds the repaired readings.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>int[] day = {7, -1, -1, 9, -1};
+fillGaps(day);
+for (int level : day) {
+  System.out.print(level + &quot; &quot;);
+}
+System.out.println();</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>7 7 7 9 9</pre></div></div></div><div class="why"><p>The two gaps after the 7 take the value 7, and the last gap takes 9.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>int[] night = {-1, -1, 4, -1, 0, -1};
+fillGaps(night);
+for (int level : night) {
+  System.out.print(level + &quot; &quot;);
+}
+System.out.println();</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>-1 -1 4 4 0 0</pre></div></div></div><div class="why"><p>The first two hours have nothing before them and stay -1. A reading of 0 is real and is carried forward.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li><code>levels</code> has between 0 and 500 elements.</li>
+<li>Change the given array. Do not create a new one.</li>
+</ul></div>
+  <div class="vs" data-vs="14-3"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Walk from front to back. When you reach a gap, what is sitting in the position just before it, if you have already repaired everything earlier?</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">void</span><span class="w"> </span><span class="nf">fillGaps</span><span class="p">(</span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">levels</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">levels</span><span class="p">.</span><span class="na">length</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">levels</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">levels</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">levels</span><span class="o">[</span><span class="n">i</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="o">]</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span></code></pre></div>
+<p>Because the array is repaired from the front, the element before a gap already holds the last real reading, even in a run of several gaps. Index 0 has nothing before it, so the loop starts at 1. If the start is all -1, the method copies -1 onto -1 and nothing changes.</p></div></details>
+</article>
+<article class="problem" id="problem-4" data-key="14-4">
+  <header><p class="eyebrow">Problem 4 <span class="pill hard">Hard</span></p>
+    <h3>Still To Collect</h3>
+    <label class="solved"><input type="checkbox" data-solved="14-4"><span>Solved</span></label></header>
+  <div class="prose"><p>A collector has a wish list of card numbers and a box of cards they already own. Both may contain repeats. Write <code>stillNeeded(int[] wanted, int[] owned)</code> that returns a new array of the card numbers that are on the wish list and not in the box.</p>
+<p>Each number appears <strong>once</strong> in the result, in the order of its first appearance in <code>wanted</code>.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>wanted</code>: the numbers on the wish list.</li>
+<li><code>owned</code>: the numbers in the box.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>A new <code>int[]</code>, exactly as long as the number of different missing cards.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>int[] wish = {8, 3, 8, 5, 1};
+int[] box = {3, 1, 1};
+int[] left = stillNeeded(wish, box);
+System.out.println(left.length);
+for (int card : left) {
+  System.out.print(card + &quot; &quot;);
+}
+System.out.println();</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>2
+8 5</pre></div></div></div><div class="why"><p>Cards 3 and 1 are owned. Card 8 is listed twice but appears once in the result.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>int[] wish = {4, 4};
+int[] box = {4};
+System.out.println(stillNeeded(wish, box).length);
+int[] empty = new int[0];
+System.out.println(stillNeeded(wish, empty).length);</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>0
+1</pre></div></div></div><div class="why"><p>With card 4 in the box, nothing is needed. With an empty box, the one different card on the list is needed.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Both arrays have between 0 and 100 elements.</li>
+<li>Neither array may change.</li>
+<li>Use at least one helper method.</li>
+</ul></div>
+  <div class="vs" data-vs="14-4"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>A card should be kept at its <strong>first</strong> appearance only. How can you tell whether <code>wanted[i]</code> already appeared at an earlier index? One helper can answer both that question and whether it is in the box, if you tell it how far to look.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">boolean</span><span class="w"> </span><span class="nf">appears</span><span class="p">(</span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">values</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">target</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">howMany</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">howMany</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">values</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">target</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="kt">boolean</span><span class="w"> </span><span class="nf">keep</span><span class="p">(</span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">wanted</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">owned</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="o">!</span><span class="n">appears</span><span class="p">(</span><span class="n">owned</span><span class="p">,</span><span class="w"> </span><span class="n">wanted</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="p">,</span><span class="w"> </span><span class="n">owned</span><span class="p">.</span><span class="na">length</span><span class="p">)</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="o">!</span><span class="n">appears</span><span class="p">(</span><span class="n">wanted</span><span class="p">,</span><span class="w"> </span><span class="n">wanted</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="p">,</span><span class="w"> </span><span class="n">i</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="nf">stillNeeded</span><span class="p">(</span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">wanted</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">owned</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">wanted</span><span class="p">.</span><span class="na">length</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">keep</span><span class="p">(</span><span class="n">wanted</span><span class="p">,</span><span class="w"> </span><span class="n">owned</span><span class="p">,</span><span class="w"> </span><span class="n">i</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">count</span><span class="o">++</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="kt">int</span><span class="o">[</span><span class="n">count</span><span class="o">]</span><span class="p">;</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">next</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">wanted</span><span class="p">.</span><span class="na">length</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">keep</span><span class="p">(</span><span class="n">wanted</span><span class="p">,</span><span class="w"> </span><span class="n">owned</span><span class="p">,</span><span class="w"> </span><span class="n">i</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">result</span><span class="o">[</span><span class="n">next</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">wanted</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="p">;</span>
+<span class="w">      </span><span class="n">next</span><span class="o">++</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">result</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p><code>appears</code> looks only at the first <code>howMany</code> elements. Given <code>owned.length</code> it searches the whole box; given <code>i</code> it asks whether the card showed up earlier in the list. Putting the rule in <code>keep</code> means the counting pass and the filling pass cannot disagree.</p></div></details>
+</article>
+    </section>
+    <nav class="pager" aria-label="Previous and next lesson"><a class="prev" href="13-practice-with-functions.html"><span>Previous</span><strong>Practice with Functions</strong></a><a class="next" href="15-strings.html"><span>Next lesson</span><strong>Strings</strong></a></nav>
+  </main>
+</div>
+<script src="../assets/manifest.js"></script>
+<script src="../assets/core.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/editor.js"></script>
+<script src="../assets/code.js"></script>
+<script src="../assets/bank/14.js"></script>
+<script src="../assets/lesson.js"></script>
+</body>
+</html>

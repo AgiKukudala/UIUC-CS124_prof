@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="cs124-token" content="__CS124_TOKEN__">
+<title>Working With Agents: Ask What Would Change: Java lesson and practice | CS 124 UIUC</title>
+<meta name="description" content="Before your agent builds a change, say what you want and why, then ask what it would change and what could stop working.">
+<link rel="canonical" href="https://agikukudala.github.io/UIUC-CS124_prof/lessons/57-working-with-agents-ask-what-would-change.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Working With Agents: Ask What Would Change: Java lesson and practice | CS 124 UIUC">
+<meta property="og:url" content="https://agikukudala.github.io/UIUC-CS124_prof/lessons/57-working-with-agents-ask-what-would-change.html">
+<meta property="og:image" content="https://agikukudala.github.io/UIUC-CS124_prof/docs/question.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="Before your agent builds a change, say what you want and why, then ask what it would change and what could stop working.">
+<script>try{var t=localStorage.getItem('cs124:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body class="lesson" data-lesson="57">
+<header class="topbar">
+  <a class="brand" href="../index.html"><strong>CS 124</strong><span>Study site</span></a>
+  <nav aria-label="Site">
+    <a href="../index.html">Lessons</a>
+    <a href="../review.html">Review<span class="badge" data-due hidden></span></a>
+    <a href="../playground.html">Playground</a>
+    <a href="../proficiency-exam.html">Prof exam</a>
+  </nav>
+  <div class="tools">
+    <span class="compiler" data-compiler><i></i><span>Compiler</span></span>
+    <button class="theme" type="button" data-theme-toggle aria-label="Switch between light and dark mode"><i aria-hidden="true"></i></button>
+  </div>
+</header>
+<div class="offline" data-offline hidden></div>
+
+<div class="layout">
+  <aside class="toc" aria-label="On this page">
+    <p class="tag">Reading</p><ol><li><a href="#a-small-idea-a-big-change" data-marks=""><span>A small idea, a big change</span></a></li><li><a href="#bring-the-idea-and-the-reason" data-marks="q:57.weigh-the-reason q:57.idea-is-guess"><span>Bring the idea and the reason</span></a></li><li><a href="#ask-before-it-builds" data-marks="q:57.best-ask q:57.which-needs-ask"><span>Ask before it builds</span></a></li><li><a href="#what-could-break" data-marks="q:57.hidden-unique"><span>What could break</span></a></li><li><a href="#reading-the-answer" data-marks="q:57.vague-safe q:57.you-know-more"><span>Reading the answer</span></a></li><li><a href="#let-the-compiler-find-callers" data-marks="q:57.compile-after-rename q:57.silent-meaning q:57.who-checks-shape c:57.add-to-interface c:57.old-meaning"><span>Let the compiler find callers</span></a></li><li><a href="#decide-then-say-so" data-marks="q:57.conditions q:57.use-as-checklist"><span>Decide, then say so</span></a></li><li><a href="#recap" data-marks=""><span>Recap</span></a></li></ol>
+    <p class="tag">Then</p><ol><li><a href="#drill" data-marks="q:57.r-state-choice q:57.r-removed-enum q:57.r-sources q:57.r-surprise-size"><span>Drill</span></a></li></ol>
+    <p class="tag">In VS Code</p><ol><li><a href="#problem-1" data-pmark="57-1"><span>Who Notices</span></a></li><li><a href="#problem-2" data-pmark="57-2"><span>Minutes To Seconds</span></a></li><li><a href="#problem-3" data-pmark="57-3"><span>What The Reply Missed</span></a></li><li><a href="#problem-4" data-pmark="57-4"><span>One Line Per Item</span></a></li></ol>
+  </aside>
+  <main>
+    <header class="lesson-head">
+      <p class="eyebrow">Week 12, lesson 57 of 70</p>
+      <h1>Working With Agents: Ask What Would Change</h1>
+      <p class="lede">Before your agent builds a change, say what you want and why, then ask what it would change and what could stop working.</p>
+    </header>
+    <section class="warmup" data-warmup hidden></section>
+    <article class="prose tutorial">
+<h2 id="a-small-idea-a-big-change">A small idea, a big change</h2>
+<p>You have been building a workout log with your agent. Each entry has a name and a length in minutes, and the program can add entries, list them, total the week and save them to a file. One evening you think of an improvement: entries should store seconds, because your sprint drills are shorter than a minute.</p>
+<p>It sounds like a tiny change, so you type this:</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>Store workout lengths in seconds instead of minutes.</code></pre></div>
+<p>The agent does exactly that. The weekly total now says you trained for 5,400 minutes. The entries you saved last month are read as seconds, so an hour of cycling has become one minute. A chart you liked is sixty times too tall. None of these places was mentioned in your request, and each of them depended on the word "minutes".</p>
+<p>The idea was good. The trouble is that you only learned its size after it was built. This lesson is about finding out before: you bring the idea, explain why you want it, and ask what would change and what would break. Then you decide.</p>
+<h2 id="bring-the-idea-and-the-reason">Bring the idea and the reason</h2>
+<p>A request that carries only the change leaves your agent with nothing to weigh. A request that carries the reason lets it suggest a cheaper way to get what you actually want. Compare these two.</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>Weak:   Store workout lengths in seconds instead of minutes.</code></pre></div>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>Better: My sprint drills last 20 to 40 seconds, and right now they all
+        show as 0 or 1 minute. I want the log to record them accurately.
+        I was thinking of storing every length in seconds.</code></pre></div>
+<p>The second version has three parts: the <strong>problem</strong> you noticed, the <strong>outcome</strong> you want, and your <strong>idea</strong> for getting there. Keeping the idea matters. You are the one who uses the log, so your idea often holds knowledge that your agent does not have. Keeping it separate from the problem matters just as much, because it shows which part is a requirement and which part is a guess.</p>
+<p>With only the weak request, the agent has to assume that seconds everywhere is the goal. With the better one, it can answer: keep minutes for ordinary entries and add an optional seconds field for drills. That might touch two places instead of nine.</p>
+<section class="deck" data-deck="57.weigh-the-reason 57.idea-is-guess" aria-label="Check yourself"></section>
+<h2 id="ask-before-it-builds">Ask before it builds</h2>
+<p>Add a clear stop to the end of the request. You want an answer, not a change.</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>Before you edit anything: what would have to change to do this, what
+might stop working, and is there a smaller way to get the same result?
+Don't change any files yet.</code></pre></div>
+<p>Each part of that message does a job:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>What you ask</th>
+<th>What it gets you</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>What would have to change</td>
+<td>The size of the work, as a list of places</td>
+</tr>
+<tr>
+<td>What might stop working</td>
+<td>The things that rely on how the program behaves now</td>
+</tr>
+<tr>
+<td>Is there a smaller way</td>
+<td>Alternatives you had not thought of</td>
+</tr>
+<tr>
+<td>Don't change any files yet</td>
+<td>A chance to say no while saying no is free</td>
+</tr>
+</tbody>
+</table></div>
+<p>A reply to that might look like this:</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>Changes: the entry class, the add screen, the weekly total, the chart,
+and the file reader and writer.
+Risk: your saved file holds bare numbers. After the change, old numbers
+would be read as seconds unless the file is converted.
+Smaller option: store seconds only for drills, and leave the rest alone.</code></pre></div>
+<p>Now you can see the price of the idea. The risk line is worth the whole exchange, because a converted file is easy to plan for and a silently misread one is not.</p>
+<p>You do not need to do this for everything. Changing the color of a button or the wording of a message affects one place and is easy to undo. Ask first when a change touches <strong>stored data</strong>, a <strong>method or interface that other code uses</strong>, <strong>behavior that someone is used to</strong>, or anything that would be hard to reverse.</p>
+<section class="deck" data-deck="57.best-ask 57.which-needs-ask" aria-label="Check yourself"></section>
+<h2 id="what-could-break">What could break</h2>
+<p>"Will anything break?" is easy to answer with "no". It helps to know where breakage comes from, so you can ask about each source by name.</p>
+<ul>
+<li><strong>Callers.</strong> Other code calls the method you are changing and expects its old parameters and result.</li>
+<li><strong>Saved data.</strong> Files or records written last week are still in the old shape.</li>
+<li><strong>Tests.</strong> Some tests describe the old behavior. Each failing one is either a real bug or a test that must be updated on purpose.</li>
+<li><strong>People.</strong> Someone else reads the screen, shares the list, or has a habit that the old behavior supports.</li>
+<li><strong>Assumptions.</strong> Code that never mentions your change may rely on it, such as a search that expects no two cards to have the same front.</li>
+</ul>
+<p>Here is the last kind. A flash card app keeps its cards in a map from the front of a card to its back:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.HashMap</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.Map</span><span class="p">;</span>
+
+<span class="n">Map</span><span class="o">&lt;</span><span class="n">String</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">cards</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">HashMap</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+<span class="n">cards</span><span class="p">.</span><span class="na">put</span><span class="p">(</span><span class="s">"bank"</span><span class="p">,</span><span class="w"> </span><span class="s">"a place for money"</span><span class="p">);</span>
+<span class="n">cards</span><span class="p">.</span><span class="na">put</span><span class="p">(</span><span class="s">"bank"</span><span class="p">,</span><span class="w"> </span><span class="s">"the side of a river"</span><span class="p">);</span>
+
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">cards</span><span class="p">.</span><span class="na">size</span><span class="p">());</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">cards</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="s">"bank"</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>1
+the side of a river</pre></div>
+<p>Suppose your idea is "let me have several cards with the same front". No line of the app says "fronts are unique", yet the map relies on it: the second <code>put</code> replaced the first card without any complaint. A good question is "what in this program assumes that each front appears once?"</p>
+<div class="admonition warning">
+<p class="admonition-title">Common mistake: taking silence as safety</p>
+<p>A reply that lists only the file being edited has not told you that nothing else is affected. It may only mean that nobody looked. Ask what else uses the thing you are changing.</p>
+</div>
+<section class="deck" data-deck="57.hidden-unique" aria-label="Check yourself"></section>
+<h2 id="reading-the-answer">Reading the answer</h2>
+<p>The reply is a claim, and you can check it cheaply. A useful answer <strong>names places</strong>: files, methods, saved data, screens. "This is a safe change" names nothing, so you cannot check it. Push for specifics:</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>Which methods call minutes() today? List them, and say for each one
+whether its result would change.</code></pre></div>
+<p>Then compare the list with what you know about your own program. You use the app, so you may remember a feature that the list leaves out: "what about the reminder that fires when I have trained under 90 minutes this week?" One question like that is often the most valuable thing you add.</p>
+<p>Watch the size too. If you expected two places and the answer names eleven, that is information. Your idea may still be worth it, but now you can choose a smaller version, do it in steps, or drop it.</p>
+<section class="deck" data-deck="57.vague-safe 57.you-know-more" aria-label="Check yourself"></section>
+<h2 id="let-the-compiler-find-callers">Let the compiler find callers</h2>
+<p>In Java, some breakage is easy to find. Here an interface and one class use minutes:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">interface</span> <span class="nc">Activity</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="nf">minutes</span><span class="p">();</span>
+<span class="p">}</span>
+
+<span class="kd">class</span> <span class="nc">Ride</span><span class="w"> </span><span class="kd">implements</span><span class="w"> </span><span class="n">Activity</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">minutes</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">45</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">Activity</span><span class="w"> </span><span class="n">morning</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Ride</span><span class="p">();</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">morning</span><span class="p">.</span><span class="na">minutes</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" minutes"</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>45 minutes</pre></div>
+<p>Rename the method in the interface only, and the compiler objects to everything that has not caught up:</p>
+<div class="code bad"><div class="code-bar"><span class="code-lang">Java</span><span class="code-flag">Won't compile</span><button class="run" type="button" data-run>See the error</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">interface</span> <span class="nc">Activity</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="nf">seconds</span><span class="p">();</span>
+<span class="p">}</span>
+
+<span class="kd">class</span> <span class="nc">Ride</span><span class="w"> </span><span class="kd">implements</span><span class="w"> </span><span class="n">Activity</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">minutes</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">45</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span></code></pre></div>
+<p><code>Ride</code> promised to implement <code>Activity</code> and no longer does, so it does not compile. Any call to <code>morning.minutes()</code> fails as well. Those errors are a list of places to visit, and you can ask your agent for that list before deciding anything.</p>
+<p>The compiler only checks <strong>shape</strong>: names, types and parameters. It says nothing when the shape stays and the <strong>meaning</strong> changes.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="nf">runLength</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="mi">1800</span><span class="p">;</span><span class="w">   </span><span class="c1">// used to return 30, meaning minutes</span>
+<span class="p">}</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="n">weekly</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">day</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">day</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">3</span><span class="p">;</span><span class="w"> </span><span class="n">day</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">weekly</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">runLength</span><span class="p">();</span>
+<span class="p">}</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"Minutes this week: "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">weekly</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>Minutes this week: 5400</pre></div>
+<p>Everything compiles and the answer is nonsense. When a change alters what a value means, ask for every place that reads it, and consider changing the name as well, such as <code>runSeconds</code>, so that old callers stop compiling.</p>
+<section class="deck" data-deck="57.compile-after-rename 57.silent-meaning 57.who-checks-shape" aria-label="Check yourself"></section><section class="exercise" id="ex-add-to-interface" data-exercise="57.add-to-interface" aria-label="Exercise"></section><section class="exercise" id="ex-old-meaning" data-exercise="57.old-meaning" aria-label="Exercise"></section>
+<h2 id="decide-then-say-so">Decide, then say so</h2>
+<p>After the answer you have at least four choices: build it as proposed, build a smaller version, do it in two steps, or leave the program alone. Say which one, and repeat the things that must survive.</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>Go with the smaller option: add an optional seconds value for drills.
+Entries already in my file must load with the same totals as today, and
+the weekly reminder should still count in minutes.</code></pre></div>
+<p>That message turns the risks you found into conditions of the job. If you had skipped the conversation, you would have discovered them one at a time, after the fact.</p>
+<p>Let the answer change your plan. If you ask what would break and then send your first request anyway, the question did nothing. Keep the reply as well: once the change is built, its list of places and risks is your <strong>checklist</strong>. Open each place and try each risk, such as loading last week's file, before you call the job finished.</p>
+<p>Dropping an idea is a good outcome too. You spent two minutes and learned that the change was not worth its cost, with no code to undo.</p>
+<section class="deck" data-deck="57.conditions 57.use-as-checklist" aria-label="Check yourself"></section>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>A short request can hide a large change. Find out the size before anything is built.</li>
+<li>Say the problem, the outcome you want and your own idea, so the agent can offer a smaller way.</li>
+<li>Ask what would change, what might stop working, and tell it not to edit yet.</li>
+<li>Breakage comes from callers, saved data, tests, people and hidden assumptions.</li>
+<li>A useful answer names places you can check. Add the ones you know about.</li>
+<li>The compiler finds changes of shape. It does not find changes of meaning.</li>
+<li>Let the answer change the plan, and state the choice and what must keep working.</li>
+<li>After the change is built, use the list of places and risks as your checklist.</li>
+</ul>
+    </article>
+    <section class="drill-section" id="drill">
+      <h2>Drill</h2>
+      <p>New questions on what you just read, plus anything you missed on the way and a few from earlier lessons. Misses come back at the end.</p>
+      <div data-drill="57.r-state-choice 57.r-removed-enum 57.r-sources 57.r-surprise-size"></div>
+    </section>
+    <section class="problems" id="problems">
+      <h2>Four problems</h2>
+      <p>Do these in VS Code. <strong>Open in VS Code</strong> creates the file with the starting code and both examples, and <strong>Check my file</strong> compiles what you saved and compares the output.</p>
+      
+<article class="problem" id="problem-1" data-key="57-1">
+  <header><p class="eyebrow">Problem 1 <span class="pill easy">Easy</span></p>
+    <h3>Who Notices</h3>
+    <label class="solved"><input type="checkbox" data-solved="57-1"><span>Solved</span></label></header>
+  <div class="prose"><p>Your flash card app has these five parts:</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>Card class      holds a front and a back, both strings
+deck            a map from each front to its Card
+quiz screen     picks a card and shows its front
+save file       one line per card:  front,back
+search box      looks a card up by its front, using the map</code></pre></div>
+<p>For a proposed change, list the parts that would have to change. Two proposals are answered below. Answer this third one:</p>
+<p><strong>Proposal C:</strong> "Each card should remember how many times I got it wrong, and that count should still be there tomorrow."</p>
+<p>Name the parts that must change, and one question you would put to your agent before it starts.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><p>A proposed change, in one sentence.</p></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>The names of the parts that must change, and nothing that only uses a card without caring about the change.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Show the back first and ask me to recall the front.</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>quiz screen</pre></div></div></div><div class="why"><p>Only the screen chooses which side to show. The card, the map and the file hold the same information as before.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Let two different cards have the same front.</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>deck, search box</pre></div></div></div><div class="why"><p>A map keeps one value for each key, so the deck must be built another way, and the search box uses that map. The file already allows two lines with the same front.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Use only the five parts listed.</li>
+<li>For Proposal C, assume that the quiz screen keeps showing the front, as it does now.</li>
+</ul></div>
+  <p class="muted">Work this one out by hand, then compare with the solution.</p>
+  <details><summary>Hint</summary><div class="prose"><p>Ask where the new information is created, where it lives, and how it survives closing the app.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><p><strong>Card class, quiz screen, save file.</strong></p>
+<p>The <code>Card</code> needs a field for the count. The quiz screen is where you get an answer wrong, so it has to add one. The save file has room for only a front and a back, so without a change the count would be gone tomorrow.</p>
+<p>The deck still maps a front to a card, and the search box still looks a card up by its front, so neither cares.</p>
+<p>A good question: "My save file already has lines with only two values. Will it still load, and what count will those cards start with?" It asks about the data that exists today, which is the thing that is hardest to get back if it goes wrong.</p></div></details>
+</article>
+<article class="problem" id="problem-2" data-key="57-2">
+  <header><p class="eyebrow">Problem 2 <span class="pill medium">Medium</span></p>
+    <h3>Minutes To Seconds</h3>
+    <label class="solved"><input type="checkbox" data-solved="57-2"><span>Solved</span></label></header>
+  <div class="prose"><p>You and your agent decided that workout entries should report their length in <strong>seconds</strong>. The interface <code>Entry</code> has been updated, but nothing else has, so the program no longer compiles.</p>
+<p>Finish the change:</p>
+<ul>
+<li><code>Run</code> stores a number of minutes and reports the same length in seconds.</li>
+<li><code>Drill</code> is made of repetitions: its length is the number of repetitions times the seconds in each.</li>
+<li><code>totalMinutes</code> must keep its old meaning. It returns the number of <strong>whole</strong> minutes in all entries together.</li>
+</ul></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>Run(int setMinutes)</code>: a run of that many minutes.</li>
+<li><code>Drill(int setReps, int setSecondsEach)</code>: repetitions of equal length.</li>
+<li><code>totalMinutes(List&lt;Entry&gt; entries)</code>: any list, possibly empty.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p><code>seconds()</code> returns an entry's length in seconds. <code>totalMinutes</code> returns whole minutes, dropping a final part of a minute.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>List&lt;Entry&gt; day = new ArrayList&lt;&gt;();
+day.add(new Run(30));
+day.add(new Drill(8, 20));
+System.out.println(day.get(0).seconds());
+System.out.println(totalMinutes(day));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>1800
+32</pre></div></div></div><div class="why"><p>The run is 1800 seconds and the drill 160. Together that is 1960 seconds, which holds 32 whole minutes.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>List&lt;Entry&gt; day = new ArrayList&lt;&gt;();
+day.add(new Drill(2, 40));
+day.add(new Drill(2, 40));
+System.out.println(totalMinutes(day));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>2</pre></div></div></div><div class="why"><p>Each drill is 80 seconds. The total, 160 seconds, holds two whole minutes, although each drill alone holds only one.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>The interface <code>Entry</code> stays as it is, with the single method <code>seconds()</code>.</li>
+<li>All numbers are zero or more and small enough for an <code>int</code>.</li>
+</ul></div>
+  <div class="vs" data-vs="57-2"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Read the compile errors as a list of places. Then look hard at <code>totalMinutes</code>: making it compile is not the same as making it right. Think about when to divide.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.ArrayList</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.List</span><span class="p">;</span>
+
+<span class="kd">interface</span> <span class="nc">Entry</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="nf">seconds</span><span class="p">();</span>
+<span class="p">}</span>
+
+<span class="kd">class</span> <span class="nc">Run</span><span class="w"> </span><span class="kd">implements</span><span class="w"> </span><span class="n">Entry</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">minutes</span><span class="p">;</span>
+
+<span class="w">  </span><span class="n">Run</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">setMinutes</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">minutes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setMinutes</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">seconds</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">minutes</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">60</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kd">class</span> <span class="nc">Drill</span><span class="w"> </span><span class="kd">implements</span><span class="w"> </span><span class="n">Entry</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">reps</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">secondsEach</span><span class="p">;</span>
+
+<span class="w">  </span><span class="n">Drill</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">setReps</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">setSecondsEach</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">reps</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setReps</span><span class="p">;</span>
+<span class="w">    </span><span class="n">secondsEach</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setSecondsEach</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">seconds</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">reps</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">secondsEach</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">totalMinutes</span><span class="p">(</span><span class="n">List</span><span class="o">&lt;</span><span class="n">Entry</span><span class="o">&gt;</span><span class="w"> </span><span class="n">entries</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">total</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">Entry</span><span class="w"> </span><span class="n">entry</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">entries</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">total</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">entry</span><span class="p">.</span><span class="na">seconds</span><span class="p">();</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">total</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">60</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p>The compiler points at both classes and at the call in <code>totalMinutes</code>. Renaming the call would be enough to compile, but the method would then return seconds while its name promises minutes. It has to divide by 60, and only once, after adding. Dividing each entry first throws away the leftover seconds of every one.</p></div></details>
+</article>
+<article class="problem" id="problem-3" data-key="57-3">
+  <header><p class="eyebrow">Problem 3 <span class="pill medium">Medium</span></p>
+    <h3>What The Reply Missed</h3>
+    <label class="solved"><input type="checkbox" data-solved="57-3"><span>Solved</span></label></header>
+  <div class="prose"><p>Before changing your program, you asked your agent what would change. Each time, its reply leaves out one thing that matters. Say what is missing, as a follow-up message. Two cases are answered below. Answer this third one.</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>Project:   a page showing the next buses at your stop. Your flatmate has
+           it bookmarked with the stop number in the address.
+Your idea: choose stops by name instead of number, because you can never
+           remember the numbers.
+Reply:     "I would change the input box to a list of stop names and add
+           a table from names to stop numbers. Nothing else is affected."</code></pre></div></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><p>A project, an idea and the agent's reply.</p></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>One follow-up question that names the thing the reply left out.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Project: a shared grocery list. Idea: give each item a shop.
+Reply:   &quot;I would add a shop field to the item class and to the screen.&quot;</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>The saved list has no shops in it. How will existing items load?</pre></div></div></div><div class="why"><p>The reply covers new items only. The data that is already saved is in the old shape.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Project: a workout log with tests. Idea: weeks start on Sunday.
+Reply:   &quot;I would change the method that finds the start of a week.&quot;</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>Which other totals and tests use that method, and which results change?</pre></div></div></div><div class="why"><p>The reply names the method but not what depends on its result.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Ask about something in the description, not about a general worry.</li>
+<li>Do not ask the agent to make any change yet.</li>
+</ul></div>
+  <p class="muted">Work this one out by hand, then compare with the solution.</p>
+  <details><summary>Hint</summary><div class="prose"><p>Someone besides you depends on how the page works today.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><p>"My flatmate's bookmark has a stop number in the address. Will that link still open the right stop?"</p>
+<p>The reply talks about the input box and a table, and claims that nothing else is affected. The bookmark is a second way into the page, and it relies on the address working as it does now. If the change replaces numbers with names in the address, the link breaks, and the person who finds out is not the one who asked for the change. Keeping numbers in the address and showing names on screen would satisfy both of you.</p></div></details>
+</article>
+<article class="problem" id="problem-4" data-key="57-4">
+  <header><p class="eyebrow">Problem 4 <span class="pill hard">Hard</span></p>
+    <h3>One Line Per Item</h3>
+    <label class="solved"><input type="checkbox" data-solved="57-4"><span>Solved</span></label></header>
+  <div class="prose"><p>Your shared grocery list stores one string for every unit: two cartons of milk are two entries. You asked what it would take to show one line per item, such as <code>milk x2</code>. The answer named three things that must keep working: the total number of units, removing <strong>one</strong> unit at a time, and the order in which items first appeared.</p>
+<p>Rewrite the class <code>GroceryList</code> so that:</p>
+<ul>
+<li><code>add(String name)</code> adds one unit of that item.</li>
+<li><code>removeOne(String name)</code> removes one unit and returns <code>true</code>. When the last unit goes, the line disappears. If the item is not on the list, it returns <code>false</code>.</li>
+<li><code>units()</code> returns the total number of units.</li>
+<li><code>lines()</code> returns one string per item, in the order the items were first added: the name, then <code>x</code> and the count if the count is above 1.</li>
+</ul></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>name</code>: a non-empty string, compared exactly.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>As described above. An empty list has 0 units and no lines.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>GroceryList list = new GroceryList();
+list.add(&quot;milk&quot;);
+list.add(&quot;eggs&quot;);
+list.add(&quot;milk&quot;);
+System.out.println(list.lines());
+System.out.println(list.units());</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>[milk x2, eggs]
+3</pre></div></div></div><div class="why"><p>Milk was added first, so it stays first. There are still three units in total.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>GroceryList list = new GroceryList();
+list.add(&quot;rice&quot;);
+list.add(&quot;rice&quot;);
+System.out.println(list.removeOne(&quot;rice&quot;));
+System.out.println(list.lines());
+System.out.println(list.removeOne(&quot;tea&quot;));
+System.out.println(list.removeOne(&quot;rice&quot;));
+System.out.println(list.units());</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>true
+[rice]
+false
+true
+0</pre></div></div></div><div class="why"><p>Removing once leaves one unit, shown without a count. Tea was never there, and removing the last rice empties the list.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>The public methods keep their names, parameters and return types.</li>
+<li>A removed item that is added again goes to the end.</li>
+</ul></div>
+  <div class="vs" data-vs="57-4"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Keep an <code>ArrayList</code> of small objects, each with a name and a count. A helper method that finds the position of a name will be useful twice.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.ArrayList</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.List</span><span class="p">;</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">GroceryList</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Line</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">name</span><span class="p">;</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">count</span><span class="p">;</span>
+
+<span class="w">    </span><span class="n">Line</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">setName</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setName</span><span class="p">;</span>
+<span class="w">      </span><span class="n">count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="n">Line</span><span class="o">&gt;</span><span class="w"> </span><span class="n">items</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ArrayList</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">find</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">name</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">items</span><span class="p">.</span><span class="na">size</span><span class="p">();</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">items</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="n">i</span><span class="p">).</span><span class="na">name</span><span class="p">.</span><span class="na">equals</span><span class="p">(</span><span class="n">name</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">i</span><span class="p">;</span>
+<span class="w">      </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">add</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">name</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">index</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">find</span><span class="p">(</span><span class="n">name</span><span class="p">);</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">index</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">items</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">Line</span><span class="p">(</span><span class="n">name</span><span class="p">));</span>
+<span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">items</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="n">index</span><span class="p">).</span><span class="na">count</span><span class="o">++</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">removeOne</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">name</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">index</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">find</span><span class="p">(</span><span class="n">name</span><span class="p">);</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">index</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="n">items</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="n">index</span><span class="p">).</span><span class="na">count</span><span class="o">--</span><span class="p">;</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">items</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="n">index</span><span class="p">).</span><span class="na">count</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">items</span><span class="p">.</span><span class="na">remove</span><span class="p">(</span><span class="n">index</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">units</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">total</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">Line</span><span class="w"> </span><span class="n">line</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">items</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">total</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">line</span><span class="p">.</span><span class="na">count</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">total</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">lines</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">List</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ArrayList</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">Line</span><span class="w"> </span><span class="n">line</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">items</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">line</span><span class="p">.</span><span class="na">count</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">result</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="n">line</span><span class="p">.</span><span class="na">name</span><span class="p">);</span>
+<span class="w">      </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">result</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="n">line</span><span class="p">.</span><span class="na">name</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" x"</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">line</span><span class="p">.</span><span class="na">count</span><span class="p">);</span>
+<span class="w">      </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">result</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span></code></pre></div>
+<p>The way the list is stored changes completely, while the four public methods keep their promises. The easy mistake is in <code>units</code>: returning <code>items.size()</code> would count lines, not units. That is exactly the kind of breakage worth asking about before a change, because the program would still compile and run.</p></div></details>
+</article>
+    </section>
+    <nav class="pager" aria-label="Previous and next lesson"><a class="prev" href="56-binary-search-trees.html"><span>Previous</span><strong>Binary Search Trees</strong></a><a class="next" href="58-sorting-algorithms.html"><span>Next lesson</span><strong>Sorting Algorithms</strong></a></nav>
+  </main>
+</div>
+<script src="../assets/manifest.js"></script>
+<script src="../assets/core.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/editor.js"></script>
+<script src="../assets/code.js"></script>
+<script src="../assets/bank/57.js"></script>
+<script src="../assets/lesson.js"></script>
+</body>
+</html>

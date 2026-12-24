@@ -1,0 +1,504 @@
+[[mcq]]
+id = "no-leaf-case"
+after = "Counting leaves"
+ask = '''The leaf test is missing from this method. What does it print?'''
+code = '''
+class Node {
+  int value;
+  Node left, right;
+  Node(int v) {
+    value = v;
+  }
+  Node(int v, Node l, Node r) {
+    value = v;
+    left = l;
+    right = r;
+  }
+}
+int leaves(Node n) {
+  if (n == null) {
+    return 0;
+  }
+  return leaves(n.left) + leaves(n.right);
+}
+System.out.println(leaves(new Node(2, new Node(7), new Node(8))));
+'''
+verify = "output"
+right = ['''`0`''', '''Every chain of calls ends at `null`, which answers 0, and adding zeros gives 0. Something has to return 1 when a leaf is found.''']
+wrong = [
+  ['''`2`''', '''The tree does have two leaves, but no line in the method returns 1 when it reaches one.'''],
+  ['''`3`''', '''This is the number of nodes. No node adds 1 for itself here.'''],
+  ['''`4`''', '''This is the number of `null` places, which would come out if the base case returned 1.'''],
+]
+
+[[mcq]]
+id = "test-order"
+after = "Counting leaves"
+ask = '''The two base cases are in the other order here. What happens?'''
+code = '''
+class Node {
+  int value;
+  Node left, right;
+  Node(int v) {
+    value = v;
+  }
+  Node(int v, Node l, Node r) {
+    value = v;
+    left = l;
+    right = r;
+  }
+}
+int leaves(Node n) {
+  if (n.left == null && n.right == null) {
+    return 1;
+  } else if (n == null) {
+    return 0;
+  }
+  return leaves(n.left) + leaves(n.right);
+}
+System.out.println(leaves(new Node(4, null, new Node(6))));
+'''
+verify = "throws"
+throws = "NullPointerException"
+right = ['''A `NullPointerException` is thrown''', '''The root has no left child, so `leaves(null)` is called. The first test reads `null.left` before the `null` test is ever reached.''']
+wrong = [
+  ['''It prints `1`, the single leaf''', '''The missing left child is still passed to a recursive call, and that call reads a field of `null`.'''],
+  ['''It prints `2`, counting both sides''', '''A `null` side is not a leaf, and here the program fails before it can add anything.'''],
+  ['''It fails to compile at `n == null`''', '''A late `null` test is legal Java. It is useless there, but the compiler does not object.'''],
+]
+
+[[mcq]]
+id = "only-left-child"
+after = "Conditions on children"
+ask = '''Which condition is `true` exactly when `n`, a node that is not `null`, has one child?'''
+code = '''
+class Node {
+  int value;
+  Node left, right;
+  Node(int v, Node l, Node r) {
+    value = v;
+    left = l;
+    right = r;
+  }
+}
+int ones(Node n) {
+  if (n == null) {
+    return 0;
+  }
+  int mine = 0;
+  if (____) {
+    mine = 1;
+  }
+  return mine + ones(n.left) + ones(n.right);
+}
+Node a = new Node(1, null, new Node(2, null, null));
+System.out.println(ones(new Node(3, a, new Node(4, new Node(5, null, null), null))));
+'''
+verify = "fill"
+prints = "2"
+right = ['''`(n.left == null) != (n.right == null)`''', '''The two tests give different answers only when one child is missing and the other is present.''']
+wrong = [
+  ['''`n.left == null || n.right == null`''', '''This is also `true` for a leaf, which has no children, so leaves are counted too.'''],
+  ['''`n.left != null && n.right == null`''', '''This finds a lone left child only. The node with a lone right child is missed.'''],
+  ['''`n.left != null || n.right != null`''', '''This is `true` for any node with at least one child, including those with two.'''],
+]
+
+[[mcq]]
+id = "bigger-child"
+after = "Conditions on children"
+ask = '''Which condition safely tests whether `n` has a right child smaller than itself? `n` is not `null`.'''
+right = ['''`n.right != null && n.right.value < n.value`''', '''The existence test runs first, and `&&` skips the value test when it is `false`.''']
+wrong = [
+  ['''`n.right.value < n.value && n.right != null`''', '''The left side is evaluated first, so a missing child is read before it is checked.'''],
+  ['''`n.right != null || n.right.value < n.value`''', '''With `||` the value test runs exactly when `n.right` is `null`, which crashes.'''],
+  ['''`n != null && n.right.value < n.value`''', '''This checks the node, which is already known to exist, and not its child.'''],
+]
+
+[[code]]
+id = "count-two-leaf-children"
+after = "Conditions on children"
+title = "Count the forks of two leaves"
+kind = "function"
+prompt = '''Write `int twigs(Node n)`, which counts the nodes that have two children that are **both leaves**. An empty tree has none. `isLeaf` is ready for you.'''
+given = '''
+public class Node {
+  public int value;
+  public Node left;
+  public Node right;
+
+  public Node(int setValue) {
+    value = setValue;
+  }
+
+  public Node(int setValue, Node setLeft, Node setRight) {
+    value = setValue;
+    left = setLeft;
+    right = setRight;
+  }
+}
+
+boolean isLeaf(Node node) {
+  return node != null && node.left == null && node.right == null;
+}
+'''
+starter = '''
+int twigs(Node n) {
+  return 0;
+}
+'''
+solution = '''
+int twigs(Node n) {
+  if (n == null) {
+    return 0;
+  }
+  if (isLeaf(n.left) && isLeaf(n.right)) {
+    return 1;
+  }
+  return twigs(n.left) + twigs(n.right);
+}
+'''
+hint = '''`isLeaf` already answers `false` for a missing child. A node that matches has only leaves below it, and a node that does not must pass the question down.'''
+takeaway = '''A condition about children is checked from the parent, one step above the nodes it describes.'''
+[[code.tests]]
+run = '''System.out.println(twigs(new Node(1, new Node(2, new Node(3), new Node(4)), new Node(5, new Node(6), new Node(7)))));'''
+expect = "2"
+[[code.tests]]
+run = '''System.out.println(twigs(new Node(1, new Node(2, new Node(3), null), new Node(5))));'''
+expect = "0"
+[[code.tests]]
+run = '''System.out.println(twigs(null));'''
+expect = "0"
+
+[[mcq]]
+id = "early-return"
+after = "Each node counts itself"
+ask = '''This is meant to count the even values. What does it print?'''
+code = '''
+class Node {
+  int value;
+  Node left, right;
+  Node(int v) {
+    value = v;
+  }
+  Node(int v, Node l, Node r) {
+    value = v;
+    left = l;
+    right = r;
+  }
+}
+int evens(Node n) {
+  if (n == null) {
+    return 0;
+  }
+  if (n.value % 2 == 0) {
+    return 1;
+  }
+  return evens(n.left) + evens(n.right);
+}
+System.out.println(evens(new Node(5, new Node(2, new Node(4), null), new Node(6))));
+'''
+verify = "output"
+right = ['''`2`''', '''The calls for 2 and for 6 return at once, so the 4 below the 2 is never visited. A match should add 1 and still ask its children.''']
+wrong = [
+  ['''`3`''', '''This is the number of even values. The `return 1` stops the call for 2 before it looks at 4.'''],
+  ['''`1`''', '''The root is odd, so both of its sides are searched, and each side finds one match.'''],
+  ['''`0`''', '''The root does not match, but it still passes the question to its children.'''],
+]
+
+[[mcq]]
+id = "one-side-only"
+after = "Searching an unordered tree"
+ask = '''What does this print?'''
+code = '''
+class Node {
+  int value;
+  Node left, right;
+  Node(int v, Node l, Node r) {
+    value = v;
+    left = l;
+    right = r;
+  }
+}
+boolean has(Node n, int t) {
+  if (n == null) {
+    return false;
+  }
+  if (n.value == t) {
+    return true;
+  }
+  return has(n.left, t);
+}
+Node root = new Node(5, new Node(3, null, null), new Node(8, null, null));
+System.out.println(has(root, 3) + " " + has(root, 8));
+'''
+verify = "output"
+right = ['''`true false`''', '''The method never calls itself on `right`, so it finds only values along the chain of left children.''']
+wrong = [
+  ['''`true true`''', '''8 is in the tree, but on the right, and no call ever goes there.'''],
+  ['''`false false`''', '''3 is the left child of the root, so the one recursive call does reach it.'''],
+  ['''`false true`''', '''The recursion follows `left`, not `right`, so it is 3 that is found.'''],
+]
+
+[[mcq]]
+id = "short-circuit-visits"
+after = "Searching an unordered tree"
+ask = '''`has` checks the node, then returns `has(left) || has(right)`. Which values are examined while searching for 9?
+
+```text
+        1
+      /   \
+     4     6
+    / \     \
+   9   2     7
+```'''
+right = ['''1, 4 and 9''', '''The search goes down the left side first. Once 9 returns `true`, the `||` at each waiting call skips its right side.''']
+wrong = [
+  ['''1, 4, 9, 2, 6 and 7''', '''This ignores short-circuiting. After a `true` on the left, the right call is not made at all.'''],
+  ['''1, 4, 6 and 9''', '''This goes level by level. The method finishes the left subtree before it starts the right one.'''],
+  ['''1, 4, 9 and 2''', '''The call for 4 has its answer from the left, so it never asks its right child, 2.'''],
+]
+
+[[mcq]]
+id = "empty-answers-true"
+after = "Asking about every node"
+ask = '''This should report whether all values are below 10. What does it do?'''
+code = '''
+class Node {
+  int value;
+  Node left, right;
+  Node(int v) {
+    value = v;
+  }
+  Node(int v, Node l, Node r) {
+    value = v;
+    left = l;
+    right = r;
+  }
+}
+boolean allSmall(Node n) {
+  if (n == null) {
+    return false;
+  }
+  return n.value < 10 && allSmall(n.left) && allSmall(n.right);
+}
+System.out.println(allSmall(new Node(3, new Node(1), new Node(2))));
+'''
+verify = "output"
+prints = "false"
+right = ['''It prints `false`''', '''The first `null` child answers `false`, and `&&` passes that up. An empty tree breaks no rule, so it should answer `true`.''']
+wrong = [
+  ['''It prints `true`''', '''All three values are small, but each leaf also combines two `null` answers, and both are `false`.'''],
+  ['''It throws an exception''', '''The `null` case returns before any field is read, so nothing fails.'''],
+  ['''It never stops''', '''Each call moves to a child, and every path reaches `null`, where the method returns.'''],
+]
+
+[[mcq]]
+id = "lost-left-result"
+after = "Finding the node itself"
+ask = '''This `find` prints `null` although 2 is in the tree. Why?'''
+code = '''
+class Node {
+  int value;
+  Node left, right;
+  Node(int v, Node l, Node r) {
+    value = v;
+    left = l;
+    right = r;
+  }
+}
+Node find(Node n, int t) {
+  if (n == null) {
+    return null;
+  }
+  if (n.value == t) {
+    return n;
+  }
+  find(n.left, t);
+  return find(n.right, t);
+}
+System.out.println(find(new Node(1, new Node(2, null, null), new Node(3, null, null)), 2));
+'''
+verify = "output"
+prints = "null"
+right = ['''A node found on the left is thrown away''', '''The first call returns the node, but nothing keeps it. Only the right side's answer is returned.''']
+wrong = [
+  ['''The base case should return `n.value`''', '''The method returns a `Node`, and in the base case there is no node, so `null` is the right answer.'''],
+  ['''The right side is never searched at all''', '''The `return` line searches the right side. The left side is searched too, but its result is lost.'''],
+  ['''Two recursive calls cannot both run''', '''Java runs both in order. The trouble is that the first result is not used.'''],
+]
+
+[[code]]
+id = "path-flag"
+after = "Finding the node itself"
+title = "Find the first negative"
+kind = "function"
+prompt = '''Write `Node firstNegative(Node n)`, which returns a node holding a value below 0, or `null` if there is none. Check the node itself first, then its left subtree, then its right.'''
+given = '''
+public class Node {
+  public int value;
+  public Node left;
+  public Node right;
+
+  public Node(int setValue) {
+    value = setValue;
+  }
+
+  public Node(int setValue, Node setLeft, Node setRight) {
+    value = setValue;
+    left = setLeft;
+    right = setRight;
+  }
+}
+'''
+starter = '''
+Node firstNegative(Node n) {
+  return null;
+}
+'''
+solution = '''
+Node firstNegative(Node n) {
+  if (n == null) {
+    return null;
+  }
+  if (n.value < 0) {
+    return n;
+  }
+  Node found = firstNegative(n.left);
+  if (found != null) {
+    return found;
+  }
+  return firstNegative(n.right);
+}
+'''
+hint = '''Keep what the left call returns in a variable. It tells you whether you still need the right side.'''
+takeaway = '''When a search returns a node, store one side's answer and test it for `null` before trying the other.'''
+[[code.tests]]
+run = '''System.out.println(firstNegative(new Node(1, new Node(2, null, new Node(-3)), new Node(-4))).value);'''
+expect = "-3"
+[[code.tests]]
+run = '''System.out.println(firstNegative(new Node(1, new Node(2), new Node(-4))).value);'''
+expect = "-4"
+[[code.tests]]
+run = '''System.out.println(firstNegative(new Node(1)));'''
+expect = "null"
+
+[[mcq]]
+id = "bushy-search"
+after = "What it costs"
+ask = '''An unordered tree of 1,000 nodes is perfectly bushy. How many nodes might a search for a missing value examine?'''
+right = ['''All 1,000 of them''', '''With no ordering rule, a value could be in any node, so nothing can be ruled out until each one has been looked at.''']
+wrong = [
+  ['''About 10 of them''', '''10 is the height. Following a single path is possible only when the tree tells you which side to take.'''],
+  ['''About 500 of them''', '''A failed search on one half says nothing about the other half, so both must be searched.'''],
+  ['''About 2,000 of them''', '''There are about 2,000 calls, counting those on `null`, but only 1,000 nodes exist to examine.'''],
+]
+
+[[type]]
+id = "best-case-search"
+after = "What it costs"
+ask = '''In Big-O notation, what is the best-case running time of searching an unordered binary tree of `n` nodes?'''
+answers = ["O(1)", "constant", "O(1) time", "constant time"]
+why = '''If the target is at the root, the method returns after one comparison, however large the tree is. The worst case is `O(n)`.'''
+
+# ---- recall
+
+[[mcq]]
+id = "r-or-for-all"
+recall = true
+ask = '''This is meant to say whether every leaf holds 0. What does it print?'''
+code = '''
+class Node {
+  int value;
+  Node left, right;
+  Node(int v) {
+    value = v;
+  }
+  Node(int v, Node l, Node r) {
+    value = v;
+    left = l;
+    right = r;
+  }
+}
+boolean zeros(Node n) {
+  if (n == null) {
+    return true;
+  }
+  if (n.left == null && n.right == null) {
+    return n.value == 0;
+  }
+  return zeros(n.left) || zeros(n.right);
+}
+System.out.println(zeros(new Node(9, new Node(0), new Node(5))));
+'''
+verify = "output"
+right = ['''`true`''', '''`||` is satisfied by one good side, so the leaf holding 5 is never checked. A rule about every leaf needs `&&`.''']
+wrong = [
+  ['''`false`''', '''This would be the result with `&&`. With `||`, the `true` from the leaf 0 is enough.'''],
+  ['''`9`''', '''The method returns a `boolean`, and the value of the root is never returned.'''],
+  ['''It does not compile''', '''All three `return` statements give a `boolean`, so the method is legal. The fault is in its logic.'''],
+]
+
+[[mcq]]
+id = "r-last-examined"
+recall = true
+ask = '''A search of an unordered tree checks a node, then its left subtree, then its right. Which target that is in this tree makes it examine all six nodes?
+
+```text
+        3
+      /   \
+     8     1
+    / \   /
+   5   9 4
+```'''
+right = ['''`4`''', '''The order is 3, 8, 5, 9, 1, 4. The node holding 4 comes last, because the whole left side and then 1 are checked first.''']
+wrong = [
+  ['''`9`''', '''9 is on the deepest level of the left side, but the right subtree is still unvisited when it is found.'''],
+  ['''`1`''', '''1 is checked right after the left subtree, before its child. One node has not been examined yet.'''],
+  ['''`5`''', '''5 is the third node examined, at the bottom of the leftmost path. Depth alone does not decide the order.'''],
+]
+
+[[mcq]]
+id = "r-count-cost"
+recall = true
+ask = '''A method counts the nodes with exactly one child. For a tree of `n` nodes, what are its best and worst running times?'''
+right = ['''`O(n)` in both cases''', '''A count is not finished until every node has been checked, so the values and the shape cannot shorten it.''']
+wrong = [
+  ['''`O(1)` best, `O(n)` worst''', '''This describes a search, which may stop at the first match. A count can never stop early.'''],
+  ['''`O(log n)` best, `O(n)` worst''', '''Even the best tree has `n` nodes to check. A short height saves stack space, not visits.'''],
+  ['''`O(n)` best, `O(n^2)` worst''', '''Each node is visited once, whatever the shape, so no tree makes the method quadratic.'''],
+]
+
+[[mcq]]
+id = "r-sum-of-children"
+recall = true
+ask = '''What does this print?'''
+code = '''
+class Node {
+  int value;
+  Node left, right;
+  Node(int v, Node l, Node r) {
+    value = v;
+    left = l;
+    right = r;
+  }
+}
+int f(Node n) {
+  if (n == null || n.left == null || n.right == null) {
+    return 0;
+  }
+  int mine = 0;
+  if (n.left.value < n.right.value) {
+    mine = 1;
+  }
+  return mine + f(n.left) + f(n.right);
+}
+Node a = new Node(5, new Node(1, null, null), new Node(2, null, null));
+System.out.println(f(new Node(9, a, null)));
+'''
+verify = "output"
+right = ['''`0`''', '''The root has no right child, so the first line returns 0 before any recursive call. The matching node below is never reached.''']
+wrong = [
+  ['''`1`''', '''The node 5 does match, but the root returns without calling `f` on it. The early exit skips a whole subtree.'''],
+  ['''`2`''', '''Only the node 5 has two children that could be compared, so two matches are impossible.'''],
+  ['''`9`''', '''The method adds 0s and 1s for matches. It never returns a node's value.'''],
+]

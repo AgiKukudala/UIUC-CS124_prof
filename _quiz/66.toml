@@ -1,0 +1,355 @@
+[[mcq]]
+id = "cast-moment"
+after = "A box that holds anything"
+ask = '''What happens with this code?'''
+code = '''
+Object[] shelf = {"pen", 3};
+String a = (String) shelf[0];
+System.out.println(a);
+String b = (String) shelf[1];
+System.out.println(b);
+'''
+verify = "throws"
+throws = "ClassCastException"
+prints = "pen"
+right = ['''It prints `pen`, then throws''', '''The compiler accepts both casts because an `Object` might be a `String`. The second object is an `Integer`, which is discovered only when that line runs.''']
+wrong = [
+  ['''It does not compile''', '''A cast from `Object` to `String` is legal, so the compiler trusts it.'''],
+  ['''It prints `pen`, then `3`''', '''A cast does not convert a number into text. It only claims that the object already is a `String`.'''],
+  ['''It throws before printing''', '''Statements run in order, and the first cast is valid.'''],
+]
+
+[[mcq]]
+id = "compile-instead"
+after = "Type parameters"
+ask = '''Which line stops this code from compiling?'''
+code = '''
+class Box<T> {
+  private T item;
+  Box(T setItem) { item = setItem; }
+  T get() { return item; }
+}
+Box<Integer> a = new Box<>(5);
+int n = a.get() + 1;
+Box<String> b = new Box<>("hi");
+String s = b.get();
+Integer m = b.get();
+'''
+verify = "error"
+error_line = 10
+right = ['''`Integer m = b.get();`''', '''For `b`, `T` is `String`, so `get` returns a `String`. The mismatch is reported before the program runs, with no cast involved.''']
+wrong = [
+  ['''`int n = a.get() + 1;`''', '''`a.get()` returns an `Integer`, which is unboxed for the addition.'''],
+  ['''`String s = b.get();`''', '''The compiler knows this box holds a `String`, so no cast is needed.'''],
+  ['''`T get() { return item; }`''', '''`T` can be used as a return type anywhere in a class that declares it.'''],
+]
+
+[[type]]
+id = "declare-generic"
+after = "Type parameters"
+ask = '''Write the first line of a class named `Shelf` that has one type parameter `E`, up to and including the opening brace.'''
+answers = ["class Shelf<E> {", "public class Shelf<E> {", "class Shelf<E>{", "public class Shelf<E>{"]
+why = '''The type parameter goes in angle brackets directly after the class name. Inside the class, `E` can then be used as a type.'''
+
+[[mcq]]
+id = "match-types"
+after = "Using a generic type"
+ask = '''`Box<T>` has the method `void swapWith(Box<T> other)`. You have `Box<String> s` and `Box<Integer> n`. What happens to `s.swapWith(n);`?'''
+right = ['''It is a compile error''', '''On `s`, `T` is `String`, so the parameter must be a `Box<String>`. A `Box<Integer>` is a different type.''']
+wrong = [
+  ['''It throws when it runs''', '''The compiler sees both declared types, so it never lets the program run.'''],
+  ['''It compiles and swaps them''', '''That would put an `Integer` into a box of strings, which is exactly what generics forbid.'''],
+  ['''It compiles with a warning''', '''Warnings come from raw types. Both variables here have type arguments, so this is a plain error.'''],
+]
+
+[[mcq]]
+id = "int-argument"
+after = "Using a generic type"
+ask = '''Which declaration compiles for a class `Box<T>` with a no-argument constructor?'''
+right = ['''`Box<Double> b = new Box<>();`''', '''`Double` is a reference type, and the diamond fills it in on the right.''']
+wrong = [
+  ['''`Box<int> b = new Box<>();`''', '''A type argument cannot be a primitive type. Use the wrapper, `Integer`.'''],
+  ['''`Box<> b = new Box<Double>();`''', '''The diamond belongs after `new`, where there is a declared type to copy from. The variable's type must name the argument.'''],
+  ['''`Box b<Double> = new Box<>();`''', '''The type argument is part of the type, so it follows `Box`, not the variable name.'''],
+]
+
+[[mcq]]
+id = "two-params"
+after = "Several type parameters"
+ask = '''`Pair<K, V>` has the constructor `Pair(K k, V v)` and the getters `getKey()` and `getValue()`. What type does `p.getKey()` return here?'''
+code = '''
+Pair<String, List<Integer>> p = new Pair<>("a", new ArrayList<>());
+'''
+lang = "text"
+right = ['''`String`''', '''`getKey` returns `K`, and the first type argument, `String`, takes the place of `K`.''']
+wrong = [
+  ['''`List<Integer>`''', '''That is the second argument, which replaces `V` and is returned by `getValue`.'''],
+  ['''`Object`''', '''This would be the case for a raw `Pair`. With type arguments the compiler knows the exact type.'''],
+  ['''`K`''', '''`K` is the placeholder in the class. For a particular variable it stands for the argument supplied.'''],
+]
+
+[[code]]
+id = "swap-pair"
+after = "Several type parameters"
+title = "Flip a pair"
+kind = "function"
+prompt = '''
+Give `Pair<K, V>` a method `flipped()` that returns a **new** pair with the two values exchanged. Its return type must say which type is now first.
+'''
+starter = '''
+public class Pair<K, V> {
+  private final K first;
+  private final V second;
+
+  public Pair(K setFirst, V setSecond) {
+    first = setFirst;
+    second = setSecond;
+  }
+
+  public String toString() {
+    return "(" + first + ", " + second + ")";
+  }
+}
+'''
+solution = '''
+public class Pair<K, V> {
+  private final K first;
+  private final V second;
+
+  public Pair(K setFirst, V setSecond) {
+    first = setFirst;
+    second = setSecond;
+  }
+
+  public Pair<V, K> flipped() {
+    return new Pair<>(second, first);
+  }
+
+  public String toString() {
+    return "(" + first + ", " + second + ")";
+  }
+}
+'''
+starter_broken = true
+hint = '''The return type is a `Pair` too, with its two type arguments in the other order.'''
+takeaway = '''Type parameters can be rearranged in the types a generic class hands out.'''
+[[code.tests]]
+run = '''Pair<String, Integer> p = new Pair<>("a", 1);
+System.out.println(p.flipped());'''
+expect = "(1, a)"
+[[code.tests]]
+run = '''Pair<Integer, Boolean> p = new Pair<>(7, false);
+Pair<Boolean, Integer> q = p.flipped();
+System.out.println(q + " " + p);'''
+expect = "(false, 7) (7, false)"
+
+[[mcq]]
+id = "what-becomes-t"
+after = "Making a linked list generic"
+ask = '''You are turning a list of `int` values into a generic `Chain<T>`. Which of these should become `T`?'''
+code = '''
+class Chain {
+  int size;
+
+  int indexOf(int wanted) { return -1; }
+}
+'''
+verify = "compiles"
+right = ['''The parameter `wanted` only''', '''`wanted` is a stored value being searched for. The return value and `size` are positions and counts, which stay `int`.''']
+wrong = [
+  ['''Every `int` in the class''', '''Counts and indexes are numbers whatever the list holds. A list of strings still has an `int` size.'''],
+  ['''The return type of `indexOf` only''', '''It returns a position, not a stored value.'''],
+  ['''The field `size` and `wanted`''', '''`size` counts nodes. It does not hold one of the stored values.'''],
+]
+
+[[mcq]]
+id = "unknown-t"
+after = "Making a linked list generic"
+ask = '''Inside `class Holder<T>`, with a field `T item`, which method body does **not** compile?'''
+right = ['''`return item.compareTo(item);`''', '''Nothing says that `T` has a `compareTo` method. Only methods that every object has are available.''']
+wrong = [
+  ['''`return item.equals(item);`''', '''Every object has `equals`, so it can be called on a `T`.'''],
+  ['''`return item.toString();`''', '''`toString` comes from `Object`, which every type argument extends.'''],
+  ['''`return item.hashCode();`''', '''`hashCode` also comes from `Object`, so it is always available.'''],
+]
+
+[[mcq]]
+id = "raw-late"
+after = "Raw types"
+ask = '''Which line throws the exception?'''
+code = '''
+List<String> names = new ArrayList<>();
+List raw = names;
+raw.add("Bo");
+raw.add(12);
+System.out.println(names.size());
+String x = names.get(0);
+String y = names.get(1);
+'''
+verify = "throws"
+throws = "ClassCastException"
+prints = "2"
+right = ['''`String y = names.get(1);`''', '''The `Integer` went in through the raw list unchecked. The inserted cast to `String` fails only when that element is read as one.''']
+wrong = [
+  ['''`raw.add(12);`''', '''A raw list accepts any object. This is a warning at compile time and nothing fails when it runs.'''],
+  ['''`System.out.println(names.size());`''', '''Counting elements does not look at their types.'''],
+  ['''`String x = names.get(0);`''', '''Element 0 really is the string `"Bo"`.'''],
+]
+
+[[mcq]]
+id = "erasure-new"
+after = "Type erasure"
+ask = '''A generic class `Pool<T>` needs to create a fresh `T` whenever it runs out. Which approach works?'''
+right = ['''Take a lambda that makes one''', '''The caller knows the real type, so it can supply the code that constructs it. The class only calls that code.''']
+wrong = [
+  ['''Write `new T()` in the class''', '''This does not compile. `T` is erased, so there is no constructor to call.'''],
+  ['''Cast `new Object()` to `T`''', '''The result is a plain `Object`, not a `T`. It fails later where the real type is expected.'''],
+  ['''Declare a `static T` to copy''', '''A static field cannot have the type `T`, since it would be shared by every `Pool`.'''],
+]
+
+# ---- recall
+
+[[mcq]]
+id = "r-why-generics"
+recall = true
+ask = '''Two versions of a box exist: one stores `Object`, one is `Box<T>`. A programmer puts an `Integer` where a `String` belongs. What does `Box<T>` change?'''
+right = ['''The error appears at compile time''', '''The type argument lets the compiler check what goes in. With `Object`, the mistake waits for a cast to fail while running.''']
+wrong = [
+  ['''The `Integer` is converted to text''', '''Generics check types. They never convert values.'''],
+  ['''The program runs noticeably faster''', '''Because of erasure the compiled code is much the same. The gain is in checking.'''],
+  ['''The exception gets a clearer message''', '''No exception happens at all, since the program does not compile.'''],
+]
+
+[[mcq]]
+id = "r-fill-decl"
+recall = true
+ask = '''Which type completes the declaration so that this compiles and prints `4`?'''
+code = '''
+class Cell<T> {
+  T v;
+  Cell(T setV) { v = setV; }
+}
+____ c = new Cell<>("tide");
+System.out.println(c.v.length());
+'''
+verify = "fill"
+prints = "4"
+right = ['''`Cell<String>`''', '''With this argument, `c.v` is known to be a `String`, which has `length`.''']
+wrong = [
+  ['''`Cell`''', '''In a raw `Cell` the field is just an `Object`, which has no `length` method.'''],
+  ['''`Cell<Object>`''', '''The box can hold the string, but the compiler then treats `c.v` as an `Object`.'''],
+  ['''`Cell<T>`''', '''`T` exists only inside the class. Out here you must name a real type.'''],
+]
+
+[[mcq]]
+id = "r-not-a-subtype"
+recall = true
+ask = '''`String` extends `Object`. Which line does **not** compile?'''
+code = '''
+class Box<T> {
+  T item;
+}
+Box<String> words = new Box<>();
+words.item = "hi";
+Object first = words.item;
+Box<Object> things = words;
+Object box = words;
+'''
+verify = "error"
+error_line = 7
+right = ['''`Box<Object> things = words;`''', '''A `Box<String>` is not a `Box<Object>`. If it were, `things` could store a number in a box of strings.''']
+wrong = [
+  ['''`Object first = words.item;`''', '''The item is a `String`, and every string is an `Object`.'''],
+  ['''`Object box = words;`''', '''The box itself is an object, so an `Object` variable can refer to it.'''],
+  ['''`words.item = "hi";`''', '''For `words`, `T` is `String`, so a string literal fits.'''],
+]
+
+[[mcq]]
+id = "r-diamond-output"
+recall = true
+ask = '''What does this print?'''
+code = '''
+class Tag<T> {
+  private T value;
+  Tag(T setValue) { value = setValue; }
+  T value() { return value; }
+}
+Tag<Integer> a = new Tag<>(2);
+Tag<String> b = new Tag<>("2");
+System.out.println(a.value() + a.value() + b.value());
+'''
+verify = "output"
+right = ['''`42`''', '''The two `Integer` values are unboxed and added to make 4. Then 4 is joined to the string `"2"`.''']
+wrong = [
+  ['''`222`''', '''`+` works from left to right. The first two operands are numbers, so they are added.'''],
+  ['''`6`''', '''The last value comes from a `Tag<String>`, so it is text and is joined, not added.'''],
+  ['''`24`''', '''The addition of the two numbers happens first, and the text follows it.'''],
+]
+
+[[code]]
+id = "generic-holder"
+after = "Raw types"
+title = "Make it generic"
+kind = "function"
+prompt = '''
+`Latest` remembers the most recent value and the one before it, using `Object`. Rewrite it as `Latest<T>` so that no caller ever needs a cast. `previous()` returns `null` until two values have been added.
+'''
+starter = '''
+public class Latest {
+  private Object newest;
+  private Object older;
+
+  public void add(Object value) {
+    older = newest;
+    newest = value;
+  }
+
+  public Object newest() {
+    return newest;
+  }
+
+  public Object previous() {
+    return older;
+  }
+}
+'''
+solution = '''
+public class Latest<T> {
+  private T newest;
+  private T older;
+
+  public void add(T value) {
+    older = newest;
+    newest = value;
+  }
+
+  public T newest() {
+    return newest;
+  }
+
+  public T previous() {
+    return older;
+  }
+}
+'''
+starter_broken = true
+hint = '''Add the type parameter after the class name, then replace each place where a stored value's type appears.'''
+takeaway = '''To make a class generic, declare `<T>` and use it wherever a stored value travels.'''
+[[code.tests]]
+run = '''Latest<String> w = new Latest<>();
+w.add("go");
+w.add("stop");
+System.out.println(w.newest().length() + w.previous().length());'''
+expect = "6"
+[[code.tests]]
+run = '''Latest<Integer> n = new Latest<>();
+n.add(5);
+System.out.println(n.previous());'''
+expect = "null"
+[[code.tests]]
+run = '''Latest<Integer> n = new Latest<>();
+n.add(5);
+n.add(9);
+int gap = n.newest() - n.previous();
+System.out.println(gap);'''
+expect = "4"

@@ -1,0 +1,286 @@
+[[mcq]]
+id = "which-declaration"
+after = "Creating an array"
+ask = '''Which line creates an array with room for exactly 12 `double` values?'''
+right = ['''`double[] rain = new double[12];`''', '''The brackets after the type say that `rain` refers to an array, and `new double[12]` creates one with 12 elements.''']
+wrong = [
+  ['''`double rain = new double[12];`''', '''Without brackets on the left, `rain` is a single `double`. An array does not fit in it, so this does not compile.'''],
+  ['''`double[12] rain = new double[];`''', '''The size belongs with `new`, where the array is created. The type on the left is just `double[]`, whatever the size.'''],
+  ['''`double[] rain = new double[11];`''', '''The number in `new double[11]` is the size, so this has 11 elements. Counting from 0 applies to indices, not to sizes.'''],
+]
+
+[[mcq]]
+id = "fixed-size"
+after = "Creating an array"
+ask = '''A program creates `int[] votes = new int[10];` and later needs to store an 11th vote. What has to happen?'''
+right = ['''A new, larger array has to be created''', '''An array's size is fixed when it is created. The only way to have room for more is to make another array.''']
+wrong = [
+  ['''Storing it in `votes[10]` adds an element''', '''Index 10 does not exist in an array of size 10. Assigning to it stops the program instead of growing the array.'''],
+  ['''The array grows when it becomes full''', '''Java arrays never grow by themselves. Other data structures do that, but they are not arrays.'''],
+  ['''The size is changed with `votes = 11;`''', '''`votes` refers to an array, so it cannot be given an `int`. There is no way to change the size of an existing array.'''],
+]
+
+[[mcq]]
+id = "index-shift"
+after = "Using an index"
+ask = '''What does this print?'''
+code = '''
+int[] ages = {30, 41, 25, 18};
+System.out.println(ages[2]);
+'''
+verify = "output"
+right = ['''`25`''', '''Index 2 means "skip two elements". Skipping 30 and 41 leaves you at 25, the third element.''']
+wrong = [
+  ['''`41`''', '''41 is the second element, but its index is 1. Indices start at 0, not at 1.'''],
+  ['''`2`''', '''2 is the index, which says where to look. `ages[2]` is the value stored at that position.'''],
+  ['''`18`''', '''18 is the last element, at index 3. This is one step too far.'''],
+]
+
+[[mcq]]
+id = "index-expression"
+after = "Using an index"
+ask = '''What does this print?'''
+code = '''
+int[] steps = {2, 0, 3, 1};
+int i = steps[0];
+steps[i] = steps[i] + 10;
+System.out.println(steps[0] + " " + steps[2]);
+'''
+verify = "output"
+right = ['''`2 13`''', '''`i` gets the value stored at index 0, which is 2. So `steps[i]` is `steps[2]`, and that element goes from 3 to 13.''']
+wrong = [
+  ['''`12 3`''', '''This adds 10 to `steps[0]`. The value in `steps[0]` is only used to choose the index, and that index is 2.'''],
+  ['''`2 3`''', '''This treats `steps[i]` as a copy. Assigning to `steps[i]` stores the new value in the array itself.'''],
+  ['''`2 12`''', '''This adds 10 to the index 2 rather than to the element. The element at index 2 holds 3, so the result is 13.'''],
+]
+
+[[type]]
+id = "last-element"
+after = "Using an index"
+ask = '''Fill in the index so that this prints the last element.'''
+code = '''
+int size = 6;
+int[] heights = new int[size];
+heights[5] = 48;
+System.out.println(heights[____]);
+'''
+verify = "fill"
+prints = "48"
+answers = ["size - 1", "5"]
+why = '''The last index is always the size minus one, because the first index is 0. Writing `size - 1` keeps working if the size changes later.'''
+
+[[code]]
+id = "record-score"
+after = "Array literals"
+title = "Build and edit an array"
+kind = "snippet"
+prompt = '''
+Three things to do, in order:
+
+1. Create an `int` array named `points` that holds 10, 25 and 5.
+2. Add 1 to the **second** element.
+3. Set the **last** element to the sum of the first two.
+'''
+starter = '''
+// create points, then change two of its elements
+'''
+solution = '''
+int[] points = {10, 25, 5};
+points[1] = points[1] + 1;
+points[2] = points[0] + points[1];
+'''
+starter_broken = true
+hint = '''The second element is not at index 2. For the last step, both of the values you need are already in the array.'''
+takeaway = '''An element is used just like a variable: `points[1]` can stand on either side of the `=`.'''
+[[code.tests]]
+after = '''System.out.println(points[0] + " " + points[1] + " " + points[2]);'''
+expect = "10 26 36"
+
+[[mcq]]
+id = "literal-again"
+after = "Array literals"
+ask = '''`int[] picks = {4, 9};` has already run. Which statement makes `picks` refer to an array holding 1, 2 and 3?'''
+code = '''
+int[] picks = {4, 9};
+____
+System.out.println(picks[0] + picks[1] + picks[2]);
+'''
+verify = "fill"
+prints = "6"
+right = ['''`picks = new int[] {1, 2, 3};`''', '''Outside the declaration, Java needs the type in front of the braces. The variable then refers to this new array of size 3.''']
+wrong = [
+  ['''`picks = {1, 2, 3};`''', '''Braces on their own are only allowed in the statement that declares the variable. Here they do not compile.'''],
+  ['''`int[] picks = {1, 2, 3};`''', '''This declares a second variable with the same name. `picks` already exists, so the compiler rejects it.'''],
+  ['''`picks[] = new int[3];`''', '''Empty brackets after a variable name are not valid in an assignment, and an array made this way would hold three zeros.'''],
+]
+
+[[mcq]]
+id = "defaults"
+after = "What a new array contains"
+ask = '''What does this print?'''
+code = '''
+int[] goals = new int[3];
+goals[1] = 2;
+System.out.println(goals[0] + goals[1] + goals[2]);
+'''
+verify = "output"
+right = ['''`2`''', '''Every element of a new `int` array starts at 0. Only `goals[1]` was changed, so the sum is 0 + 2 + 0.''']
+wrong = [
+  ['''`6`''', '''This would be right if assigning to one element filled them all. Only the element at index 1 changes.'''],
+  ['''`3`''', '''The 3 is the size of the array. It is never stored in an element.'''],
+  ['''`020`''', '''With `int` values, `+` adds. It joins them together only when one side is text.'''],
+]
+
+[[mcq]]
+id = "crash-point"
+after = "Stepping outside the array"
+ask = '''What appears before this program stops?'''
+code = '''
+int[] nums = {5, 6, 7};
+int i = 2;
+System.out.println(nums[i]);
+i = i + 1;
+System.out.println(nums[i]);
+System.out.println("done");
+'''
+verify = "throws"
+throws = "ArrayIndexOutOfBoundsException"
+prints = "7"
+right = ['''`7`, then an error''', '''`nums[2]` is the last element, 7. Then `i` becomes 3, which is not a valid index in an array of size 3, so the program ends there.''']
+wrong = [
+  ['''Nothing, because it does not compile''', '''The compiler does not check index values. The mistake only shows up when the line runs, after the first print.'''],
+  ['''`7`, then `0`, then `done`''', '''There is no spare element after the last one that could hold a default. Java stops the program instead of making up a value.'''],
+  ['''`6`, then `7`, then `done`''', '''This counts positions from 1. Index 2 is already the third and last element, and index 3 does not exist.'''],
+]
+
+[[mcq]]
+id = "read-the-error"
+after = "Stepping outside the array"
+ask = '''A program stops with `Index 8 out of bounds for length 8`. What is the most likely mistake?'''
+right = ['''The last index was taken to be 8, not 7''', '''Length 8 means the valid indices are 0 to 7. When the index equals the length, someone almost always forgot that counting starts at 0.''']
+wrong = [
+  ['''The array was created with only 7 elements''', '''The message gives the length directly: the array has 8 elements. It is the index that is wrong.'''],
+  ['''A value of 8 was too big to be stored''', '''The message is about a position, not about the value being stored. An `int` element can hold 8 without trouble.'''],
+  ['''The element at index 8 was never assigned''', '''Unassigned elements hold a default value and can be read safely. Index 8 is a problem because that element does not exist.'''],
+]
+
+[[code]]
+id = "first-and-last"
+after = "Stepping outside the array"
+title = "Fix the crash"
+kind = "snippet"
+prompt = '''
+This code should print the difference between the last temperature of the day and the first. It stops with an error instead. `readings` always holds exactly four values.
+
+Run the tests, read the error, and fix it.
+'''
+starter = '''
+int first = readings[1];
+int last = readings[4];
+System.out.println(last - first);
+'''
+solution = '''
+int first = readings[0];
+int last = readings[3];
+System.out.println(last - first);
+'''
+hint = '''The error message names one bad index. Fixing only that one makes the crash go away, but is the other index right?'''
+takeaway = '''A crash shows you one wrong index. An index that is wrong but still inside the array gives a wrong answer and no error at all.'''
+[[code.tests]]
+before = '''int[] readings = {50, 55, 61, 58};'''
+expect = "8"
+[[code.tests]]
+before = '''int[] readings = {70, 70, 64, 60};'''
+expect = "-10"
+
+[[mcq]]
+id = "size-or-index"
+after = "Two things that surprise people"
+ask = '''Which line does **not** compile?'''
+code = '''
+int[] a = new int[4];
+a[3] = 4;
+a = 3;
+int b = a[3];
+a = new int[3];
+'''
+verify = "error"
+error_line = 3
+right = ['''`a = 3;`''', '''`a` refers to a whole array, so a single `int` cannot be assigned to it. An index is needed to choose one element.''']
+wrong = [
+  ['''`a[3] = 4;`''', '''Index 3 is the last element of an array of size 4, and it holds an `int`. This is an ordinary assignment.'''],
+  ['''`int b = a[3];`''', '''One element of an `int[]` is an `int`, so it can be stored in an `int` variable.'''],
+  ['''`a = new int[3];`''', '''A variable of type `int[]` can refer to an array of any size. This gives `a` a new, smaller array.'''],
+]
+
+[[mcq]]
+id = "why-order"
+after = "Where ordered data comes from"
+ask = '''A minute of recorded sound is stored as an array of measurements. If the same values were stored in a shuffled order, what would be lost?'''
+right = ['''When each measurement happened''', '''The position of an element is information too. The values are still there, but nothing says which came first, so the sound cannot be rebuilt.''']
+wrong = [
+  ['''Nothing, since all the values are there''', '''The values alone are not the recording. Playing them in another order gives noise.'''],
+  ['''How many measurements were made''', '''Shuffling does not change the number of elements. The array still has the same size.'''],
+  ['''The loudest of the measurements''', '''The largest value is still in the array and can still be found. Only its position has changed.'''],
+]
+
+# ---- recall: the same ideas from a new side, asked after the whole tutorial
+
+[[mcq]]
+id = "r-swap-bug"
+recall = true
+ask = '''This is meant to swap two elements. What does it print?'''
+code = '''
+int[] pair = {8, 3};
+pair[0] = pair[1];
+pair[1] = pair[0];
+System.out.println(pair[0] + " " + pair[1]);
+'''
+verify = "output"
+right = ['''`3 3`''', '''The first assignment overwrites the 8, so it is gone. The second one copies the 3 straight back. A swap needs an extra variable to hold one value.''']
+wrong = [
+  ['''`3 8`''', '''This is what the code was meant to do. By the time the second assignment runs, `pair[0]` no longer holds 8.'''],
+  ['''`8 3`''', '''Both assignments really change the array, so it does not stay the way it was.'''],
+  ['''`8 8`''', '''The value on the right is copied into the element on the left. The first assignment changes `pair[0]`, not `pair[1]`.'''],
+]
+
+[[mcq]]
+id = "r-numbered-lockers"
+recall = true
+ask = '''Lockers are numbered 1 to 50, and `boolean[] open = new boolean[50];` records which ones are open. Which expression is about locker number `n`?'''
+right = ['''`open[n - 1]`''', '''Locker 1 is at index 0 and locker 50 is at index 49, so each number is one more than its index.''']
+wrong = [
+  ['''`open[n]`''', '''This is off by one: it looks at the next locker, and for locker 50 it steps outside the array.'''],
+  ['''`open[n + 1]`''', '''This moves in the wrong direction. Indices start lower than the locker numbers, not higher.'''],
+  ['''`open[50 - n]`''', '''This counts from the far end, so locker 1 would be stored at index 49.'''],
+]
+
+[[mcq]]
+id = "r-variable-vs-element"
+recall = true
+ask = '''Neither variable has been given a value yet. Which line stops this code from compiling?'''
+code = '''
+int total;
+int[] totals = new int[1];
+System.out.println(totals[0]);
+System.out.println(total);
+'''
+verify = "error"
+error_line = 4
+right = ['''`System.out.println(total);`''', '''A plain variable has no value until you assign one, and the compiler refuses to read it. Array elements are different: they start at a default.''']
+wrong = [
+  ['''`int total;`''', '''Declaring a variable without a value is allowed. The trouble only starts when it is read.'''],
+  ['''`int[] totals = new int[1];`''', '''An array of size 1 is perfectly normal. Its single element is at index 0.'''],
+  ['''`System.out.println(totals[0]);`''', '''Nothing was stored in this element, but new `int` elements start at 0. This line would print 0.'''],
+]
+
+[[mcq]]
+id = "r-last-valid"
+recall = true
+ask = '''`char[] code = new char[n];` has been created, and `n` is at least 2. Which statement is always safe to run?'''
+right = ['''`code[n - 2] = 'x';`''', '''With at least two elements, `n - 2` is 0 or more and always below `n - 1`. It is the second to last element.''']
+wrong = [
+  ['''`code[n] = 'x';`''', '''The last index is `n - 1`, so index `n` is one step outside the array.'''],
+  ['''`code[2] = 'x';`''', '''Index 2 is the third element. If `n` is exactly 2, it does not exist.'''],
+  ['''`code[1 - n] = 'x';`''', '''With `n` of 2 or more this index is negative, and Java arrays have no negative indices.'''],
+]

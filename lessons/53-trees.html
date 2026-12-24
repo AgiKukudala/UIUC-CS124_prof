@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="cs124-token" content="__CS124_TOKEN__">
+<title>Trees: Java lesson and practice | CS 124 UIUC</title>
+<meta name="description" content="A tree stores values in nodes that branch; learn the vocabulary, build a binary tree from a node class, and use recursion to add up and count it.">
+<link rel="canonical" href="https://agikukudala.github.io/UIUC-CS124_prof/lessons/53-trees.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Trees: Java lesson and practice | CS 124 UIUC">
+<meta property="og:url" content="https://agikukudala.github.io/UIUC-CS124_prof/lessons/53-trees.html">
+<meta property="og:image" content="https://agikukudala.github.io/UIUC-CS124_prof/docs/question.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="A tree stores values in nodes that branch; learn the vocabulary, build a binary tree from a node class, and use recursion to add up and count it.">
+<script>try{var t=localStorage.getItem('cs124:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body class="lesson" data-lesson="53">
+<header class="topbar">
+  <a class="brand" href="../index.html"><strong>CS 124</strong><span>Study site</span></a>
+  <nav aria-label="Site">
+    <a href="../index.html">Lessons</a>
+    <a href="../review.html">Review<span class="badge" data-due hidden></span></a>
+    <a href="../playground.html">Playground</a>
+    <a href="../proficiency-exam.html">Prof exam</a>
+  </nav>
+  <div class="tools">
+    <span class="compiler" data-compiler><i></i><span>Compiler</span></span>
+    <button class="theme" type="button" data-theme-toggle aria-label="Switch between light and dark mode"><i aria-hidden="true"></i></button>
+  </div>
+</header>
+<div class="offline" data-offline hidden></div>
+
+<div class="layout">
+  <aside class="toc" aria-label="On this page">
+    <p class="tag">Reading</p><ol><li><a href="#when-data-branches" data-marks=""><span>When data branches</span></a></li><li><a href="#words-for-trees" data-marks="q:53.count-leaves"><span>Words for trees</span></a></li><li><a href="#a-node-class" data-marks="q:53.follow-dots q:53.shared-child c:53.build-the-tree"><span>A node class</span></a></li><li><a href="#every-subtree-is-a-tree" data-marks="q:53.call-on-subtree"><span>Every subtree is a tree</span></a></li><li><a href="#adding-up-a-tree" data-marks="q:53.left-twice q:53.which-base-case q:53.other-side c:53.tree-product"><span>Adding up a tree</span></a></li><li><a href="#counting-the-nodes" data-marks="q:53.leaf-base-only q:53.forgot-own-value c:53.count-empty-spots"><span>Counting the nodes</span></a></li><li><a href="#how-long-it-takes" data-marks="q:53.four-times-nodes q:53.chain-stack"><span>How long it takes</span></a></li><li><a href="#recap" data-marks=""><span>Recap</span></a></li></ol>
+    <p class="tag">Then</p><ol><li><a href="#drill" data-marks="q:53.r-thrown-away q:53.r-visit-order q:53.r-one-side-updated q:53.r-lowest-height"><span>Drill</span></a></li></ol>
+    <p class="tag">In VS Code</p><ol><li><a href="#problem-1" data-pmark="53-1"><span>Tallest Sunflower</span></a></li><li><a href="#problem-2" data-pmark="53-2"><span>Overweight Parcels</span></a></li><li><a href="#problem-3" data-pmark="53-3"><span>Raise Every Price</span></a></li><li><a href="#problem-4" data-pmark="53-4"><span>Matching Mobiles</span></a></li></ol>
+  </aside>
+  <main>
+    <header class="lesson-head">
+      <p class="eyebrow">Week 11, lesson 53 of 70</p>
+      <h1>Trees</h1>
+      <p class="lede">A tree stores values in nodes that branch; learn the vocabulary, build a binary tree from a node class, and use recursion to add up and count it.</p>
+    </header>
+    <section class="warmup" data-warmup hidden></section>
+    <article class="prose tutorial">
+<h2 id="when-data-branches">When data branches</h2>
+<p>An array and a linked list have one thing in common: the values sit in a line. Each value has one neighbor before it and one after it. A lot of information is not shaped like that.</p>
+<p>Think about the folders on a computer. A folder holds other folders, and each of those holds more. A family line branches the same way, and so does the knockout bracket of a sports tournament. So does a class hierarchy, where one superclass has several subclasses. Data arranged in levels like this is called <strong>hierarchical</strong>. One thing leads to several, each of which leads to several more.</p>
+<p>A <strong>tree</strong> is a data structure for this shape. It is made of <strong>nodes</strong>, each holding a value, connected so that every node can lead to nodes below it. You already know the main ingredient from linked lists: a node is an object, and it connects to another node by holding a reference to it. The difference is that a list node holds one <code>next</code> reference, while a tree node can hold more than one.</p>
+<p>In a <strong>binary tree</strong>, each node has at most two nodes below it, called its <strong>left child</strong> and its <strong>right child</strong>. Binary trees are the kind you will work with here.</p>
+<h2 id="words-for-trees">Words for trees</h2>
+<p>Here is a binary tree of six numbers. Trees are drawn upside down, with the start at the top.</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>        8
+      /   \
+     3     10
+    / \      \
+   1   6      14</code></pre></div>
+<p>The words for its parts come from both family trees and real ones.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Word</th>
+<th>Meaning</th>
+<th>In the drawing</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>root</strong></td>
+<td>the one node at the top, where the tree starts</td>
+<td>8</td>
+</tr>
+<tr>
+<td><strong>child</strong></td>
+<td>a node directly below another</td>
+<td>3 and 10 are children of 8</td>
+</tr>
+<tr>
+<td><strong>parent</strong></td>
+<td>the node directly above</td>
+<td>10 is the parent of 14</td>
+</tr>
+<tr>
+<td><strong>leaf</strong></td>
+<td>a node with no children</td>
+<td>1, 6 and 14</td>
+</tr>
+<tr>
+<td><strong>subtree</strong></td>
+<td>a node together with everything below it</td>
+<td>3, 1 and 6</td>
+</tr>
+<tr>
+<td><strong>depth</strong></td>
+<td>the number of steps from the root to a node</td>
+<td>8 has depth 0, 6 has depth 2</td>
+</tr>
+<tr>
+<td><strong>height</strong></td>
+<td>the depth of the deepest node</td>
+<td>this tree has height 2</td>
+</tr>
+</tbody>
+</table></div>
+<p>Two rules make something a tree. Every node except the root has <strong>exactly one</strong> parent. And following children downwards never brings you back to a node you have visited. So there is exactly one path from the root to each node.</p>
+<p>Left and right are part of the information. In the drawing, 14 is the <strong>right</strong> child of 10, and 10 has no left child. A tree in which 14 is the left child is a different tree.</p>
+<section class="deck" data-deck="53.count-leaves" aria-label="Check yourself"></section>
+<h2 id="a-node-class">A node class</h2>
+<p>A node needs a value and two references, one for each child:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Node</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">value</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">Node</span><span class="w"> </span><span class="n">left</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">Node</span><span class="w"> </span><span class="n">right</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">Node</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">setValue</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setValue</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">Node</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">setValue</span><span class="p">,</span><span class="w"> </span><span class="n">Node</span><span class="w"> </span><span class="n">setLeft</span><span class="p">,</span><span class="w"> </span><span class="n">Node</span><span class="w"> </span><span class="n">setRight</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setValue</span><span class="p">;</span>
+<span class="w">    </span><span class="n">left</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setLeft</span><span class="p">;</span>
+<span class="w">    </span><span class="n">right</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setRight</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">Node</span><span class="w"> </span><span class="n">only</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Node</span><span class="p">(</span><span class="mi">5</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">only</span><span class="p">.</span><span class="na">value</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">only</span><span class="p">.</span><span class="na">left</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>5
+null</pre></div>
+<p>The first constructor builds a leaf. Its <code>left</code> and <code>right</code> are never assigned, so they hold the default for a reference, which is <code>null</code>. In a tree, <code>null</code> means "there is no child here".</p>
+<p>The second constructor takes the two children as well, so you can build a tree from the bottom up, or in one nested expression. The fields are <code>public</code> to keep tree code short. This class is a plain container for the tree's parts.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Node</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">value</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">Node</span><span class="w"> </span><span class="n">left</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">Node</span><span class="w"> </span><span class="n">right</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">Node</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">setValue</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setValue</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">Node</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">setValue</span><span class="p">,</span><span class="w"> </span><span class="n">Node</span><span class="w"> </span><span class="n">setLeft</span><span class="p">,</span><span class="w"> </span><span class="n">Node</span><span class="w"> </span><span class="n">setRight</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setValue</span><span class="p">;</span>
+<span class="w">    </span><span class="n">left</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setLeft</span><span class="p">;</span>
+<span class="w">    </span><span class="n">right</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setRight</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">Node</span><span class="w"> </span><span class="n">three</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Node</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Node</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Node</span><span class="p">(</span><span class="mi">6</span><span class="p">));</span>
+<span class="n">Node</span><span class="w"> </span><span class="n">ten</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Node</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Node</span><span class="p">(</span><span class="mi">14</span><span class="p">));</span>
+<span class="n">Node</span><span class="w"> </span><span class="n">root</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Node</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span><span class="w"> </span><span class="n">three</span><span class="p">,</span><span class="w"> </span><span class="n">ten</span><span class="p">);</span>
+
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">root</span><span class="p">.</span><span class="na">value</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">root</span><span class="p">.</span><span class="na">left</span><span class="p">.</span><span class="na">value</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">root</span><span class="p">.</span><span class="na">right</span><span class="p">.</span><span class="na">right</span><span class="p">.</span><span class="na">value</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>8
+3
+14</pre></div>
+<p>This is the tree in the drawing. Each dot follows one reference: <code>root.right</code> is the node holding 10, and <code>root.right.right</code> is the node holding 14.</p>
+<div class="admonition warning">
+<p class="admonition-title">Common mistake: following a missing child</p>
+<p><code>root.right.left</code> is <code>null</code>, so <code>root.right.left.value</code> compiles and then stops the program with a <code>NullPointerException</code>. Before you read a field through a child, you need to know the child is there.</p>
+</div>
+<p>A whole tree is handled through one reference, the one to its root. An <strong>empty tree</strong> has no nodes at all, and its root is simply <code>null</code>.</p>
+<section class="deck" data-deck="53.follow-dots 53.shared-child" aria-label="Check yourself"></section><section class="exercise" id="ex-build-the-tree" data-exercise="53.build-the-tree" aria-label="Exercise"></section>
+<h2 id="every-subtree-is-a-tree">Every subtree is a tree</h2>
+<p>Cover the top of the drawing and look only at what hangs from the 3:</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>     3
+    / \
+   1   6</code></pre></div>
+<p>That is a complete binary tree of its own, with its own root. The same is true under the 10, and under every leaf. This gives a definition that describes a tree in terms of smaller trees. A binary tree is either:</p>
+<ul>
+<li>empty (<code>null</code>), or</li>
+<li>a node with a value, a left binary tree and a right binary tree.</li>
+</ul>
+<p>A definition with a simple case and a case that refers to itself is exactly the shape of a recursive method. The simple case of the data, the empty tree, becomes the <strong>base case</strong>. The two smaller trees are where the <strong>recursive calls</strong> go.</p>
+<p>A loop is awkward here. A loop follows one path, and at every node with two children you would have to remember the other side for later. Recursion does that remembering for you: each call waits on the call stack while the calls below it run, and then continues where it stopped.</p>
+<section class="deck" data-deck="53.call-on-subtree" aria-label="Check yourself"></section>
+<h2 id="adding-up-a-tree">Adding up a tree</h2>
+<p>To add every value in a tree, answer one question: <strong>if someone handed you the sum of the left subtree and the sum of the right subtree, what would you do?</strong> You would add them, plus this node's own value.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Node</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">value</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">Node</span><span class="w"> </span><span class="n">left</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">Node</span><span class="w"> </span><span class="n">right</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">Node</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">setValue</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setValue</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">Node</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">setValue</span><span class="p">,</span><span class="w"> </span><span class="n">Node</span><span class="w"> </span><span class="n">setLeft</span><span class="p">,</span><span class="w"> </span><span class="n">Node</span><span class="w"> </span><span class="n">setRight</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setValue</span><span class="p">;</span>
+<span class="w">    </span><span class="n">left</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setLeft</span><span class="p">;</span>
+<span class="w">    </span><span class="n">right</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setRight</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">sum</span><span class="p">(</span><span class="n">Node</span><span class="w"> </span><span class="n">node</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">node</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">null</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">node</span><span class="p">.</span><span class="na">value</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">sum</span><span class="p">(</span><span class="n">node</span><span class="p">.</span><span class="na">left</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">sum</span><span class="p">(</span><span class="n">node</span><span class="p">.</span><span class="na">right</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="n">Node</span><span class="w"> </span><span class="n">root</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Node</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span>
+<span class="w">    </span><span class="k">new</span><span class="w"> </span><span class="n">Node</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Node</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Node</span><span class="p">(</span><span class="mi">6</span><span class="p">)),</span>
+<span class="w">    </span><span class="k">new</span><span class="w"> </span><span class="n">Node</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Node</span><span class="p">(</span><span class="mi">14</span><span class="p">)));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">sum</span><span class="p">(</span><span class="n">root</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">sum</span><span class="p">(</span><span class="kc">null</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>42
+0</pre></div>
+<p>The base case is the empty tree, whose sum is 0. Because a leaf's two children are <code>null</code>, and <code>sum(null)</code> is safe, the method needs no special case for leaves and no checks before the recursive calls.</p>
+<p>The hard part is believing the recursive calls. Do not try to follow all of them in your head while writing the method. Assume <code>sum(node.left)</code> gives the right total for the smaller tree, and check only that this node combines the answers correctly. That trust is justified: each call works on a smaller tree, so the calls must reach <code>null</code>, and <code>null</code> is answered correctly.</p>
+<p>To convince yourself once, trace a small tree:</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>     3
+    / \
+   1   6</code></pre></div>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>sum(3)
+  = 3 + sum(1) + sum(6)
+  sum(1) = 1 + sum(null) + sum(null) = 1 + 0 + 0 = 1
+  sum(6) = 6 + sum(null) + sum(null) = 6 + 0 + 0 = 6
+  = 3 + 1 + 6 = 10</code></pre></div>
+<p>The call for 3 does not finish until both calls below it have returned.</p>
+<div class="admonition warning">
+<p class="admonition-title">Common mistake: forgetting one side</p>
+<p><code>return node.value + sum(node.left);</code> compiles and runs without complaint. It quietly skips every right subtree. When a recursive tree method gives a number that is too small, check that both children are used.</p>
+</div>
+<p>A second mistake is calling a method without using what it returns. Writing <code>sum(node.left);</code> on a line of its own computes a total and throws it away.</p>
+<section class="deck" data-deck="53.left-twice 53.which-base-case 53.other-side" aria-label="Check yourself"></section><section class="exercise" id="ex-tree-product" data-exercise="53.tree-product" aria-label="Exercise"></section>
+<h2 id="counting-the-nodes">Counting the nodes</h2>
+<p>The <strong>size</strong> of a tree is its number of nodes. The method has the same shape as <code>sum</code>, with one change: each node contributes 1, whatever value it holds.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Node</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">value</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">Node</span><span class="w"> </span><span class="n">left</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">Node</span><span class="w"> </span><span class="n">right</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">Node</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">setValue</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setValue</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">Node</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">setValue</span><span class="p">,</span><span class="w"> </span><span class="n">Node</span><span class="w"> </span><span class="n">setLeft</span><span class="p">,</span><span class="w"> </span><span class="n">Node</span><span class="w"> </span><span class="n">setRight</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setValue</span><span class="p">;</span>
+<span class="w">    </span><span class="n">left</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setLeft</span><span class="p">;</span>
+<span class="w">    </span><span class="n">right</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setRight</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">size</span><span class="p">(</span><span class="n">Node</span><span class="w"> </span><span class="n">node</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">node</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">null</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">size</span><span class="p">(</span><span class="n">node</span><span class="p">.</span><span class="na">left</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">size</span><span class="p">(</span><span class="n">node</span><span class="p">.</span><span class="na">right</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="n">Node</span><span class="w"> </span><span class="n">root</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Node</span><span class="p">(</span><span class="mi">50</span><span class="p">,</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Node</span><span class="p">(</span><span class="mi">20</span><span class="p">,</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Node</span><span class="p">(</span><span class="mi">90</span><span class="p">),</span><span class="w"> </span><span class="kc">null</span><span class="p">),</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Node</span><span class="p">(</span><span class="mi">70</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">size</span><span class="p">(</span><span class="n">root</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>4</pre></div>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>       50
+      /  \
+    20    70
+   /
+ 90</code></pre></div>
+<p>The call for 50 gets 2 from the left (the nodes 20 and 90) and 1 from the right (the node 70), then adds 1 for itself.</p>
+<p>Most tree methods follow this pattern:</p>
+<ol>
+<li>Handle the empty tree.</li>
+<li>Get an answer from the left subtree and from the right subtree.</li>
+<li>Combine the two answers with something about this node.</li>
+</ol>
+<p>Only the base value and the combining step change from problem to problem.</p>
+<div class="admonition tip">
+<p class="admonition-title">Choose what null returns</p>
+<p>Ask what the right answer is for a tree with no nodes. A sum or a count of nothing is 0. Other questions have other answers, and some, such as "what is the largest value?", have no sensible answer for an empty tree at all. Then the base case has to be chosen with care.</p>
+</div>
+<section class="deck" data-deck="53.leaf-base-only 53.forgot-own-value" aria-label="Check yourself"></section><section class="exercise" id="ex-count-empty-spots" data-exercise="53.count-empty-spots" aria-label="Exercise"></section>
+<h2 id="how-long-it-takes">How long it takes</h2>
+<p><code>sum</code> is called once for every node, plus once for every <code>null</code> child. A tree with <code>n</code> nodes has <code>n + 1</code> of those empty places, so there are <code>2n + 1</code> calls, and each does a fixed amount of work: a comparison and two additions. The running time is therefore <code>O(n)</code>, linear in the number of nodes. A tree with twice as many nodes takes about twice as long.</p>
+<p>You cannot do better for a sum. A value that is never looked at cannot be added.</p>
+<p>Note that there are two recursive calls in each call, yet the time is not exponential. The two calls work on <strong>different</strong> nodes, so no node is ever handled twice. This is unlike a recursive method that solves the same smaller problem over and over.</p>
+<p>Memory is a separate question. Calls that are still waiting stay on the call stack, and at any moment they lie on one path from the root downwards. So the stack is at most about as deep as the tree's height. A bushy tree of a million nodes can be only about twenty levels deep. A tree that is one long chain is as deep as it has nodes, and a very long chain can cause a <code>StackOverflowError</code>.</p>
+<section class="deck" data-deck="53.four-times-nodes 53.chain-stack" aria-label="Check yourself"></section>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>A tree is made of nodes. In a binary tree each node has at most a left child and a right child.</li>
+<li>The root has no parent; every other node has exactly one. A leaf has no children.</li>
+<li>A node with all that lies below it is a subtree, which is itself a tree.</li>
+<li>A missing child is <code>null</code>, and so is an empty tree.</li>
+<li>A recursive tree method handles <code>null</code>, asks both subtrees, and combines their answers with its own node.</li>
+<li><code>sum</code> and <code>size</code> visit every node once, so they take <code>O(n)</code> time. The call stack grows with the height of the tree.</li>
+</ul>
+    </article>
+    <section class="drill-section" id="drill">
+      <h2>Drill</h2>
+      <p>New questions on what you just read, plus anything you missed on the way and a few from earlier lessons. Misses come back at the end.</p>
+      <div data-drill="53.r-thrown-away 53.r-visit-order 53.r-one-side-updated 53.r-lowest-height"></div>
+    </section>
+    <section class="problems" id="problems">
+      <h2>Four problems</h2>
+      <p>Do these in VS Code. <strong>Open in VS Code</strong> creates the file with the starting code and both examples, and <strong>Check my file</strong> compiles what you saved and compares the output.</p>
+      
+<article class="problem" id="problem-1" data-key="53-1">
+  <header><p class="eyebrow">Problem 1 <span class="pill easy">Easy</span></p>
+    <h3>Tallest Sunflower</h3>
+    <label class="solved"><input type="checkbox" data-solved="53-1"><span>Solved</span></label></header>
+  <div class="prose"><p>A garden records its sunflowers in a binary tree, one height in centimeters per node. Write <code>tallest</code>, which returns the largest height anywhere in the tree. An empty garden has no sunflowers, so it returns 0.</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>      120
+     /   \
+   95     140
+   /
+ 160</code></pre></div></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>root</code>: the root of the tree, or <code>null</code> for an empty tree.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>The largest value in the tree, or 0 if there are no nodes.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Node root = new Node(120, new Node(95, new Node(160), null), new Node(140));
+System.out.println(tallest(root));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>160</pre></div></div></div><div class="why"><p>The tallest plant is a leaf two levels down, not the root or one of its children.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(tallest(null));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>0</pre></div></div></div><div class="why"><p>An empty tree has no values, and the answer for it is defined to be 0.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Every height is greater than 0.</li>
+<li>The values are in no particular order.</li>
+<li>Use recursion, not a loop.</li>
+</ul></div>
+  <div class="vs" data-vs="53-1"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>There are three candidates for the largest value below any node: its own, the best on the left and the best on the right. <code>Math.max</code> compares two numbers at a time.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Node</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">value</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">Node</span><span class="w"> </span><span class="n">left</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">Node</span><span class="w"> </span><span class="n">right</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">Node</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">setValue</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setValue</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">Node</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">setValue</span><span class="p">,</span><span class="w"> </span><span class="n">Node</span><span class="w"> </span><span class="n">setLeft</span><span class="p">,</span><span class="w"> </span><span class="n">Node</span><span class="w"> </span><span class="n">setRight</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setValue</span><span class="p">;</span>
+<span class="w">    </span><span class="n">left</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setLeft</span><span class="p">;</span>
+<span class="w">    </span><span class="n">right</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setRight</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">tallest</span><span class="p">(</span><span class="n">Node</span><span class="w"> </span><span class="n">root</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">root</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">null</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">best</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Math</span><span class="p">.</span><span class="na">max</span><span class="p">(</span><span class="n">tallest</span><span class="p">(</span><span class="n">root</span><span class="p">.</span><span class="na">left</span><span class="p">),</span><span class="w"> </span><span class="n">tallest</span><span class="p">(</span><span class="n">root</span><span class="p">.</span><span class="na">right</span><span class="p">));</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">Math</span><span class="p">.</span><span class="na">max</span><span class="p">(</span><span class="n">root</span><span class="p">.</span><span class="na">value</span><span class="p">,</span><span class="w"> </span><span class="n">best</span><span class="p">);</span>
+<span class="p">}</span></code></pre></div>
+<p>Returning 0 for <code>null</code> works because every real height is larger than 0, so an empty side never wins. If values could be negative, this base case would give wrong answers. Each node is visited once.</p></div></details>
+</article>
+<article class="problem" id="problem-2" data-key="53-2">
+  <header><p class="eyebrow">Problem 2 <span class="pill medium">Medium</span></p>
+    <h3>Overweight Parcels</h3>
+    <label class="solved"><input type="checkbox" data-solved="53-2"><span>Solved</span></label></header>
+  <div class="prose"><p>A mail room keeps parcel weights in a binary tree. Every kilogram above a limit costs extra. Write <code>excess</code>, which returns the total number of kilograms above <code>limit</code>, added up over all parcels. A parcel that is at or below the limit adds nothing.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>root</code>: the root of the tree, or <code>null</code>.</li>
+<li><code>limit</code>: the free weight of one parcel.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>The sum of <code>value - limit</code> over the nodes whose value is above <code>limit</code>.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Node root = new Node(30, new Node(80, new Node(10), null), new Node(55));
+System.out.println(excess(root, 50));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>35</pre></div></div></div><div class="why"><p>With a limit of 50, the parcel of 80 is 30 over and the parcel of 55 is 5 over. The others add nothing.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Node root = new Node(5, new Node(9), new Node(9));
+System.out.println(excess(root, 9));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>0</pre></div></div></div><div class="why"><p>A weight equal to the limit is not above it.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Weights and <code>limit</code> are not negative.</li>
+<li>A light parcel must not reduce the total.</li>
+<li>Use recursion, not a loop.</li>
+</ul></div>
+  <div class="vs" data-vs="53-2"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>First work out what this one node contributes, which may be 0. Then add what the two subtrees report. A light node still has children that need checking.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Node</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">value</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">Node</span><span class="w"> </span><span class="n">left</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">Node</span><span class="w"> </span><span class="n">right</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">Node</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">setValue</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setValue</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">Node</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">setValue</span><span class="p">,</span><span class="w"> </span><span class="n">Node</span><span class="w"> </span><span class="n">setLeft</span><span class="p">,</span><span class="w"> </span><span class="n">Node</span><span class="w"> </span><span class="n">setRight</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setValue</span><span class="p">;</span>
+<span class="w">    </span><span class="n">left</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setLeft</span><span class="p">;</span>
+<span class="w">    </span><span class="n">right</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setRight</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">excess</span><span class="p">(</span><span class="n">Node</span><span class="w"> </span><span class="n">root</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">limit</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">root</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">null</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">over</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">root</span><span class="p">.</span><span class="na">value</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">limit</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">over</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">root</span><span class="p">.</span><span class="na">value</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">limit</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">over</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">excess</span><span class="p">(</span><span class="n">root</span><span class="p">.</span><span class="na">left</span><span class="p">,</span><span class="w"> </span><span class="n">limit</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">excess</span><span class="p">(</span><span class="n">root</span><span class="p">.</span><span class="na">right</span><span class="p">,</span><span class="w"> </span><span class="n">limit</span><span class="p">);</span>
+<span class="p">}</span></code></pre></div>
+<p>The <code>if</code> decides only what this node adds. Both recursive calls happen either way, because a heavy parcel can sit below a light one. <code>limit</code> is passed along unchanged so that every call can use it.</p></div></details>
+</article>
+<article class="problem" id="problem-3" data-key="53-3">
+  <header><p class="eyebrow">Problem 3 <span class="pill medium">Medium</span></p>
+    <h3>Raise Every Price</h3>
+    <label class="solved"><input type="checkbox" data-solved="53-3"><span>Solved</span></label></header>
+  <div class="prose"><p>A menu is stored as a binary tree with one price in cents per node. Write <code>raisePrices</code>, which adds <code>amount</code> to the value of <strong>every</strong> node. It changes the tree it is given and returns nothing.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>root</code>: the root of the tree, or <code>null</code>.</li>
+<li><code>amount</code>: what to add to each price.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>Nothing is returned. Afterwards each node holds its old value plus <code>amount</code>, and the shape of the tree is unchanged.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Node root = new Node(4, new Node(2, new Node(7), null), new Node(9));
+raisePrices(root, 10);
+System.out.println(root.value + &quot; &quot; + root.left.value + &quot; &quot; + root.right.value);
+System.out.println(root.left.left.value);</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>14 12 19
+17</pre></div></div></div><div class="why"><p>All four nodes went up by 10, including the leaf 7 at the bottom.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Node root = null;
+raisePrices(root, 5);
+System.out.println(root);</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>null</pre></div></div></div><div class="why"><p>There is nothing to change in an empty tree, and the method must not fail.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li><code>amount</code> is not negative.</li>
+<li>Do not create any new nodes.</li>
+<li>Use recursion, not a loop.</li>
+</ul></div>
+  <div class="vs" data-vs="53-3"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>A <code>void</code> method can still be recursive. The base case can be a plain <code>return;</code>, and there are no answers to combine: each call just has to make sure both sides get handled.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Node</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">value</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">Node</span><span class="w"> </span><span class="n">left</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">Node</span><span class="w"> </span><span class="n">right</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">Node</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">setValue</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setValue</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">Node</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">setValue</span><span class="p">,</span><span class="w"> </span><span class="n">Node</span><span class="w"> </span><span class="n">setLeft</span><span class="p">,</span><span class="w"> </span><span class="n">Node</span><span class="w"> </span><span class="n">setRight</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setValue</span><span class="p">;</span>
+<span class="w">    </span><span class="n">left</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setLeft</span><span class="p">;</span>
+<span class="w">    </span><span class="n">right</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setRight</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kt">void</span><span class="w"> </span><span class="nf">raisePrices</span><span class="p">(</span><span class="n">Node</span><span class="w"> </span><span class="n">root</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">amount</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">root</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">null</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="n">root</span><span class="p">.</span><span class="na">value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">root</span><span class="p">.</span><span class="na">value</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">amount</span><span class="p">;</span>
+<span class="w">  </span><span class="n">raisePrices</span><span class="p">(</span><span class="n">root</span><span class="p">.</span><span class="na">left</span><span class="p">,</span><span class="w"> </span><span class="n">amount</span><span class="p">);</span>
+<span class="w">  </span><span class="n">raisePrices</span><span class="p">(</span><span class="n">root</span><span class="p">.</span><span class="na">right</span><span class="p">,</span><span class="w"> </span><span class="n">amount</span><span class="p">);</span>
+<span class="p">}</span></code></pre></div>
+<p>The parameter <code>root</code> refers to the same node object as the caller's reference, so assigning to <code>root.value</code> changes the real tree. Each call updates one node and hands the two subtrees to further calls.</p></div></details>
+</article>
+<article class="problem" id="problem-4" data-key="53-4">
+  <header><p class="eyebrow">Problem 4 <span class="pill hard">Hard</span></p>
+    <h3>Matching Mobiles</h3>
+    <label class="solved"><input type="checkbox" data-solved="53-4"><span>Solved</span></label></header>
+  <div class="prose"><p>Two hanging mobiles are described by binary trees. They match if they have the same <strong>shape</strong>: wherever one has a node, the other has a node in the same place. The values do not matter. Write <code>sameShape</code>.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>a</code>, <code>b</code>: the roots of the two trees. Either can be <code>null</code>.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p><code>true</code> if the trees have the same shape and <code>false</code> otherwise. Two empty trees have the same shape.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Node first = new Node(1, new Node(2), new Node(3, new Node(4), null));
+Node second = new Node(9, new Node(9), new Node(9, new Node(9), null));
+System.out.println(sameShape(first, second));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>true</pre></div></div></div><div class="why"><p>The numbers differ everywhere, but each node in one tree has a partner in the same position in the other.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Node first = new Node(1, new Node(2), null);
+Node second = new Node(1, null, new Node(2));
+System.out.println(sameShape(first, second));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>false</pre></div></div></div><div class="why"><p>Both trees have two nodes, but one child hangs on the left and the other on the right.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Do not compare values.</li>
+<li>Comparing the two sizes is not enough.</li>
+<li>Use recursion, not a loop.</li>
+</ul></div>
+  <div class="vs" data-vs="53-4"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Walk down both trees together. Think about three situations: both references are <code>null</code>, exactly one is <code>null</code>, and neither is. In the last one, which subtrees need to match?</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Node</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">value</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">Node</span><span class="w"> </span><span class="n">left</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">Node</span><span class="w"> </span><span class="n">right</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">Node</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">setValue</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setValue</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">Node</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">setValue</span><span class="p">,</span><span class="w"> </span><span class="n">Node</span><span class="w"> </span><span class="n">setLeft</span><span class="p">,</span><span class="w"> </span><span class="n">Node</span><span class="w"> </span><span class="n">setRight</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setValue</span><span class="p">;</span>
+<span class="w">    </span><span class="n">left</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setLeft</span><span class="p">;</span>
+<span class="w">    </span><span class="n">right</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setRight</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kt">boolean</span><span class="w"> </span><span class="nf">sameShape</span><span class="p">(</span><span class="n">Node</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">Node</span><span class="w"> </span><span class="n">b</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">a</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">null</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">null</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">a</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">null</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">null</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">sameShape</span><span class="p">(</span><span class="n">a</span><span class="p">.</span><span class="na">left</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="na">left</span><span class="p">)</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">sameShape</span><span class="p">(</span><span class="n">a</span><span class="p">.</span><span class="na">right</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="na">right</span><span class="p">);</span>
+<span class="p">}</span></code></pre></div>
+<p>The order of the two tests matters: after the first one, <code>a == null || b == null</code> can only mean that exactly one of them is missing. Left is compared with left and right with right, and <code>&amp;&amp;</code> requires both. The method stops as soon as it finds a difference.</p></div></details>
+</article>
+    </section>
+    <nav class="pager" aria-label="Previous and next lesson"><a class="prev" href="52-recursion.html"><span>Previous</span><strong>Recursion</strong></a><a class="next" href="54-trees-and-recursion.html"><span>Next lesson</span><strong>Trees and Recursion</strong></a></nav>
+  </main>
+</div>
+<script src="../assets/manifest.js"></script>
+<script src="../assets/core.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/editor.js"></script>
+<script src="../assets/code.js"></script>
+<script src="../assets/bank/53.js"></script>
+<script src="../assets/lesson.js"></script>
+</body>
+</html>

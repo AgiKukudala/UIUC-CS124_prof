@@ -1,0 +1,603 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="cs124-token" content="__CS124_TOKEN__">
+<title>References and Polymorphism: Java lesson and practice | CS 124 UIUC</title>
+<meta name="description" content="A variable and the object it refers to each have a type; learn what each one decides when references are passed, stored in arrays and copied.">
+<link rel="canonical" href="https://agikukudala.github.io/UIUC-CS124_prof/lessons/36-references-and-polymorphism.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="References and Polymorphism: Java lesson and practice | CS 124 UIUC">
+<meta property="og:url" content="https://agikukudala.github.io/UIUC-CS124_prof/lessons/36-references-and-polymorphism.html">
+<meta property="og:image" content="https://agikukudala.github.io/UIUC-CS124_prof/docs/question.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="A variable and the object it refers to each have a type; learn what each one decides when references are passed, stored in arrays and copied.">
+<script>try{var t=localStorage.getItem('cs124:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body class="lesson" data-lesson="36">
+<header class="topbar">
+  <a class="brand" href="../index.html"><strong>CS 124</strong><span>Study site</span></a>
+  <nav aria-label="Site">
+    <a href="../index.html">Lessons</a>
+    <a href="../review.html">Review<span class="badge" data-due hidden></span></a>
+    <a href="../playground.html">Playground</a>
+    <a href="../proficiency-exam.html">Prof exam</a>
+  </nav>
+  <div class="tools">
+    <span class="compiler" data-compiler><i></i><span>Compiler</span></span>
+    <button class="theme" type="button" data-theme-toggle aria-label="Switch between light and dark mode"><i aria-hidden="true"></i></button>
+  </div>
+</header>
+<div class="offline" data-offline hidden></div>
+
+<div class="layout">
+  <aside class="toc" aria-label="On this page">
+    <p class="tag">Reading</p><ol><li><a href="#one-object-two-types" data-marks=""><span>One object, two types</span></a></li><li><a href="#what-each-type-decides" data-marks="q:36.object-variable-call q:36.cast-up-no-change"><span>What each type decides</span></a></li><li><a href="#what-a-method-receives" data-marks="q:36.param-mutate-then-reassign q:36.overload-in-loop"><span>What a method receives</span></a></li><li><a href="#arrays-of-references" data-marks="q:36.empty-slot-call q:36.same-object-two-slots q:36.general-variable-output"><span>Arrays of references</span></a></li><li><a href="#shallow-copies" data-marks="q:36.copyof-mutate-replace q:36.deep-copy-subclass c:36.copy-pets"><span>Shallow copies</span></a></li><li><a href="#general-or-capable" data-marks="q:36.pick-parameter-type q:36.which-call-rejected c:36.widest-banner"><span>General or capable</span></a></li><li><a href="#recap" data-marks=""><span>Recap</span></a></li></ol>
+    <p class="tag">Then</p><ol><li><a href="#drill" data-marks="q:36.r-override-inside-overload q:36.r-swap-slots-vs-params q:36.r-general-return q:36.r-cast-by-object"><span>Drill</span></a></li></ol>
+    <p class="tag">In VS Code</p><ol><li><a href="#problem-1" data-pmark="36-1"><span>Box Office Total</span></a></li><li><a href="#problem-2" data-pmark="36-2"><span>Gym Upgrade</span></a></li><li><a href="#problem-3" data-pmark="36-3"><span>How Many Objects</span></a></li><li><a href="#problem-4" data-pmark="36-4"><span>Transplant the Garden</span></a></li></ol>
+  </aside>
+  <main>
+    <header class="lesson-head">
+      <p class="eyebrow">Week 8, lesson 36 of 70</p>
+      <h1>References and Polymorphism</h1>
+      <p class="lede">A variable and the object it refers to each have a type; learn what each one decides when references are passed, stored in arrays and copied.</p>
+    </header>
+    <section class="warmup" data-warmup hidden></section>
+    <article class="prose tutorial">
+<h2 id="one-object-two-types">One object, two types</h2>
+<p>A library program keeps every loan in one list, whatever was borrowed. A DVD is one kind of item, so the same DVD can be held by a variable meant for any item and by a variable meant for DVDs only:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">class</span> <span class="nc">Item</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">renewals</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kt">void</span><span class="w"> </span><span class="nf">renew</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">renewals</span><span class="o">++</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="nf">getRenewals</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">renewals</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kd">class</span> <span class="nc">Dvd</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">Item</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="nf">minutes</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">110</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">Dvd</span><span class="w"> </span><span class="n">movie</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Dvd</span><span class="p">();</span>
+<span class="n">Item</span><span class="w"> </span><span class="n">loan</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">movie</span><span class="p">;</span>
+<span class="n">loan</span><span class="p">.</span><span class="na">renew</span><span class="p">();</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">movie</span><span class="p">.</span><span class="na">getRenewals</span><span class="p">());</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">loan</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">movie</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>1
+true</pre></div>
+<p>There is one object here. <code>Item loan = movie;</code> copies a reference, not the DVD, so renewing through <code>loan</code> shows up when you ask through <code>movie</code>, and <code>==</code> reports that both refer to the same thing.</p>
+<p>The two variables still differ. You have met both halves of this: a variable holds a reference, and a superclass variable may refer to a subclass instance. Put together, they mean that every time you work with a reference there are two types in play, the <strong>declared type</strong> of the variable and the <strong>actual type</strong> of the object.</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>  Dvd movie  ----+
+                 +----&gt;  one object, actual type Dvd
+  Item loan  ----+           renewals = 1</code></pre></div>
+<h2 id="what-each-type-decides">What each type decides</h2>
+<p>The declared type is fixed when you write the variable, and the compiler knows it. The actual type is fixed when the object is created with <code>new</code>, and it never changes afterwards, no matter which variables refer to it.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Answered by</th>
+<th>When</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Which methods may I call?</td>
+<td>Declared type of the variable</td>
+<td>Compile time</td>
+</tr>
+<tr>
+<td>Which version of an overridden method runs?</td>
+<td>Actual type of the object</td>
+<td>While running</td>
+</tr>
+<tr>
+<td>Will a cast succeed?</td>
+<td>Actual type of the object</td>
+<td>While running</td>
+</tr>
+</tbody>
+</table></div>
+<p>So a variable is like a remote control with a certain set of buttons. The declared type says which buttons exist. The object decides what happens when you press one.</p>
+<div class="code bad"><div class="code-bar"><span class="code-lang">Java</span><span class="code-flag">Won't compile</span><button class="run" type="button" data-run>See the error</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">class</span> <span class="nc">Item</span><span class="w"> </span><span class="p">{</span>
+<span class="p">}</span>
+
+<span class="kd">class</span> <span class="nc">Dvd</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">Item</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="nf">minutes</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">110</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">Item</span><span class="w"> </span><span class="n">loan</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Dvd</span><span class="p">();</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">loan</span><span class="p">.</span><span class="na">minutes</span><span class="p">());</span></code></pre></div>
+<p>The object really is a <code>Dvd</code> and really has <code>minutes()</code>, but the compiler only looks at the declared type, <code>Item</code>, which promises no such method. It is not allowed to guess what the variable will hold when the program runs, because the same variable could be given a plain <code>Item</code> a line later.</p>
+<p>Casting gives you a second reference with a different declared type. It does not convert or change the object. After <code>Dvd again = (Dvd) loan;</code>, <code>again</code> and <code>loan</code> refer to the same instance, and <code>again</code> simply offers more buttons.</p>
+<p>The same rule applies to the methods every object inherits from <code>Object</code>. If a class overrides <code>toString</code> or <code>equals</code>, its version runs even when the variable is declared as <code>Object</code>:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">class</span> <span class="nc">Stamp</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">toString</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="s">"a stamp"</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">Object</span><span class="w"> </span><span class="n">thing</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Stamp</span><span class="p">();</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">thing</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>a stamp</pre></div>
+<p><code>println</code> accepts any <code>Object</code> and calls its <code>toString</code>. It was written without knowing that <code>Stamp</code> would ever exist, yet it prints the right text, because the object brings its own method with it.</p>
+<section class="deck" data-deck="36.object-variable-call 36.cast-up-no-change" aria-label="Check yourself"></section>
+<h2 id="what-a-method-receives">What a method receives</h2>
+<p>Java always <strong>passes by value</strong>: the parameter is a new variable that receives a copy of the argument's value. When the argument refers to an object, that value is the reference, so the parameter gets a copy of the reference and the object itself is not copied. The parameter has its own declared type, which may be more general than the type of the variable you passed in. Two consequences follow.</p>
+<p>People often say that "Java passes objects by reference", but that is not accurate. In a language with pass by reference, the parameter stands for the caller's variable itself, so assigning to the parameter changes that variable. In Java it never does.</p>
+<p>First, changes made to the object through the parameter are visible to the caller, but assigning a new object to the parameter is not:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">class</span> <span class="nc">Tally</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="kt">void</span><span class="w"> </span><span class="nf">change</span><span class="p">(</span><span class="n">Tally</span><span class="w"> </span><span class="n">t</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">t</span><span class="p">.</span><span class="na">count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">5</span><span class="p">;</span>
+<span class="w">  </span><span class="n">t</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Tally</span><span class="p">();</span>
+<span class="w">  </span><span class="n">t</span><span class="p">.</span><span class="na">count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">99</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="n">Tally</span><span class="w"> </span><span class="n">mine</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Tally</span><span class="p">();</span>
+<span class="n">change</span><span class="p">(</span><span class="n">mine</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">mine</span><span class="p">.</span><span class="na">count</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>5</pre></div>
+<p>The first line of <code>change</code> follows the reference to the caller's object. The second points the local parameter somewhere else, so the 99 goes into an object that the caller never sees.</p>
+<p>Second, when a method name is <strong>overloaded</strong>, the compiler picks the version using the declared type of the argument. Overriding is chosen by the object while the program runs, but overloading is settled earlier:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">class</span> <span class="nc">Item</span><span class="w"> </span><span class="p">{</span>
+<span class="p">}</span>
+
+<span class="kd">class</span> <span class="nc">Dvd</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">Item</span><span class="w"> </span><span class="p">{</span>
+<span class="p">}</span>
+
+<span class="n">String</span><span class="w"> </span><span class="nf">shelf</span><span class="p">(</span><span class="n">Item</span><span class="w"> </span><span class="n">item</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="s">"general shelf"</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="n">String</span><span class="w"> </span><span class="nf">shelf</span><span class="p">(</span><span class="n">Dvd</span><span class="w"> </span><span class="n">dvd</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="s">"film shelf"</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="n">Dvd</span><span class="w"> </span><span class="n">movie</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Dvd</span><span class="p">();</span>
+<span class="n">Item</span><span class="w"> </span><span class="n">loan</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">movie</span><span class="p">;</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">shelf</span><span class="p">(</span><span class="n">movie</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">shelf</span><span class="p">(</span><span class="n">loan</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>film shelf
+general shelf</pre></div>
+<p>Both calls pass the same object. The difference is entirely in the type written next to the variable.</p>
+<div class="admonition warning">
+<p class="admonition-title">Common mistake: expecting overloads to behave like overrides</p>
+<p>If you want behavior that depends on what the object really is, put a method in the superclass and override it. Writing several overloads and passing a superclass variable will always reach the superclass overload.</p>
+</div>
+<section class="deck" data-deck="36.param-mutate-then-reassign 36.overload-in-loop" aria-label="Check yourself"></section>
+<h2 id="arrays-of-references">Arrays of references</h2>
+<p>An array of objects is an array of references. <code>new Item[3]</code> creates three empty slots, each holding <code>null</code>, and no <code>Item</code> objects at all. You fill the slots yourself, and each may hold an instance of <code>Item</code> or of any subclass:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">class</span> <span class="nc">Pet</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">String</span><span class="w"> </span><span class="nf">sound</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="s">"..."</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kd">class</span> <span class="nc">Cat</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">Pet</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="n">String</span><span class="w"> </span><span class="nf">sound</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="s">"meow"</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kd">class</span> <span class="nc">Dog</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">Pet</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="n">String</span><span class="w"> </span><span class="nf">sound</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="s">"woof"</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">Pet</span><span class="o">[]</span><span class="w"> </span><span class="n">pets</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Pet</span><span class="o">[</span><span class="mi">3</span><span class="o">]</span><span class="p">;</span>
+<span class="n">pets</span><span class="o">[</span><span class="mi">0</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Cat</span><span class="p">();</span>
+<span class="n">pets</span><span class="o">[</span><span class="mi">1</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Dog</span><span class="p">();</span>
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">Pet</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">pets</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">p</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">null</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"empty"</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">p</span><span class="p">.</span><span class="na">sound</span><span class="p">());</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>meow
+woof
+empty</pre></div>
+<p>The loop variable <code>p</code> is declared as <code>Pet</code>, yet each call runs the code belonging to the object in that slot. This is the main reason to use a superclass type: one loop serves every kind of pet, including kinds written next year.</p>
+<p>Because slots hold references, two slots can refer to one object, and a variable outside the array can refer to it too. Changing the object through any of them changes what all of them see.</p>
+<section class="deck" data-deck="36.empty-slot-call 36.same-object-two-slots 36.general-variable-output" aria-label="Check yourself"></section>
+<h2 id="shallow-copies">Shallow copies</h2>
+<p><code>Arrays.copyOf</code> makes a new array and copies the values in the slots. For objects, those values are references, so the new array refers to the <strong>same objects</strong>. This is a <strong>shallow copy</strong>.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.Arrays</span><span class="p">;</span>
+
+<span class="kd">class</span> <span class="nc">Plant</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">height</span><span class="p">;</span>
+
+<span class="w">  </span><span class="n">Plant</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">setHeight</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">height</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setHeight</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">Plant</span><span class="o">[]</span><span class="w"> </span><span class="n">bed</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="k">new</span><span class="w"> </span><span class="n">Plant</span><span class="p">(</span><span class="mi">3</span><span class="p">),</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Plant</span><span class="p">(</span><span class="mi">4</span><span class="p">)};</span>
+<span class="n">Plant</span><span class="o">[]</span><span class="w"> </span><span class="n">copy</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Arrays</span><span class="p">.</span><span class="na">copyOf</span><span class="p">(</span><span class="n">bed</span><span class="p">,</span><span class="w"> </span><span class="n">bed</span><span class="p">.</span><span class="na">length</span><span class="p">);</span>
+<span class="n">copy</span><span class="o">[</span><span class="mi">0</span><span class="o">]</span><span class="p">.</span><span class="na">height</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">30</span><span class="p">;</span>
+<span class="n">copy</span><span class="o">[</span><span class="mi">1</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Plant</span><span class="p">(</span><span class="mi">40</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">bed</span><span class="o">[</span><span class="mi">0</span><span class="o">]</span><span class="p">.</span><span class="na">height</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">bed</span><span class="o">[</span><span class="mi">1</span><span class="o">]</span><span class="p">.</span><span class="na">height</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>30 4</pre></div>
+<p>The two lines after the copy do different things. <code>copy[0].height = 30</code> follows a shared reference and changes the object both arrays see. <code>copy[1] = new Plant(40)</code> changes a slot in the new array, which the old array does not share.</p>
+<p>A <strong>deep copy</strong> creates new objects as well. A tempting way is <code>copy[i] = new Plant(bed[i])</code> with a copy constructor. With subclasses that goes wrong: <code>new Plant(...)</code> always builds a plain <code>Plant</code>, even if <code>bed[i]</code> is a <code>Cactus</code>. Let each object copy itself with an overridden method instead:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">class</span> <span class="nc">Plant</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">Plant</span><span class="w"> </span><span class="nf">copy</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Plant</span><span class="p">();</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="n">String</span><span class="w"> </span><span class="nf">name</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="s">"plant"</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kd">class</span> <span class="nc">Cactus</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">Plant</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="n">Plant</span><span class="w"> </span><span class="nf">copy</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Cactus</span><span class="p">();</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="n">String</span><span class="w"> </span><span class="nf">name</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="s">"cactus"</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">Plant</span><span class="w"> </span><span class="n">original</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Cactus</span><span class="p">();</span>
+<span class="n">Plant</span><span class="w"> </span><span class="n">twin</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">original</span><span class="p">.</span><span class="na">copy</span><span class="p">();</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">twin</span><span class="p">.</span><span class="na">name</span><span class="p">());</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">twin</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">original</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>cactus
+false</pre></div>
+<p>The actual type decides which <code>copy()</code> runs, so a cactus produces a cactus.</p>
+<p>Lists behave the same way as arrays here. <code>new ArrayList&lt;&gt;(plants)</code> builds a new list, so adding to it or removing from it leaves <code>plants</code> alone, but both lists refer to the same plant objects until you copy those too.</p>
+<p>How deep you need to go depends on what can change. Objects that never change after they are created, such as strings, are safe to share. Copying is only worth the trouble for objects that somebody might modify through one of the two arrays.</p>
+<section class="deck" data-deck="36.copyof-mutate-replace 36.deep-copy-subclass" aria-label="Check yourself"></section><section class="exercise" id="ex-copy-pets" data-exercise="36.copy-pets" aria-label="Exercise"></section>
+<h2 id="general-or-capable">General or capable</h2>
+<p>When you choose the type of a parameter, array or return value, you trade <strong>generality</strong> against <strong>capability</strong>. A more general type accepts more objects but lets you do less with them. A more specific type lets you do more but accepts fewer.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Parameter type</th>
+<th>Accepts</th>
+<th>You can call</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Object</code></td>
+<td>Any object</td>
+<td><code>toString</code>, <code>equals</code> and the few others every object has</td>
+</tr>
+<tr>
+<td><code>Item</code></td>
+<td><code>Item</code> and its subclasses</td>
+<td>Everything in <code>Item</code></td>
+</tr>
+<tr>
+<td><code>Dvd</code></td>
+<td><code>Dvd</code> and its subclasses</td>
+<td>Everything in <code>Item</code>, plus what <code>Dvd</code> adds</td>
+</tr>
+</tbody>
+</table></div>
+<p>Return types involve the same trade from the other side. A method that returns <code>Item</code> leaves its author free to return any subclass later, while the caller can use only what <code>Item</code> offers. A method that returns <code>Dvd</code> gives the caller more, and commits the author to it.</p>
+<p>A good rule is to ask for the most general type that still has every method you need. A method that only renews things should take an <code>Item</code>. A method that needs <code>minutes()</code> should take a <code>Dvd</code>.</p>
+<p>A subclass object can stand in wherever its parent type is expected: as an argument, as a return value or as an element of an array. Passing it needs no cast. Going the other way does:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">class</span> <span class="nc">Item</span><span class="w"> </span><span class="p">{</span>
+<span class="p">}</span>
+
+<span class="kd">class</span> <span class="nc">Dvd</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">Item</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="nf">minutes</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">110</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">runningTime</span><span class="p">(</span><span class="n">Item</span><span class="o">[]</span><span class="w"> </span><span class="n">loans</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">total</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">Item</span><span class="w"> </span><span class="n">loan</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">loans</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">loan</span><span class="w"> </span><span class="k">instanceof</span><span class="w"> </span><span class="n">Dvd</span><span class="w"> </span><span class="n">d</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">total</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">total</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="na">minutes</span><span class="p">();</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">total</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="n">Item</span><span class="o">[]</span><span class="w"> </span><span class="n">loans</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="k">new</span><span class="w"> </span><span class="n">Dvd</span><span class="p">(),</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Item</span><span class="p">(),</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Dvd</span><span class="p">()};</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">runningTime</span><span class="p">(</span><span class="n">loans</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>220</pre></div>
+<p>This works, but if you find a method full of <code>instanceof</code> tests, the general type is probably missing a method that each subclass should override.</p>
+<section class="deck" data-deck="36.pick-parameter-type 36.which-call-rejected" aria-label="Check yourself"></section><section class="exercise" id="ex-widest-banner" data-exercise="36.widest-banner" aria-label="Exercise"></section>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>A variable has a declared type; the object it refers to has an actual type that never changes.</li>
+<li>The declared type decides which calls compile and which overload is chosen. The actual type decides which override runs.</li>
+<li>A cast gives a new view of the same object. It never changes the object.</li>
+<li>Java always passes by value. For an object the value is a reference: a method can change the object, but not which object the caller's variable refers to.</li>
+<li>An array of objects holds references, starting at <code>null</code>.</li>
+<li>A shallow copy shares the objects. A deep copy that keeps subclasses needs each object to copy itself.</li>
+<li>Prefer the most general type that offers what you need.</li>
+</ul>
+    </article>
+    <section class="drill-section" id="drill">
+      <h2>Drill</h2>
+      <p>New questions on what you just read, plus anything you missed on the way and a few from earlier lessons. Misses come back at the end.</p>
+      <div data-drill="36.r-override-inside-overload 36.r-swap-slots-vs-params 36.r-general-return 36.r-cast-by-object"></div>
+    </section>
+    <section class="problems" id="problems">
+      <h2>Four problems</h2>
+      <p>Do these in VS Code. <strong>Open in VS Code</strong> creates the file with the starting code and both examples, and <strong>Check my file</strong> compiles what you saved and compares the output.</p>
+      
+<article class="problem" id="problem-1" data-key="36-1">
+  <header><p class="eyebrow">Problem 1 <span class="pill easy">Easy</span></p>
+    <h3>Box Office Total</h3>
+    <label class="solved"><input type="checkbox" data-solved="36-1"><span>Solved</span></label></header>
+  <div class="prose"><p>A theatre sells ordinary tickets and student tickets at different prices. The classes are written for you: <code>Ticket</code> has a method <code>price()</code>, and <code>StudentTicket</code> overrides it.</p>
+<p>Write a method <code>int totalPrice(Ticket[] sales)</code> that returns the sum of the prices of all tickets in the array. A slot that was never filled holds <code>null</code> and counts as nothing.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>sales</code>: an array of <code>Ticket</code> references. Any element may be <code>null</code>, and any element may be a subclass of <code>Ticket</code>.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>The total as an <code>int</code>.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Ticket[] sales = {new Ticket(), new StudentTicket(), new Ticket()};
+System.out.println(totalPrice(sales));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>31</pre></div></div></div><div class="why"><p>Two ordinary tickets at 12 and one student ticket at 7.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Ticket[] sales = new Ticket[3];
+sales[1] = new StudentTicket();
+System.out.println(totalPrice(sales));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>7</pre></div></div></div><div class="why"><p>Only one of the three slots holds a ticket.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li><code>sales</code> itself is not <code>null</code>, but it may have length 0.</li>
+<li>Do not use <code>instanceof</code>.</li>
+</ul></div>
+  <div class="vs" data-vs="36-1"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>The variable in your loop can be declared as <code>Ticket</code>. Each object already knows its own price.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Ticket</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">price</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">12</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">StudentTicket</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">Ticket</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">price</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">7</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">totalPrice</span><span class="p">(</span><span class="n">Ticket</span><span class="o">[]</span><span class="w"> </span><span class="n">sales</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">total</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">Ticket</span><span class="w"> </span><span class="n">ticket</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">sales</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">ticket</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="kc">null</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">total</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">total</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">ticket</span><span class="p">.</span><span class="na">price</span><span class="p">();</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">total</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p>The method never asks what kind of ticket it has. The declared type <code>Ticket</code> guarantees that <code>price()</code> exists, and the actual type of each object decides which version runs.</p></div></details>
+</article>
+<article class="problem" id="problem-2" data-key="36-2">
+  <header><p class="eyebrow">Problem 2 <span class="pill medium">Medium</span></p>
+    <h3>Gym Upgrade</h3>
+    <label class="solved"><input type="checkbox" data-solved="36-2"><span>Solved</span></label></header>
+  <div class="prose"><p>A gym keeps its members in an array. <code>Member</code> and its subclass <code>GoldMember</code> are written for you, and both have <code>describe()</code>.</p>
+<p>Write <code>Member[] upgraded(Member[] members, int index)</code>. It returns a <strong>new</strong> array of the same length in which the element at <code>index</code> has been replaced by a new <code>GoldMember</code> with the same name. Every other element of the new array refers to the same object as before. The array passed in must not change.</p>
+<p>If the element at <code>index</code> is <code>null</code>, or is already a <code>GoldMember</code>, the new array is just a copy with nothing replaced.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>members</code>: an array of <code>Member</code> references, some of which may be <code>null</code>.</li>
+<li><code>index</code>: a valid index into <code>members</code>.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>The new array.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Member[] before = {new Member(&quot;Ana&quot;), new Member(&quot;Bo&quot;)};
+Member[] after = upgraded(before, 1);
+System.out.println(after[1].describe());
+System.out.println(before[1].describe());
+System.out.println(before[0] == after[0]);</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>Bo (gold)
+Bo
+true</pre></div></div></div><div class="why"><p>Only the new array sees the gold member. Ana's object is shared by both arrays.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Member[] before = {new GoldMember(&quot;Cy&quot;), null};
+Member[] after = upgraded(before, 0);
+System.out.println(before[0] == after[0]);
+System.out.println(after[1]);</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>true
+null</pre></div></div></div><div class="why"><p>Cy is already gold, so no new object is made.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Do not assign to any element of <code>members</code>.</li>
+<li>Do not change the name of any object.</li>
+</ul></div>
+  <div class="vs" data-vs="36-2"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Start with a shallow copy of the array. Then ask what the slot at <code>index</code> really holds. Remember that <code>instanceof</code> is false for <code>null</code>.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.Arrays</span><span class="p">;</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Member</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">name</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">Member</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">setName</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setName</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">getName</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">name</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">describe</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">name</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">GoldMember</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">Member</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">GoldMember</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">setName</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">super</span><span class="p">(</span><span class="n">setName</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">describe</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">getName</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" (gold)"</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">Member</span><span class="o">[]</span><span class="w"> </span><span class="nf">upgraded</span><span class="p">(</span><span class="n">Member</span><span class="o">[]</span><span class="w"> </span><span class="n">members</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">index</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">Member</span><span class="o">[]</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Arrays</span><span class="p">.</span><span class="na">copyOf</span><span class="p">(</span><span class="n">members</span><span class="p">,</span><span class="w"> </span><span class="n">members</span><span class="p">.</span><span class="na">length</span><span class="p">);</span>
+<span class="w">  </span><span class="n">Member</span><span class="w"> </span><span class="n">old</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">result</span><span class="o">[</span><span class="n">index</span><span class="o">]</span><span class="p">;</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">old</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="kc">null</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="o">!</span><span class="p">(</span><span class="n">old</span><span class="w"> </span><span class="k">instanceof</span><span class="w"> </span><span class="n">GoldMember</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">result</span><span class="o">[</span><span class="n">index</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">GoldMember</span><span class="p">(</span><span class="n">old</span><span class="p">.</span><span class="na">getName</span><span class="p">());</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">result</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p>An object cannot change its class, so upgrading means making a different object and putting its reference in a slot. Because the slot belongs to the new array, the old array still refers to the ordinary member.</p></div></details>
+</article>
+<article class="problem" id="problem-3" data-key="36-3">
+  <header><p class="eyebrow">Problem 3 <span class="pill medium">Medium</span></p>
+    <h3>How Many Objects</h3>
+    <label class="solved"><input type="checkbox" data-solved="36-3"><span>Solved</span></label></header>
+  <div class="prose"><p>An array can mention the same object more than once. Write <code>int distinctObjects(Object[] things)</code> that returns how many different objects the array refers to.</p>
+<p>Two elements count as the same only if they refer to the very same object. Two objects that are equal according to <code>equals</code> still count as two. Elements that are <code>null</code> are not counted.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>things</code>: an array of references of any type, possibly with repeats and <code>null</code> elements.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>The number of distinct objects.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>int[] a = {1, 2};
+Object[] things = {a, new int[] {1, 2}, a};
+System.out.println(distinctObjects(things));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>2</pre></div></div></div><div class="why"><p>The first and third elements are one object. The middle one looks alike but was created separately.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>String s = new String(&quot;ok&quot;);
+Object[] things = {null, s, new String(&quot;ok&quot;), null};
+System.out.println(distinctObjects(things));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>2</pre></div></div></div><div class="why"><p><code>equals</code> would call the two strings equal, but <code>new</code> made two objects, and the <code>null</code> slots do not count.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li><code>things</code> is not <code>null</code> and has at most 100 elements.</li>
+<li>Do not use a <code>Set</code> or <code>equals</code>.</li>
+</ul></div>
+  <div class="vs" data-vs="36-3"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Count an element only the first time it appears. To find out whether it appeared before, look at the earlier slots and compare references.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="nf">distinctObjects</span><span class="p">(</span><span class="n">Object</span><span class="o">[]</span><span class="w"> </span><span class="n">things</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">things</span><span class="p">.</span><span class="na">length</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">things</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">null</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">continue</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="kt">boolean</span><span class="w"> </span><span class="n">seen</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">j</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">j</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">i</span><span class="p">;</span><span class="w"> </span><span class="n">j</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">things</span><span class="o">[</span><span class="n">j</span><span class="o">]</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">things</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">seen</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
+<span class="w">        </span><span class="k">break</span><span class="p">;</span>
+<span class="w">      </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">seen</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">count</span><span class="o">++</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">count</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p>The parameter type <code>Object[]</code> is as general as possible, which is fine because the method needs nothing but <code>==</code>. A <code>Set</code> would decide sameness with <code>equals</code>, which answers a different question.</p></div></details>
+</article>
+<article class="problem" id="problem-4" data-key="36-4">
+  <header><p class="eyebrow">Problem 4 <span class="pill hard">Hard</span></p>
+    <h3>Transplant the Garden</h3>
+    <label class="solved"><input type="checkbox" data-solved="36-4"><span>Solved</span></label></header>
+  <div class="prose"><p>A garden is an array of plants. <code>Plant</code> and its subclass <code>Vine</code> are written for you. Each has a <code>height</code> and a method <code>copy()</code> that returns a new object of the same actual type with the same height.</p>
+<p>Write <code>Plant[] copyGarden(Plant[] garden)</code> that returns a deep copy which keeps the <strong>shape</strong> of the original:</p>
+<ul>
+<li>every plant in the result is a new object, of the same actual type as the one it copies,</li>
+<li><code>null</code> slots stay <code>null</code>,</li>
+<li>if two slots of <code>garden</code> refer to the same plant, the matching two slots of the result refer to the same new plant.</li>
+</ul></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>garden</code>: an array of <code>Plant</code> references, possibly with <code>null</code> elements and repeats.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>The new array. <code>garden</code> does not change.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Plant ivy = new Vine(5);
+Plant[] garden = {ivy, new Plant(2), ivy};
+Plant[] moved = copyGarden(garden);
+moved[0].grow();
+System.out.println(moved[0].label() + &quot; &quot; + moved[2].label() + &quot; &quot; + garden[0].label());
+System.out.println(moved[0] == moved[2]);</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>vine 6 vine 6 vine 5
+true</pre></div></div></div><div class="why"><p>The two slots that shared one vine still share one vine, and it is not the original.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Plant[] garden = {null, new Plant(4), new Plant(4)};
+Plant[] moved = copyGarden(garden);
+System.out.println(moved[0]);
+System.out.println(moved[1] == moved[2]);
+System.out.println(moved[1] == garden[1]);</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>null
+false
+false</pre></div></div></div><div class="why"><p>Two plants of the same height are still two plants, so their copies are separate too.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Create plants only by calling <code>copy()</code>.</li>
+<li>Compare plants with <code>==</code>.</li>
+</ul></div>
+  <div class="vs" data-vs="36-4"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Before copying the plant at position <code>i</code>, search the earlier positions of <code>garden</code> for the same reference. If you find it, you already have its copy.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Plant</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">protected</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">height</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">Plant</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">setHeight</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">height</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setHeight</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">grow</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">height</span><span class="o">++</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">Plant</span><span class="w"> </span><span class="nf">copy</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Plant</span><span class="p">(</span><span class="n">height</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">label</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="s">"plant "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">height</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Vine</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">Plant</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">Vine</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">setHeight</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">super</span><span class="p">(</span><span class="n">setHeight</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">Plant</span><span class="w"> </span><span class="nf">copy</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Vine</span><span class="p">(</span><span class="n">height</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">label</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="s">"vine "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">height</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">Plant</span><span class="o">[]</span><span class="w"> </span><span class="nf">copyGarden</span><span class="p">(</span><span class="n">Plant</span><span class="o">[]</span><span class="w"> </span><span class="n">garden</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">Plant</span><span class="o">[]</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Plant</span><span class="o">[</span><span class="n">garden</span><span class="p">.</span><span class="na">length</span><span class="o">]</span><span class="p">;</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">garden</span><span class="p">.</span><span class="na">length</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">garden</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">null</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">continue</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">j</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">j</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">i</span><span class="p">;</span><span class="w"> </span><span class="n">j</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">garden</span><span class="o">[</span><span class="n">j</span><span class="o">]</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">garden</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">result</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">result</span><span class="o">[</span><span class="n">j</span><span class="o">]</span><span class="p">;</span>
+<span class="w">        </span><span class="k">break</span><span class="p">;</span>
+<span class="w">      </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">result</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">null</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">result</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">garden</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="p">.</span><span class="na">copy</span><span class="p">();</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">result</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p><code>copy()</code> is overridden, so the actual type of each plant picks the right constructor. The inner loop reuses a copy when the original reference has been seen before, which keeps the sharing that a simple element by element copy would lose.</p></div></details>
+</article>
+    </section>
+    <nav class="pager" aria-label="Previous and next lesson"><a class="prev" href="35-references.html"><span>Previous</span><strong>References</strong></a><a class="next" href="37-catching-exceptions.html"><span>Next lesson</span><strong>Catching Exceptions</strong></a></nav>
+  </main>
+</div>
+<script src="../assets/manifest.js"></script>
+<script src="../assets/core.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/editor.js"></script>
+<script src="../assets/code.js"></script>
+<script src="../assets/bank/36.js"></script>
+<script src="../assets/lesson.js"></script>
+</body>
+</html>

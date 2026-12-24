@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="cs124-token" content="__CS124_TOKEN__">
+<title>CS 124 Proficiency Exam (Prof Test) Study Guide | UIUC</title>
+<meta name="description" content="Free study guide for the CS 124 proficiency exam (prof test) at UIUC: dates, format, topic list, Java lessons for each topic, and practice questions.">
+<link rel="canonical" href="https://agikukudala.github.io/UIUC-CS124_prof/proficiency-exam.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="CS 124 Proficiency Exam (Prof Test) Study Guide | UIUC">
+<meta property="og:url" content="https://agikukudala.github.io/UIUC-CS124_prof/proficiency-exam.html">
+<meta property="og:image" content="https://agikukudala.github.io/UIUC-CS124_prof/docs/question.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="Free study guide for the CS 124 proficiency exam (prof test) at UIUC: dates, format, topic list, Java lessons for each topic, and practice questions.">
+<script>try{var t=localStorage.getItem('cs124:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body class="exam">
+<header class="topbar">
+  <a class="brand" href="index.html"><strong>CS 124</strong><span>Study site</span></a>
+  <nav aria-label="Site">
+    <a href="index.html">Lessons</a>
+    <a href="review.html">Review<span class="badge" data-due hidden></span></a>
+    <a href="playground.html">Playground</a>
+    <a href="proficiency-exam.html" aria-current="page">Prof exam</a>
+  </nav>
+  <div class="tools">
+    <span class="compiler" data-compiler><i></i><span>Compiler</span></span>
+    <button class="theme" type="button" data-theme-toggle aria-label="Switch between light and dark mode"><i aria-hidden="true"></i></button>
+  </div>
+</header>
+<div class="offline" data-offline hidden></div>
+
+<main class="narrow">
+  <h1>CS 124 proficiency exam study guide</h1>
+  <p class="lede">A free, unofficial guide to the CS 124 proficiency exam at the University of Illinois (UIUC), also called the prof exam or prof test. It covers what the exam looks like, what to study, and which lessons and practice questions go with each topic.</p>
+  <article class="prose">
+<h2>Dates and format</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Next exams</strong></td>
+<td>January 15 to 20, 2027, but not on January 18</td>
+</tr>
+<tr>
+<td><strong>Where</strong></td>
+<td>In person, at the Computer-Based Testing Facility (CBTF)</td>
+</tr>
+<tr>
+<td><strong>Length</strong></td>
+<td>110 minutes</td>
+</tr>
+<tr>
+<td><strong>Language</strong></td>
+<td>Java</td>
+</tr>
+<tr>
+<td><strong>Multiple choice</strong></td>
+<td>20 questions worth 80 points, with one attempt each</td>
+</tr>
+<tr>
+<td><strong>Programming</strong></td>
+<td>6 questions worth 120 points, with as many attempts as you want</td>
+</tr>
+<tr>
+<td><strong>To pass</strong></td>
+<td>70 percent or more. From 90 percent, the course calls it a high pass</td>
+</tr>
+<tr>
+<td><strong>Results</strong></td>
+<td>Right away, because the exam is graded automatically</td>
+</tr>
+</tbody>
+</table></div>
+<p>The dates come from the <a href="https://proficiency.cs.illinois.edu/">official proficiency exam page</a>, which also has the sign-up links. The format and the passing scores come from the <a href="https://www.cs124.org/proficiency">course's own exam page</a>. Check both before you sign up, because details change. The CS 124, CS 128 and CS 225 exams have to be taken in that order.</p>
+<p>You write code in a simple editor in the browser, without the full autocompletion you may be used to, and with only a few pages of documentation. Practice that way too: every lesson on this site has exercises with a plain editor.</p>
+<h2>What to study</h2>
+<p>The exam covers all of CS 124. The course names these topics, and here are the lessons on this site for each one.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Lessons</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Imperative programming</td>
+<td><a href="lessons/03-operations-on-variables.html">Operations</a>, <a href="lessons/05-compound-conditionals.html">compound conditionals</a>, <a href="lessons/07-loops.html">loops</a>, <a href="lessons/10-functions.html">functions</a>, <a href="lessons/12-more-about-functions.html">more about functions</a>, <a href="lessons/15-strings.html">strings</a>, <a href="lessons/17-null.html">null</a></td>
+</tr>
+<tr>
+<td>Arrays</td>
+<td><a href="lessons/06-arrays.html">Arrays</a>, <a href="lessons/14-functions-and-algorithms.html">algorithms on arrays</a>, <a href="lessons/19-multidimensional-arrays.html">multidimensional arrays</a></td>
+</tr>
+<tr>
+<td>Lists and maps</td>
+<td><a href="lessons/21-lists-and-type-parameters.html">Using lists</a>, <a href="lessons/22-maps-and-sets.html">maps and sets</a>, <a href="lessons/47-algorithms-and-lists.html">array-backed lists</a>, <a href="lessons/48-linked-lists.html">linked lists</a>, <a href="lessons/49-lists-review-and-performance.html">linked list changes</a>, <a href="lessons/64-implementing-a-map.html">building a map</a></td>
+</tr>
+<tr>
+<td>Classes and objects</td>
+<td><a href="lessons/25-introduction-to-objects.html">Objects</a>, <a href="lessons/27-constructors.html">constructors</a>, <a href="lessons/28-encapsulation.html">encapsulation</a>, <a href="lessons/29-static.html">static</a>, <a href="lessons/33-equality-and-object-copying.html">equality and copying</a></td>
+</tr>
+<tr>
+<td>Inheritance and polymorphism</td>
+<td><a href="lessons/31-inheritance.html">Inheritance</a>, <a href="lessons/32-polymorphism.html">polymorphism</a></td>
+</tr>
+<tr>
+<td>References</td>
+<td><a href="lessons/35-references.html">References</a>, <a href="lessons/36-references-and-polymorphism.html">references and polymorphism</a></td>
+</tr>
+<tr>
+<td>Interfaces</td>
+<td><a href="lessons/40-using-interfaces.html">Using interfaces</a>, <a href="lessons/41-implementing-interfaces.html">implementing interfaces</a>, <a href="lessons/43-anonymous-classes.html">anonymous classes</a>, <a href="lessons/44-lambda-expressions.html">lambda expressions</a></td>
+</tr>
+<tr>
+<td>Exceptions</td>
+<td><a href="lessons/37-catching-exceptions.html">Catching</a>, <a href="lessons/38-throwing-exceptions.html">throwing</a>, <a href="lessons/39-working-with-exceptions.html">patterns</a></td>
+</tr>
+<tr>
+<td>Recursion</td>
+<td><a href="lessons/52-recursion.html">Recursion</a>, <a href="lessons/54-trees-and-recursion.html">trees and recursion</a>, <a href="lessons/55-practice-with-tree-recursion.html">more tree recursion</a></td>
+</tr>
+<tr>
+<td>Trees</td>
+<td><a href="lessons/53-trees.html">Trees</a>, <a href="lessons/56-binary-search-trees.html">binary search trees</a></td>
+</tr>
+<tr>
+<td>Running time</td>
+<td><a href="lessons/47-algorithms-and-lists.html">Big-O and list operations</a>, <a href="lessons/61-quicksort-performance-and-sorting-review.html">quicksort performance and sorting review</a></td>
+</tr>
+<tr>
+<td>Sorting and searching</td>
+<td><a href="lessons/58-sorting-algorithms.html">Simple sorts</a>, <a href="lessons/59-merge-sort.html">merge sort</a>, <a href="lessons/60-partitioning-and-quicksort.html">quicksort</a>, <a href="lessons/63-binary-search.html">binary search</a></td>
+</tr>
+<tr>
+<td>Hashing</td>
+<td><a href="lessons/65-hashing.html">Hashing</a></td>
+</tr>
+</tbody>
+</table></div>
+<p>The course's page says that Android programming is not on the exam. It doesn't mention the eight lessons on <a href="lessons/45-working-with-agents-discuss-ideas-not-implementations.html">working with coding agents</a>, which were added in Fall 2026, so check with the course if you are unsure about them.</p>
+<h2>How to prepare</h2>
+<ol>
+<li><strong>Find your gaps first.</strong> Go to the drill at the end of each lesson and answer it before you read. If you get everything right, move on. If not, read the lesson.</li>
+<li><strong>Give programming the most time.</strong> It is worth 120 of the 200 points. The course says to be ready to work with arrays, lists and trees, to write iterative and recursive algorithms including sorts, and to design a class from a description.</li>
+<li><strong>Know the running times.</strong> Learn the cost of each list operation, each sort and both kinds of search, and be able to say why.</li>
+<li><strong>Take the course's own practice exam.</strong> It is free on PrairieLearn, and the <a href="https://www.cs124.org/proficiency">course's exam page</a> links to it. You can repeat it as often as you like.</li>
+<li><strong>Come back to what you missed.</strong> The <a href="review.html">review page</a> brings your missed questions back until you know them.</li>
+</ol>
+<p>If you took AP Computer Science A, start with the topics it leaves out. The course says it covers substantially more than the AP exam, and lists the differences in its <a href="https://www.cs124.org/syllabus">syllabus</a>.</p>
+<h2>Practice questions</h2>
+<p>These six are from the lessons. Decide on an answer before you open it.</p>
+<section class="sample"><p class="eyebrow">Question 1, from <a href="lessons/12-more-about-functions.html">More About Functions</a></p><p><strong>What does this print?</strong></p><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">void</span><span class="w"> </span><span class="nf">change</span><span class="p">(</span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">a</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">a</span><span class="o">[</span><span class="mi">0</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">7</span><span class="p">;</span>
+<span class="w">  </span><span class="n">a</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="kt">int</span><span class="o">[</span><span class="mi">2</span><span class="o">]</span><span class="p">;</span>
+<span class="w">  </span><span class="n">a</span><span class="o">[</span><span class="mi">1</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">8</span><span class="p">;</span>
+<span class="p">}</span>
+<span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">nums</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">};</span>
+<span class="n">change</span><span class="p">(</span><span class="n">nums</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">nums</span><span class="o">[</span><span class="mi">0</span><span class="o">]</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">nums</span><span class="o">[</span><span class="mi">1</span><span class="o">]</span><span class="p">);</span></code></pre></div><ul class="options"><li><code>0 8</code></li><li><code>1 2</code></li><li><code>7 2</code></li><li><code>7 8</code></li></ul><details><summary>Answer</summary><p><strong><code>7 2</code></strong> <code>a[0] = 7</code> changes the shared array. <code>a = new int[2]</code> then points the parameter elsewhere, so the 8 goes into an array the caller never sees.</p><ul><li><code>7 8</code>: After <code>a</code> is reassigned it no longer points at <code>nums</code>, so writing <code>a[1]</code> does not reach the caller.</li><li><code>1 2</code>: Arrays are not copied element by element when passed. The first assignment changes the caller's array.</li><li><code>0 8</code>: Assigning to the parameter does not move the caller's variable to the new array.</li></ul></details></section>
+<section class="sample"><p class="eyebrow">Question 2, from <a href="lessons/32-polymorphism.html">Polymorphism</a></p><p><strong>What does this print?</strong></p><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Coin</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">face</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="s">"coin"</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<span class="p">}</span>
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Dime</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">Coin</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">face</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="s">"dime"</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<span class="p">}</span>
+<span class="n">Coin</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Dime</span><span class="p">();</span>
+<span class="n">Coin</span><span class="w"> </span><span class="n">d</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Coin</span><span class="p">();</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">c</span><span class="p">.</span><span class="na">face</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="na">face</span><span class="p">());</span>
+<span class="n">c</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">d</span><span class="p">;</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">c</span><span class="p">.</span><span class="na">face</span><span class="p">());</span></code></pre></div><ul class="options"><li><pre>coin coin
+coin</pre></li><li><pre>dime coin
+coin</pre></li><li><pre>dime coin
+dime</pre></li><li><pre>dime dime
+dime</pre></li></ul><details><summary>Answer</summary><p><strong>dime coin
+coin</strong> Each call uses the object currently held. After <code>c = d</code>, both variables refer to the plain <code>Coin</code> object.</p><ul><li>coin coin
+coin: This picks the method from the declared type <code>Coin</code>. For overridden methods, the object's class decides.</li><li>dime coin
+dime: A variable does not remember what it held before. <code>c = d</code> makes <code>c</code> refer to the plain coin.</li><li>dime dime
+dime: Overriding in <code>Dime</code> affects only <code>Dime</code> objects. <code>d</code> holds a plain <code>Coin</code>, which keeps its own method.</li></ul></details></section>
+<section class="sample"><p class="eyebrow">Question 3, from <a href="lessons/37-catching-exceptions.html">Catching Exceptions</a></p><p><strong>What does this print?</strong></p><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="n">String</span><span class="w"> </span><span class="n">word</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">null</span><span class="p">;</span>
+<span class="k">try</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">print</span><span class="p">(</span><span class="s">"a"</span><span class="p">);</span>
+<span class="w">  </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">print</span><span class="p">(</span><span class="n">word</span><span class="p">.</span><span class="na">length</span><span class="p">());</span>
+<span class="w">  </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">print</span><span class="p">(</span><span class="s">"b"</span><span class="p">);</span>
+<span class="p">}</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="n">NullPointerException</span><span class="w"> </span><span class="n">e</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">print</span><span class="p">(</span><span class="s">"c"</span><span class="p">);</span>
+<span class="p">}</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"d"</span><span class="p">);</span></code></pre></div><ul class="options"><li><code>abcd</code></li><li><code>ac</code></li><li><code>acbd</code></li><li><code>acd</code></li></ul><details><summary>Answer</summary><p><strong><code>acd</code></strong> <code>a</code> is printed, then calling <code>length()</code> on <code>null</code> throws. <code>b</code> is skipped, the <code>catch</code> prints <code>c</code>, and execution goes on after the statement.</p><ul><li><code>acbd</code>: This returns to the <code>try</code> block after the <code>catch</code>. The rest of that block is abandoned for good.</li><li><code>ac</code>: Once an exception is caught, it is over. The statement after the <code>try</code>-<code>catch</code> runs normally.</li><li><code>abcd</code>: The <code>b</code> comes after the line that throws, so it is never reached.</li></ul></details></section>
+<section class="sample"><p class="eyebrow">Question 4, from <a href="lessons/47-algorithms-and-lists.html">Algorithms and Lists</a></p><p><strong>Both arrays have <code>n</code> elements. <code>has</code> is shown with the method that calls it. What is the worst case of <code>countShared</code>?</strong></p><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">boolean</span><span class="w"> </span><span class="nf">has</span><span class="p">(</span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">values</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">v</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">values</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">v</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+<span class="p">}</span>
+<span class="kt">int</span><span class="w"> </span><span class="nf">countShared</span><span class="p">(</span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">b</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">shared</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">a</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">has</span><span class="p">(</span><span class="n">b</span><span class="p">,</span><span class="w"> </span><span class="n">x</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">shared</span><span class="o">++</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">shared</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div><ul class="options"><li><code>O(2n)</code></li><li><code>O(n log n)</code></li><li><code>O(n)</code></li><li><code>O(n^2)</code></li></ul><details><summary>Answer</summary><p><strong><code>O(n^2)</code></strong> The loop in <code>countShared</code> makes <code>n</code> calls, and each call can walk all <code>n</code> elements of <code>b</code>.</p><ul><li><code>O(n)</code>: Only one loop is visible in <code>countShared</code>, but the call to <code>has</code> hides a second loop.</li><li><code>O(2n)</code>: Adding <code>n + n</code> fits loops that run one after the other. Here the second loop runs again for every element, so the costs multiply.</li><li><code>O(n log n)</code>: Nothing halves the search. <code>has</code> checks the elements of <code>b</code> one by one.</li></ul></details></section>
+<section class="sample"><p class="eyebrow">Question 5, from <a href="lessons/52-recursion.html">Recursion</a></p><p><strong>What does this print?</strong></p><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="n">String</span><span class="w"> </span><span class="nf">turn</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">s</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">s</span><span class="p">.</span><span class="na">isEmpty</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="s">""</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">turn</span><span class="p">(</span><span class="n">s</span><span class="p">.</span><span class="na">substring</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="na">charAt</span><span class="p">(</span><span class="mi">0</span><span class="p">);</span>
+<span class="p">}</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">turn</span><span class="p">(</span><span class="s">"cup"</span><span class="p">));</span></code></pre></div><ul class="options"><li><code>c</code></li><li><code>cup</code></li><li><code>pu</code></li><li><code>puc</code></li></ul><details><summary>Answer</summary><p><strong><code>puc</code></strong> Each call puts its first character after the result for the rest, so the first character ends up last.</p><ul><li><code>cup</code>: That would need the character before the recursive call: <code>s.charAt(0) + turn(...)</code>.</li><li><code>pu</code>: The call for <code>"c"</code> is not the base case. Its rest is empty, and it still adds <code>c</code>.</li><li><code>c</code>: Every level adds one character to what it receives. No result is thrown away.</li></ul></details></section>
+<section class="sample"><p class="eyebrow">Question 6, from <a href="lessons/56-binary-search-trees.html">Binary Search Trees</a></p><p><strong>This should return the smallest value of a non-empty search tree. What does it print?</strong></p><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">class</span> <span class="nc">Node</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">value</span><span class="p">;</span>
+<span class="w">  </span><span class="n">Node</span><span class="w"> </span><span class="n">left</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p">;</span>
+<span class="w">  </span><span class="n">Node</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">v</span><span class="p">,</span><span class="w"> </span><span class="n">Node</span><span class="w"> </span><span class="n">l</span><span class="p">,</span><span class="w"> </span><span class="n">Node</span><span class="w"> </span><span class="n">r</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">v</span><span class="p">;</span>
+<span class="w">    </span><span class="n">left</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">l</span><span class="p">;</span>
+<span class="w">    </span><span class="n">right</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">r</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+<span class="kt">int</span><span class="w"> </span><span class="nf">min</span><span class="p">(</span><span class="n">Node</span><span class="w"> </span><span class="n">n</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">n</span><span class="p">.</span><span class="na">left</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">null</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">n</span><span class="p">.</span><span class="na">right</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">null</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">n</span><span class="p">.</span><span class="na">value</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">n</span><span class="p">.</span><span class="na">left</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="kc">null</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">min</span><span class="p">(</span><span class="n">n</span><span class="p">.</span><span class="na">left</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">min</span><span class="p">(</span><span class="n">n</span><span class="p">.</span><span class="na">right</span><span class="p">);</span>
+<span class="p">}</span>
+<span class="n">Node</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Node</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Node</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span><span class="w"> </span><span class="kc">null</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">min</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">Node</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="kc">null</span><span class="p">)));</span></code></pre></div><ul class="options"><li>It throws an exception</li><li><code>3</code></li><li><code>4</code></li><li><code>8</code></li></ul><details><summary>Answer</summary><p><strong><code>4</code></strong> The method insists on reaching a leaf. The smallest value, 3, has a right child, so it moves past it. The stop should be <code>n.left == null</code>.</p><ul><li><code>3</code>: That is the smallest value, but 3 is not a leaf, so the method does not return it.</li><li><code>8</code>: The root has a left child, so the method moves down to it.</li><li>It throws an exception: <code>min(n.right)</code> is reached only for a node that is not a leaf and has no left child, so the right child exists.</li></ul></details></section>
+<p>There are about a thousand more in <a href="index.html">the lessons</a>.</p>
+<h2>Common questions</h2>
+<h3>Is this an official study guide?</h3>
+<p>No. It is a student project and is not connected to the University of Illinois or the CS 124 staff.</p>
+<h3>Are these real exam questions?</h3>
+<p>No. Every question was written for this site. They practice the same topics.</p>
+<h3>Can I take the exam in Kotlin?</h3>
+<p>No. The course can be taken in Java or Kotlin, but the official page says the proficiency exam is given in Java.</p>
+<h3>Should I take the exam or the course?</h3>
+<p>The course suggests the exam for people who have programmed for years, and the course for people who never have. For everyone in between it gives no fixed rule. If you pass with a score close to 70, it still recommends taking CS 124.</p>
+<h3>What happens if I fail?</h3>
+<p>You take CS 124 as usual. Only passing results appear on your transcript. You can take each proficiency exam once in 12 months.</p>
+<h3>Who can't take it?</h3>
+<p>You can't take it if you already have a grade for CS 124, even a failing one, and you get no credit if you have already taken a later course in the same area. The <a href="https://proficiency.cs.illinois.edu/">official page</a> lists all the rules. Nobody checks them before the exam, so read them first.</p>
+<h3>Can I go straight on to CS 128?</h3>
+<p>Yes. The course says to start CS 128 right away if you pass, even before your registration is updated. There is a <a href="https://agikukudala.github.io/UIUC-CS128_prof/">study site for CS 128</a> as well, with a guide to its proficiency exam.</p>
+  </article>
+</main>
+<script src="assets/manifest.js"></script>
+<script src="assets/core.js"></script>
+<script src="assets/quiz.js"></script>
+<script src="assets/editor.js"></script>
+<script src="assets/code.js"></script>
+</body>
+</html>

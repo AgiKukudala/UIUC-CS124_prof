@@ -1,0 +1,392 @@
+[[mcq]]
+id = "plan-or-code"
+after = "A plan before code"
+ask = '''The plan is "count the values above 10". For the data below the answer should be 2, but this prints 3. Where is the fault?'''
+code = '''
+int[] a = {10, 12, 25};
+int count = 0;
+for (int i = 0; i < a.length; i++) {
+  if (a[i] >= 10) {
+    count++;
+  }
+}
+System.out.println(count);
+'''
+verify = "output"
+prints = "3"
+right = ['''In the implementation''', '''The plan says "above 10" and the code tests "10 or more". The idea is sound; the Java does not say it.''']
+wrong = [
+  ['''In the algorithm''', '''Counting the values above 10, one at a time, gives 2 when carried out as described. The plan is fine.'''],
+  ['''In the data''', '''A value of exactly 10 is a perfectly ordinary input. A correct program has to handle it.'''],
+  ['''In the Java compiler''', '''The compiler did what the code says: `>=` includes 10.'''],
+]
+
+[[mcq]]
+id = "plan-flaw"
+after = "Design before you code"
+ask = '''This plan is meant to report whether anyone scored 100. Which list of scores shows that the **plan** is wrong?'''
+code = '''
+look at the first score
+if it is 100, report yes
+otherwise report no
+'''
+lang = "text"
+right = ['''70, 100, 85''', '''A score of 100 is there, but not first, so the plan reports no. No way of writing this plan in Java would fix it.''']
+wrong = [
+  ['''100, 70, 85''', '''The 100 is first, so the plan happens to report yes. A test that only tries this would miss the flaw.'''],
+  ['''70, 60, 85''', '''Nobody scored 100 and the plan reports no, which is the right answer here.'''],
+  ['''100, 100, 100''', '''The first score is 100, so the plan reports yes, correctly.'''],
+]
+
+[[mcq]]
+id = "length-last"
+after = "Asking an array its length"
+ask = '''What does this print?'''
+code = '''
+int[] ids = {5, 10, 15, 20, 25};
+System.out.println(ids.length + " " + ids[ids.length - 2]);
+'''
+verify = "output"
+right = ['''`5 20`''', '''There are five elements, and `length - 2` is index 3, the second to last element.''']
+wrong = [
+  ['''`4 15`''', '''`length` is the number of elements, not the last index. It is 5 here.'''],
+  ['''`5 15`''', '''Index 3 holds 20. Counting 5, 10, 15, 20 from index 0 shows it.'''],
+  ['''`25 20`''', '''`length` counts the elements. It has nothing to do with how large the values are.'''],
+]
+
+[[mcq]]
+id = "else-erases"
+after = "Linear search"
+ask = '''What does this print?'''
+code = '''
+int[] a = {4, 9, 2};
+boolean found = false;
+for (int i = 0; i < a.length; i++) {
+  if (a[i] == 9) {
+    found = true;
+  } else {
+    found = false;
+  }
+}
+System.out.println(found);
+'''
+verify = "output"
+right = ['''`false`''', '''Every run assigns `found`, so only the last element counts. That element is 2, which undoes the earlier match.''']
+wrong = [
+  ['''`true`''', '''9 is found on the second run, but the third run takes the `else` branch and overwrites the result.'''],
+  ['''`true` and then `false`''', '''The print is after the loop, so it runs once, with the final value.'''],
+  ['''Nothing, as it does not compile''', '''Assigning a `boolean` variable many times is legal. The mistake is in the logic.'''],
+]
+
+[[mcq]]
+id = "not-found-start"
+after = "Linear search"
+ask = '''`position` starts at 0 here, which is a mistake. Which two values of `wanted` can no longer be told apart by the result?'''
+code = '''
+int[] a = {5, 6, 7};
+int wanted = 6;
+int position = 0;
+for (int i = 0; i < a.length; i++) {
+  if (a[i] == wanted) {
+    position = i;
+  }
+}
+System.out.println(position);
+'''
+verify = "compiles"
+right = ['''`5` and `8`''', '''5 is found at index 0, and 8 is not found, which leaves the starting 0. Starting at -1 keeps the two cases apart.''']
+wrong = [
+  ['''`7` and `8`''', '''7 is found at index 2, so it prints 2. The absent 8 leaves 0.'''],
+  ['''`5` and `6`''', '''These are found at indices 0 and 1, which are different results.'''],
+  ['''`6` and `8`''', '''6 is found at index 1, so it prints 1. The absent 8 leaves 0.'''],
+]
+
+[[mcq]]
+id = "break-first-or-last"
+after = "Stopping early with `break`"
+ask = '''What does this print?'''
+code = '''
+int[] a = {8, 3, 12, 3, 15};
+int spot = -1;
+for (int i = 0; i < a.length; i++) {
+  if (a[i] > 10) {
+    spot = i;
+    break;
+  }
+}
+System.out.println(spot);
+'''
+verify = "output"
+right = ['''`2`''', '''12 is the first element above 10. `break` ends the loop there, so 15 is never examined.''']
+wrong = [
+  ['''`4`''', '''This is what would happen without `break`: the later match would replace the earlier one.'''],
+  ['''`12`''', '''`spot` is assigned `i`, the position, not `a[i]`, the value stored there.'''],
+  ['''`-1`''', '''`break` leaves the loop, not the program. `spot` keeps the value it was given just before.'''],
+]
+
+[[mcq]]
+id = "break-misplaced"
+after = "Stopping early with `break`"
+ask = '''What does this print?'''
+code = '''
+int[] a = {2, 7, 7};
+int count = 0;
+for (int i = 0; i < a.length; i++) {
+  if (a[i] == 7) {
+    count++;
+  }
+  break;
+}
+System.out.println(count);
+'''
+verify = "output"
+right = ['''`0`''', '''The `break` is outside the `if`, so it runs on the first pass no matter what. Only the 2 is ever looked at.''']
+wrong = [
+  ['''`1`''', '''This would be right if `break` were inside the `if`, after `count++`. Here it follows the closing brace of the `if`.'''],
+  ['''`2`''', '''Without the `break` both sevens would be counted. It stops the loop before either is reached.'''],
+  ['''`3`''', '''`count` only goes up for a 7, and the loop never gets past the first element.'''],
+]
+
+[[mcq]]
+id = "wrong-start-min"
+after = "Keeping the best so far"
+ask = '''This should find the cheapest price. What does it print?'''
+code = '''
+int[] prices = {40, 15, 22};
+int cheapest = 0;
+for (int i = 0; i < prices.length; i++) {
+  if (prices[i] < cheapest) {
+    cheapest = prices[i];
+  }
+}
+System.out.println(cheapest);
+'''
+verify = "output"
+right = ['''`0`''', '''No price is below 0, so `cheapest` never changes. Starting with `prices[0]` fixes it.''']
+wrong = [
+  ['''`15`''', '''15 is the right answer, but 15 < 0 is `false`, so it is never stored.'''],
+  ['''`40`''', '''40 would be kept if `cheapest` started at `prices[0]` and the comparison were the wrong way round. Here nothing beats 0.'''],
+  ['''`22`''', '''The loop does not simply keep the last element. It assigns only when the test passes.'''],
+]
+
+[[mcq]]
+id = "tie-keeps-last"
+after = "Remembering where it was"
+ask = '''What does this print?'''
+code = '''
+int[] pts = {9, 4, 9, 1};
+int top = 0;
+for (int i = 1; i < pts.length; i++) {
+  if (pts[i] >= pts[top]) {
+    top = i;
+  }
+}
+System.out.println(top);
+'''
+verify = "output"
+right = ['''`2`''', '''With `>=`, the second 9 takes over from the first, so `top` ends as the index of the last largest value.''']
+wrong = [
+  ['''`0`''', '''This is the result with `>`. The `=` lets an equal value replace the holder.'''],
+  ['''`9`''', '''`top` holds an index. The largest value would be `pts[top]`.'''],
+  ['''`3`''', '''Index 3 holds 1, which is not at least 9, so it never replaces the holder.'''],
+]
+
+[[mcq]]
+id = "index-vs-value"
+after = "Remembering where it was"
+ask = '''`best` should end as the index of the largest element. Which condition belongs in the blank?'''
+code = '''
+int[] a = {1, 6, 3, 2};
+int best = 0;
+for (int i = 1; i < a.length; i++) {
+  if (____) {
+    best = i;
+  }
+}
+System.out.println(best);
+'''
+verify = "fill"
+prints = "1"
+right = ['''`a[i] > a[best]`''', '''Both sides are values from the array, and `best` is used to look up the current winner.''']
+wrong = [
+  ['''`a[i] > best`''', '''This compares a value with an index. Here 3 and 2 beat the index 1 too, so the result is wrong.'''],
+  ['''`i > a[best]`''', '''This compares the position being examined with a value.'''],
+  ['''`i > best`''', '''This compares two positions, which is true every time, so `best` ends as the last index.'''],
+]
+
+[[type]]
+id = "length-header"
+after = "Asking an array its length"
+ask = '''Fill in the expression so that the loop visits every element of `names`, whatever its size.'''
+code = '''
+char[] names = {'a', 'b', 'c'};
+for (int i = 0; i < ____; i++) {
+  System.out.print(names[i]);
+}
+'''
+verify = "fill"
+prints = "abc"
+answers = ["names.length"]
+why = '''Every array has `length`, written without parentheses. The literal 3 would only work for this one size.'''
+
+[[type]]
+id = "leave-loop"
+after = "Stopping early with `break`"
+ask = '''Which one-word statement leaves a loop immediately?'''
+answers = ["break", "break;"]
+why = '''`break` ends the loop around it, and execution continues with the first statement after the loop.'''
+
+[[code]]
+id = "first-equal-neighbors"
+after = "Stopping early with `break`"
+title = "Find the first repeat"
+kind = "snippet"
+prompt = '''
+`values` is an `int` array. Store in an `int` called `where` the index of the **first** element that is equal to the one right after it, or -1 if no two neighbors are equal.
+'''
+starter = '''
+int where = -1;
+// search values
+
+'''
+solution = '''
+int where = -1;
+for (int i = 0; i < values.length - 1; i++) {
+  if (values[i] == values[i + 1]) {
+    where = i;
+    break;
+  }
+}
+'''
+hint = '''Each pass looks at two elements, so think about where the loop has to stop. When you find a pair, record the position and leave the loop.'''
+takeaway = '''Search, record the index, `break`: the first match wins.'''
+[[code.tests]]
+before = '''int[] values = {3, 8, 8, 2, 2};'''
+after = '''System.out.println(where);'''
+expect = "1"
+[[code.tests]]
+before = '''int[] values = {4, 9, 4};'''
+after = '''System.out.println(where);'''
+expect = "-1"
+[[code.tests]]
+before = '''int[] values = {7, 1, 5, 5};'''
+after = '''System.out.println(where);'''
+expect = "2"
+
+[[code]]
+id = "shortest-time"
+after = "Keeping the best so far"
+title = "Fix the fastest time"
+kind = "snippet"
+prompt = '''
+`times` holds race times in seconds and has at least one element. This code should leave the smallest one in `fastest`, but it always gives 0. Fix it.
+'''
+starter = '''
+int fastest = 0;
+for (int i = 0; i < times.length; i++) {
+  if (times[i] < fastest) {
+    fastest = times[i];
+  }
+}
+'''
+solution = '''
+int fastest = times[0];
+for (int i = 0; i < times.length; i++) {
+  if (times[i] < fastest) {
+    fastest = times[i];
+  }
+}
+'''
+hint = '''What should `fastest` hold before the loop, so that it is a time somebody really ran?'''
+takeaway = '''Start a best-so-far variable with the first element.'''
+[[code.tests]]
+before = '''int[] times = {61, 58, 70};'''
+after = '''System.out.println(fastest);'''
+expect = "58"
+[[code.tests]]
+before = '''int[] times = {45};'''
+after = '''System.out.println(fastest);'''
+expect = "45"
+
+# ---- recall
+
+[[mcq]]
+id = "r-zero-length"
+recall = true
+ask = '''`int[] a = new int[0];` has run. Which of these stops the program?'''
+right = ['''`int best = a[0];`''', '''An array of length 0 has no elements, so even index 0 is out of bounds.''']
+wrong = [
+  ['''`int n = a.length;`''', '''Asking for the length is always safe. It gives 0.'''],
+  ['''`for (int i = 0; i < a.length; i++) {}`''', '''`0 < 0` is `false`, so the loop body never runs and nothing is read.'''],
+  ['''`int[] b = new int[a.length];`''', '''This makes another array of length 0, which is allowed.'''],
+]
+
+[[mcq]]
+id = "r-only-last"
+recall = true
+ask = '''What does this print?'''
+code = '''
+int[] a = {6, 1, 6, 4};
+int where = -1;
+for (int i = a.length - 1; i >= 0; i--) {
+  if (a[i] == 6) {
+    where = i;
+    break;
+  }
+}
+System.out.println(where);
+'''
+verify = "output"
+right = ['''`2`''', '''The search runs from the back, so the first match it meets is the last 6 in the array.''']
+wrong = [
+  ['''`0`''', '''This searches from the front. The loop starts at the last index and counts down.'''],
+  ['''`1`''', '''This counts positions from the back. `i` is still an ordinary index, counted from the front.'''],
+  ['''`-1`''', '''There are sixes at indices 2 and 0, so the search does find one.'''],
+]
+
+[[mcq]]
+id = "r-all-above"
+recall = true
+ask = '''This should report whether **every** element is above 0. Which statement belongs in the blank?'''
+code = '''
+int[] a = {5, -2, 8};
+boolean all = true;
+for (int i = 0; i < a.length; i++) {
+  if (a[i] <= 0) {
+    ____
+  }
+}
+System.out.println(all);
+'''
+verify = "fill"
+prints = "false"
+right = ['''`all = false;`''', '''One element that fails is enough to settle the question. `all` starts `true` and nothing sets it back.''']
+wrong = [
+  ['''`all = true;`''', '''`all` is already `true`, so a failing element changes nothing.'''],
+  ['''`break;`''', '''Leaving the loop is not enough on its own. `all` is still `true` when it is printed.'''],
+  ['''`boolean all = false;`''', '''This declares a second variable with a name already in use, so it does not compile.'''],
+]
+
+[[mcq]]
+id = "r-second-loop"
+recall = true
+ask = '''What does this print?'''
+code = '''
+int[] a = {3, 9, 5};
+int big = a[0];
+for (int i = 1; i < a.length; i++) {
+  if (a[i] > big) {
+    big = a[i];
+    break;
+  }
+}
+System.out.println(big);
+'''
+verify = "output"
+prints = "9"
+right = ['''`9`, but only by luck''', '''`break` stops at the first element bigger than the start. It gives 9 here, yet for `{3, 5, 9}` it would give 5.''']
+wrong = [
+  ['''`9`, and it works for all arrays''', '''Stopping early is wrong for a maximum. A larger value can come after the one that triggered `break`.'''],
+  ['''`5`, the last element''', '''The loop stops as soon as 9 is stored, so 5 is never examined.'''],
+  ['''`3`, the first element''', '''`9 > 3` is `true`, so `big` is replaced before the loop ends.'''],
+]

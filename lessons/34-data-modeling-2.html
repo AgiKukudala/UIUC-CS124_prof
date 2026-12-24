@@ -1,0 +1,746 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="cs124-token" content="__CS124_TOKEN__">
+<title>Data Modeling 2: Java lesson and practice | CS 124 UIUC</title>
+<meta name="description" content="Build a model from several classes that work together, deciding what each one is responsible for and whether two classes are related by &quot;has a&quot; or &quot;is a&quot;.">
+<link rel="canonical" href="https://agikukudala.github.io/UIUC-CS124_prof/lessons/34-data-modeling-2.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Data Modeling 2: Java lesson and practice | CS 124 UIUC">
+<meta property="og:url" content="https://agikukudala.github.io/UIUC-CS124_prof/lessons/34-data-modeling-2.html">
+<meta property="og:image" content="https://agikukudala.github.io/UIUC-CS124_prof/docs/question.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="Build a model from several classes that work together, deciding what each one is responsible for and whether two classes are related by &quot;has a&quot; or &quot;is a&quot;.">
+<script>try{var t=localStorage.getItem('cs124:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body class="lesson" data-lesson="34">
+<header class="topbar">
+  <a class="brand" href="../index.html"><strong>CS 124</strong><span>Study site</span></a>
+  <nav aria-label="Site">
+    <a href="../index.html">Lessons</a>
+    <a href="../review.html">Review<span class="badge" data-due hidden></span></a>
+    <a href="../playground.html">Playground</a>
+    <a href="../proficiency-exam.html">Prof exam</a>
+  </nav>
+  <div class="tools">
+    <span class="compiler" data-compiler><i></i><span>Compiler</span></span>
+    <button class="theme" type="button" data-theme-toggle aria-label="Switch between light and dark mode"><i aria-hidden="true"></i></button>
+  </div>
+</header>
+<div class="offline" data-offline hidden></div>
+
+<div class="layout">
+  <aside class="toc" aria-label="On this page">
+    <p class="tag">Reading</p><ol><li><a href="#one-class-is-not-enough" data-marks="q:34.why-split"><span>One class is not enough</span></a></li><li><a href="#finding-the-classes" data-marks="q:34.which-class"><span>Finding the classes</span></a></li><li><a href="#has-a-and-is-a" data-marks="q:34.has-or-is q:34.is-a-choice q:34.relation-word"><span>Has-a and is-a</span></a></li><li><a href="#giving-each-class-its-job" data-marks="q:34.two-sides-agree q:34.ask-dont-reach c:34.parking-rule"><span>Giving each class its job</span></a></li><li><a href="#objects-that-hold-many-objects" data-marks="q:34.shared-element q:34.null-result c:34.home-area"><span>Objects that hold many objects</span></a></li><li><a href="#adding-a-kind-with-inheritance" data-marks="q:34.subclass-plugs-in"><span>Adding a kind with inheritance</span></a></li><li><a href="#following-one-request-through" data-marks="q:34.request-chain"><span>Following one request through</span></a></li><li><a href="#checking-your-design" data-marks="q:34.design-smell"><span>Checking your design</span></a></li><li><a href="#recap" data-marks=""><span>Recap</span></a></li></ol>
+    <p class="tag">Then</p><ol><li><a href="#drill" data-marks="q:34.r-copy-in-getter q:34.r-counts q:34.r-field-vs-extend q:34.r-null-places"><span>Drill</span></a></li></ol>
+    <p class="tag">In VS Code</p><ol><li><a href="#problem-1" data-pmark="34-1"><span>Lunch Tray</span></a></li><li><a href="#problem-2" data-pmark="34-2"><span>Ferry Boarding</span></a></li><li><a href="#problem-3" data-pmark="34-3"><span>Relay Teams</span></a></li><li><a href="#problem-4" data-pmark="34-4"><span>Cinema Screens</span></a></li></ol>
+  </aside>
+  <main>
+    <header class="lesson-head">
+      <p class="eyebrow">Week 7, lesson 34 of 70</p>
+      <h1>Data Modeling 2</h1>
+      <p class="lede">Build a model from several classes that work together, deciding what each one is responsible for and whether two classes are related by "has a" or "is a".</p>
+    </header>
+    <section class="warmup" data-warmup hidden></section>
+    <article class="prose tutorial">
+<h2 id="one-class-is-not-enough">One class is not enough</h2>
+<p>A neighborhood runs a tool shed. People borrow drills, ladders and saws, and bring them back. A program for the shed has to know which tools exist, which are out, who has what, and what a member is allowed to do.</p>
+<p>You could try to put all of that in one class with a list of tool names, a list of member names, and a list saying who holds which tool. It works for a day. Then every method has to keep three lists in step, and one forgotten update leaves a drill that is both on the shelf and in somebody's garage.</p>
+<p>A better model uses several kinds of objects, each in charge of its own part, which call on each other to get the job done.</p>
+<section class="deck" data-deck="34.why-split" aria-label="Check yourself"></section>
+<h2 id="finding-the-classes">Finding the classes</h2>
+<p>Start by describing the system in ordinary sentences: "A <strong>member</strong> borrows a <strong>tool</strong> from the <strong>shed</strong>. A member may hold two tools at most." The nouns that have their own data and rules are good candidates for classes. Verbs are candidates for methods.</p>
+<p>Then give each class its <strong>responsibility</strong>, the one job it answers for:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Class</th>
+<th>Knows</th>
+<th>Decides</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Tool</code></td>
+<td>its name, whether it is out</td>
+<td>nothing more</td>
+</tr>
+<tr>
+<td><code>Member</code></td>
+<td>their name, the tools they hold</td>
+<td>whether they can take another</td>
+</tr>
+<tr>
+<td><code>Shed</code></td>
+<td>all the tools</td>
+<td>which tool a request gets</td>
+</tr>
+</tbody>
+</table></div>
+<p>Not every noun needs a class. A tool's name is just a <code>String</code>. Make a class when there is data that belongs together, or a rule that someone has to enforce.</p>
+<p>The simplest class in this model looks like this:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Tool</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">name</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="n">out</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">Tool</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">setName</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setName</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">getName</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">name</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">isOut</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">out</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">setOut</span><span class="p">(</span><span class="kt">boolean</span><span class="w"> </span><span class="n">setIsOut</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">out</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setIsOut</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">Tool</span><span class="w"> </span><span class="n">saw</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Tool</span><span class="p">(</span><span class="s">"saw"</span><span class="p">);</span>
+<span class="n">saw</span><span class="p">.</span><span class="na">setOut</span><span class="p">(</span><span class="kc">true</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">saw</span><span class="p">.</span><span class="na">getName</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">saw</span><span class="p">.</span><span class="na">isOut</span><span class="p">());</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>saw true</pre></div>
+<p>It also helps to ask what would change together. If the shed starts charging a deposit for some tools, the amount is a fact about a tool, so it becomes a field of <code>Tool</code>. If it limits how often one person may borrow, that is a fact about a person, so it goes in <code>Member</code>. When a new requirement lands cleanly in one class, the split is probably right. When it forces edits in all of them, the responsibilities are tangled.</p>
+<section class="deck" data-deck="34.which-class" aria-label="Check yourself"></section>
+<h2 id="has-a-and-is-a">Has-a and is-a</h2>
+<p>Classes can be related in two main ways.</p>
+<ul>
+<li><strong>Has-a:</strong> one object keeps a reference to another in a field. A member <em>has</em> tools. A shed <em>has</em> tools. This is called <strong>composition</strong>.</li>
+<li><strong>Is-a:</strong> one class is a special kind of another and uses <code>extends</code>. A power tool <em>is a</em> tool.</li>
+</ul>
+<p>Say the sentence aloud both ways before choosing. "A member is a list of tools" is wrong, so <code>Member</code> must not extend a list. "A member has a list of tools" is right, so the list becomes a field.</p>
+<p>Composition is the more common of the two. Inheritance ties a subclass to everything its superclass does, while a field lets you use just what you need. When you are unsure, use a field.</p>
+<section class="deck" data-deck="34.has-or-is 34.is-a-choice 34.relation-word" aria-label="Check yourself"></section>
+<h2 id="giving-each-class-its-job">Giving each class its job</h2>
+<p>Each rule belongs in the class that has the data to check it. The limit of two tools is about what a member holds, so <code>Member</code> enforces it:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.ArrayList</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.List</span><span class="p">;</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Tool</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="n">out</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">isOut</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">out</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">setOut</span><span class="p">(</span><span class="kt">boolean</span><span class="w"> </span><span class="n">setIsOut</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">out</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setIsOut</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Member</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="n">Tool</span><span class="o">&gt;</span><span class="w"> </span><span class="n">held</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ArrayList</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">borrow</span><span class="p">(</span><span class="n">Tool</span><span class="w"> </span><span class="n">tool</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">tool</span><span class="p">.</span><span class="na">isOut</span><span class="p">()</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">held</span><span class="p">.</span><span class="na">size</span><span class="p">()</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="n">tool</span><span class="p">.</span><span class="na">setOut</span><span class="p">(</span><span class="kc">true</span><span class="p">);</span>
+<span class="w">    </span><span class="n">held</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="n">tool</span><span class="p">);</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">giveBack</span><span class="p">(</span><span class="n">Tool</span><span class="w"> </span><span class="n">tool</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">held</span><span class="p">.</span><span class="na">remove</span><span class="p">(</span><span class="n">tool</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="n">tool</span><span class="p">.</span><span class="na">setOut</span><span class="p">(</span><span class="kc">false</span><span class="p">);</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">Member</span><span class="w"> </span><span class="n">ivy</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Member</span><span class="p">();</span>
+<span class="n">Tool</span><span class="w"> </span><span class="n">drill</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Tool</span><span class="p">();</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">ivy</span><span class="p">.</span><span class="na">borrow</span><span class="p">(</span><span class="n">drill</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">ivy</span><span class="p">.</span><span class="na">borrow</span><span class="p">(</span><span class="n">drill</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">ivy</span><span class="p">.</span><span class="na">giveBack</span><span class="p">(</span><span class="n">drill</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">drill</span><span class="p">.</span><span class="na">isOut</span><span class="p">());</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>true
+false
+true
+false</pre></div>
+<p><code>borrow</code> changes two things together, the tool's flag and the member's list, so they cannot disagree. <code>remove</code> on a list returns <code>false</code> when the element was not there, so a member cannot return a tool they never had.</p>
+<p>Notice what <code>Member</code> does <strong>not</strong> do. It never touches the tool's field directly. It asks the tool.</p>
+<p>The methods return a <code>boolean</code> rather than printing a message. That keeps the model separate from the way it is shown: a desk program, a test and a web page can each decide what to say about a refusal. It also lets one object react to another's answer, which is how the pieces cooperate.</p>
+<section class="deck" data-deck="34.two-sides-agree 34.ask-dont-reach" aria-label="Check yourself"></section><section class="exercise" id="ex-parking-rule" data-exercise="34.parking-rule" aria-label="Exercise"></section>
+<h2 id="objects-that-hold-many-objects">Objects that hold many objects</h2>
+<p>The shed keeps a collection of tools and finds one that fits a request. An array or a list of objects holds references, so the tool the shed hands out is the very same object that is stored in it.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.ArrayList</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.List</span><span class="p">;</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Tool</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">name</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="n">out</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">Tool</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">setName</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setName</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">getName</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">name</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">isOut</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">out</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">setOut</span><span class="p">(</span><span class="kt">boolean</span><span class="w"> </span><span class="n">setIsOut</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">out</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setIsOut</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Shed</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="n">Tool</span><span class="o">&gt;</span><span class="w"> </span><span class="n">tools</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ArrayList</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">add</span><span class="p">(</span><span class="n">Tool</span><span class="w"> </span><span class="n">tool</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">tools</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="n">tool</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">Tool</span><span class="w"> </span><span class="nf">findFree</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">name</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">Tool</span><span class="w"> </span><span class="n">tool</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">tools</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">tool</span><span class="p">.</span><span class="na">isOut</span><span class="p">()</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">tool</span><span class="p">.</span><span class="na">getName</span><span class="p">().</span><span class="na">equals</span><span class="p">(</span><span class="n">name</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">tool</span><span class="p">;</span>
+<span class="w">      </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="kc">null</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">Shed</span><span class="w"> </span><span class="n">shed</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Shed</span><span class="p">();</span>
+<span class="n">shed</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">Tool</span><span class="p">(</span><span class="s">"ladder"</span><span class="p">));</span>
+<span class="n">Tool</span><span class="w"> </span><span class="n">found</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">shed</span><span class="p">.</span><span class="na">findFree</span><span class="p">(</span><span class="s">"ladder"</span><span class="p">);</span>
+<span class="n">found</span><span class="p">.</span><span class="na">setOut</span><span class="p">(</span><span class="kc">true</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">found</span><span class="p">.</span><span class="na">getName</span><span class="p">());</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">shed</span><span class="p">.</span><span class="na">findFree</span><span class="p">(</span><span class="s">"ladder"</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>ladder
+null</pre></div>
+<p>Marking <code>found</code> as out changes the tool inside the shed, because both refer to one object. That is what you want here. <code>findFree</code> returns <code>null</code> when nothing fits, so every caller has to check before using the result.</p>
+<div class="admonition warning">
+<p class="admonition-title">Common mistake: parallel lists</p>
+<p>Keeping <code>List&lt;String&gt; names</code> next to <code>List&lt;Boolean&gt; out</code>, matched by position, is a sign that a class is missing. Combine them into objects and keep one list.</p>
+</div>
+<section class="deck" data-deck="34.shared-element 34.null-result" aria-label="Check yourself"></section><section class="exercise" id="ex-home-area" data-exercise="34.home-area" aria-label="Exercise"></section>
+<h2 id="adding-a-kind-with-inheritance">Adding a kind with inheritance</h2>
+<p>Power tools must come back sooner than hand tools. A power tool is a tool, so it can extend <code>Tool</code> and override the one thing that differs:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Tool</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">loanDays</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">14</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">PowerTool</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">Tool</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">loanDays</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">3</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">Tool</span><span class="o">[]</span><span class="w"> </span><span class="n">loan</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="k">new</span><span class="w"> </span><span class="n">Tool</span><span class="p">(),</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">PowerTool</span><span class="p">()};</span>
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">Tool</span><span class="w"> </span><span class="n">tool</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">loan</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">tool</span><span class="p">.</span><span class="na">loanDays</span><span class="p">());</span>
+<span class="p">}</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>14
+3</pre></div>
+<p><code>Member</code> and <code>Shed</code> work with <code>Tool</code> variables, so they accept power tools without any edit. That is the payoff of polymorphism in a model.</p>
+<section class="deck" data-deck="34.subclass-plugs-in" aria-label="Check yourself"></section>
+<h2 id="following-one-request-through">Following one request through</h2>
+<p>With the pieces in place, a request from a person travels through several objects, and each does only its part. Here the desk volunteer asks for a saw on behalf of a member:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.ArrayList</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.List</span><span class="p">;</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Tool</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">name</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="n">out</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">Tool</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">setName</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setName</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">getName</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">name</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">isOut</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">out</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">setOut</span><span class="p">(</span><span class="kt">boolean</span><span class="w"> </span><span class="n">setIsOut</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">out</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setIsOut</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Member</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="n">Tool</span><span class="o">&gt;</span><span class="w"> </span><span class="n">held</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ArrayList</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">borrow</span><span class="p">(</span><span class="n">Tool</span><span class="w"> </span><span class="n">tool</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">tool</span><span class="p">.</span><span class="na">isOut</span><span class="p">()</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">held</span><span class="p">.</span><span class="na">size</span><span class="p">()</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="n">tool</span><span class="p">.</span><span class="na">setOut</span><span class="p">(</span><span class="kc">true</span><span class="p">);</span>
+<span class="w">    </span><span class="n">held</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="n">tool</span><span class="p">);</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Shed</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="n">Tool</span><span class="o">&gt;</span><span class="w"> </span><span class="n">tools</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ArrayList</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">add</span><span class="p">(</span><span class="n">Tool</span><span class="w"> </span><span class="n">tool</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">tools</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="n">tool</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">lend</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">Member</span><span class="w"> </span><span class="n">member</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">Tool</span><span class="w"> </span><span class="n">tool</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">tools</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">tool</span><span class="p">.</span><span class="na">getName</span><span class="p">().</span><span class="na">equals</span><span class="p">(</span><span class="n">name</span><span class="p">)</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="o">!</span><span class="n">tool</span><span class="p">.</span><span class="na">isOut</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">member</span><span class="p">.</span><span class="na">borrow</span><span class="p">(</span><span class="n">tool</span><span class="p">);</span>
+<span class="w">      </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">Shed</span><span class="w"> </span><span class="n">shed</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Shed</span><span class="p">();</span>
+<span class="n">shed</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">Tool</span><span class="p">(</span><span class="s">"saw"</span><span class="p">));</span>
+<span class="n">shed</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">Tool</span><span class="p">(</span><span class="s">"saw"</span><span class="p">));</span>
+<span class="n">shed</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">Tool</span><span class="p">(</span><span class="s">"rake"</span><span class="p">));</span>
+<span class="n">Member</span><span class="w"> </span><span class="n">sam</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Member</span><span class="p">();</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">shed</span><span class="p">.</span><span class="na">lend</span><span class="p">(</span><span class="s">"saw"</span><span class="p">,</span><span class="w"> </span><span class="n">sam</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">shed</span><span class="p">.</span><span class="na">lend</span><span class="p">(</span><span class="s">"saw"</span><span class="p">,</span><span class="w"> </span><span class="n">sam</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">shed</span><span class="p">.</span><span class="na">lend</span><span class="p">(</span><span class="s">"rake"</span><span class="p">,</span><span class="w"> </span><span class="n">sam</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">shed</span><span class="p">.</span><span class="na">lend</span><span class="p">(</span><span class="s">"kite"</span><span class="p">,</span><span class="w"> </span><span class="n">sam</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>true
+true
+false
+false</pre></div>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>shed.lend("saw", sam)
+   │  finds a free tool with that name
+   └──&gt; sam.borrow(tool)
+           │  checks the member's limit
+           └──&gt; tool.setOut(true)</code></pre></div>
+<p>The first request takes one saw and the second takes the other. The rake is free, but Sam already holds two tools, so <code>borrow</code> says no and the shed passes that answer back. There is no kite at all.</p>
+<p>Each method is short because it relies on the next object to do its own job. The shed does not know the limit. If the rule changes to three tools, only <code>Member</code> is edited. If the shed later needs to search differently, for instance by preferring the oldest tool, <code>Member</code> is not touched.</p>
+<p>Notice also the two ways a request can fail here: the shed finds nothing, or the member refuses. Both come back as <code>false</code>. If the desk needs to tell the person which one happened, that is a sign that the method should report more than a <code>boolean</code>.</p>
+<section class="deck" data-deck="34.request-chain" aria-label="Check yourself"></section>
+<h2 id="checking-your-design">Checking your design</h2>
+<p>Before writing much code, walk through a few stories: a member borrows, returns, asks for something that is gone. For each step, name the object that does the work. Warning signs:</p>
+<ul>
+<li>One class does everything and the others only store data.</li>
+<li>A method spends its time reading another object's fields to make a decision that the other object could make.</li>
+<li>The same fact is stored in two places and can disagree.</li>
+<li>A subclass overrides a method to refuse to do what the superclass promises.</li>
+</ul>
+<p>Start small. A model with three clear classes is easier to extend than one with ten that you guessed you might need.</p>
+<p>When two objects must change together, decide which one starts the change and make the other change happen inside that method. If any code can update one side alone, sooner or later some code will, and the model will describe a shed that does not exist. A quick test is to ask, for each fact in your system, which single class is allowed to change it.</p>
+<section class="deck" data-deck="34.design-smell" aria-label="Check yourself"></section>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Split a system into classes, each with one clear responsibility.</li>
+<li>Nouns with data and rules suggest classes; verbs suggest methods.</li>
+<li>"Has a" means a field. "Is a" means <code>extends</code>. Prefer a field when in doubt.</li>
+<li>Put a rule in the class that owns the data it checks, and let other classes ask.</li>
+<li>Arrays and lists of objects hold references, so a change made through one reference is visible through all.</li>
+<li>Parallel lists usually mean that a class is missing.</li>
+</ul>
+    </article>
+    <section class="drill-section" id="drill">
+      <h2>Drill</h2>
+      <p>New questions on what you just read, plus anything you missed on the way and a few from earlier lessons. Misses come back at the end.</p>
+      <div data-drill="34.r-copy-in-getter 34.r-counts 34.r-field-vs-extend 34.r-null-places"></div>
+    </section>
+    <section class="problems" id="problems">
+      <h2>Four problems</h2>
+      <p>Do these in VS Code. <strong>Open in VS Code</strong> creates the file with the starting code and both examples, and <strong>Check my file</strong> compiles what you saved and compares the output.</p>
+      
+<article class="problem" id="problem-1" data-key="34-1">
+  <header><p class="eyebrow">Problem 1 <span class="pill easy">Easy</span></p>
+    <h3>Lunch Tray</h3>
+    <label class="solved"><input type="checkbox" data-solved="34-1"><span>Solved</span></label></header>
+  <div class="prose"><p>A cafeteria app models a tray that holds food. <code>Dish</code> is given, with a name and a calorie count.</p>
+<p>Write the class <code>Tray</code>:</p>
+<ul>
+<li><code>add(Dish dish)</code> puts a dish on the tray.</li>
+<li><code>totalCalories()</code> returns the sum of the calories of the dishes on the tray.</li>
+<li><code>heaviest()</code> returns the name of the dish with the most calories, or <code>"empty"</code> if there are no dishes. If two tie, return the one added first.</li>
+</ul></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>add</code> takes a <code>Dish</code> that is not <code>null</code>.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p><code>totalCalories</code> returns an <code>int</code> and <code>heaviest</code> a <code>String</code>.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Tray tray = new Tray();
+tray.add(new Dish(&quot;soup&quot;, 180));
+tray.add(new Dish(&quot;pasta&quot;, 520));
+tray.add(new Dish(&quot;pie&quot;, 520));
+System.out.println(tray.totalCalories());
+System.out.println(tray.heaviest());</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>1220
+pasta</pre></div></div></div><div class="why"><p>Pasta and pie tie at 520, and pasta was added first.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Tray bare = new Tray();
+System.out.println(bare.totalCalories());
+System.out.println(bare.heaviest());</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>0
+empty</pre></div></div></div><div class="why"><p>A new tray has nothing on it.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>A tray has a private list of <code>Dish</code> objects. It does not extend anything.</li>
+<li>Calories are never negative.</li>
+</ul></div>
+  <div class="vs" data-vs="34-1"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>A tray has dishes. For <code>heaviest</code>, keep the best dish found so far, starting with none.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.ArrayList</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.List</span><span class="p">;</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Dish</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">name</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">calories</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">Dish</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">setName</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">setCalories</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setName</span><span class="p">;</span>
+<span class="w">    </span><span class="n">calories</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setCalories</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">getName</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">name</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">getCalories</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">calories</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Tray</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="n">Dish</span><span class="o">&gt;</span><span class="w"> </span><span class="n">dishes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ArrayList</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">add</span><span class="p">(</span><span class="n">Dish</span><span class="w"> </span><span class="n">dish</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">dishes</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="n">dish</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">totalCalories</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">total</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">Dish</span><span class="w"> </span><span class="n">dish</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">dishes</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">total</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">dish</span><span class="p">.</span><span class="na">getCalories</span><span class="p">();</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">total</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">heaviest</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">Dish</span><span class="w"> </span><span class="n">best</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">null</span><span class="p">;</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">Dish</span><span class="w"> </span><span class="n">dish</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">dishes</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">best</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">null</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">dish</span><span class="p">.</span><span class="na">getCalories</span><span class="p">()</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">best</span><span class="p">.</span><span class="na">getCalories</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">best</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">dish</span><span class="p">;</span>
+<span class="w">      </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">best</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">null</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="s">"empty"</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">best</span><span class="p">.</span><span class="na">getName</span><span class="p">();</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span></code></pre></div>
+<p>The tray asks each dish for its calories and does the adding itself. The strict <code>&gt;</code> keeps the first of two equal dishes.</p></div></details>
+</article>
+<article class="problem" id="problem-2" data-key="34-2">
+  <header><p class="eyebrow">Problem 2 <span class="pill medium">Medium</span></p>
+    <h3>Ferry Boarding</h3>
+    <label class="solved"><input type="checkbox" data-solved="34-2"><span>Solved</span></label></header>
+  <div class="prose"><p>A small ferry carries vehicles. Each vehicle takes up some length on the deck.</p>
+<ul>
+<li><code>Vehicle(String setPlate)</code>: <code>length()</code> returns 5 (meters), and <code>getPlate()</code> returns the plate.</li>
+<li><code>Truck extends Vehicle</code>: its <code>length()</code> is 12.</li>
+<li><code>Ferry(int setDeck)</code>: <code>setDeck</code> is the deck length. <code>board(Vehicle v)</code> accepts the vehicle if it fits in the remaining length and returns <code>true</code>, otherwise returns <code>false</code>. <code>manifest()</code> returns the plates of the boarded vehicles, in order, separated by commas.</li>
+</ul>
+<p><code>Vehicle</code> is given.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>setDeck</code>: 0 or more.</li>
+<li><code>board</code>: a non-null vehicle.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p><code>board</code> returns a <code>boolean</code> and <code>manifest</code> a <code>String</code> (empty if nothing boarded).</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Ferry ferry = new Ferry(20);
+System.out.println(ferry.board(new Vehicle(&quot;A1&quot;)));
+System.out.println(ferry.board(new Truck(&quot;T9&quot;)));
+System.out.println(ferry.board(new Vehicle(&quot;B2&quot;)));
+System.out.println(ferry.manifest());</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>true
+true
+false
+A1,T9</pre></div></div></div><div class="why"><p>The car and the truck use 17 of 20 meters, so the second car does not fit.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Ferry tiny = new Ferry(5);
+System.out.println(tiny.board(new Truck(&quot;T1&quot;)));
+System.out.println(tiny.board(new Vehicle(&quot;C3&quot;)));
+System.out.println(tiny.manifest());</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>false
+true
+C3</pre></div></div></div><div class="why"><p>A refused truck takes no space, so a car that exactly fills the deck still boards.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li><code>Ferry</code> does not use <code>instanceof</code>.</li>
+<li><code>Truck</code> does not declare a plate field.</li>
+</ul></div>
+  <div class="vs" data-vs="34-2"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>The ferry only needs to ask each vehicle for its length. Keep count of the length already used.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.ArrayList</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.List</span><span class="p">;</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Vehicle</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">plate</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">Vehicle</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">setPlate</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">plate</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setPlate</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">getPlate</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">plate</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">length</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">5</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Truck</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">Vehicle</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">Truck</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">setPlate</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">super</span><span class="p">(</span><span class="n">setPlate</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">length</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">12</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Ferry</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">free</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="n">Vehicle</span><span class="o">&gt;</span><span class="w"> </span><span class="n">aboard</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ArrayList</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">Ferry</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">setDeck</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">free</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setDeck</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">board</span><span class="p">(</span><span class="n">Vehicle</span><span class="w"> </span><span class="n">v</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">v</span><span class="p">.</span><span class="na">length</span><span class="p">()</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">free</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="n">free</span><span class="w"> </span><span class="o">-=</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="na">length</span><span class="p">();</span>
+<span class="w">    </span><span class="n">aboard</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="n">v</span><span class="p">);</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">manifest</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">String</span><span class="w"> </span><span class="n">text</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">""</span><span class="p">;</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">Vehicle</span><span class="w"> </span><span class="n">v</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">aboard</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">text</span><span class="p">.</span><span class="na">equals</span><span class="p">(</span><span class="s">""</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">text</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="s">","</span><span class="p">;</span>
+<span class="w">      </span><span class="p">}</span>
+<span class="w">      </span><span class="n">text</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="na">getPlate</span><span class="p">();</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">text</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span></code></pre></div>
+<p>A truck is a vehicle, so it inherits the plate and only changes the length. A ferry has vehicles, so it keeps them in a list. The capacity rule sits in <code>Ferry</code>, which is the only class that knows how much room is left.</p></div></details>
+</article>
+<article class="problem" id="problem-3" data-key="34-3">
+  <header><p class="eyebrow">Problem 3 <span class="pill medium">Medium</span></p>
+    <h3>Relay Teams</h3>
+    <label class="solved"><input type="checkbox" data-solved="34-3"><span>Solved</span></label></header>
+  <div class="prose"><p>A school meet records relay teams. <code>Runner</code> is given, with a name and a time in seconds for one leg.</p>
+<p>Write the class <code>Team</code>:</p>
+<ul>
+<li><code>Team(String setName)</code> creates a team with four empty places.</li>
+<li><code>place(int leg, Runner runner)</code> puts a runner in leg 1 to 4. It returns <code>false</code> and changes nothing if the leg is out of range, the leg is already taken, or that runner object is already on the team. Otherwise it returns <code>true</code>.</li>
+<li><code>totalTime()</code> returns the sum of the four times, or -1 if any place is empty.</li>
+</ul></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>runner</code> is never <code>null</code>.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p><code>place</code> returns a <code>boolean</code> and <code>totalTime</code> an <code>int</code>.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Team team = new Team(&quot;Owls&quot;);
+Runner kai = new Runner(&quot;Kai&quot;, 14);
+System.out.println(team.place(1, kai));
+System.out.println(team.place(2, kai));
+System.out.println(team.place(1, new Runner(&quot;Bo&quot;, 13)));
+System.out.println(team.totalTime());</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>true
+false
+false
+-1</pre></div></div></div><div class="why"><p>Kai cannot run two legs, and leg 1 is taken. Three places are still empty.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Team team = new Team(&quot;Elk&quot;);
+team.place(1, new Runner(&quot;A&quot;, 12));
+team.place(2, new Runner(&quot;B&quot;, 13));
+team.place(3, new Runner(&quot;C&quot;, 14));
+System.out.println(team.place(5, new Runner(&quot;D&quot;, 11)));
+System.out.println(team.place(4, new Runner(&quot;D&quot;, 11)));
+System.out.println(team.totalTime());</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>false
+true
+50</pre></div></div></div><div class="why"><p>There is no leg 5. With all four filled, the total is 50.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Use a private array of <code>Runner</code> with four elements.</li>
+<li>"Already on the team" means the same object.</li>
+</ul></div>
+  <div class="vs" data-vs="34-3"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>An empty element of an array of objects is <code>null</code>. Check the range before you use the leg as an index.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Runner</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">name</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">seconds</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">Runner</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">setName</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">setSeconds</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setName</span><span class="p">;</span>
+<span class="w">    </span><span class="n">seconds</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setSeconds</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">getSeconds</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">seconds</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Team</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">name</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="n">Runner</span><span class="o">[]</span><span class="w"> </span><span class="n">legs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Runner</span><span class="o">[</span><span class="mi">4</span><span class="o">]</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">Team</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">setName</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setName</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">getName</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">name</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">place</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">leg</span><span class="p">,</span><span class="w"> </span><span class="n">Runner</span><span class="w"> </span><span class="n">runner</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">leg</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">leg</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">4</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">legs</span><span class="o">[</span><span class="n">leg</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="o">]</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="kc">null</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">Runner</span><span class="w"> </span><span class="n">other</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">legs</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">other</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">runner</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+<span class="w">      </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="n">legs</span><span class="o">[</span><span class="n">leg</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">runner</span><span class="p">;</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">totalTime</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">total</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">Runner</span><span class="w"> </span><span class="n">runner</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">legs</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">runner</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">null</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span><span class="p">;</span>
+<span class="w">      </span><span class="p">}</span>
+<span class="w">      </span><span class="n">total</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">runner</span><span class="p">.</span><span class="na">getSeconds</span><span class="p">();</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">total</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span></code></pre></div>
+<p>The range test comes first so that <code>||</code> stops before an invalid index is used. <code>==</code> is the right comparison here, because the question is about one particular runner object.</p></div></details>
+</article>
+<article class="problem" id="problem-4" data-key="34-4">
+  <header><p class="eyebrow">Problem 4 <span class="pill hard">Hard</span></p>
+    <h3>Cinema Screens</h3>
+    <label class="solved"><input type="checkbox" data-solved="34-4"><span>Solved</span></label></header>
+  <div class="prose"><p>Model a small cinema with three classes.</p>
+<ul>
+<li><code>Show(String setTitle, int setSeats)</code>: <code>sell(int count)</code> sells that many tickets if <code>count</code> is positive and enough seats are left, and returns whether it did. <code>getTitle()</code> and <code>seatsLeft()</code> report.</li>
+<li><code>PremiereShow extends Show</code>: a customer may buy at most 2 tickets per sale. Otherwise it behaves like any show.</li>
+<li><code>Cinema</code>: <code>add(Show show)</code> adds a show. <code>buy(String title, int count)</code> sells tickets from the first show with that title that accepts the sale, and returns whether any did. <code>totalLeft()</code> returns the seats left across all shows.</li>
+</ul></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li>Titles are non-null strings. <code>count</code> may be any <code>int</code>.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p><code>sell</code> and <code>buy</code> return <code>boolean</code> values.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Cinema cinema = new Cinema();
+cinema.add(new PremiereShow(&quot;Comet&quot;, 10));
+cinema.add(new Show(&quot;Comet&quot;, 3));
+System.out.println(cinema.buy(&quot;Comet&quot;, 3));
+System.out.println(cinema.buy(&quot;Comet&quot;, 2));
+System.out.println(cinema.totalLeft());</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>true
+true
+8</pre></div></div></div><div class="why"><p>The premiere refuses 3 tickets, so the second show sells them. The sale of 2 is then taken by the premiere.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Cinema cinema = new Cinema();
+cinema.add(new Show(&quot;Moss&quot;, 2));
+System.out.println(cinema.buy(&quot;Moss&quot;, 0));
+System.out.println(cinema.buy(&quot;Fern&quot;, 1));
+System.out.println(cinema.buy(&quot;Moss&quot;, 3));
+System.out.println(cinema.totalLeft());</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>false
+false
+false
+2</pre></div></div></div><div class="why"><p>Zero tickets is not a sale, there is no show called Fern, and Moss has only 2 seats.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>All fields are private.</li>
+<li><code>Cinema</code> does not use <code>instanceof</code>.</li>
+<li><code>PremiereShow</code> does not repeat the seat check.</li>
+</ul></div>
+  <div class="vs" data-vs="34-4"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Each show decides whether it accepts a sale. <code>PremiereShow</code> adds one condition and leaves the rest to <code>super.sell</code>.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.ArrayList</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.List</span><span class="p">;</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Show</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">title</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">seats</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">Show</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">setTitle</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">setSeats</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">title</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setTitle</span><span class="p">;</span>
+<span class="w">    </span><span class="n">seats</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setSeats</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">getTitle</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">title</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">seatsLeft</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">seats</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">sell</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">count</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">count</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">count</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">seats</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="n">seats</span><span class="w"> </span><span class="o">-=</span><span class="w"> </span><span class="n">count</span><span class="p">;</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">PremiereShow</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">Show</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">PremiereShow</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">setTitle</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">setSeats</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">super</span><span class="p">(</span><span class="n">setTitle</span><span class="p">,</span><span class="w"> </span><span class="n">setSeats</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">sell</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">count</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">count</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="kd">super</span><span class="p">.</span><span class="na">sell</span><span class="p">(</span><span class="n">count</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Cinema</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="n">Show</span><span class="o">&gt;</span><span class="w"> </span><span class="n">shows</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ArrayList</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">add</span><span class="p">(</span><span class="n">Show</span><span class="w"> </span><span class="n">show</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">shows</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="n">show</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">buy</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">title</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">count</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">Show</span><span class="w"> </span><span class="n">show</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">shows</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">show</span><span class="p">.</span><span class="na">getTitle</span><span class="p">().</span><span class="na">equals</span><span class="p">(</span><span class="n">title</span><span class="p">)</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">show</span><span class="p">.</span><span class="na">sell</span><span class="p">(</span><span class="n">count</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
+<span class="w">      </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">totalLeft</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">total</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">Show</span><span class="w"> </span><span class="n">show</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">shows</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">total</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">show</span><span class="p">.</span><span class="na">seatsLeft</span><span class="p">();</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">total</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span></code></pre></div>
+<p>Each class has one job: a show guards its seats, a premiere adds a limit, and the cinema finds a show. <code>&amp;&amp;</code> ensures <code>sell</code> is only tried on a matching title. The loop keeps going after a refusal because it returns only on success.</p></div></details>
+</article>
+    </section>
+    <nav class="pager" aria-label="Previous and next lesson"><a class="prev" href="33-equality-and-object-copying.html"><span>Previous</span><strong>Equality and Object Copying</strong></a><a class="next" href="35-references.html"><span>Next lesson</span><strong>References</strong></a></nav>
+  </main>
+</div>
+<script src="../assets/manifest.js"></script>
+<script src="../assets/core.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/editor.js"></script>
+<script src="../assets/code.js"></script>
+<script src="../assets/bank/34.js"></script>
+<script src="../assets/lesson.js"></script>
+</body>
+</html>

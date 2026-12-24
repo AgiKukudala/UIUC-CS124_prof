@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="cs124-token" content="__CS124_TOKEN__">
+<title>Practice with Collections: Java lesson and practice | CS 124 UIUC</title>
+<meta name="description" content="Put lists and sets inside maps to group related data, turn lines of text into those structures, and plan the shape of your data before coding.">
+<link rel="canonical" href="https://agikukudala.github.io/UIUC-CS124_prof/lessons/23-practice-with-collections.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Practice with Collections: Java lesson and practice | CS 124 UIUC">
+<meta property="og:url" content="https://agikukudala.github.io/UIUC-CS124_prof/lessons/23-practice-with-collections.html">
+<meta property="og:image" content="https://agikukudala.github.io/UIUC-CS124_prof/docs/question.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="Put lists and sets inside maps to group related data, turn lines of text into those structures, and plan the shape of your data before coding.">
+<script>try{var t=localStorage.getItem('cs124:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body class="lesson" data-lesson="23">
+<header class="topbar">
+  <a class="brand" href="../index.html"><strong>CS 124</strong><span>Study site</span></a>
+  <nav aria-label="Site">
+    <a href="../index.html">Lessons</a>
+    <a href="../review.html">Review<span class="badge" data-due hidden></span></a>
+    <a href="../playground.html">Playground</a>
+    <a href="../proficiency-exam.html">Prof exam</a>
+  </nav>
+  <div class="tools">
+    <span class="compiler" data-compiler><i></i><span>Compiler</span></span>
+    <button class="theme" type="button" data-theme-toggle aria-label="Switch between light and dark mode"><i aria-hidden="true"></i></button>
+  </div>
+</header>
+<div class="offline" data-offline hidden></div>
+
+<div class="layout">
+  <aside class="toc" aria-label="On this page">
+    <p class="tag">Reading</p><ol><li><a href="#when-one-value-is-not-enough" data-marks="q:23.nested-type q:23.list-inside"><span>When one value is not enough</span></a></li><li><a href="#creating-the-group-when-needed" data-marks="q:23.group-null q:23.default-list-lost q:23.make-inner c:23.group-by-first"><span>Creating the group when needed</span></a></li><li><a href="#sets-inside-maps" data-marks="q:23.set-of-lists"><span>Sets inside maps</span></a></li><li><a href="#maps-inside-maps" data-marks="q:23.inner-map-count"><span>Maps inside maps</span></a></li><li><a href="#looking-things-up-safely" data-marks="q:23.safe-inner"><span>Looking things up safely</span></a></li><li><a href="#parsing-text-into-structures" data-marks="q:23.split-trim"><span>Parsing text into structures</span></a></li><li><a href="#using-what-you-built" data-marks="q:23.inner-reset c:23.biggest-group"><span>Using what you built</span></a></li><li><a href="#plan-before-you-code" data-marks="q:23.first-decision"><span>Plan before you code</span></a></li><li><a href="#recap" data-marks=""><span>Recap</span></a></li></ol>
+    <p class="tag">Then</p><ol><li><a href="#drill" data-marks="q:23.r-count-groups q:23.r-value-choice q:23.r-same-list-twice q:23.r-loop-entries"><span>Drill</span></a></li></ol>
+    <p class="tag">In VS Code</p><ol><li><a href="#problem-1" data-pmark="23-1"><span>Coat Rack</span></a></li><li><a href="#problem-2" data-pmark="23-2"><span>Words By Length</span></a></li><li><a href="#problem-3" data-pmark="23-3"><span>Shared Courses</span></a></li><li><a href="#problem-4" data-pmark="23-4"><span>Trail Log</span></a></li></ol>
+  </aside>
+  <main>
+    <header class="lesson-head">
+      <p class="eyebrow">Week 5, lesson 23 of 70</p>
+      <h1>Practice with Collections</h1>
+      <p class="lede">Put lists and sets inside maps to group related data, turn lines of text into those structures, and plan the shape of your data before coding.</p>
+    </header>
+    <section class="warmup" data-warmup hidden></section>
+    <article class="prose tutorial">
+<h2 id="when-one-value-is-not-enough">When one value is not enough</h2>
+<p>A map gives each key one value. Real questions often need more than one. Which students are in each club? Which pages mention each word? Each key has a whole group of things behind it.</p>
+<p>The trick is that a value can itself be a collection. A map can hold lists as values, so that each key leads to a list:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.ArrayList</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.List</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.Map</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.TreeMap</span><span class="p">;</span>
+
+<span class="n">Map</span><span class="o">&lt;</span><span class="n">String</span><span class="p">,</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="n">clubs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">TreeMap</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+<span class="n">clubs</span><span class="p">.</span><span class="na">put</span><span class="p">(</span><span class="s">"chess"</span><span class="p">,</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ArrayList</span><span class="o">&lt;&gt;</span><span class="p">());</span>
+<span class="n">clubs</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="s">"chess"</span><span class="p">).</span><span class="na">add</span><span class="p">(</span><span class="s">"Ira"</span><span class="p">);</span>
+<span class="n">clubs</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="s">"chess"</span><span class="p">).</span><span class="na">add</span><span class="p">(</span><span class="s">"Bea"</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">clubs</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>{chess=[Ira, Bea]}</pre></div>
+<p>Read the type from the outside in: a map from <code>String</code> to a list of <code>String</code>. The line <code>clubs.get("chess").add("Ira")</code> has two steps. <code>get</code> hands back the list stored under "chess", and <code>add</code> adds to that list. You do not <code>put</code> the list again, because the map holds a reference to it, and you changed the very same list.</p>
+<p>The map keeps its keys sorted here because it is a <code>TreeMap</code>, which makes the printed result predictable.</p>
+<section class="deck" data-deck="23.nested-type 23.list-inside" aria-label="Check yourself"></section>
+<h2 id="creating-the-group-when-needed">Creating the group when needed</h2>
+<p>The line <code>clubs.put("chess", new ArrayList&lt;&gt;())</code> had to come first. Without it, <code>get</code> returns <code>null</code> and calling <code>add</code> on <code>null</code> crashes:</p>
+<div class="code bad"><div class="code-bar"><span class="code-lang">Java</span><span class="code-flag">Throws an exception</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.ArrayList</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.List</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.Map</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.TreeMap</span><span class="p">;</span>
+
+<span class="n">Map</span><span class="o">&lt;</span><span class="n">String</span><span class="p">,</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="n">clubs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">TreeMap</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+<span class="n">clubs</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="s">"chess"</span><span class="p">).</span><span class="na">add</span><span class="p">(</span><span class="s">"Ira"</span><span class="p">);</span><span class="w">   </span><span class="c1">// NullPointerException</span></code></pre></div>
+<p>You rarely know all the keys in advance. So before adding, check whether the key is new and create its list only then:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.ArrayList</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.List</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.Map</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.TreeMap</span><span class="p">;</span>
+
+<span class="n">Map</span><span class="o">&lt;</span><span class="n">String</span><span class="p">,</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="n">clubs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">TreeMap</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+<span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="n">clubNames</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="s">"chess"</span><span class="p">,</span><span class="w"> </span><span class="s">"film"</span><span class="p">,</span><span class="w"> </span><span class="s">"chess"</span><span class="p">};</span>
+<span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="n">people</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="s">"Ira"</span><span class="p">,</span><span class="w"> </span><span class="s">"Oz"</span><span class="p">,</span><span class="w"> </span><span class="s">"Bea"</span><span class="p">};</span>
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">people</span><span class="p">.</span><span class="na">length</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">clubs</span><span class="p">.</span><span class="na">containsKey</span><span class="p">(</span><span class="n">clubNames</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">clubs</span><span class="p">.</span><span class="na">put</span><span class="p">(</span><span class="n">clubNames</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="p">,</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ArrayList</span><span class="o">&lt;&gt;</span><span class="p">());</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="n">clubs</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="n">clubNames</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="p">).</span><span class="na">add</span><span class="p">(</span><span class="n">people</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="p">);</span>
+<span class="p">}</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">clubs</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>{chess=[Ira, Bea], film=[Oz]}</pre></div>
+<p>This pattern is called <strong>grouping</strong>: walk through the data once, and file each item under its key. There is a shorter form, <code>computeIfAbsent</code>, that you may meet later, but the two-step version shows exactly what happens.</p>
+<div class="admonition warning">
+<p class="admonition-title">Common mistake: getOrDefault with a new list</p>
+<p><code>clubs.getOrDefault("film", new ArrayList&lt;&gt;()).add("Oz")</code> adds to a fresh list that is never stored in the map, so the addition is lost.</p>
+</div>
+<section class="deck" data-deck="23.group-null 23.default-list-lost 23.make-inner" aria-label="Check yourself"></section><section class="exercise" id="ex-group-by-first" data-exercise="23.group-by-first" aria-label="Exercise"></section>
+<h2 id="sets-inside-maps">Sets inside maps</h2>
+<p>If the same item should appear only once per key, use a set as the value. Suppose a system records each time a person visits a room, but you want to know which rooms each person has been to:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.Map</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.Set</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.TreeMap</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.TreeSet</span><span class="p">;</span>
+
+<span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="n">visits</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="s">"ana lab"</span><span class="p">,</span><span class="w"> </span><span class="s">"bo gym"</span><span class="p">,</span><span class="w"> </span><span class="s">"ana lab"</span><span class="p">,</span><span class="w"> </span><span class="s">"ana art"</span><span class="p">};</span>
+<span class="n">Map</span><span class="o">&lt;</span><span class="n">String</span><span class="p">,</span><span class="w"> </span><span class="n">Set</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="n">rooms</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">TreeMap</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">visit</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">visits</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="n">parts</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">visit</span><span class="p">.</span><span class="na">split</span><span class="p">(</span><span class="s">" "</span><span class="p">);</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">rooms</span><span class="p">.</span><span class="na">containsKey</span><span class="p">(</span><span class="n">parts</span><span class="o">[</span><span class="mi">0</span><span class="o">]</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">rooms</span><span class="p">.</span><span class="na">put</span><span class="p">(</span><span class="n">parts</span><span class="o">[</span><span class="mi">0</span><span class="o">]</span><span class="p">,</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">TreeSet</span><span class="o">&lt;&gt;</span><span class="p">());</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="n">rooms</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="n">parts</span><span class="o">[</span><span class="mi">0</span><span class="o">]</span><span class="p">).</span><span class="na">add</span><span class="p">(</span><span class="n">parts</span><span class="o">[</span><span class="mi">1</span><span class="o">]</span><span class="p">);</span>
+<span class="p">}</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">rooms</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>{ana=[art, lab], bo=[gym]}</pre></div>
+<p>The set silently ignores the second "lab". To count the different rooms a person visited, ask for <code>rooms.get("ana").size()</code>.</p>
+<p>Collections can be nested in other ways too: a list of lists works like a grid whose rows can differ in length, and a map can have a map as its value. Stop nesting when you can no longer say what the type means in a sentence.</p>
+<p>A set decides whether two values are the same with <code>equals</code>, and lists with the same elements in the same order are equal. So adding two lists with identical contents to a set stores only one:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.HashSet</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.List</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.Set</span><span class="p">;</span>
+
+<span class="n">Set</span><span class="o">&lt;</span><span class="n">List</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="n">seen</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">HashSet</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+<span class="n">seen</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="n">List</span><span class="p">.</span><span class="na">of</span><span class="p">(</span><span class="s">"a"</span><span class="p">,</span><span class="w"> </span><span class="s">"b"</span><span class="p">));</span>
+<span class="n">seen</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="n">List</span><span class="p">.</span><span class="na">of</span><span class="p">(</span><span class="s">"a"</span><span class="p">,</span><span class="w"> </span><span class="s">"b"</span><span class="p">));</span>
+<span class="n">seen</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="n">List</span><span class="p">.</span><span class="na">of</span><span class="p">(</span><span class="s">"b"</span><span class="p">,</span><span class="w"> </span><span class="s">"a"</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">seen</span><span class="p">.</span><span class="na">size</span><span class="p">());</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>2</pre></div>
+<section class="deck" data-deck="23.set-of-lists" aria-label="Check yourself"></section>
+<h2 id="maps-inside-maps">Maps inside maps</h2>
+<p>Sometimes one key is not enough to find what you want. A gym might record how many times each member used each machine. The question needs two keys, a member and then a machine, so the value of the outer map is another map:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.Map</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.TreeMap</span><span class="p">;</span>
+
+<span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="kd">uses</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="s">"vic rower"</span><span class="p">,</span><span class="w"> </span><span class="s">"vic bike"</span><span class="p">,</span><span class="w"> </span><span class="s">"amy bike"</span><span class="p">,</span><span class="w"> </span><span class="s">"vic rower"</span><span class="p">};</span>
+<span class="n">Map</span><span class="o">&lt;</span><span class="n">String</span><span class="p">,</span><span class="w"> </span><span class="n">Map</span><span class="o">&lt;</span><span class="n">String</span><span class="p">,</span><span class="w"> </span><span class="n">Integer</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="n">counts</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">TreeMap</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">use</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="kd">uses</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="n">parts</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">use</span><span class="p">.</span><span class="na">split</span><span class="p">(</span><span class="s">" "</span><span class="p">);</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">counts</span><span class="p">.</span><span class="na">containsKey</span><span class="p">(</span><span class="n">parts</span><span class="o">[</span><span class="mi">0</span><span class="o">]</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">counts</span><span class="p">.</span><span class="na">put</span><span class="p">(</span><span class="n">parts</span><span class="o">[</span><span class="mi">0</span><span class="o">]</span><span class="p">,</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">TreeMap</span><span class="o">&lt;&gt;</span><span class="p">());</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="n">Map</span><span class="o">&lt;</span><span class="n">String</span><span class="p">,</span><span class="w"> </span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">machines</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">counts</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="n">parts</span><span class="o">[</span><span class="mi">0</span><span class="o">]</span><span class="p">);</span>
+<span class="w">  </span><span class="n">machines</span><span class="p">.</span><span class="na">put</span><span class="p">(</span><span class="n">parts</span><span class="o">[</span><span class="mi">1</span><span class="o">]</span><span class="p">,</span><span class="w"> </span><span class="n">machines</span><span class="p">.</span><span class="na">getOrDefault</span><span class="p">(</span><span class="n">parts</span><span class="o">[</span><span class="mi">1</span><span class="o">]</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span>
+<span class="p">}</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">counts</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>{amy={bike=1}, vic={bike=1, rower=2}}</pre></div>
+<p>This combines two patterns you already know. The outer one is grouping: make the inner map the first time you meet a member. The inner one is counting with <code>getOrDefault</code>. Giving the inner map its own variable, <code>machines</code>, keeps the counting line readable. It is the same map that is stored in <code>counts</code>, so nothing has to be put back.</p>
+<section class="deck" data-deck="23.inner-map-count" aria-label="Check yourself"></section>
+<h2 id="looking-things-up-safely">Looking things up safely</h2>
+<p>A nested structure has more places where something can be missing. <code>counts.get("zoe")</code> returns <code>null</code> if Zoe never came, and calling <code>get</code> on that result would crash. Check the outer key before you reach inside:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.Map</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.TreeMap</span><span class="p">;</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">timesUsed</span><span class="p">(</span><span class="n">Map</span><span class="o">&lt;</span><span class="n">String</span><span class="p">,</span><span class="w"> </span><span class="n">Map</span><span class="o">&lt;</span><span class="n">String</span><span class="p">,</span><span class="w"> </span><span class="n">Integer</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="n">counts</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">member</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">machine</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">counts</span><span class="p">.</span><span class="na">containsKey</span><span class="p">(</span><span class="n">member</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">counts</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="n">member</span><span class="p">).</span><span class="na">getOrDefault</span><span class="p">(</span><span class="n">machine</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="n">Map</span><span class="o">&lt;</span><span class="n">String</span><span class="p">,</span><span class="w"> </span><span class="n">Map</span><span class="o">&lt;</span><span class="n">String</span><span class="p">,</span><span class="w"> </span><span class="n">Integer</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="n">counts</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">TreeMap</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+<span class="n">counts</span><span class="p">.</span><span class="na">put</span><span class="p">(</span><span class="s">"vic"</span><span class="p">,</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">TreeMap</span><span class="o">&lt;&gt;</span><span class="p">(</span><span class="n">Map</span><span class="p">.</span><span class="na">of</span><span class="p">(</span><span class="s">"rower"</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">)));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">timesUsed</span><span class="p">(</span><span class="n">counts</span><span class="p">,</span><span class="w"> </span><span class="s">"vic"</span><span class="p">,</span><span class="w"> </span><span class="s">"rower"</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">timesUsed</span><span class="p">(</span><span class="n">counts</span><span class="p">,</span><span class="w"> </span><span class="s">"vic"</span><span class="p">,</span><span class="w"> </span><span class="s">"bike"</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">timesUsed</span><span class="p">(</span><span class="n">counts</span><span class="p">,</span><span class="w"> </span><span class="s">"zoe"</span><span class="p">,</span><span class="w"> </span><span class="s">"bike"</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>2
+0
+0</pre></div>
+<p>There are two different ways to be missing here, and each level handles its own. Writing a small method like <code>timesUsed</code> means the rest of the program never has to think about it.</p>
+<p>Reading should not change the data. It can be tempting to create an empty group while looking something up, but then asking about Zoe would add Zoe to the map, and a later <code>size()</code> or printout would be wrong.</p>
+<section class="deck" data-deck="23.safe-inner" aria-label="Check yourself"></section>
+<h2 id="parsing-text-into-structures">Parsing text into structures</h2>
+<p>Data often arrives as text. A line such as <code>"fruit: apple, pear"</code> holds a key and several values. You turn it into structure in steps, using <code>split</code> and <code>trim</code>.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.ArrayList</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.List</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.Map</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.TreeMap</span><span class="p">;</span>
+
+<span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="n">lines</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="s">"fruit: apple, pear"</span><span class="p">,</span><span class="w"> </span><span class="s">"herb: mint"</span><span class="p">};</span>
+<span class="n">Map</span><span class="o">&lt;</span><span class="n">String</span><span class="p">,</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="n">groups</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">TreeMap</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">line</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">lines</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="n">halves</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">line</span><span class="p">.</span><span class="na">split</span><span class="p">(</span><span class="s">":"</span><span class="p">);</span>
+<span class="w">  </span><span class="n">String</span><span class="w"> </span><span class="n">key</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">halves</span><span class="o">[</span><span class="mi">0</span><span class="o">]</span><span class="p">.</span><span class="na">trim</span><span class="p">();</span>
+<span class="w">  </span><span class="n">List</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">items</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ArrayList</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">piece</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">halves</span><span class="o">[</span><span class="mi">1</span><span class="o">]</span><span class="p">.</span><span class="na">split</span><span class="p">(</span><span class="s">","</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">items</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="n">piece</span><span class="p">.</span><span class="na">trim</span><span class="p">());</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="n">groups</span><span class="p">.</span><span class="na">put</span><span class="p">(</span><span class="n">key</span><span class="p">,</span><span class="w"> </span><span class="n">items</span><span class="p">);</span>
+<span class="p">}</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">groups</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>{fruit=[apple, pear], herb=[mint]}</pre></div>
+<p>Each step handles one level of the text: split a line at the colon, split the second half at commas, and trim the spaces off every piece. The <code>trim</code> matters, because " pear" with a leading space is a different string from "pear".</p>
+<p>Think about what can go wrong with the text. A line with nothing after the colon gives <code>split</code> only one piece, so reading <code>halves[1]</code> would stop the program. Check <code>halves.length</code> when the input may be incomplete. This example also assumes each key appears on only one line, since a second <code>put</code> would replace the first list.</p>
+<section class="deck" data-deck="23.split-trim" aria-label="Check yourself"></section>
+<h2 id="using-what-you-built">Using what you built</h2>
+<p>Once the data is grouped, most questions take only a few lines. You loop over the entries, and each value is an ordinary collection with its own methods.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.List</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.Map</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.TreeMap</span><span class="p">;</span>
+
+<span class="n">Map</span><span class="o">&lt;</span><span class="n">String</span><span class="p">,</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="n">Integer</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="n">scores</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">TreeMap</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+<span class="n">scores</span><span class="p">.</span><span class="na">put</span><span class="p">(</span><span class="s">"red"</span><span class="p">,</span><span class="w"> </span><span class="n">List</span><span class="p">.</span><span class="na">of</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">9</span><span class="p">));</span>
+<span class="n">scores</span><span class="p">.</span><span class="na">put</span><span class="p">(</span><span class="s">"blue"</span><span class="p">,</span><span class="w"> </span><span class="n">List</span><span class="p">.</span><span class="na">of</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span><span class="w"> </span><span class="mi">7</span><span class="p">,</span><span class="w"> </span><span class="mi">7</span><span class="p">));</span>
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">Map</span><span class="p">.</span><span class="na">Entry</span><span class="o">&lt;</span><span class="n">String</span><span class="p">,</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="n">Integer</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="n">entry</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">scores</span><span class="p">.</span><span class="na">entrySet</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">total</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">score</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">entry</span><span class="p">.</span><span class="na">getValue</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">total</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">score</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">entry</span><span class="p">.</span><span class="na">getKey</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">total</span><span class="p">);</span>
+<span class="p">}</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>blue 21
+red 13</pre></div>
+<p>The outer loop visits each group, and the inner loop visits the members of that group. Reset anything that belongs to one group, such as <code>total</code>, inside the outer loop.</p>
+<p>The order of the output comes from the <code>TreeMap</code>: "blue" is visited before "red" although it was put in second.</p>
+<p>A question that runs the other way, such as which group a score belongs to, has no key to use. You would loop over all the entries and look inside each value. If your program asks such a question often, build a second map for it.</p>
+<section class="deck" data-deck="23.inner-reset" aria-label="Check yourself"></section><section class="exercise" id="ex-biggest-group" data-exercise="23.biggest-group" aria-label="Exercise"></section>
+<h2 id="plan-before-you-code">Plan before you code</h2>
+<p>Problems with nested collections go wrong when you start typing before deciding the shape of the data. Answer these first:</p>
+<ol>
+<li>What question will the program be asked? That decides the key.</li>
+<li>For each key, what is stored: one number, a list with repeats, or a set without them?</li>
+<li>Do you need an order? Sorted keys suggest a <code>TreeMap</code>.</li>
+<li>What happens the first time a key appears?</li>
+</ol>
+<p>Then write the type, such as <code>Map&lt;String, Set&lt;String&gt;&gt;</code>, and a small example of the finished structure on paper:</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>input:   "ana lab", "bo gym", "ana lab", "ana art"
+result:  ana -&gt; {art, lab}
+         bo  -&gt; {gym}</code></pre></div>
+<p>With that picture in front of you the code is mostly mechanical: loop over the input, find the key, make its group if new, add the item.</p>
+<p>Test the finished code in the same way you planned it. Feed it an empty input and check that you get an empty structure and no crash. Feed it one item, then the same item twice, and confirm that the value under its key is what you decided in step 2: a count of two, a list of two, or a set of one. Those three cases find most mistakes in grouping code.</p>
+<p>It also helps to print the whole structure once while you are building it. A <code>TreeMap</code> prints its keys in order, so you can compare the result with your sketch at a glance. Remove the printing when the method works, so that it returns its answer and does nothing else.</p>
+<section class="deck" data-deck="23.first-decision" aria-label="Check yourself"></section>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>A map's value can be a list, a set or another map: <code>Map&lt;String, List&lt;String&gt;&gt;</code>.</li>
+<li>Create the inner collection the first time you see a key, then <code>get</code> it and add to it.</li>
+<li>Changing a list obtained with <code>get</code> changes the list inside the map.</li>
+<li>Use a set as the value when repeats should be ignored.</li>
+<li>A set treats two lists with equal contents as one element.</li>
+<li>Parse text one level at a time with <code>split</code> and <code>trim</code>.</li>
+<li>Decide the key, the value type and the first-time case before coding.</li>
+</ul>
+    </article>
+    <section class="drill-section" id="drill">
+      <h2>Drill</h2>
+      <p>New questions on what you just read, plus anything you missed on the way and a few from earlier lessons. Misses come back at the end.</p>
+      <div data-drill="23.r-count-groups 23.r-value-choice 23.r-same-list-twice 23.r-loop-entries"></div>
+    </section>
+    <section class="problems" id="problems">
+      <h2>Four problems</h2>
+      <p>Do these in VS Code. <strong>Open in VS Code</strong> creates the file with the starting code and both examples, and <strong>Check my file</strong> compiles what you saved and compares the output.</p>
+      
+<article class="problem" id="problem-1" data-key="23-1">
+  <header><p class="eyebrow">Problem 1 <span class="pill easy">Easy</span></p>
+    <h3>Coat Rack</h3>
+    <label class="solved"><input type="checkbox" data-solved="23-1"><span>Solved</span></label></header>
+  <div class="prose"><p>A theater hangs coats on numbered hooks, and one hook can carry several coats. Write <code>hang</code>, which records that a person's coat is now on a given hook.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>rack</code>: a <code>Map&lt;Integer, List&lt;String&gt;&gt;</code> from hook number to the owners whose coats are on it.</li>
+<li><code>hook</code>: the hook to use.</li>
+<li><code>owner</code>: the person's name.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>The method returns nothing. It adds <code>owner</code> to the end of the list for <code>hook</code>, creating that list if the hook is empty so far.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+
+Map&lt;Integer, List&lt;String&gt;&gt; rack = new TreeMap&lt;&gt;();
+hang(rack, 4, &quot;Mo&quot;);
+hang(rack, 2, &quot;Lee&quot;);
+hang(rack, 4, &quot;Sam&quot;);
+System.out.println(rack);</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>{2=[Lee], 4=[Mo, Sam]}</pre></div></div></div><div class="why"><p>Two coats share hook 4, in the order they were hung.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Map&lt;Integer, List&lt;String&gt;&gt; rack = new TreeMap&lt;&gt;();
+hang(rack, 1, &quot;Al&quot;);
+hang(rack, 1, &quot;Al&quot;);
+System.out.println(rack);</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>{1=[Al, Al]}</pre></div></div></div><div class="why"><p>A person with two coats on one hook appears twice, because the value is a list.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li><code>rack</code> is not <code>null</code>, and no list in it is <code>null</code>.</li>
+</ul></div>
+  <div class="vs" data-vs="23-1"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Ask whether the hook is already a key before you fetch its list.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.ArrayList</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.List</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.Map</span><span class="p">;</span>
+
+<span class="kt">void</span><span class="w"> </span><span class="nf">hang</span><span class="p">(</span><span class="n">Map</span><span class="o">&lt;</span><span class="n">Integer</span><span class="p">,</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="n">rack</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">hook</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">owner</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">rack</span><span class="p">.</span><span class="na">containsKey</span><span class="p">(</span><span class="n">hook</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">rack</span><span class="p">.</span><span class="na">put</span><span class="p">(</span><span class="n">hook</span><span class="p">,</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ArrayList</span><span class="o">&lt;&gt;</span><span class="p">());</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="n">rack</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="n">hook</span><span class="p">).</span><span class="na">add</span><span class="p">(</span><span class="n">owner</span><span class="p">);</span>
+<span class="p">}</span></code></pre></div>
+<p>The list is created only the first time a hook is used. After that, <code>get</code> hands back the stored list and <code>add</code> changes it in place.</p></div></details>
+</article>
+<article class="problem" id="problem-2" data-key="23-2">
+  <header><p class="eyebrow">Problem 2 <span class="pill medium">Medium</span></p>
+    <h3>Words By Length</h3>
+    <label class="solved"><input type="checkbox" data-solved="23-2"><span>Solved</span></label></header>
+  <div class="prose"><p>A puzzle maker sorts a word list by length. Write <code>byLength</code>, which maps each length to the distinct words of that length.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>words</code>: a <code>String</code> array, possibly with repeats.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>A <code>Map&lt;Integer, Set&lt;String&gt;&gt;</code>, with lengths in increasing order and the words within each length in alphabetical order.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(byLength(new String[] {&quot;owl&quot;, &quot;lynx&quot;, &quot;cat&quot;, &quot;owl&quot;, &quot;bear&quot;}));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>{3=[cat, owl], 4=[bear, lynx]}</pre></div></div></div><div class="why"><p>The second "owl" is ignored.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(byLength(new String[] {}));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>{}</pre></div></div></div><div class="why"><p>With no words there are no lengths, so the map is empty.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>No word is <code>null</code>.</li>
+<li>Both levels must come out sorted.</li>
+</ul></div>
+  <div class="vs" data-vs="23-2"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Choose the kind of map and the kind of set that keep their contents in order.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.Map</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.Set</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.TreeMap</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.TreeSet</span><span class="p">;</span>
+
+<span class="n">Map</span><span class="o">&lt;</span><span class="n">Integer</span><span class="p">,</span><span class="w"> </span><span class="n">Set</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="nf">byLength</span><span class="p">(</span><span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="n">words</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">Map</span><span class="o">&lt;</span><span class="n">Integer</span><span class="p">,</span><span class="w"> </span><span class="n">Set</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">TreeMap</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">word</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">words</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">size</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">word</span><span class="p">.</span><span class="na">length</span><span class="p">();</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">result</span><span class="p">.</span><span class="na">containsKey</span><span class="p">(</span><span class="n">size</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">result</span><span class="p">.</span><span class="na">put</span><span class="p">(</span><span class="n">size</span><span class="p">,</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">TreeSet</span><span class="o">&lt;&gt;</span><span class="p">());</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="n">result</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="n">size</span><span class="p">).</span><span class="na">add</span><span class="p">(</span><span class="n">word</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">result</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p>A <code>TreeMap</code> orders the lengths and each <code>TreeSet</code> orders the words and drops repeats, so no sorting step is needed.</p></div></details>
+</article>
+<article class="problem" id="problem-3" data-key="23-3">
+  <header><p class="eyebrow">Problem 3 <span class="pill medium">Medium</span></p>
+    <h3>Shared Courses</h3>
+    <label class="solved"><input type="checkbox" data-solved="23-3"><span>Solved</span></label></header>
+  <div class="prose"><p>A school keeps each student's courses. Write <code>classmates</code>, which returns the names of everyone who shares at least one course with a given student.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>schedules</code>: a <code>Map&lt;String, Set&lt;String&gt;&gt;</code> from a student's name to the courses they take.</li>
+<li><code>name</code>: the student of interest.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>A <code>Set&lt;String&gt;</code> of the other students' names, in alphabetical order. It does not include <code>name</code>. If <code>name</code> is not in the map, the result is empty.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>import java.util.Map;
+import java.util.Set;
+
+Map&lt;String, Set&lt;String&gt;&gt; schedules = Map.of(
+    &quot;Uma&quot;, Set.of(&quot;art&quot;, &quot;math&quot;),
+    &quot;Raj&quot;, Set.of(&quot;math&quot;),
+    &quot;Tao&quot;, Set.of(&quot;gym&quot;),
+    &quot;Kit&quot;, Set.of(&quot;art&quot;, &quot;math&quot;));
+System.out.println(classmates(schedules, &quot;Uma&quot;));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>[Kit, Raj]</pre></div></div></div><div class="why"><p>Kit shares two courses but is listed once. Tao shares none.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(classmates(Map.of(&quot;Raj&quot;, Set.of(&quot;math&quot;)), &quot;Zed&quot;));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>[]</pre></div></div></div><div class="why"><p>Zed is not a student here.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>The maps and sets must not be changed.</li>
+<li>No set is <code>null</code>.</li>
+</ul></div>
+  <div class="vs" data-vs="23-3"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>For each other student, you only need to know whether any one of their courses is in the chosen student's set.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.Map</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.Set</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.TreeSet</span><span class="p">;</span>
+
+<span class="n">Set</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">classmates</span><span class="p">(</span><span class="n">Map</span><span class="o">&lt;</span><span class="n">String</span><span class="p">,</span><span class="w"> </span><span class="n">Set</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="n">schedules</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">name</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">Set</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">TreeSet</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">schedules</span><span class="p">.</span><span class="na">containsKey</span><span class="p">(</span><span class="n">name</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">result</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="n">Set</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">mine</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">schedules</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="n">name</span><span class="p">);</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">Map</span><span class="p">.</span><span class="na">Entry</span><span class="o">&lt;</span><span class="n">String</span><span class="p">,</span><span class="w"> </span><span class="n">Set</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="n">entry</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">schedules</span><span class="p">.</span><span class="na">entrySet</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">entry</span><span class="p">.</span><span class="na">getKey</span><span class="p">().</span><span class="na">equals</span><span class="p">(</span><span class="n">name</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">course</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">entry</span><span class="p">.</span><span class="na">getValue</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">mine</span><span class="p">.</span><span class="na">contains</span><span class="p">(</span><span class="n">course</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">          </span><span class="n">result</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="n">entry</span><span class="p">.</span><span class="na">getKey</span><span class="p">());</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">      </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">result</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p>The <code>TreeSet</code> sorts the names and ignores a second match for the same person. The early return avoids calling <code>contains</code> on a <code>null</code> set.</p></div></details>
+</article>
+<article class="problem" id="problem-4" data-key="23-4">
+  <header><p class="eyebrow">Problem 4 <span class="pill hard">Hard</span></p>
+    <h3>Trail Log</h3>
+    <label class="solved"><input type="checkbox" data-solved="23-4"><span>Solved</span></label></header>
+  <div class="prose"><p>Hikers sign a log at a ranger station. Each line reads <code>hiker&gt;trail,trail,...</code>, listing the trails that person walked that day. The same hiker may sign on several days. Write <code>popularTrails</code>, which returns the trails walked by the most <strong>different</strong> hikers, in alphabetical order.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>log</code>: a <code>String</code> array of lines such as <code>"pat&gt;Ridge, Falls"</code>. There may be spaces around trail names.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>A <code>List&lt;String&gt;</code> of trail names. It is empty if the log is empty.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(popularTrails(new String[] {&quot;pat&gt;Ridge, Falls&quot;, &quot;kim&gt;Falls&quot;, &quot;pat&gt;Ridge&quot;, &quot;pat&gt;Ridge&quot;}));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>[Falls]</pre></div></div></div><div class="why"><p>Ridge was signed three times but only by pat. Falls was walked by pat and kim.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(popularTrails(new String[] {&quot;sal&gt;Loop,Bluff&quot;, &quot;ivo&gt;Bluff , Loop&quot;}));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>[Bluff, Loop]</pre></div></div></div><div class="why"><p>Both trails have two hikers, so both are listed, and the stray spaces do not create extra trails.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Every line has a hiker name, a <code>&gt;</code>, and at least one trail.</li>
+<li>Trail and hiker names do not contain <code>&gt;</code> or <code>,</code>.</li>
+</ul></div>
+  <div class="vs" data-vs="23-4"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Group by trail, not by hiker: what should the value be, so that signing again changes nothing? Find the largest size before collecting names.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.ArrayList</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.List</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.Map</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.Set</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.TreeMap</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.TreeSet</span><span class="p">;</span>
+
+<span class="n">List</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">popularTrails</span><span class="p">(</span><span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="n">log</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">Map</span><span class="o">&lt;</span><span class="n">String</span><span class="p">,</span><span class="w"> </span><span class="n">Set</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="n">hikers</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">TreeMap</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">line</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">log</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="n">halves</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">line</span><span class="p">.</span><span class="na">split</span><span class="p">(</span><span class="s">"&gt;"</span><span class="p">);</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">piece</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">halves</span><span class="o">[</span><span class="mi">1</span><span class="o">]</span><span class="p">.</span><span class="na">split</span><span class="p">(</span><span class="s">","</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">String</span><span class="w"> </span><span class="n">trail</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">piece</span><span class="p">.</span><span class="na">trim</span><span class="p">();</span>
+<span class="w">      </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">hikers</span><span class="p">.</span><span class="na">containsKey</span><span class="p">(</span><span class="n">trail</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">hikers</span><span class="p">.</span><span class="na">put</span><span class="p">(</span><span class="n">trail</span><span class="p">,</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">TreeSet</span><span class="o">&lt;&gt;</span><span class="p">());</span>
+<span class="w">      </span><span class="p">}</span>
+<span class="w">      </span><span class="n">hikers</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="n">trail</span><span class="p">).</span><span class="na">add</span><span class="p">(</span><span class="n">halves</span><span class="o">[</span><span class="mi">0</span><span class="o">]</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">most</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">Set</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">names</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">hikers</span><span class="p">.</span><span class="na">values</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">most</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Math</span><span class="p">.</span><span class="na">max</span><span class="p">(</span><span class="n">most</span><span class="p">,</span><span class="w"> </span><span class="n">names</span><span class="p">.</span><span class="na">size</span><span class="p">());</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="n">List</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ArrayList</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">trail</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">hikers</span><span class="p">.</span><span class="na">keySet</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">hikers</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="n">trail</span><span class="p">).</span><span class="na">size</span><span class="p">()</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">most</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">result</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="n">trail</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">result</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p>Storing the set of hikers for each trail makes repeated signatures harmless, and its size is the number of different people. The <code>TreeMap</code> lists trails alphabetically.</p></div></details>
+</article>
+    </section>
+    <nav class="pager" aria-label="Previous and next lesson"><a class="prev" href="22-maps-and-sets.html"><span>Previous</span><strong>Maps and Sets</strong></a><a class="next" href="24-testing-and-compilation.html"><span>Next lesson</span><strong>Testing and Compilation</strong></a></nav>
+  </main>
+</div>
+<script src="../assets/manifest.js"></script>
+<script src="../assets/core.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/editor.js"></script>
+<script src="../assets/code.js"></script>
+<script src="../assets/bank/23.js"></script>
+<script src="../assets/lesson.js"></script>
+</body>
+</html>

@@ -1,0 +1,407 @@
+[[mcq]]
+id = "which-assignment"
+after = "A superclass variable"
+ask = '''Which line does **not** compile?'''
+code = '''
+public class Instrument { }
+public class Cello extends Instrument { }
+Cello mine = new Cello();
+Instrument any = mine;
+Instrument other = new Cello();
+Cello again = new Instrument();
+'''
+verify = "error"
+error_line = 6
+right = ['''`Cello again = new Instrument();`''', '''A plain instrument is not necessarily a cello, so it cannot be stored where a cello is promised.''']
+wrong = [
+  ['''`Instrument any = mine;`''', '''Every cello is an instrument, so this upcast is automatic and needs no cast.'''],
+  ['''`Instrument other = new Cello();`''', '''The variable may be more general than the object. This is the normal way to upcast.'''],
+  ['''`Cello mine = new Cello();`''', '''The types on the two sides are the same, which is the simplest case of all.'''],
+]
+
+[[mcq]]
+id = "static-var-dynamic-method"
+after = "Which method runs"
+ask = '''What does this print?'''
+code = '''
+public class Coin {
+  public String face() { return "coin"; }
+}
+public class Dime extends Coin {
+  @Override
+  public String face() { return "dime"; }
+}
+Coin c = new Dime();
+Coin d = new Coin();
+System.out.println(c.face() + " " + d.face());
+c = d;
+System.out.println(c.face());
+'''
+verify = "output"
+right = ['''dime coin
+coin''', '''Each call uses the object currently held. After `c = d`, both variables refer to the plain `Coin` object.''']
+wrong = [
+  ['''coin coin
+coin''', '''This picks the method from the declared type `Coin`. For overridden methods, the object's class decides.'''],
+  ['''dime coin
+dime''', '''A variable does not remember what it held before. `c = d` makes `c` refer to the plain coin.'''],
+  ['''dime dime
+dime''', '''Overriding in `Dime` affects only `Dime` objects. `d` holds a plain `Coin`, which keeps its own method.'''],
+]
+
+[[mcq]]
+id = "call-from-ancestor"
+after = "Which method runs"
+ask = '''What does this print?'''
+code = '''
+public class Shop {
+  public int fee() { return 2; }
+  public int price(int base) { return base + fee(); }
+}
+public class Airport extends Shop {
+  @Override
+  public int fee() { return 7; }
+}
+Shop s = new Airport();
+System.out.println(s.price(10));
+'''
+verify = "output"
+right = ['''`17`''', '''`price` is inherited, and its call `fee()` is made on the `Airport` object, so the override returns 7.''']
+wrong = [
+  ['''`12`''', '''This uses `Shop.fee` because `price` is written in `Shop`. The object's class still decides which `fee` runs.'''],
+  ['''`19`''', '''Only one `fee` runs per call. An override replaces the old method and is not added to it.'''],
+  ['''`10`''', '''The call to `fee()` is part of `price`, so a fee is always added.'''],
+]
+
+[[mcq]]
+id = "which-call-rejected"
+after = "What the variable allows"
+ask = '''Why does the last line fail to compile?'''
+code = '''
+public class Bird { public void eat() { } }
+public class Duck extends Bird { public void swim() { } }
+Bird pet = new Duck();
+pet.eat();
+pet.swim();
+'''
+verify = "error"
+error_line = 5
+right = ['''`Bird` declares no `swim` method''', '''The compiler checks a call against the variable's type. That the object happens to be a `Duck` is not considered.''']
+wrong = [
+  ['''A `Duck` cannot go in a `Bird` variable''', '''Storing a subclass object in a superclass variable is allowed, and line 3 compiles.'''],
+  ['''`swim` is not inherited by `Duck`''', '''`swim` is declared in `Duck` itself. The trouble is that the variable is a `Bird`.'''],
+  ['''`swim` has to be marked `@Override`''', '''`@Override` is only for methods that replace a superclass one. `swim` is new in `Duck`.'''],
+]
+
+[[type]]
+id = "what-prints-mixed"
+after = "What the variable allows"
+ask = '''What does this print?'''
+code = '''
+public class Sign { public String read() { return "stop"; } }
+public class Neon extends Sign {
+  @Override
+  public String read() { return "open"; }
+}
+Sign[] signs = {new Neon(), new Sign()};
+System.out.println(signs[0].read() + signs[1].read());
+'''
+verify = "output"
+answers = ["openstop"]
+why = '''The array type is `Sign`, but each element runs the method of its own class. No space is added between the two strings.'''
+
+[[mcq]]
+id = "param-runs-override"
+after = "One type for the whole family"
+ask = '''What does this print?'''
+code = '''
+public class Vehicle {
+  public int wheels() { return 4; }
+}
+public class Bike extends Vehicle {
+  @Override
+  public int wheels() { return 2; }
+}
+int count(Vehicle a, Vehicle b) {
+  return a.wheels() * 10 + b.wheels();
+}
+System.out.println(count(new Bike(), new Vehicle()));
+'''
+verify = "output"
+right = ['''`24`''', '''Both parameters are typed `Vehicle`, but each call runs the method of the object passed in: 2 for the bike, 4 for the other.''']
+wrong = [
+  ['''`44`''', '''This lets the parameter type choose the method. The object passed in keeps its own class inside the method.'''],
+  ['''`22`''', '''Passing a `Bike` first does not change the second object, which is a plain `Vehicle` with 4 wheels.'''],
+  ['''`42`''', '''The arguments fill the parameters in order, so `a` is the bike and `b` is the plain vehicle.'''],
+]
+
+[[mcq]]
+id = "specific-first"
+after = "Checking with `instanceof`"
+ask = '''What does this print?'''
+code = '''
+public class Staff { }
+public class Chef extends Staff { }
+public class HeadChef extends Chef { }
+Staff s = new HeadChef();
+if (s instanceof Chef) {
+  System.out.println("cook");
+} else if (s instanceof HeadChef) {
+  System.out.println("boss");
+} else {
+  System.out.println("other");
+}
+'''
+verify = "output"
+right = ['''`cook`''', '''A head chef is also a chef, so the first test succeeds and the rest of the chain is skipped.''']
+wrong = [
+  ['''`boss`''', '''Java does not look for the closest match. It takes the first condition that is `true`, so the specific test must come first.'''],
+  ['''`other`''', '''The variable is typed `Staff`, but `instanceof` looks at the object, which is a `HeadChef`.'''],
+  ['''`cook` and then `boss`''', '''Only one branch of an `if` and `else if` chain runs, even when a later condition is also true.'''],
+]
+
+[[mcq]]
+id = "bad-downcast"
+after = "Casting back down"
+ask = '''What happens when this runs?'''
+code = '''
+public class Food { }
+public class Soup extends Food { }
+public class Bread extends Food { }
+Food lunch = new Soup();
+System.out.println("A");
+Bread b = (Bread) lunch;
+System.out.println("B");
+'''
+verify = "throws"
+throws = "ClassCastException"
+prints = "A"
+right = ['''It prints `A`, then stops''', '''The compiler accepts the cast because a `Food` could be `Bread`. At run time the object is a `Soup`, so the cast fails.''']
+wrong = [
+  ['''It does not compile''', '''The compiler only knows that `lunch` is a `Food`, which might hold bread. The check happens at run time.'''],
+  ['''It prints `A`, then `B`''', '''A cast does not turn a soup into bread. It only checks what the object already is.'''],
+  ['''`A`, and `b` is `null`''', '''A failed cast does not produce `null`. It stops the program with an exception.'''],
+]
+
+[[mcq]]
+id = "cast-that-works"
+after = "Casting back down"
+ask = '''Which line in place of `____` makes this print `7`?'''
+code = '''
+public class Box { }
+public class Gift extends Box {
+  public int tag() { return 7; }
+}
+Box b = new Gift();
+____
+'''
+verify = "fill"
+prints = "7"
+right = ['''`System.out.println(((Gift) b).tag());`''', '''The inner parentheses apply the cast to `b` before `tag` is looked up, so the call is checked against `Gift`.''']
+wrong = [
+  ['''`System.out.println((Gift) b.tag());`''', '''The method call binds more tightly than the cast, so this asks `Box` for `tag`, which it lacks.'''],
+  ['''`System.out.println(b.tag());`''', '''The variable type is `Box`, which has no `tag`, even though the object is a `Gift`.'''],
+  ['''`System.out.println(((Box) b).tag());`''', '''Casting to `Box` changes nothing about what you may call. The cast must name the class that has `tag`.'''],
+]
+
+[[mcq]]
+id = "instanceof-subclass"
+after = "Checking with `instanceof`"
+ask = '''What does this print?'''
+code = '''
+public class Pet { }
+public class Dog extends Pet { }
+public class Puppy extends Dog { }
+Pet p = new Puppy();
+Pet q = null;
+System.out.println(p instanceof Dog);
+System.out.println(p instanceof Pet);
+System.out.println(q instanceof Pet);
+'''
+verify = "output"
+right = ['''true
+true
+false''', '''A `Puppy` is a `Dog` and a `Pet`, so both tests succeed. `null` is not an instance of anything.''']
+wrong = [
+  ['''false
+true
+false''', '''`instanceof` is not an exact class match. A `Puppy` object counts as a `Dog` too.'''],
+  ['''true
+true
+true''', '''`q` has the type `Pet` but holds no object, and `instanceof` asks about the object.'''],
+  ['''false
+false
+false''', '''The declared type `Pet` does not hide the object's class. The test looks at the `Puppy` itself.'''],
+]
+
+[[code]]
+id = "count-the-cats"
+after = "Checking with `instanceof`"
+title = "Ask only the cats"
+kind = "function"
+prompt = '''
+`Cat` has a method `lives()` that `Animal` does not have. Write `totalLives(Animal[] zoo)`: it returns the sum of `lives()` over the cats in the array. Other elements, including `null`, add nothing.
+'''
+given = '''
+public class Animal { }
+
+public class Cat extends Animal {
+  private int lives;
+
+  public Cat(int setLives) {
+    lives = setLives;
+  }
+
+  public int lives() {
+    return lives;
+  }
+}
+'''
+starter = '''
+public int totalLives(Animal[] zoo) {
+  return 0;
+}
+'''
+solution = '''
+public int totalLives(Animal[] zoo) {
+  int sum = 0;
+  for (Animal a : zoo) {
+    if (a instanceof Cat c) {
+      sum += c.lives();
+    }
+  }
+  return sum;
+}
+'''
+hint = '''Test each element with `instanceof` and give it a pattern variable.'''
+takeaway = '''`x instanceof Cat c` checks the class and casts in one step, and it is safe for `null`.'''
+[[code.tests]]
+run = '''System.out.println(totalLives(new Animal[] {new Cat(9), new Animal(), new Cat(3)}));'''
+expect = "12"
+[[code.tests]]
+run = '''System.out.println(totalLives(new Animal[] {null, new Cat(1)}));'''
+expect = "1"
+[[code.tests]]
+run = '''System.out.println(totalLives(new Animal[0]));'''
+expect = "0"
+
+[[code]]
+id = "override-not-branch"
+after = "One type for the whole family"
+title = "Let the object answer"
+kind = "function"
+prompt = '''
+`describeAll` already works for any `Shape`. Add a `Square` and a `Circle` that extend `Shape` and override `name()` to return `"square"` and `"circle"`.
+'''
+given = '''
+public class Shape {
+  public String name() {
+    return "shape";
+  }
+}
+
+public String describeAll(Shape[] shapes) {
+  String out = "";
+  for (Shape s : shapes) {
+    out += s.name() + ";";
+  }
+  return out;
+}
+'''
+starter = '''
+// write Square and Circle here
+'''
+solution = '''
+public class Square extends Shape {
+  @Override
+  public String name() {
+    return "square";
+  }
+}
+
+public class Circle extends Shape {
+  @Override
+  public String name() {
+    return "circle";
+  }
+}
+'''
+starter_broken = true
+hint = '''Each class needs `extends Shape` and one method with exactly the signature of `name`.'''
+takeaway = '''A new subclass plugs into existing superclass code without any change to that code.'''
+[[code.tests]]
+run = '''System.out.println(describeAll(new Shape[] {new Square(), new Circle()}));'''
+expect = "square;circle;"
+[[code.tests]]
+run = '''System.out.println(describeAll(new Shape[] {new Circle(), new Shape()}));'''
+expect = "circle;shape;"
+
+# ---- recall
+
+[[mcq]]
+id = "r-super-in-chain"
+recall = true
+ask = '''What does this print?'''
+code = '''
+public class Base {
+  public String id() { return "base"; }
+  public String show() { return "[" + id() + "]"; }
+}
+public class Child extends Base {
+  @Override
+  public String id() { return "child+" + super.id(); }
+}
+Base x = new Child();
+System.out.println(x.show());
+'''
+verify = "output"
+right = ['''`[child+base]`''', '''`show` calls the override in `Child`, which in turn uses `super.id()` to reach the version in `Base`.''']
+wrong = [
+  ['''`[base]`''', '''The variable is typed `Base`, but the object is a `Child`, so its `id` runs.'''],
+  ['''`[child+child+base]`''', '''`super.id()` goes to the `Base` version, which does not call back down.'''],
+  ['''`child+[base]`''', '''The brackets are added around the whole result of `id()`, which includes the "child+" part.'''],
+]
+
+[[mcq]]
+id = "r-guarded-cast"
+recall = true
+ask = '''A variable `i` of type `Item` may or may not hold a `Book`. Only `Book` has `pages()`. Which condition safely selects a long book?'''
+right = ['''`i instanceof Book b && b.pages() > 500`''', '''The right side runs only when the left succeeded, so `b` is a real `Book` there.''']
+wrong = [
+  ['''`((Book) i).pages() > 500`''', '''This throws `ClassCastException` whenever the item is not a book.'''],
+  ['''`i instanceof Book b || b.pages() > 500`''', '''With `||`, the right side runs when the test failed, where `b` does not exist. This does not compile.'''],
+  ['''`i.pages() > 500 && i instanceof Book`''', '''`Item` has no `pages` method, so this is rejected before any test happens.'''],
+]
+
+[[mcq]]
+id = "r-two-rules"
+recall = true
+ask = '''In `Animal a = new Frog(); a.move();`, what decides whether the call compiles, and which code runs?'''
+right = ['''`Animal` decides the first, `Frog` the second''', '''The compiler looks up `move` in the variable's type. While running, the object's class supplies the version.''']
+wrong = [
+  ['''`Frog` decides the first, `Animal` the second''', '''This is backwards. The compiler knows the declared type, not the object.'''],
+  ['''`Animal` decides both of them''', '''If that were so, overriding would have no effect through a superclass variable.'''],
+  ['''`Frog` decides both of them''', '''A method that only `Frog` has could not be called through an `Animal` variable.'''],
+]
+
+[[mcq]]
+id = "r-sibling-cast"
+recall = true
+ask = '''Which line is rejected by the compiler?'''
+code = '''
+public class Tree { }
+public class Oak extends Tree { }
+public class Pine extends Tree { }
+Tree t = new Pine();
+Oak first = (Oak) t;
+Pine p = new Pine();
+Oak second = (Oak) p;
+'''
+verify = "error"
+error_line = 7
+right = ['''`Oak second = (Oak) p;`''', '''A variable of type `Pine` can never hold an `Oak`, so the compiler knows this cast cannot succeed.''']
+wrong = [
+  ['''`Oak first = (Oak) t;`''', '''`t` is typed `Tree`, which could hold an oak, so this compiles. It would throw when run.'''],
+  ['''`Tree t = new Pine();`''', '''This is an ordinary upcast, which is always allowed.'''],
+  ['''`Pine p = new Pine();`''', '''The variable and the object have the same class, so nothing here is in question.'''],
+]

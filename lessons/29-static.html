@@ -1,0 +1,551 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="cs124-token" content="__CS124_TOKEN__">
+<title>Static: Java lesson and practice | CS 124 UIUC</title>
+<meta name="description" content="Use this to name the current object, and static to give a class fields, methods and constants that belong to no single instance.">
+<link rel="canonical" href="https://agikukudala.github.io/UIUC-CS124_prof/lessons/29-static.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Static: Java lesson and practice | CS 124 UIUC">
+<meta property="og:url" content="https://agikukudala.github.io/UIUC-CS124_prof/lessons/29-static.html">
+<meta property="og:image" content="https://agikukudala.github.io/UIUC-CS124_prof/docs/question.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="Use this to name the current object, and static to give a class fields, methods and constants that belong to no single instance.">
+<script>try{var t=localStorage.getItem('cs124:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body class="lesson" data-lesson="29">
+<header class="topbar">
+  <a class="brand" href="../index.html"><strong>CS 124</strong><span>Study site</span></a>
+  <nav aria-label="Site">
+    <a href="../index.html">Lessons</a>
+    <a href="../review.html">Review<span class="badge" data-due hidden></span></a>
+    <a href="../playground.html">Playground</a>
+    <a href="../proficiency-exam.html">Prof exam</a>
+  </nav>
+  <div class="tools">
+    <span class="compiler" data-compiler><i></i><span>Compiler</span></span>
+    <button class="theme" type="button" data-theme-toggle aria-label="Switch between light and dark mode"><i aria-hidden="true"></i></button>
+  </div>
+</header>
+<div class="offline" data-offline hidden></div>
+
+<div class="layout">
+  <aside class="toc" aria-label="On this page">
+    <p class="tag">Reading</p><ol><li><a href="#naming-the-current-object" data-marks="q:29.this-fix"><span>Naming the current object</span></a></li><li><a href="#passing-the-object-itself" data-marks="q:29.return-this q:29.pass-self"><span>Passing the object itself</span></a></li><li><a href="#static-methods" data-marks="q:29.call-static"><span>Static methods</span></a></li><li><a href="#static-code-has-no-this" data-marks="q:29.static-context"><span>Static code has no this</span></a></li><li><a href="#static-fields" data-marks="q:29.static-to-silence q:29.shared-count"><span>Static fields</span></a></li><li><a href="#constants" data-marks="q:29.final-array q:29.constant-line c:29.shared-ids"><span>Constants</span></a></li><li><a href="#static-or-instance" data-marks="q:29.which-static c:29.static-compare"><span>Static or instance</span></a></li><li><a href="#recap" data-marks=""><span>Recap</span></a></li></ol>
+    <p class="tag">Then</p><ol><li><a href="#drill" data-marks="q:29.r-local-vs-fields q:29.r-this-in-static q:29.r-two-static-fields q:29.r-design-limit"><span>Drill</span></a></li></ol>
+    <p class="tag">In VS Code</p><ol><li><a href="#problem-1" data-pmark="29-1"><span>Fuel Pump</span></a></li><li><a href="#problem-2" data-pmark="29-2"><span>Deli Tickets</span></a></li><li><a href="#problem-3" data-pmark="29-3"><span>Walkie Talkies</span></a></li><li><a href="#problem-4" data-pmark="29-4"><span>Scooter Fleet</span></a></li></ol>
+  </aside>
+  <main>
+    <header class="lesson-head">
+      <p class="eyebrow">Week 6, lesson 29 of 70</p>
+      <h1>Static</h1>
+      <p class="lede">Use this to name the current object, and static to give a class fields, methods and constants that belong to no single instance.</p>
+    </header>
+    <section class="warmup" data-warmup hidden></section>
+    <article class="prose tutorial">
+<h2 id="naming-the-current-object">Naming the current object</h2>
+<p>In a setter such as <code>void setCents(int cents) { cents = cents; }</code>, the parameter hides the field, and both sides of the <code>=</code> mean the parameter. So far you have avoided this by giving the parameter a different name. Java has another way.</p>
+<p>Inside an instance method or a constructor, the keyword <strong><code>this</code></strong> refers to the object being worked on: the receiver of the method, or the object being built. So <code>this.cents</code> means "the field <code>cents</code> of this object", even when a parameter has the same name.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">GiftCard</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">cents</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">GiftCard</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">cents</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">this</span><span class="p">.</span><span class="na">cents</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">cents</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">setCents</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">cents</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">this</span><span class="p">.</span><span class="na">cents</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">cents</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">getCents</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">cents</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">GiftCard</span><span class="w"> </span><span class="n">card</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">GiftCard</span><span class="p">(</span><span class="mi">500</span><span class="p">);</span>
+<span class="n">card</span><span class="p">.</span><span class="na">setCents</span><span class="p">(</span><span class="mi">800</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">card</span><span class="p">.</span><span class="na">getCents</span><span class="p">());</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>800</pre></div>
+<p>Read <code>this.cents = cents;</code> from right to left: take the parameter and store it in this object's field. Where nothing hides the field, as in <code>getCents</code>, plain <code>cents</code> already means <code>this.cents</code>, and you can leave <code>this</code> out. Most Java code uses the style above in constructors and setters.</p>
+<p><code>this</code> is not a variable you declare, and you cannot assign to it. It is supplied by Java on every call: in <code>card.setCents(800)</code>, it refers to the same object as <code>card</code> for as long as the method runs, and in a call on another card it refers to that one.</p>
+<p>Some people write <code>this.</code> in front of every field, even where nothing is hidden. That is legal and changes nothing. What matters is that you do not leave it out where a parameter has the field's name, because the compiler will not warn you.</p>
+<section class="deck" data-deck="29.this-fix" aria-label="Check yourself"></section>
+<h2 id="passing-the-object-itself">Passing the object itself</h2>
+<p><code>this</code> is a reference like any other, so you can do more with it than add a dot. You can store it, pass it to a method, or return it. That is needed when an object has to tell another object about itself.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Player</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">name</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="n">Player</span><span class="w"> </span><span class="n">rival</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">Player</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">name</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">this</span><span class="p">.</span><span class="na">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">name</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">challenge</span><span class="p">(</span><span class="n">Player</span><span class="w"> </span><span class="n">other</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">this</span><span class="p">.</span><span class="na">rival</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">other</span><span class="p">;</span>
+<span class="w">    </span><span class="n">other</span><span class="p">.</span><span class="na">rival</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">this</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">getRivalName</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">rival</span><span class="p">.</span><span class="na">name</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">Player</span><span class="w"> </span><span class="n">ana</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Player</span><span class="p">(</span><span class="s">"Ana"</span><span class="p">);</span>
+<span class="n">Player</span><span class="w"> </span><span class="n">ben</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Player</span><span class="p">(</span><span class="s">"Ben"</span><span class="p">);</span>
+<span class="n">ana</span><span class="p">.</span><span class="na">challenge</span><span class="p">(</span><span class="n">ben</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">ana</span><span class="p">.</span><span class="na">getRivalName</span><span class="p">());</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">ben</span><span class="p">.</span><span class="na">getRivalName</span><span class="p">());</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>Ben
+Ana</pre></div>
+<p>During the call <code>ana.challenge(ben)</code>, <code>this</code> is Ana's object and <code>other</code> is Ben's. The line <code>other.rival = this;</code> stores a reference to Ana in Ben's field. No new player is created. Without <code>this</code>, the method would have no way to name the object it was called on.</p>
+<p>An object can also return <code>this</code>. A method that ends with <code>return this;</code> hands its caller the very object it was called on, which lets calls be chained one after another, each working on the same object.</p>
+<section class="deck" data-deck="29.return-this 29.pass-self" aria-label="Check yourself"></section>
+<h2 id="static-methods">Static methods</h2>
+<p>Every method you have written inside a class works on an object. Some methods have no use for one. Converting a temperature needs the number you pass in and nothing that any particular object stores.</p>
+<p>A method marked <strong><code>static</code></strong> belongs to the class itself, not to any instance. It is also called a <strong>class method</strong>. You call it with the class name before the dot, and no <code>new</code> is needed:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Temperature</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="nf">toFahrenheit</span><span class="p">(</span><span class="kt">double</span><span class="w"> </span><span class="n">celsius</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">celsius</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">9</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">5</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">32</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">Temperature</span><span class="p">.</span><span class="na">toFahrenheit</span><span class="p">(</span><span class="mi">25</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>77.0</pre></div>
+<p>You have called static methods many times. In <code>Math.max(3, 8)</code> and <code>Integer.parseInt("42")</code>, <code>Math</code> and <code>Integer</code> are class names, and no <code>Math</code> object ever exists.</p>
+<p>A static method is a good fit when the result depends only on the arguments, or only on information that belongs to the whole class. Such a method is easy to test, since there is nothing to set up first. It can still return objects, call other static methods by name and use <code>new</code>.</p>
+<p>A class can mix both kinds of method. Some classes, like <code>Math</code>, hold nothing but static methods and are never instantiated. Most classes you write will be the other way round, with instance methods and perhaps one or two static helpers.</p>
+<section class="deck" data-deck="29.call-static" aria-label="Check yourself"></section>
+<h2 id="static-code-has-no-this">Static code has no <code>this</code></h2>
+<p>A static method is not called on an object, so inside it there is no <code>this</code>. It follows that it cannot use an instance field, or call an instance method, by name alone. Which object's field would it be?</p>
+<div class="code bad"><div class="code-bar"><span class="code-lang">Java</span><span class="code-flag">Won't compile</span><button class="run" type="button" data-run>See the error</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Counter</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">count</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">add</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">count</span><span class="o">++</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">addTwice</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">add</span><span class="p">();</span>
+<span class="w">    </span><span class="n">add</span><span class="p">();</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span></code></pre></div>
+<p>The compiler rejects both calls in <code>addTwice</code> with a message that a non-static method cannot be referenced from a static context. The same happens for <code>count++</code> written there.</p>
+<p>The rule is about having no object, not about being forbidden to touch objects. A static method that receives one as a parameter, or creates one, can use its instance members through that reference:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Counter</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">count</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">add</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">count</span><span class="o">++</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">getCount</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">count</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">addTwice</span><span class="p">(</span><span class="n">Counter</span><span class="w"> </span><span class="n">target</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">target</span><span class="p">.</span><span class="na">add</span><span class="p">();</span>
+<span class="w">    </span><span class="n">target</span><span class="p">.</span><span class="na">add</span><span class="p">();</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">Counter</span><span class="w"> </span><span class="n">clicks</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Counter</span><span class="p">();</span>
+<span class="n">Counter</span><span class="p">.</span><span class="na">addTwice</span><span class="p">(</span><span class="n">clicks</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">clicks</span><span class="p">.</span><span class="na">getCount</span><span class="p">());</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>2</pre></div>
+<p>The other direction is always fine: an instance method can call a static method of its class by name.</p>
+<p>When you meet the "static context" error, decide what you meant before changing anything. If the method is really about one object, remove <code>static</code> from it, or give it that object as a parameter. If it is about none, then the field it wants to use is probably in the wrong place.</p>
+<section class="deck" data-deck="29.static-context" aria-label="Check yourself"></section>
+<h2 id="static-fields">Static fields</h2>
+<p>A field can be static too. An instance field exists once <strong>per object</strong>. A <strong>static field</strong> exists once <strong>per class</strong>, and all the instances share it. It is there before the first object is created.</p>
+<p>The usual example is counting, or handing out numbers:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Badge</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">issued</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">number</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">Badge</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">issued</span><span class="o">++</span><span class="p">;</span>
+<span class="w">    </span><span class="k">this</span><span class="p">.</span><span class="na">number</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">issued</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">getNumber</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">number</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">getIssued</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">issued</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">Badge</span><span class="p">.</span><span class="na">getIssued</span><span class="p">());</span>
+<span class="n">Badge</span><span class="w"> </span><span class="n">first</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Badge</span><span class="p">();</span>
+<span class="n">Badge</span><span class="w"> </span><span class="n">second</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Badge</span><span class="p">();</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">first</span><span class="p">.</span><span class="na">getNumber</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">second</span><span class="p">.</span><span class="na">getNumber</span><span class="p">());</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">Badge</span><span class="p">.</span><span class="na">getIssued</span><span class="p">());</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>0
+1 2
+2</pre></div>
+<p>There is one <code>issued</code> and there are two <code>number</code> fields. Each constructor call adds 1 to the shared counter and copies its current value into the new object, where it stays.</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>  Badge (the class)      issued: 2
+  first   ----&gt;          [ number: 1 ]
+  second  ----&gt;          [ number: 2 ]</code></pre></div>
+<div class="admonition warning">
+<p class="admonition-title">Common mistake: making every field static</p>
+<p>Adding <code>static</code> can silence the "static context" error, but it changes the meaning. If <code>number</code> were static, there would be only one, and making a second badge would change the first badge's number too.</p>
+</div>
+<p>Because it outlives any one object, a static field keeps its value for as long as the program runs. That is useful, and it is also why you should use one sparingly. Any code that creates an object may change it, so two parts of a program can affect each other without ever sharing an object. A test that expects the first badge to be number 1 fails if something else made a badge earlier. Keep such fields <code>private</code>, so that only the class itself can change them.</p>
+<section class="deck" data-deck="29.static-to-silence 29.shared-count" aria-label="Check yourself"></section>
+<h2 id="constants">Constants</h2>
+<p>The keyword <strong><code>final</code></strong> on a variable means it can be assigned only once. Put <code>static</code> and <code>final</code> together and you have a <strong>constant</strong>: one value, shared by the whole class, that never changes. Constants are named in capitals with underscores.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Elevator</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">TOP_FLOOR</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">12</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">floor</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">goTo</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">floor</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">floor</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">floor</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">TOP_FLOOR</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">this</span><span class="p">.</span><span class="na">floor</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">floor</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">getFloor</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">floor</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">Elevator</span><span class="w"> </span><span class="n">lift</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Elevator</span><span class="p">();</span>
+<span class="n">lift</span><span class="p">.</span><span class="na">goTo</span><span class="p">(</span><span class="n">Elevator</span><span class="p">.</span><span class="na">TOP_FLOOR</span><span class="p">);</span>
+<span class="n">lift</span><span class="p">.</span><span class="na">goTo</span><span class="p">(</span><span class="mi">40</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">lift</span><span class="p">.</span><span class="na">getFloor</span><span class="p">());</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>12</pre></div>
+<p>A bare <code>12</code> in the middle of a method says nothing about what it is. A name explains it, and when the building gets another floor you change one line. A public constant is safe to expose, because no code can assign to it:</p>
+<div class="code bad"><div class="code-bar"><span class="code-lang">Java</span><span class="code-flag">Won't compile</span><button class="run" type="button" data-run>See the error</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Elevator</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">TOP_FLOOR</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">12</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="n">Elevator</span><span class="p">.</span><span class="na">TOP_FLOOR</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">13</span><span class="p">;</span></code></pre></div>
+<p><code>final</code> freezes the variable, not necessarily what it refers to. A <code>final</code> array can never be replaced with another array, but its elements can still be changed.</p>
+<p><code>final</code> also works on its own, without <code>static</code>. A <code>private final</code> instance field is given its value once for each object, usually in the constructor, and can never be reassigned after that. It fits things such as an account number: different for every object, fixed for its whole life. A local variable or parameter can be <code>final</code> too.</p>
+<section class="deck" data-deck="29.final-array 29.constant-line" aria-label="Check yourself"></section><section class="exercise" id="ex-shared-ids" data-exercise="29.shared-ids" aria-label="Exercise"></section>
+<h2 id="static-or-instance">Static or instance</h2>
+<p>Ask one question: does this depend on which object you mean?</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Member</th>
+<th>Belongs to</th>
+<th>Call or use it as</th>
+<th>Has <code>this</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Instance field</td>
+<td>each object</td>
+<td><code>badge.number</code></td>
+<td></td>
+</tr>
+<tr>
+<td>Instance method</td>
+<td>each object</td>
+<td><code>badge.getNumber()</code></td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Static field</td>
+<td>the class</td>
+<td><code>Badge.issued</code></td>
+<td></td>
+</tr>
+<tr>
+<td>Static method</td>
+<td>the class</td>
+<td><code>Badge.getIssued()</code></td>
+<td>no</td>
+</tr>
+</tbody>
+</table></div>
+<p>A balance differs between accounts, so it is an instance field. A minimum balance that applies to every account is a constant. Java also lets you reach a static member through a variable, as in <code>first.getIssued()</code>, but it misleads the reader into thinking the answer depends on <code>first</code>. Use the class name.</p>
+<section class="deck" data-deck="29.which-static" aria-label="Check yourself"></section><section class="exercise" id="ex-static-compare" data-exercise="29.static-compare" aria-label="Exercise"></section>
+<h2 id="recap">Recap</h2>
+<ul>
+<li><code>this</code> is a reference to the current object. <code>this.name = name;</code> stores a parameter in a field of the same name.</li>
+<li>An object can pass <code>this</code> to other code, which is how it shares a reference to itself.</li>
+<li>A static method, or class method, belongs to the class. Call it as <code>ClassName.method()</code>.</li>
+<li>Static code has no <code>this</code>, so it needs an object reference to use instance fields or methods.</li>
+<li>A static field has one copy, shared by all instances.</li>
+<li><code>final</code> means assigned only once. <code>static final</code> makes a named constant.</li>
+</ul>
+    </article>
+    <section class="drill-section" id="drill">
+      <h2>Drill</h2>
+      <p>New questions on what you just read, plus anything you missed on the way and a few from earlier lessons. Misses come back at the end.</p>
+      <div data-drill="29.r-local-vs-fields 29.r-this-in-static 29.r-two-static-fields 29.r-design-limit"></div>
+    </section>
+    <section class="problems" id="problems">
+      <h2>Four problems</h2>
+      <p>Do these in VS Code. <strong>Open in VS Code</strong> creates the file with the starting code and both examples, and <strong>Check my file</strong> compiles what you saved and compares the output.</p>
+      
+<article class="problem" id="problem-1" data-key="29-1">
+  <header><p class="eyebrow">Problem 1 <span class="pill easy">Easy</span></p>
+    <h3>Fuel Pump</h3>
+    <label class="solved"><input type="checkbox" data-solved="29-1"><span>Solved</span></label></header>
+  <div class="prose"><p>A gas station sells fuel at a fixed price of 180 cents per liter. Write the class <code>Pump</code>:</p>
+<ul>
+<li>a public constant <code>CENTS_PER_LITER</code> with the value 180,</li>
+<li>a static method <code>int cost(int liters)</code> that returns the price in cents,</li>
+<li>a static method <code>int fullLiters(int cents)</code> that returns how many whole liters that money buys.</li>
+</ul></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>cost(int liters)</code> and <code>fullLiters(int cents)</code>: values of 0 or more.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>Both methods return an <code>int</code>.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(Pump.cost(3));
+System.out.println(Pump.fullLiters(1000));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>540
+5</pre></div></div></div><div class="why"><p>Three liters cost 540 cents. 1000 cents buys 5 full liters with some change left.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(Pump.fullLiters(179) + &quot; &quot; + Pump.cost(0));
+System.out.println(Pump.fullLiters(Pump.cost(7)));
+System.out.println(Pump.CENTS_PER_LITER);</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>0 0
+7
+180</pre></div></div></div><div class="why"><p>179 cents is just short of one liter. Paying for 7 liters buys exactly 7.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>The number 180 appears only once in your class.</li>
+<li>No object of type <code>Pump</code> is ever created.</li>
+</ul></div>
+  <div class="vs" data-vs="29-1"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Both methods are called on the class name, so both need the same keyword.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Pump</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">CENTS_PER_LITER</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">180</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">cost</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">liters</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">liters</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">CENTS_PER_LITER</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">fullLiters</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">cents</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">cents</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">CENTS_PER_LITER</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span></code></pre></div>
+<p>Nothing here differs from one object to another, so everything is static. Integer division drops the leftover cents. Because the price has a name, a price change means editing one line.</p></div></details>
+</article>
+<article class="problem" id="problem-2" data-key="29-2">
+  <header><p class="eyebrow">Problem 2 <span class="pill medium">Medium</span></p>
+    <h3>Deli Tickets</h3>
+    <label class="solved"><input type="checkbox" data-solved="29-2"><span>Solved</span></label></header>
+  <div class="prose"><p>A deli counter hands a numbered ticket to each customer. Finish the class <code>DeliTicket</code>:</p>
+<ul>
+<li>The constructor takes the customer's name. The ticket gets the next number, starting from 1.</li>
+<li><code>String describe()</code> returns the number, a colon, a space and the name.</li>
+<li>The static method <code>int waiting()</code> returns how many tickets have been created since the last reset.</li>
+<li>The static method <code>void reset()</code> starts the numbering over, as at the start of a day. Tickets that already exist keep their numbers.</li>
+</ul></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>DeliTicket(String name)</code>: a name that is not <code>null</code>.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p><code>describe</code> returns a <code>String</code> such as <code>1: Omar</code>, and <code>waiting</code> returns an <code>int</code>.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>DeliTicket.reset();
+DeliTicket a = new DeliTicket(&quot;Omar&quot;);
+DeliTicket b = new DeliTicket(&quot;Lin&quot;);
+System.out.println(a.describe());
+System.out.println(b.describe());
+System.out.println(DeliTicket.waiting());</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>1: Omar
+2: Lin
+2</pre></div></div></div><div class="why"><p>Each ticket keeps its own number, and two have been made.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>DeliTicket.reset();
+DeliTicket old = new DeliTicket(&quot;Sam&quot;);
+DeliTicket.reset();
+System.out.println(DeliTicket.waiting());
+DeliTicket fresh = new DeliTicket(&quot;Kit&quot;);
+System.out.println(old.describe() + &quot;, &quot; + fresh.describe());</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>0
+1: Sam, 1: Kit</pre></div></div></div><div class="why"><p>After the reset the count is 0 and numbering begins at 1 again. The earlier ticket is not changed.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>All fields are <code>private</code>.</li>
+</ul></div>
+  <div class="vs" data-vs="29-2"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>One value is shared by all tickets and another belongs to each ticket. Which keyword separates them?</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">DeliTicket</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">number</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">name</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">DeliTicket</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">name</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">count</span><span class="o">++</span><span class="p">;</span>
+<span class="w">    </span><span class="k">this</span><span class="p">.</span><span class="na">number</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">count</span><span class="p">;</span>
+<span class="w">    </span><span class="k">this</span><span class="p">.</span><span class="na">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">name</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">describe</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">number</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">": "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">name</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">waiting</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">count</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">reset</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span></code></pre></div>
+<p><code>count</code> is static, so there is one counter for the whole class. <code>number</code> is an instance field that takes a snapshot of the counter when the ticket is made, which is why resetting the counter leaves old tickets alone. <code>this.name = name;</code> is needed because the parameter hides the field.</p></div></details>
+</article>
+<article class="problem" id="problem-3" data-key="29-3">
+  <header><p class="eyebrow">Problem 3 <span class="pill medium">Medium</span></p>
+    <h3>Walkie Talkies</h3>
+    <label class="solved"><input type="checkbox" data-solved="29-3"><span>Solved</span></label></header>
+  <div class="prose"><p>Walkie talkies work in pairs. Finish the class <code>Radio</code>, which has a name and a partner radio.</p>
+<ul>
+<li><code>void pairWith(Radio other)</code> makes this radio and <code>other</code> partners of each other. If either of them had a different partner before, that old partner is left with none. Pairing a radio with itself does nothing.</li>
+<li><code>String partnerName()</code> returns the partner's name, or <code>none</code>.</li>
+</ul></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>pairWith(Radio other)</code>: a radio that is not <code>null</code>.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p><code>partnerName</code> returns a <code>String</code>.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Radio a = new Radio(&quot;Ash&quot;);
+Radio b = new Radio(&quot;Birch&quot;);
+a.pairWith(b);
+System.out.println(a.partnerName() + &quot; &quot; + b.partnerName());</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>Birch Ash</pre></div></div></div><div class="why"><p>The pairing goes both ways, even though only <code>a</code> was asked.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Radio a = new Radio(&quot;Ash&quot;);
+Radio b = new Radio(&quot;Birch&quot;);
+Radio c = new Radio(&quot;Cedar&quot;);
+a.pairWith(b);
+c.pairWith(a);
+a.pairWith(a);
+System.out.println(a.partnerName() + &quot; &quot; + b.partnerName() + &quot; &quot; + c.partnerName());</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>Cedar none Ash</pre></div></div></div><div class="why"><p>Pairing <code>c</code> with <code>a</code> leaves <code>b</code> alone. The last call changes nothing.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>All fields are <code>private</code>.</li>
+<li>A partnership is always mutual: if one radio names another, that one names it back.</li>
+</ul></div>
+  <div class="vs" data-vs="29-3"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Write a private method that ends the current partnership from both sides, and use it twice. To tell the other radio who its partner is, what do you hand it?</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Radio</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">name</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="n">Radio</span><span class="w"> </span><span class="n">partner</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">Radio</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">name</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">this</span><span class="p">.</span><span class="na">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">name</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">pairWith</span><span class="p">(</span><span class="n">Radio</span><span class="w"> </span><span class="n">other</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">other</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="k">this</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">this</span><span class="p">.</span><span class="na">unpair</span><span class="p">();</span>
+<span class="w">    </span><span class="n">other</span><span class="p">.</span><span class="na">unpair</span><span class="p">();</span>
+<span class="w">    </span><span class="k">this</span><span class="p">.</span><span class="na">partner</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">other</span><span class="p">;</span>
+<span class="w">    </span><span class="n">other</span><span class="p">.</span><span class="na">partner</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">this</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">unpair</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">partner</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="kc">null</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">partner</span><span class="p">.</span><span class="na">partner</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">null</span><span class="p">;</span>
+<span class="w">      </span><span class="n">partner</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">null</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">partnerName</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">partner</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">null</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="s">"none"</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">partner</span><span class="p">.</span><span class="na">name</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span></code></pre></div>
+<p><code>other == this</code> asks whether both references lead to the same object. Both old partnerships are ended before the new one is made, and <code>other.partner = this;</code> gives the second radio a reference back to the first. A private field of another <code>Radio</code> is reachable because the code is inside the class.</p></div></details>
+</article>
+<article class="problem" id="problem-4" data-key="29-4">
+  <header><p class="eyebrow">Problem 4 <span class="pill hard">Hard</span></p>
+    <h3>Scooter Fleet</h3>
+    <label class="solved"><input type="checkbox" data-solved="29-4"><span>Solved</span></label></header>
+  <div class="prose"><p>A company rents electric scooters. Finish the class <code>Scooter</code>.</p>
+<ul>
+<li>The public constant <code>RIDE_COST</code> is 15: each ride uses 15 points of battery.</li>
+<li>A new scooter has a battery of 100 and no rides.</li>
+<li><code>boolean ride()</code> does one ride if the battery holds at least <code>RIDE_COST</code>, and returns whether it happened.</li>
+<li>The static method <code>int totalRides()</code> returns the number of successful rides by all scooters together since the last call of the static method <code>void reset()</code>.</li>
+<li>The static method <code>Scooter freshest(Scooter[] fleet)</code> returns the scooter with the most battery, or <code>null</code> if the array holds no scooter. On a tie, the first one wins.</li>
+</ul></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>Scooter(int id)</code>: a number that identifies the scooter.</li>
+<li><code>fleet</code> is not <code>null</code>, but it may be empty or contain <code>null</code> elements.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p><code>getId()</code> and <code>getBattery()</code> are written for you.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Scooter.reset();
+Scooter a = new Scooter(1);
+Scooter b = new Scooter(2);
+a.ride();
+a.ride();
+b.ride();
+System.out.println(a.getBattery() + &quot; &quot; + b.getBattery());
+System.out.println(Scooter.totalRides());
+System.out.println(Scooter.freshest(new Scooter[] {a, b}).getId());</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>70 85
+3
+2</pre></div></div></div><div class="why"><p>The rides are counted across both scooters, and scooter 2 has more battery left.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Scooter.reset();
+Scooter c = new Scooter(7);
+for (int i = 0; i &lt; 6; i++) {
+  c.ride();
+}
+System.out.println(c.ride() + &quot; &quot; + c.getBattery() + &quot; &quot; + Scooter.totalRides());
+System.out.println(Scooter.freshest(new Scooter[] {null, null}));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>false 10 6
+null</pre></div></div></div><div class="why"><p>Six rides use 90 points. The seventh is refused and is not counted.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>All fields other than the constant are <code>private</code>.</li>
+</ul></div>
+  <div class="vs" data-vs="29-4"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Sort out which of the values belong to one scooter and which to the fleet. A static method has no scooter of its own, only the ones in the array.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Scooter</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">RIDE_COST</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">15</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">rides</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">id</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">battery</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">100</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">Scooter</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">id</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">this</span><span class="p">.</span><span class="na">id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">id</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">getId</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">id</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">getBattery</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">battery</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">ride</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">battery</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">RIDE_COST</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="n">battery</span><span class="w"> </span><span class="o">-=</span><span class="w"> </span><span class="n">RIDE_COST</span><span class="p">;</span>
+<span class="w">    </span><span class="n">rides</span><span class="o">++</span><span class="p">;</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">totalRides</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">rides</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">reset</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">rides</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="n">Scooter</span><span class="w"> </span><span class="nf">freshest</span><span class="p">(</span><span class="n">Scooter</span><span class="o">[]</span><span class="w"> </span><span class="n">fleet</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">Scooter</span><span class="w"> </span><span class="n">best</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">null</span><span class="p">;</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">Scooter</span><span class="w"> </span><span class="n">scooter</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">fleet</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">scooter</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="kc">null</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="p">(</span><span class="n">best</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">null</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">scooter</span><span class="p">.</span><span class="na">battery</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">best</span><span class="p">.</span><span class="na">battery</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">best</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">scooter</span><span class="p">;</span>
+<span class="w">      </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">best</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span></code></pre></div>
+<p><code>battery</code> differs between scooters and is an instance field. The ride total describes the whole fleet and is static. <code>ride</code> is an instance method that updates both. <code>freshest</code> is static, so it reads battery levels only through the references in the array, never by the plain name.</p></div></details>
+</article>
+    </section>
+    <nav class="pager" aria-label="Previous and next lesson"><a class="prev" href="28-encapsulation.html"><span>Previous</span><strong>Encapsulation</strong></a><a class="next" href="30-data-modeling-1.html"><span>Next lesson</span><strong>Data Modeling 1</strong></a></nav>
+  </main>
+</div>
+<script src="../assets/manifest.js"></script>
+<script src="../assets/core.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/editor.js"></script>
+<script src="../assets/code.js"></script>
+<script src="../assets/bank/29.js"></script>
+<script src="../assets/lesson.js"></script>
+</body>
+</html>

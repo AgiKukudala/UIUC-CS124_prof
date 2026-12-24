@@ -1,0 +1,585 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="cs124-token" content="__CS124_TOKEN__">
+<title>Implementing Interfaces: Java lesson and practice | CS 124 UIUC</title>
+<meta name="description" content="Write classes that implement interfaces, keep every part of the contract, implement several at once, and use an interface to hide how something works.">
+<link rel="canonical" href="https://agikukudala.github.io/UIUC-CS124_prof/lessons/41-implementing-interfaces.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Implementing Interfaces: Java lesson and practice | CS 124 UIUC">
+<meta property="og:url" content="https://agikukudala.github.io/UIUC-CS124_prof/lessons/41-implementing-interfaces.html">
+<meta property="og:image" content="https://agikukudala.github.io/UIUC-CS124_prof/docs/question.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="Write classes that implement interfaces, keep every part of the contract, implement several at once, and use an interface to hide how something works.">
+<script>try{var t=localStorage.getItem('cs124:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body class="lesson" data-lesson="41">
+<header class="topbar">
+  <a class="brand" href="../index.html"><strong>CS 124</strong><span>Study site</span></a>
+  <nav aria-label="Site">
+    <a href="../index.html">Lessons</a>
+    <a href="../review.html">Review<span class="badge" data-due hidden></span></a>
+    <a href="../playground.html">Playground</a>
+    <a href="../proficiency-exam.html">Prof exam</a>
+  </nav>
+  <div class="tools">
+    <span class="compiler" data-compiler><i></i><span>Compiler</span></span>
+    <button class="theme" type="button" data-theme-toggle aria-label="Switch between light and dark mode"><i aria-hidden="true"></i></button>
+  </div>
+</header>
+<div class="offline" data-offline hidden></div>
+
+<div class="layout">
+  <aside class="toc" aria-label="On this page">
+    <p class="tag">Reading</p><ol><li><a href="#getting-your-class-accepted" data-marks=""><span>Getting your class accepted</span></a></li><li><a href="#writing-implements" data-marks="q:41.pass-implementer q:41.implement-dispatch"><span>Writing implements</span></a></li><li><a href="#keeping-the-whole-contract" data-marks="q:41.missing-public q:41.wrong-signature q:41.meaning-not-checked q:41.access-word c:41.implement-counter"><span>Keeping the whole contract</span></a></li><li><a href="#declaring-your-own-interface" data-marks="q:41.constructor-contract c:41.implement-filter q:41.sort-own-class"><span>Declaring your own interface</span></a></li><li><a href="#several-interfaces-at-once" data-marks="q:41.two-views q:41.extends-and-implements"><span>Several interfaces at once</span></a></li><li><a href="#the-abstraction-barrier" data-marks="q:41.barrier-call"><span>The abstraction barrier</span></a></li><li><a href="#using-against-implementing" data-marks="q:41.what-changes-on-swap"><span>Using against implementing</span></a></li><li><a href="#recap" data-marks=""><span>Recap</span></a></li></ol>
+    <p class="tag">Then</p><ol><li><a href="#drill" data-marks="q:41.r-two-missing q:41.r-fix-blank q:41.r-state-per-object q:41.r-return-type"><span>Drill</span></a></li></ol>
+    <p class="tag">In VS Code</p><ol><li><a href="#problem-1" data-pmark="41-1"><span>Ticket Stub Printers</span></a></li><li><a href="#problem-2" data-pmark="41-2"><span>Bakery Deals</span></a></li><li><a href="#problem-3" data-pmark="41-3"><span>Smart Lamp</span></a></li><li><a href="#problem-4" data-pmark="41-4"><span>Waiting Room</span></a></li></ol>
+  </aside>
+  <main>
+    <header class="lesson-head">
+      <p class="eyebrow">Week 9, lesson 41 of 70</p>
+      <h1>Implementing Interfaces</h1>
+      <p class="lede">Write classes that implement interfaces, keep every part of the contract, implement several at once, and use an interface to hide how something works.</p>
+    </header>
+    <section class="warmup" data-warmup hidden></section>
+    <article class="prose tutorial">
+<h2 id="getting-your-class-accepted">Getting your class accepted</h2>
+<p>Using an interface is half of the story. A method that takes a <code>Greeter</code> works with any greeter, including ones that did not exist when it was written. This lesson is about being the author of one of those classes, and about writing interfaces of your own.</p>
+<p>The difference is a matter of which side you are on:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Role</th>
+<th>What you write</th>
+<th>What you need to know</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Using an interface</td>
+<td>Code that calls its methods</td>
+<td>What the methods promise</td>
+</tr>
+<tr>
+<td>Implementing an interface</td>
+<td>A class that provides the methods</td>
+<td>The exact headers, and what is promised</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="writing-implements">Writing <code>implements</code></h2>
+<p>Declaring an interface looks like declaring a class, with the word <code>interface</code> and method headers that end in semicolons. A class takes on the promise by writing <code>implements</code> and the interface name after its own name, then defining each method.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">interface</span> <span class="nc">Greeter</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">String</span><span class="w"> </span><span class="nf">greet</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">name</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="kd">class</span> <span class="nc">Formal</span><span class="w"> </span><span class="kd">implements</span><span class="w"> </span><span class="n">Greeter</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">greet</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">name</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="s">"Good evening, "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">name</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">"."</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kd">class</span> <span class="nc">Casual</span><span class="w"> </span><span class="kd">implements</span><span class="w"> </span><span class="n">Greeter</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">greet</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">name</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="s">"Hey "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">name</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">"!"</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kt">void</span><span class="w"> </span><span class="nf">welcome</span><span class="p">(</span><span class="n">Greeter</span><span class="w"> </span><span class="n">greeter</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">greeter</span><span class="p">.</span><span class="na">greet</span><span class="p">(</span><span class="s">"Amara"</span><span class="p">));</span>
+<span class="p">}</span>
+
+<span class="n">welcome</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">Formal</span><span class="p">());</span>
+<span class="n">welcome</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">Casual</span><span class="p">());</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>Good evening, Amara.
+Hey Amara!</pre></div>
+<p><code>welcome</code> was written against <code>Greeter</code>. The two classes supply different behavior behind the same method header, and <code>welcome</code> needs no <code>if</code> to tell them apart.</p>
+<p>An implementing class is an ordinary class in every other way. It can have private fields, a constructor, and methods that the interface never mentions.</p>
+<section class="deck" data-deck="41.pass-implementer 41.implement-dispatch" aria-label="Check yourself"></section>
+<h2 id="keeping-the-whole-contract">Keeping the whole contract</h2>
+<p>The list of method headers in an interface is called its <strong>contract</strong>, and the compiler holds you to all of it. Leave one method out and the class is rejected:</p>
+<div class="code bad"><div class="code-bar"><span class="code-lang">Java</span><span class="code-flag">Won't compile</span><button class="run" type="button" data-run>See the error</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">interface</span> <span class="nc">Counter</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">void</span><span class="w"> </span><span class="nf">click</span><span class="p">();</span>
+
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="nf">count</span><span class="p">();</span>
+<span class="p">}</span>
+
+<span class="kd">class</span> <span class="nc">Turnstile</span><span class="w"> </span><span class="kd">implements</span><span class="w"> </span><span class="n">Counter</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">clicks</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">click</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">clicks</span><span class="o">++</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="c1">// error: Turnstile does not override the abstract method count()</span>
+<span class="p">}</span></code></pre></div>
+<p>Each method must match: the same name, the same parameter types in the same order, and a compatible return type. A method that differs in its parameters is a separate overload, and the contract is still unfulfilled.</p>
+<p>The method must also be <strong><code>public</code></strong>. Interface methods are public even though you do not write the word there, and a class may not make a promised method less visible than that:</p>
+<div class="code bad"><div class="code-bar"><span class="code-lang">Java</span><span class="code-flag">Won't compile</span><button class="run" type="button" data-run>See the error</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">interface</span> <span class="nc">Counter</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="nf">count</span><span class="p">();</span>
+<span class="p">}</span>
+
+<span class="kd">class</span> <span class="nc">Turnstile</span><span class="w"> </span><span class="kd">implements</span><span class="w"> </span><span class="n">Counter</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="nf">count</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w">   </span><span class="c1">// error: attempting to assign weaker access privileges</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span></code></pre></div>
+<div class="admonition warning">
+<p class="admonition-title">Common mistake: forgetting <code>public</code></p>
+<p>This is a very common error when implementing an interface. The interface line shows no <code>public</code>, so it is natural to copy it as it is. In the class you have to add the word.</p>
+</div>
+<p>Write <code>@Override</code> above each implementing method. It asks the compiler to confirm that the method really comes from an interface or superclass, so a misspelled name is reported on the line where it happened.</p>
+<p>The compiler checks headers, not meaning. An interface usually has rules that Java cannot express, such as "<code>count</code> returns the number of clicks so far". Returning <code>-5</code> would compile and still break the promise. State such rules in a comment on the interface, and follow them.</p>
+<section class="deck" data-deck="41.missing-public 41.wrong-signature 41.meaning-not-checked 41.access-word" aria-label="Check yourself"></section><section class="exercise" id="ex-implement-counter" data-exercise="41.implement-counter" aria-label="Exercise"></section>
+<h2 id="declaring-your-own-interface">Declaring your own interface</h2>
+<p>Write an interface when some code needs an ability and more than one class can offer it. Start from the code that will use it, and ask what the smallest set of methods is that it needs. Every method you add is one more thing that every implementer has to write, so a small interface is easier to satisfy and more classes can offer it.</p>
+<p>Name an interface after the role it describes. Many names describe an ability, such as <code>Comparable</code> or <code>Lockable</code>; others are nouns for a job, such as <code>Listing</code> or <code>Greeter</code>.</p>
+<p>Here a report prints anything that has a title and a number of pages, so the interface asks only those two questions:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">interface</span> <span class="nc">Listing</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">String</span><span class="w"> </span><span class="nf">title</span><span class="p">();</span>
+
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="nf">pages</span><span class="p">();</span>
+<span class="p">}</span>
+
+<span class="kd">class</span> <span class="nc">Comic</span><span class="w"> </span><span class="kd">implements</span><span class="w"> </span><span class="n">Listing</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">title</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="s">"Moon Moth"</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">pages</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">32</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kd">class</span> <span class="nc">Atlas</span><span class="w"> </span><span class="kd">implements</span><span class="w"> </span><span class="n">Listing</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">maps</span><span class="p">;</span>
+
+<span class="w">  </span><span class="n">Atlas</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">setMaps</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">maps</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setMaps</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">title</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="s">"Island Atlas"</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">pages</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">maps</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">2</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kt">void</span><span class="w"> </span><span class="nf">report</span><span class="p">(</span><span class="n">Listing</span><span class="w"> </span><span class="n">item</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">item</span><span class="p">.</span><span class="na">title</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">": "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">item</span><span class="p">.</span><span class="na">pages</span><span class="p">());</span>
+<span class="p">}</span>
+
+<span class="n">report</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">Comic</span><span class="p">());</span>
+<span class="n">report</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">Atlas</span><span class="p">(</span><span class="mi">45</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>Moon Moth: 32
+Island Atlas: 90</pre></div>
+<p>One class stores nothing and the other calculates from a field. The report cannot tell, and does not need to.</p>
+<section class="deck" data-deck="41.constructor-contract" aria-label="Check yourself"></section><section class="exercise" id="ex-implement-filter" data-exercise="41.implement-filter" aria-label="Exercise"></section>
+<h3 id="implementing-a-library-interface">Implementing a library interface</h3>
+<p>The interface does not have to be yours. <code>Arrays.sort</code> can put objects of your own class in order if the class implements <code>Comparable</code>, because sorting works by calling <code>compareTo</code>. You decide what "comes first" means:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.Arrays</span><span class="p">;</span>
+
+<span class="kd">class</span> <span class="nc">Plank</span><span class="w"> </span><span class="kd">implements</span><span class="w"> </span><span class="n">Comparable</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">length</span><span class="p">;</span>
+
+<span class="w">  </span><span class="n">Plank</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">setLength</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">length</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setLength</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">length</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">length</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">compareTo</span><span class="p">(</span><span class="n">Object</span><span class="w"> </span><span class="n">other</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">Plank</span><span class="w"> </span><span class="n">plank</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">Plank</span><span class="p">)</span><span class="w"> </span><span class="n">other</span><span class="p">;</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">Integer</span><span class="p">.</span><span class="na">compare</span><span class="p">(</span><span class="n">length</span><span class="p">,</span><span class="w"> </span><span class="n">plank</span><span class="p">.</span><span class="na">length</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">Plank</span><span class="o">[]</span><span class="w"> </span><span class="n">pile</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="k">new</span><span class="w"> </span><span class="n">Plank</span><span class="p">(</span><span class="mi">90</span><span class="p">),</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Plank</span><span class="p">(</span><span class="mi">30</span><span class="p">),</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Plank</span><span class="p">(</span><span class="mi">60</span><span class="p">)};</span>
+<span class="n">Arrays</span><span class="p">.</span><span class="na">sort</span><span class="p">(</span><span class="n">pile</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">pile</span><span class="o">[</span><span class="mi">0</span><span class="o">]</span><span class="p">.</span><span class="na">length</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">pile</span><span class="o">[</span><span class="mi">2</span><span class="o">]</span><span class="p">.</span><span class="na">length</span><span class="p">());</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>30 90</pre></div>
+<p>The raw interface hands <code>compareTo</code> an <code>Object</code>, so the method casts it first. <code>Integer.compare(a, b)</code> returns a negative number, zero or a positive number as <code>a</code> is less than, equal to or greater than <code>b</code>. The next lesson shows how to avoid the cast.</p>
+<section class="deck" data-deck="41.sort-own-class" aria-label="Check yourself"></section>
+<h2 id="several-interfaces-at-once">Several interfaces at once</h2>
+<p>A class can extend only one superclass, but it can implement <strong>as many interfaces as it likes</strong>, separated by commas. It then has to provide every method of every one.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">interface</span> <span class="nc">Chargeable</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">void</span><span class="w"> </span><span class="nf">charge</span><span class="p">();</span>
+<span class="p">}</span>
+
+<span class="kd">interface</span> <span class="nc">Rideable</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">String</span><span class="w"> </span><span class="nf">ride</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">blocks</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="kd">class</span> <span class="nc">Scooter</span><span class="w"> </span><span class="kd">implements</span><span class="w"> </span><span class="n">Chargeable</span><span class="p">,</span><span class="w"> </span><span class="n">Rideable</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">battery</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">charge</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">battery</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">10</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">ride</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">blocks</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">moved</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Math</span><span class="p">.</span><span class="na">min</span><span class="p">(</span><span class="n">blocks</span><span class="p">,</span><span class="w"> </span><span class="n">battery</span><span class="p">);</span>
+<span class="w">    </span><span class="n">battery</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">battery</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">moved</span><span class="p">;</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="s">"Rode "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">moved</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" blocks"</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">Scooter</span><span class="w"> </span><span class="n">mine</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Scooter</span><span class="p">();</span>
+<span class="n">Chargeable</span><span class="w"> </span><span class="n">plug</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">mine</span><span class="p">;</span>
+<span class="n">Rideable</span><span class="w"> </span><span class="n">wheels</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">mine</span><span class="p">;</span>
+<span class="n">plug</span><span class="p">.</span><span class="na">charge</span><span class="p">();</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">wheels</span><span class="p">.</span><span class="na">ride</span><span class="p">(</span><span class="mi">25</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>Rode 10 blocks</pre></div>
+<p>There is only one scooter. <code>plug</code> and <code>wheels</code> are two views of it, and each view shows the methods of one interface. Calling <code>plug.ride(25)</code> would not compile, even though the object behind <code>plug</code> can ride. Charging through one view changes the battery that the other view uses, because both lead to the same fields.</p>
+<p>Several small interfaces are usually better than one large one. A charging station needs only <code>Chargeable</code>, so it can also accept a phone, which has no way to be ridden. A class can also combine both kinds of parent: <code>class EBike extends Bicycle implements Chargeable</code>, with <code>extends</code> written first.</p>
+<section class="deck" data-deck="41.two-views 41.extends-and-implements" aria-label="Check yourself"></section>
+<h2 id="the-abstraction-barrier">The abstraction barrier</h2>
+<p>A variable typed as an interface works as an <strong>abstraction barrier</strong>: code on one side knows what can be asked for, and code on the other side decides how it is done. Through the barrier, only the interface's methods are visible.</p>
+<div class="code bad"><div class="code-bar"><span class="code-lang">Java</span><span class="code-flag">Won't compile</span><button class="run" type="button" data-run>See the error</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">interface</span> <span class="nc">Greeter</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">String</span><span class="w"> </span><span class="nf">greet</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">name</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="kd">class</span> <span class="nc">Robot</span><span class="w"> </span><span class="kd">implements</span><span class="w"> </span><span class="n">Greeter</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">greet</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">name</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="s">"BEEP "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">name</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">recharge</span><span class="p">()</span><span class="w"> </span><span class="p">{}</span>
+<span class="p">}</span>
+
+<span class="n">Greeter</span><span class="w"> </span><span class="n">helper</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Robot</span><span class="p">();</span>
+<span class="n">helper</span><span class="p">.</span><span class="na">recharge</span><span class="p">();</span><span class="w">   </span><span class="c1">// error: Greeter has no method recharge</span></code></pre></div>
+<p>The barrier works in both directions. Someone who writes code against <code>Greeter</code> does not have to read <code>Robot</code> to use it, and someone who rewrites the inside of <code>Robot</code> does not have to find the callers, as long as <code>greet</code> still does what the interface says.</p>
+<p>The barrier is useful because of what it forbids. Code that has only a <code>Greeter</code> cannot come to depend on robots, so you can replace the robot with any other greeter by changing the one line that creates it.</p>
+<p>You can get back through the barrier with <code>if (helper instanceof Robot robot)</code>, after which <code>robot.recharge()</code> compiles. Do this rarely. Code full of such checks depends on the particular classes again, and the interface no longer buys anything.</p>
+<p>A good test of the design is to imagine a second implementation. If it would be awkward to write because the interface mentions details of the first one, the barrier is leaking those details.</p>
+<section class="deck" data-deck="41.barrier-call" aria-label="Check yourself"></section>
+<h2 id="using-against-implementing">Using against implementing</h2>
+<p>It helps to say which job you are doing before you write code.</p>
+<ul>
+<li><strong>As the implementer</strong>, you write <code>class X implements Y</code>, make each method <code>public</code>, and keep the promises. You do not know who will call you, so each method has to behave for any legal argument.</li>
+<li><strong>As the user</strong>, you declare parameters and variables with the interface type and call only its methods. You do not know which class you have, so rely only on what the interface promises.</li>
+</ul>
+<p>One program often contains both. <code>welcome</code> above is a user of <code>Greeter</code>, and <code>Formal</code> is an implementer. Neither mentions the other, which is why either can change without the other changing.</p>
+<p>An interface is also a good first thing to write when you work with someone else. Agree on the headers, and one person can write the classes while the other writes the code that uses them.</p>
+<section class="deck" data-deck="41.what-changes-on-swap" aria-label="Check yourself"></section>
+<h2 id="recap">Recap</h2>
+<ul>
+<li><code>class Name implements Interface</code> promises to provide every method of the interface.</li>
+<li>Implementing methods must be <code>public</code> and must match the name and parameter types. Use <code>@Override</code>.</li>
+<li>The compiler checks the headers. You are responsible for the meaning.</li>
+<li>A class that implements <code>Comparable</code> can be sorted by <code>Arrays.sort</code>, using your <code>compareTo</code>.</li>
+<li>A class can extend one class and implement many interfaces.</li>
+<li>Through an interface-typed variable you can call only what the interface declares.</li>
+<li>Users depend on the interface, implementers fulfil it, and neither needs to know the other.</li>
+</ul>
+    </article>
+    <section class="drill-section" id="drill">
+      <h2>Drill</h2>
+      <p>New questions on what you just read, plus anything you missed on the way and a few from earlier lessons. Misses come back at the end.</p>
+      <div data-drill="41.r-two-missing 41.r-fix-blank 41.r-state-per-object 41.r-return-type"></div>
+    </section>
+    <section class="problems" id="problems">
+      <h2>Four problems</h2>
+      <p>Do these in VS Code. <strong>Open in VS Code</strong> creates the file with the starting code and both examples, and <strong>Check my file</strong> compiles what you saved and compares the output.</p>
+      
+<article class="problem" id="problem-1" data-key="41-1">
+  <header><p class="eyebrow">Problem 1 <span class="pill easy">Easy</span></p>
+    <h3>Ticket Stub Printers</h3>
+    <label class="solved"><input type="checkbox" data-solved="41-1"><span>Solved</span></label></header>
+  <div class="prose"><p>A box office can print tickets in different styles. The interface <code>SeatLabel</code> has one method, <code>String label(int row, int seat)</code>, and it is written for you.</p>
+<p>Write two classes that implement it:</p>
+<ul>
+<li><code>DashLabel</code> returns the row, a dash and the seat, such as <code>4-12</code>.</li>
+<li><code>WordLabel</code> returns text such as <code>Row 4, seat 12</code>.</li>
+</ul></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>row</code> and <code>seat</code> are positive whole numbers.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>Each <code>label</code> method returns a <code>String</code> and prints nothing.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>SeatLabel style = new DashLabel();
+System.out.println(style.label(4, 12));
+style = new WordLabel();
+System.out.println(style.label(4, 12));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>4-12
+Row 4, seat 12</pre></div></div></div><div class="why"><p>The same call on the same numbers gives a different string depending on which object the variable refers to.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(new DashLabel().label(1, 1));
+System.out.println(new WordLabel().label(30, 7));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>1-1
+Row 30, seat 7</pre></div></div></div><div class="why"><p>The dash style has no spaces. The word style has a capital <code>R</code>, a comma and single spaces.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Do not change the interface.</li>
+<li>Neither class needs fields.</li>
+</ul></div>
+  <div class="vs" data-vs="41-1"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Remember which word the interface lets you leave out and the class does not.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">interface</span> <span class="nc">SeatLabel</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">String</span><span class="w"> </span><span class="nf">label</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">row</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">seat</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="kd">class</span> <span class="nc">DashLabel</span><span class="w"> </span><span class="kd">implements</span><span class="w"> </span><span class="n">SeatLabel</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">label</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">row</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">seat</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">row</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">"-"</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">seat</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kd">class</span> <span class="nc">WordLabel</span><span class="w"> </span><span class="kd">implements</span><span class="w"> </span><span class="n">SeatLabel</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">label</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">row</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">seat</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="s">"Row "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">row</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">", seat "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">seat</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span></code></pre></div>
+<p>In <code>row + "-" + seat</code>, the first <code>+</code> already has a <code>String</code> on one side, so both operators join text and do not add the numbers.</p></div></details>
+</article>
+<article class="problem" id="problem-2" data-key="41-2">
+  <header><p class="eyebrow">Problem 2 <span class="pill medium">Medium</span></p>
+    <h3>Bakery Deals</h3>
+    <label class="solved"><input type="checkbox" data-solved="41-2"><span>Solved</span></label></header>
+  <div class="prose"><p>A bakery applies one deal to each order. The interface <code>Deal</code> is written for you: <code>int price(int count, int cents)</code> returns the total in cents for <code>count</code> items that normally cost <code>cents</code> each.</p>
+<p>Write two classes:</p>
+<ul>
+<li><code>NoDeal</code> charges full price.</li>
+<li><code>EveryNthFree</code> is created with a number <code>n</code>. In every group of <code>n</code> items, one is free. So with <code>n = 3</code>, 7 items contain two full groups and you pay for 5.</li>
+</ul>
+<p>Also write <code>int checkout(Deal[] deals, int count, int cents)</code>, which returns the lowest price that any of the deals gives.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>count</code> is 0 or more, <code>cents</code> is 0 or more.</li>
+<li><code>EveryNthFree(int setN)</code> with <code>setN</code> at least 2.</li>
+<li><code>deals</code> has at least one element and no <code>null</code>s.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p><code>price</code> returns a total in cents. <code>checkout</code> returns the smallest of those totals.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Deal third = new EveryNthFree(3);
+System.out.println(third.price(7, 200));
+Deal[] today = {new NoDeal(), third};
+System.out.println(checkout(today, 7, 200));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>1000
+1000</pre></div></div></div><div class="why"><p>Two of the seven items are free, leaving five at 200 cents. That beats the full price of 1400.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Deal[] today = {new EveryNthFree(5), new NoDeal()};
+System.out.println(checkout(today, 4, 150));
+System.out.println(new EveryNthFree(2).price(0, 150));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>600
+0</pre></div></div></div><div class="why"><p>Four items do not make a group of five, so both deals charge 600. No items cost nothing.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li><code>checkout</code> must not mention <code>NoDeal</code> or <code>EveryNthFree</code>.</li>
+</ul></div>
+  <div class="vs" data-vs="41-2"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Integer division tells you how many complete groups there are.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">interface</span> <span class="nc">Deal</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="nf">price</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">count</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">cents</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="kd">class</span> <span class="nc">NoDeal</span><span class="w"> </span><span class="kd">implements</span><span class="w"> </span><span class="n">Deal</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">price</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">count</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">cents</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">count</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">cents</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kd">class</span> <span class="nc">EveryNthFree</span><span class="w"> </span><span class="kd">implements</span><span class="w"> </span><span class="n">Deal</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">n</span><span class="p">;</span>
+
+<span class="w">  </span><span class="n">EveryNthFree</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">setN</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">n</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setN</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">price</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">count</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">cents</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="p">(</span><span class="n">count</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">count</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">n</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">cents</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">checkout</span><span class="p">(</span><span class="n">Deal</span><span class="o">[]</span><span class="w"> </span><span class="n">deals</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">count</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">cents</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">lowest</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">deals</span><span class="o">[</span><span class="mi">0</span><span class="o">]</span><span class="p">.</span><span class="na">price</span><span class="p">(</span><span class="n">count</span><span class="p">,</span><span class="w"> </span><span class="n">cents</span><span class="p">);</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">Deal</span><span class="w"> </span><span class="n">deal</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">deals</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">lowest</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Math</span><span class="p">.</span><span class="na">min</span><span class="p">(</span><span class="n">lowest</span><span class="p">,</span><span class="w"> </span><span class="n">deal</span><span class="p">.</span><span class="na">price</span><span class="p">(</span><span class="n">count</span><span class="p">,</span><span class="w"> </span><span class="n">cents</span><span class="p">));</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">lowest</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p><code>count / n</code> is the number of complete groups, and each gives one free item. The <code>n</code> is different for each object, so it is stored in a field and set by the constructor. The interface says nothing about constructors.</p></div></details>
+</article>
+<article class="problem" id="problem-3" data-key="41-3">
+  <header><p class="eyebrow">Problem 3 <span class="pill medium">Medium</span></p>
+    <h3>Smart Lamp</h3>
+    <label class="solved"><input type="checkbox" data-solved="41-3"><span>Solved</span></label></header>
+  <div class="prose"><p>A home control panel works with two abilities, each written as an interface: <code>Switchable</code> (turn on and off) and <code>Dimmable</code> (set a brightness). Write the class <code>SmartLamp</code>, which implements both.</p>
+<ul>
+<li>A new lamp is off, with brightness 100.</li>
+<li><code>flip()</code> changes it from off to on, or from on to off.</li>
+<li><code>setBrightness(int level)</code> stores the level, kept within 1 to 100. A smaller value stores 1 and a larger one stores 100. It does not turn the lamp on or off.</li>
+<li><code>light()</code> returns how much light the lamp is giving: the brightness if it is on, and 0 if it is off.</li>
+</ul></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>setBrightness</code> accepts any <code>int</code>.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p><code>light()</code> returns a number from 0 to 100.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>SmartLamp lamp = new SmartLamp();
+System.out.println(lamp.light());
+Switchable button = lamp;
+Dimmable slider = lamp;
+button.flip();
+slider.setBrightness(40);
+System.out.println(lamp.light());</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>0
+40</pre></div></div></div><div class="why"><p>The lamp starts off. The button and the slider are two views of the same lamp, so after both are used it shines at 40.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>SmartLamp lamp = new SmartLamp();
+lamp.setBrightness(500);
+lamp.flip();
+System.out.println(lamp.light());
+lamp.flip();
+lamp.setBrightness(-3);
+System.out.println(lamp.light());
+lamp.flip();
+System.out.println(lamp.light());</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>100
+0
+1</pre></div></div></div><div class="why"><p>500 is cut to 100. While the lamp is off it gives no light, but it still remembers the new brightness of 1.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Do not change the interfaces.</li>
+<li>The fields of <code>SmartLamp</code> are <code>private</code>.</li>
+</ul></div>
+  <div class="vs" data-vs="41-3"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Store two separate things: whether the lamp is on, and how bright it would be.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">interface</span> <span class="nc">Switchable</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">void</span><span class="w"> </span><span class="nf">flip</span><span class="p">();</span>
+
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="nf">light</span><span class="p">();</span>
+<span class="p">}</span>
+
+<span class="kd">interface</span> <span class="nc">Dimmable</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">void</span><span class="w"> </span><span class="nf">setBrightness</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">level</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">SmartLamp</span><span class="w"> </span><span class="kd">implements</span><span class="w"> </span><span class="n">Switchable</span><span class="p">,</span><span class="w"> </span><span class="n">Dimmable</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="n">on</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">brightness</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">100</span><span class="p">;</span>
+
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">flip</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">on</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">!</span><span class="n">on</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">light</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">on</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="n">brightness</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">setBrightness</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">level</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">brightness</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Math</span><span class="p">.</span><span class="na">max</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">Math</span><span class="p">.</span><span class="na">min</span><span class="p">(</span><span class="mi">100</span><span class="p">,</span><span class="w"> </span><span class="n">level</span><span class="p">));</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span></code></pre></div>
+<p>Keeping <code>on</code> and <code>brightness</code> apart is what lets the lamp remember its level while it is off. <code>Math.min</code> caps large values and <code>Math.max</code> raises small ones.</p></div></details>
+</article>
+<article class="problem" id="problem-4" data-key="41-4">
+  <header><p class="eyebrow">Problem 4 <span class="pill hard">Hard</span></p>
+    <h3>Waiting Room</h3>
+    <label class="solved"><input type="checkbox" data-solved="41-4"><span>Solved</span></label></header>
+  <div class="prose"><p>A clinic keeps a line of people waiting. The interface <code>WaitLine</code> describes what the front desk can do with a line:</p>
+<ul>
+<li><code>join(String name)</code> adds a person at the back. A name that is already waiting is not added again. It returns <code>true</code> if the person was added.</li>
+<li><code>callNext()</code> removes the person at the front and returns their name, or returns <code>null</code> if nobody is waiting.</li>
+<li><code>size()</code> returns how many people are waiting.</li>
+</ul>
+<p>Write the class <code>PriorityLine</code>, which implements <code>WaitLine</code> and has one more method, <code>joinUrgent(String name)</code>. An urgent patient goes to the front of the line, ahead of everyone. If that name is already waiting, move it to the front, so that it still appears once.</p>
+<p>Also write <code>String serveAll(WaitLine line)</code>, which calls everyone in order and returns their names joined by single spaces.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li>Names are non-empty <code>String</code>s without spaces.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>As described above. <code>serveAll</code> returns <code>""</code> for an empty line, and leaves the line empty.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>PriorityLine line = new PriorityLine();
+line.join(&quot;Ada&quot;);
+line.join(&quot;Ben&quot;);
+line.joinUrgent(&quot;Cleo&quot;);
+System.out.println(line.size());
+System.out.println(serveAll(line));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>3
+Cleo Ada Ben</pre></div></div></div><div class="why"><p>Cleo arrived last but is urgent, so Cleo is called first. The others keep their order.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>PriorityLine line = new PriorityLine();
+line.join(&quot;Dee&quot;);
+line.join(&quot;Eli&quot;);
+System.out.println(line.join(&quot;Dee&quot;));
+line.joinUrgent(&quot;Eli&quot;);
+System.out.println(serveAll(line));
+System.out.println(line.callNext());</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>false
+Eli Dee
+null</pre></div></div></div><div class="why"><p>Dee cannot join twice. Eli was already waiting and is moved to the front. After everyone has been called, the line is empty.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Store the names in a <code>private</code> list.</li>
+<li><code>serveAll</code> uses only the methods of <code>WaitLine</code>.</li>
+</ul></div>
+  <div class="vs" data-vs="41-4"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>A list has <code>contains</code>, <code>add(0, value)</code> to insert at the front, and <code>remove</code>, which accepts either a position or a value.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.ArrayList</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.List</span><span class="p">;</span>
+
+<span class="kd">interface</span> <span class="nc">WaitLine</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">join</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">name</span><span class="p">);</span>
+
+<span class="w">  </span><span class="n">String</span><span class="w"> </span><span class="nf">callNext</span><span class="p">();</span>
+
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="nf">size</span><span class="p">();</span>
+<span class="p">}</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">PriorityLine</span><span class="w"> </span><span class="kd">implements</span><span class="w"> </span><span class="n">WaitLine</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">names</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ArrayList</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">join</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">name</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">names</span><span class="p">.</span><span class="na">contains</span><span class="p">(</span><span class="n">name</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="n">names</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="n">name</span><span class="p">);</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">callNext</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">names</span><span class="p">.</span><span class="na">size</span><span class="p">()</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="kc">null</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">names</span><span class="p">.</span><span class="na">remove</span><span class="p">(</span><span class="mi">0</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">size</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">names</span><span class="p">.</span><span class="na">size</span><span class="p">();</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">joinUrgent</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">name</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">names</span><span class="p">.</span><span class="na">remove</span><span class="p">(</span><span class="n">name</span><span class="p">);</span>
+<span class="w">    </span><span class="n">names</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">name</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">String</span><span class="w"> </span><span class="nf">serveAll</span><span class="p">(</span><span class="n">WaitLine</span><span class="w"> </span><span class="n">line</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">String</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">""</span><span class="p">;</span>
+<span class="w">  </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="n">line</span><span class="p">.</span><span class="na">size</span><span class="p">()</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">result</span><span class="p">.</span><span class="na">equals</span><span class="p">(</span><span class="s">""</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" "</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">line</span><span class="p">.</span><span class="na">callNext</span><span class="p">();</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">result</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p><code>names.remove(name)</code> does nothing when the name is absent, so <code>joinUrgent</code> needs no <code>if</code>. <code>serveAll</code> sees only a <code>WaitLine</code>, so it would work for any other way of keeping a line.</p></div></details>
+</article>
+    </section>
+    <nav class="pager" aria-label="Previous and next lesson"><a class="prev" href="40-using-interfaces.html"><span>Previous</span><strong>Using Interfaces</strong></a><a class="next" href="42-practice-with-interfaces.html"><span>Next lesson</span><strong>Practice with Interfaces</strong></a></nav>
+  </main>
+</div>
+<script src="../assets/manifest.js"></script>
+<script src="../assets/core.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/editor.js"></script>
+<script src="../assets/code.js"></script>
+<script src="../assets/bank/41.js"></script>
+<script src="../assets/lesson.js"></script>
+</body>
+</html>

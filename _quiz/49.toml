@@ -1,0 +1,381 @@
+[[mcq]]
+id = "wrong-order"
+after = "Inserting in the middle"
+ask = '''`before` holds 1 and is followed by a node holding 2. What does this print?'''
+code = '''
+class Node {
+  int value;
+  Node next;
+  Node(int v, Node n) { value = v; next = n; }
+}
+Node before = new Node(1, new Node(2, null));
+Node added = new Node(9, null);
+before.next = added;
+added.next = before.next;
+System.out.println(added.next.value);
+'''
+verify = "output"
+right = ['''`9`''', '''The first assignment overwrites the only link to the 2. Then `before.next` is `added`, so the new node is linked to itself.''']
+wrong = [
+  ['''`2`''', '''That needs `added.next = before.next;` to run first. Here `before.next` had already been changed when it was read.'''],
+  ['''`1`''', '''Nothing points back at `before`. `added.next` receives what `before.next` holds, which is the new node.'''],
+  ['''`null`''', '''`added.next` started as `null`, but the second assignment replaces it with a reference.'''],
+]
+
+[[mcq]]
+id = "safe-insert"
+after = "Inserting in the middle"
+ask = '''Which statement inserts a node holding 6 between the 5 and the 7?'''
+code = '''
+class Node {
+  int value;
+  Node next;
+  Node(int v, Node n) { value = v; next = n; }
+}
+Node before = new Node(5, new Node(7, null));
+____
+for (Node c = before; c != null; c = c.next) {
+  System.out.print(c.value);
+}
+'''
+verify = "fill"
+prints = "567"
+right = ['''`before.next = new Node(6, before.next);`''', '''The new node takes the old `before.next` first, and only then does `before` link to it.''']
+wrong = [
+  ['''`before.next = new Node(6, null);`''', '''The new node has no link onward, so the node holding 7 drops out of the chain.'''],
+  ['''`before = new Node(6, before.next);`''', '''This moves the variable `before` to the new node. The node holding 5 never links to it.'''],
+  ['''`before.next.next = new Node(6, null);`''', '''This attaches the 6 after the 7, which gives 5, 7, 6.'''],
+]
+
+[[mcq]]
+id = "remove-skip"
+after = "Removing a node"
+ask = '''What does this print?'''
+code = '''
+class Node {
+  int value;
+  Node next;
+  Node(int v, Node n) { value = v; next = n; }
+}
+Node head = new Node(5, new Node(6, new Node(7, new Node(8, null))));
+head.next.next = head.next.next.next;
+for (Node c = head; c != null; c = c.next) {
+  System.out.print(c.value + " ");
+}
+'''
+verify = "output"
+right = ['''`5 6 8`''', '''`head.next` is the node holding 6. Its link now skips the 7 and goes to the 8.''']
+wrong = [
+  ['''`5 7 8`''', '''That is `head.next = head.next.next`. The statement changes the `next` of the second node, not of the first.'''],
+  ['''`5 8`''', '''This would need `head.next` itself to change. The link from 5 to 6 is untouched.'''],
+  ['''`5 6 7`''', '''Nothing sets a link to `null`. The 8 stays at the end, and it is the 7 that is bypassed.'''],
+]
+
+[[mcq]]
+id = "removed-node"
+after = "Removing a node"
+ask = '''What does this print?'''
+code = '''
+class Node {
+  int value;
+  Node next;
+  Node(int v, Node n) { value = v; next = n; }
+}
+Node c = new Node(3, null);
+Node b = new Node(2, c);
+Node a = new Node(1, b);
+a.next = a.next.next;
+System.out.println(a.next.value + " " + b.next.value);
+'''
+verify = "output"
+right = ['''`3 3`''', '''`a` now skips to the node holding 3. The node `b` is out of the list but unchanged, so it still links to that node.''']
+wrong = [
+  ['''`2 3`''', '''`a.next` was reassigned, so `a` no longer links to `b`.'''],
+  ['''`3 2`''', '''`b.next` refers to the node holding 3, both before and after the removal.'''],
+  ['''It throws a `NullPointerException`''', '''Unlinking a node does not erase it. `b` still refers to it, and its `next` was never changed.'''],
+]
+
+[[code]]
+id = "remove-after"
+after = "Removing a node"
+title = "Unlink the next node"
+kind = "function"
+prompt = '''
+Write `removeAfter(Node before)`, which removes the node that follows `before` and returns `true`. If nothing follows `before`, or `before` is `null`, change nothing and return `false`.
+'''
+given = '''
+class Node {
+  int value;
+  Node next;
+  Node(int value, Node next) {
+    this.value = value;
+    this.next = next;
+  }
+}
+'''
+starter = '''
+boolean removeAfter(Node before) {
+  return false;
+}
+'''
+solution = '''
+boolean removeAfter(Node before) {
+  if (before == null || before.next == null) {
+    return false;
+  }
+  before.next = before.next.next;
+  return true;
+}
+'''
+hint = '''Two situations have nothing to remove. Test them in an order that never reads through `null`.'''
+takeaway = '''Removal is one assignment: the predecessor's `next` skips over the node.'''
+[[code.tests]]
+run = '''Node h = new Node(1, new Node(2, new Node(3, null)));
+System.out.println(removeAfter(h) + " " + h.next.value);'''
+expect = "true 3"
+[[code.tests]]
+run = '''Node h = new Node(1, new Node(2, null));
+System.out.println(removeAfter(h) + " " + (h.next == null));'''
+expect = "true true"
+[[code.tests]]
+run = '''System.out.println(removeAfter(new Node(1, null)) + " " + removeAfter(null));'''
+expect = "false false"
+
+[[mcq]]
+id = "tail-empty"
+after = "Keeping a tail reference"
+ask = '''`head` and `tail` are both `null`. What happens when `add(4)` runs?'''
+code = '''
+class Line {
+  private class Node {
+    int value;
+    Node next;
+    Node(int v) { value = v; }
+  }
+  private Node head;
+  private Node tail;
+  void add(int v) {
+    Node added = new Node(v);
+    tail.next = added;
+    tail = added;
+  }
+}
+new Line().add(4);
+'''
+verify = "throws"
+throws = "NullPointerException"
+right = ['''It throws a `NullPointerException`''', '''An empty list has no last node, so `tail.next` reads through `null`. This case must set `head` and `tail` directly.''']
+wrong = [
+  ['''It adds the node and sets `head`''', '''No statement here assigns `head`, and Java does not connect the two fields for you.'''],
+  ['''It adds the node, leaving `head` empty''', '''The method never gets that far: assigning a field of `null` fails.'''],
+  ['''It does nothing, since `tail` is `null`''', '''An assignment through `null` is not skipped silently. It ends the program with an exception.'''],
+]
+
+[[type]]
+id = "append-link"
+after = "Keeping a tail reference"
+ask = '''A non-empty list has `tail`, and `added` is a new node. Fill in the statement that must run **before** `tail = added;`.'''
+code = '''
+class Node {
+  int value;
+  Node next;
+  Node(int v) { value = v; }
+}
+Node head = new Node(1);
+Node tail = head;
+Node added = new Node(2);
+____;
+tail = added;
+System.out.println(head.next.value);
+'''
+verify = "fill"
+prints = "2"
+answers = ["tail.next = added;", "tail.next = added"]
+why = '''The old last node has to link to the new one while `tail` still refers to it. Then `tail` can move.'''
+
+[[mcq]]
+id = "remove-last-cost"
+after = "Links in both directions"
+ask = '''A singly linked list keeps both `head` and `tail`. Why is removing the last value still `O(n)`?'''
+right = ['''Finding the node before `tail` takes a walk''', '''That node must get `next = null` and become the new `tail`. No reference leads backward, so the search starts at the head.''']
+wrong = [
+  ['''Finding the last node takes a walk''', '''`tail` already refers to it in one step. It is the node before it that is hard to reach.'''],
+  ['''The later values have to shift down''', '''Linked nodes never shift, and nothing comes after the last one anyway.'''],
+  ['''Java has to search to delete the node''', '''Java has no delete step here. An unreachable node is reclaimed later, at no cost to your method's Big-O.'''],
+]
+
+[[code]]
+id = "doubly-remove-last"
+after = "Links in both directions"
+title = "Step the tail back"
+kind = "function"
+prompt = '''
+`Deck` is a doubly linked list. Finish `removeLast()`: drop the last node, keeping `head` and `tail` right. On an empty deck, do nothing. Use no loop.
+'''
+starter = '''
+class Deck {
+  class Node {
+    int value;
+    Node prev;
+    Node next;
+    Node(int v) { value = v; }
+  }
+  Node head;
+  Node tail;
+
+  void add(int v) {
+    Node n = new Node(v);
+    if (head == null) {
+      head = n;
+    } else {
+      tail.next = n;
+      n.prev = tail;
+    }
+    tail = n;
+  }
+
+  void removeLast() {
+  }
+}
+'''
+solution = '''
+class Deck {
+  class Node {
+    int value;
+    Node prev;
+    Node next;
+    Node(int v) { value = v; }
+  }
+  Node head;
+  Node tail;
+
+  void add(int v) {
+    Node n = new Node(v);
+    if (head == null) {
+      head = n;
+    } else {
+      tail.next = n;
+      n.prev = tail;
+    }
+    tail = n;
+  }
+
+  void removeLast() {
+    if (tail == null) {
+      return;
+    }
+    tail = tail.prev;
+    if (tail == null) {
+      head = null;
+    } else {
+      tail.next = null;
+    }
+  }
+}
+'''
+hint = '''Move `tail` back first. Then ask whether there is still a node there.'''
+takeaway = '''With `prev` links, the node before the tail is one step away.'''
+[[code.tests]]
+run = '''Deck d = new Deck();
+d.add(1);
+d.add(2);
+d.removeLast();
+System.out.println(d.tail.value + " " + (d.head.next == null));'''
+expect = "1 true"
+[[code.tests]]
+run = '''Deck d = new Deck();
+d.add(1);
+d.removeLast();
+System.out.println(d.head + " " + d.tail);'''
+expect = "null null"
+[[code.tests]]
+run = '''Deck d = new Deck();
+d.removeLast();
+System.out.println("ok");'''
+expect = "ok"
+
+[[mcq]]
+id = "middle-insert-cost"
+after = "Array list or linked list"
+ask = '''Both lists hold `n` values. What is the cost of inserting at index `n / 2`?'''
+right = ['''`O(n)` for both kinds of list''', '''The array shifts about half its values. The linked list walks about half its nodes and then relinks in constant time.''']
+wrong = [
+  ['''`O(1)` linked, `O(n)` array''', '''Relinking is constant, but first the list has to walk to the position.'''],
+  ['''`O(n)` linked, `O(1)` array''', '''An array finds the index instantly but then has to move every later value.'''],
+  ['''`O(log n)` for both kinds of list''', '''Neither one halves its work repeatedly. Walking and shifting go one element at a time.'''],
+]
+
+[[mcq]]
+id = "pick-for-queue"
+after = "Array list or linked list"
+ask = '''A print server adds jobs at the back and always takes the next job from the front. Which choice makes both operations constant time?'''
+right = ['''A linked list with `head` and `tail`''', '''Adding uses `tail` and removing uses `head`, each with a fixed number of assignments.''']
+wrong = [
+  ['''A linked list with only `head`''', '''Without `tail`, every addition walks the whole list to find the last node.'''],
+  ['''An array-backed list, jobs in order''', '''Taking from the front shifts every remaining job, which is `O(n)`.'''],
+  ['''An array-backed list, newest job first''', '''Now removal is cheap, but each addition at the front shifts everything.'''],
+]
+
+# ---- recall
+
+[[mcq]]
+id = "r-head-case"
+recall = true
+ask = '''A `remove` method always runs `before.next = before.next.next;`, taking the node at `index - 1` as `before`. Which removal can it not do?'''
+right = ['''The first node''', '''No node comes before the first one. Removing it means changing `head`.''']
+wrong = [
+  ['''The last node''', '''`before.next.next` is `null` there, which is just what the new last node should store.'''],
+  ['''The second node''', '''`before` is the head node, and skipping over the second node works normally.'''],
+  ['''A middle node''', '''This is exactly the case the statement is made for.'''],
+]
+
+[[mcq]]
+id = "r-stale-tail"
+recall = true
+ask = '''A list holding 1, 2, 3 removes its last node but forgets to update `tail`. Later `tail.next = added; tail = added;` adds 4. What does a walk from `head` show?'''
+right = ['''1, 2''', '''`tail` still referred to the removed node, so 4 was linked after a node that the list no longer reaches.''']
+wrong = [
+  ['''1, 2, 4''', '''That needs `tail` to have been moved back to the node holding 2.'''],
+  ['''1, 2, 3, 4''', '''The node holding 2 had its `next` set to `null`, so the walk ends there.'''],
+  ['''4''', '''`head` was never changed. The front of the list is still the node holding 1.'''],
+]
+
+[[mcq]]
+id = "r-front-loop"
+recall = true
+ask = '''A program inserts `n` values, each at index 0, into an empty list. What is the total time for each kind of list?'''
+right = ['''Linked `O(n)`, array `O(n^2)`''', '''Each front insert is constant in a chain. In an array it shifts everything already there.''']
+wrong = [
+  ['''Linked `O(n^2)`, array `O(n)`''', '''The costs are swapped. It is the array that must shift values to make room at the front.'''],
+  ['''Linked `O(1)`, array `O(n)`''', '''These are the costs of one insert. The program does `n` of them.'''],
+  ['''Linked `O(n)`, array `O(n)`''', '''Amortized constant time applies to adding at the end of an array, not at the front.'''],
+]
+
+[[mcq]]
+id = "r-backward-walk"
+recall = true
+ask = '''A node is added between `a` and `b` in a doubly linked list. What does this print?'''
+code = '''
+class Node {
+  String name;
+  Node prev;
+  Node next;
+  Node(String s) { name = s; }
+}
+Node a = new Node("a");
+Node b = new Node("b");
+a.next = b;
+b.prev = a;
+Node m = new Node("m");
+m.prev = a;
+m.next = b;
+a.next = m;
+System.out.println(a.next.name + " " + b.prev.name);
+'''
+verify = "output"
+right = ['''`m a`''', '''Three of the four links were set. `b.prev` was never changed to `m`, so walking backward skips the new node.''']
+wrong = [
+  ['''`m m`''', '''That needs `b.prev = m;`, which the code does not contain. Links in one direction do not update the other.'''],
+  ['''`b a`''', '''`a.next = m;` does run, so walking forward from `a` reaches the new node.'''],
+  ['''`b m`''', '''This swaps the two directions. The forward link was updated and the backward one was not.'''],
+]

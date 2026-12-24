@@ -1,0 +1,627 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="cs124-token" content="__CS124_TOKEN__">
+<title>Polymorphism: Java lesson and practice | CS 124 UIUC</title>
+<meta name="description" content="A superclass variable can hold any subclass object; learn which method then runs, what the variable lets you call, and how to cast back safely.">
+<link rel="canonical" href="https://agikukudala.github.io/UIUC-CS124_prof/lessons/32-polymorphism.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Polymorphism: Java lesson and practice | CS 124 UIUC">
+<meta property="og:url" content="https://agikukudala.github.io/UIUC-CS124_prof/lessons/32-polymorphism.html">
+<meta property="og:image" content="https://agikukudala.github.io/UIUC-CS124_prof/docs/question.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="A superclass variable can hold any subclass object; learn which method then runs, what the variable lets you call, and how to cast back safely.">
+<script>try{var t=localStorage.getItem('cs124:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body class="lesson" data-lesson="32">
+<header class="topbar">
+  <a class="brand" href="../index.html"><strong>CS 124</strong><span>Study site</span></a>
+  <nav aria-label="Site">
+    <a href="../index.html">Lessons</a>
+    <a href="../review.html">Review<span class="badge" data-due hidden></span></a>
+    <a href="../playground.html">Playground</a>
+    <a href="../proficiency-exam.html">Prof exam</a>
+  </nav>
+  <div class="tools">
+    <span class="compiler" data-compiler><i></i><span>Compiler</span></span>
+    <button class="theme" type="button" data-theme-toggle aria-label="Switch between light and dark mode"><i aria-hidden="true"></i></button>
+  </div>
+</header>
+<div class="offline" data-offline hidden></div>
+
+<div class="layout">
+  <aside class="toc" aria-label="On this page">
+    <p class="tag">Reading</p><ol><li><a href="#many-kinds-one-loop" data-marks=""><span>Many kinds, one loop</span></a></li><li><a href="#a-superclass-variable" data-marks="q:32.which-assignment"><span>A superclass variable</span></a></li><li><a href="#which-method-runs" data-marks="q:32.static-var-dynamic-method q:32.call-from-ancestor"><span>Which method runs</span></a></li><li><a href="#what-the-variable-allows" data-marks="q:32.which-call-rejected q:32.what-prints-mixed"><span>What the variable allows</span></a></li><li><a href="#one-type-for-the-whole-family" data-marks="q:32.param-runs-override c:32.override-not-branch"><span>One type for the whole family</span></a></li><li><a href="#casting-back-down" data-marks="q:32.bad-downcast q:32.cast-that-works"><span>Casting back down</span></a></li><li><a href="#checking-with-instanceof" data-marks="q:32.specific-first q:32.instanceof-subclass c:32.count-the-cats"><span>Checking with instanceof</span></a></li><li><a href="#recap" data-marks=""><span>Recap</span></a></li></ol>
+    <p class="tag">Then</p><ol><li><a href="#drill" data-marks="q:32.r-super-in-chain q:32.r-guarded-cast q:32.r-two-rules q:32.r-sibling-cast"><span>Drill</span></a></li></ol>
+    <p class="tag">In VS Code</p><ol><li><a href="#problem-1" data-pmark="32-1"><span>Parcel Postage</span></a></li><li><a href="#problem-2" data-pmark="32-2"><span>Instrument Roll Call</span></a></li><li><a href="#problem-3" data-pmark="32-3"><span>Battery Check</span></a></li><li><a href="#problem-4" data-pmark="32-4"><span>Dungeon Traps</span></a></li></ol>
+  </aside>
+  <main>
+    <header class="lesson-head">
+      <p class="eyebrow">Week 7, lesson 32 of 70</p>
+      <h1>Polymorphism</h1>
+      <p class="lede">A superclass variable can hold any subclass object; learn which method then runs, what the variable lets you call, and how to cast back safely.</p>
+    </header>
+    <section class="warmup" data-warmup hidden></section>
+    <article class="prose tutorial">
+<h2 id="many-kinds-one-loop">Many kinds, one loop</h2>
+<p>A smart home app controls lamps, speakers and fans. Every one of them has a name and can report its status, but each reports something different: a lamp talks about brightness, a speaker about volume.</p>
+<p>With what you know from inheritance, you can write a <code>Device</code> superclass with a subclass for each kind. That removes the repeated code inside the classes. It does not yet help the code that <strong>uses</strong> them. If lamps go in a <code>List&lt;Lamp&gt;</code>, speakers in a <code>List&lt;Speaker&gt;</code> and fans in a <code>List&lt;Fan&gt;</code>, then "print every status" takes three loops, and a new kind of device means a fourth.</p>
+<p>What you want is one list of devices and one loop, where each device answers in its own way. Java allows this because of the "is a" relationship: a lamp is a device, so a <code>Lamp</code> object is also a <code>Device</code> object.</p>
+<h2 id="a-superclass-variable">A superclass variable</h2>
+<p>A variable declared with a superclass type can hold an object of any subclass:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Device</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">kind</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="s">"device"</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Lamp</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">Device</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">brightness</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">80</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">getBrightness</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">brightness</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">Device</span><span class="w"> </span><span class="n">thing</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Lamp</span><span class="p">();</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">thing</span><span class="p">.</span><span class="na">kind</span><span class="p">());</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>device</pre></div>
+<p>The variable <code>thing</code> has type <code>Device</code>, and the object in it is a <code>Lamp</code>. This is legal because every <code>Lamp</code> is a <code>Device</code>: whatever <code>Device</code> promises, a lamp can do. Treating a subclass object as its superclass is called <strong>upcasting</strong>. It always works, so you write nothing extra.</p>
+<p>The object does not change when you do this. It is still a lamp, with its brightness. Only the label you are using to reach it says something more general. The reverse is rejected, because a plain device need not be a lamp:</p>
+<div class="code bad"><div class="code-bar"><span class="code-lang">Java</span><span class="code-flag">Won't compile</span><button class="run" type="button" data-run>See the error</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Device</span><span class="w"> </span><span class="p">{</span>
+<span class="p">}</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Lamp</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">Device</span><span class="w"> </span><span class="p">{</span>
+<span class="p">}</span>
+
+<span class="n">Lamp</span><span class="w"> </span><span class="n">light</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Device</span><span class="p">();</span><span class="w">   </span><span class="c1">// error: incompatible types</span></code></pre></div>
+<section class="deck" data-deck="32.which-assignment" aria-label="Check yourself"></section>
+<h2 id="which-method-runs">Which method runs</h2>
+<p>Now override a method and call it through a superclass variable:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Device</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">status</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="s">"on standby"</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Lamp</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">Device</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">status</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="s">"glowing"</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Speaker</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">Device</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">status</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="s">"playing"</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">Device</span><span class="w"> </span><span class="n">thing</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Lamp</span><span class="p">();</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">thing</span><span class="p">.</span><span class="na">status</span><span class="p">());</span>
+<span class="n">thing</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Speaker</span><span class="p">();</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">thing</span><span class="p">.</span><span class="na">status</span><span class="p">());</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>glowing
+playing</pre></div>
+<p>The line <code>thing.status()</code> appears twice and runs different code. Java looks at the <strong>object</strong> the variable holds at that moment and runs the version belonging to that object's class. This is <strong>polymorphism</strong>, from the Greek for "many forms": one call, many behaviors.</p>
+<p>The same is true when the call is made from inside the superclass:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Device</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">status</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="s">"on standby"</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">report</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="s">"I am "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">status</span><span class="p">();</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Lamp</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">Device</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">status</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="s">"glowing"</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">Device</span><span class="w"> </span><span class="n">thing</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Lamp</span><span class="p">();</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">thing</span><span class="p">.</span><span class="na">report</span><span class="p">());</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>I am glowing</pre></div>
+<p><code>report</code> is written in <code>Device</code>, but its call to <code>status()</code> means "my own status", and the object is a lamp.</p>
+<section class="deck" data-deck="32.static-var-dynamic-method 32.call-from-ancestor" aria-label="Check yourself"></section>
+<h2 id="what-the-variable-allows">What the variable allows</h2>
+<p>The object decides which version runs. The <strong>variable's type</strong> decides something else: which methods you are allowed to call at all.</p>
+<div class="code bad"><div class="code-bar"><span class="code-lang">Java</span><span class="code-flag">Won't compile</span><button class="run" type="button" data-run>See the error</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Device</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">status</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="s">"on standby"</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Lamp</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">Device</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">dim</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">Device</span><span class="w"> </span><span class="n">thing</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Lamp</span><span class="p">();</span>
+<span class="n">thing</span><span class="p">.</span><span class="na">dim</span><span class="p">();</span><span class="w">   </span><span class="c1">// error: cannot find symbol</span></code></pre></div>
+<p>You can see that the object is a lamp, but the compiler checks the call using the declared type, <code>Device</code>, and <code>Device</code> has no <code>dim</code>. It has to work this way, since at another point in the program the same variable might hold a speaker.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Decided by</th>
+<th>When</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>May I call this method?</td>
+<td>The type of the variable</td>
+<td>At compile time</td>
+</tr>
+<tr>
+<td>Which version of it runs?</td>
+<td>The class of the object</td>
+<td>While the program runs</td>
+</tr>
+</tbody>
+</table></div>
+<p>Keep these two questions apart and most polymorphism puzzles solve themselves. First check that the variable's type has the method. Then, and only then, ask which class the object is.</p>
+<section class="deck" data-deck="32.which-call-rejected 32.what-prints-mixed" aria-label="Check yourself"></section>
+<h3 id="tracing-a-call-step-by-step">Tracing a call step by step</h3>
+<p>With three classes in a chain, work through a call in the same order every time:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Device</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">status</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="s">"on standby"</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">model</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="s">"basic"</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Speaker</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">Device</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">status</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="s">"playing"</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">SmartSpeaker</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">Speaker</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">model</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="s">"voice"</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">Device</span><span class="w"> </span><span class="n">thing</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">SmartSpeaker</span><span class="p">();</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">thing</span><span class="p">.</span><span class="na">status</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">", "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">thing</span><span class="p">.</span><span class="na">model</span><span class="p">());</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>playing, voice</pre></div>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>variable thing: type Device       object: class SmartSpeaker
+
+  search for status()             search for model()
+  SmartSpeaker  not here          SmartSpeaker  found: "voice"
+  Speaker       found: "playing"
+  Device</code></pre></div>
+<p>First, does the variable's type, <code>Device</code>, have <code>status</code> and <code>model</code>? It does, so both calls compile. Second, start at the class of the object, <code>SmartSpeaker</code>, and walk up towards <code>Object</code> until you meet a declaration of the method. The first one you meet is the one that runs. <code>Speaker</code> supplies <code>status</code> even though the variable never mentions <code>Speaker</code>.</p>
+<h2 id="one-type-for-the-whole-family">One type for the whole family</h2>
+<p>This is where the idea pays off. An array or list of <code>Device</code> can hold every kind, and a method with a <code>Device</code> parameter accepts every kind:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.ArrayList</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.List</span><span class="p">;</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Device</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">status</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="s">"on standby"</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Lamp</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">Device</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">status</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="s">"glowing"</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Fan</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">Device</span><span class="w"> </span><span class="p">{</span>
+<span class="p">}</span>
+
+<span class="kt">void</span><span class="w"> </span><span class="nf">show</span><span class="p">(</span><span class="n">Device</span><span class="w"> </span><span class="n">d</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">d</span><span class="p">.</span><span class="na">status</span><span class="p">());</span>
+<span class="p">}</span>
+
+<span class="n">List</span><span class="o">&lt;</span><span class="n">Device</span><span class="o">&gt;</span><span class="w"> </span><span class="n">home</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ArrayList</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+<span class="n">home</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">Lamp</span><span class="p">());</span>
+<span class="n">home</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">Fan</span><span class="p">());</span>
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">Device</span><span class="w"> </span><span class="n">d</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">home</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">show</span><span class="p">(</span><span class="n">d</span><span class="p">);</span>
+<span class="p">}</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>glowing
+on standby</pre></div>
+<p><code>Fan</code> overrides nothing, so it answers with the inherited method. Add a <code>Speaker</code> class next month and neither <code>show</code> nor the loop needs to change. Code written for the superclass works with subclasses that did not exist when it was written.</p>
+<p>Compare this with a chain of <code>if</code> statements that checks what kind of thing you have and picks the text. Every new kind means finding and editing every such chain. With overriding, the new behavior lives in the new class.</p>
+<p>The same applies to return types. A method declared to return <code>Device</code> may return a <code>Lamp</code> or a <code>Fan</code>, and the caller treats whatever arrives as a device:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Device</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">status</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="s">"on standby"</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Lamp</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">Device</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">status</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="s">"glowing"</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">Device</span><span class="w"> </span><span class="nf">pick</span><span class="p">(</span><span class="kt">boolean</span><span class="w"> </span><span class="n">dark</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">dark</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Lamp</span><span class="p">();</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Device</span><span class="p">();</span>
+<span class="p">}</span>
+
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">pick</span><span class="p">(</span><span class="kc">true</span><span class="p">).</span><span class="na">status</span><span class="p">());</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">pick</span><span class="p">(</span><span class="kc">false</span><span class="p">).</span><span class="na">status</span><span class="p">());</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>glowing
+on standby</pre></div>
+<p>The caller of <code>pick</code> cannot know which class it will get until the program runs, and it does not need to. It only needs the promise made by the return type: whatever comes back can report a status.</p>
+<section class="deck" data-deck="32.param-runs-override" aria-label="Check yourself"></section><section class="exercise" id="ex-override-not-branch" data-exercise="32.override-not-branch" aria-label="Exercise"></section>
+<h2 id="casting-back-down">Casting back down</h2>
+<p>Sometimes you hold a <code>Device</code> variable and need something only a lamp has. A <strong>downcast</strong> tells the compiler to treat the value as the subclass. You write the subclass name in parentheses:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Device</span><span class="w"> </span><span class="p">{</span>
+<span class="p">}</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Lamp</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">Device</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">dim</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="s">"dimmed"</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">Device</span><span class="w"> </span><span class="n">thing</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Lamp</span><span class="p">();</span>
+<span class="n">Lamp</span><span class="w"> </span><span class="n">light</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">Lamp</span><span class="p">)</span><span class="w"> </span><span class="n">thing</span><span class="p">;</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">light</span><span class="p">.</span><span class="na">dim</span><span class="p">());</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>dimmed</pre></div>
+<p>A cast does not convert anything. It is a claim that the object already is a <code>Lamp</code>, and Java checks the claim when the line runs. If the object is something else, the program stops with a <code>ClassCastException</code>:</p>
+<div class="code bad"><div class="code-bar"><span class="code-lang">Java</span><span class="code-flag">Throws an exception</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Device</span><span class="w"> </span><span class="p">{</span>
+<span class="p">}</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Lamp</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">Device</span><span class="w"> </span><span class="p">{</span>
+<span class="p">}</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Fan</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">Device</span><span class="w"> </span><span class="p">{</span>
+<span class="p">}</span>
+
+<span class="n">Device</span><span class="w"> </span><span class="n">thing</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Fan</span><span class="p">();</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"casting"</span><span class="p">);</span>
+<span class="n">Lamp</span><span class="w"> </span><span class="n">light</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">Lamp</span><span class="p">)</span><span class="w"> </span><span class="n">thing</span><span class="p">;</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"done"</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>casting</pre></div>
+<p>The code compiled, because a <code>Device</code> variable <strong>could</strong> hold a lamp. The object was a fan, so the claim was false. It helps to picture the two directions on the family tree:</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>            Device          upcast: towards the top, always safe
+           /      \
+        Lamp      Fan       downcast: towards the bottom, checked</code></pre></div>
+<p>Going up can never go wrong, because a lamp is certainly a device. Going down is a guess about which branch the object is really on, and Java refuses to let a wrong guess continue. Stopping at the cast is a kindness: the alternative would be a <code>Lamp</code> variable holding a fan, and a confusing failure somewhere far from the mistake.</p>
+<p>A cast that can never succeed, such as casting a <code>Lamp</code> variable to <code>Fan</code>, is rejected by the compiler.</p>
+<section class="deck" data-deck="32.bad-downcast 32.cast-that-works" aria-label="Check yourself"></section>
+<h2 id="checking-with-instanceof">Checking with <code>instanceof</code></h2>
+<p>Before casting, you can ask. The expression <code>thing instanceof Lamp</code> is <code>true</code> when the object is a <code>Lamp</code> or a subclass of <code>Lamp</code>. You can add a variable name after the class:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Device</span><span class="w"> </span><span class="p">{</span>
+<span class="p">}</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Lamp</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">Device</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">dim</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="s">"dimmed"</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Fan</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">Device</span><span class="w"> </span><span class="p">{</span>
+<span class="p">}</span>
+
+<span class="n">Device</span><span class="o">[]</span><span class="w"> </span><span class="n">home</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="k">new</span><span class="w"> </span><span class="n">Lamp</span><span class="p">(),</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Fan</span><span class="p">()};</span>
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">Device</span><span class="w"> </span><span class="n">d</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">home</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">d</span><span class="w"> </span><span class="k">instanceof</span><span class="w"> </span><span class="n">Lamp</span><span class="w"> </span><span class="n">light</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">light</span><span class="p">.</span><span class="na">dim</span><span class="p">());</span>
+<span class="w">  </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"cannot dim"</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>dimmed
+cannot dim</pre></div>
+<p><code>light</code> is a <strong>pattern variable</strong>. When the test succeeds, Java casts for you and stores the result in it. It exists only where the test is known to be true, so you cannot use it in the <code>else</code> branch. When the value is <code>null</code>, <code>instanceof</code> is simply <code>false</code>.</p>
+<p>The order of tests matters when classes form a chain. If <code>SmartLamp</code> extends <code>Lamp</code>, then a smart lamp passes <code>instanceof Lamp</code> as well, so an <code>if</code> that asks about <code>Lamp</code> first will catch every smart lamp before a later branch gets a look. Ask about the most specific class first and the more general ones after it.</p>
+<div class="admonition tip">
+<p class="admonition-title">Prefer overriding to asking</p>
+<p>If you find yourself writing <code>instanceof</code> for one class after another in order to pick a behavior, move that behavior into a method and override it. Save <code>instanceof</code> for the times when one kind really does have something the others lack.</p>
+</div>
+<section class="deck" data-deck="32.specific-first 32.instanceof-subclass" aria-label="Check yourself"></section><section class="exercise" id="ex-count-the-cats" data-exercise="32.count-the-cats" aria-label="Exercise"></section>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>A superclass variable can hold any subclass object, because a subclass object <strong>is a</strong> superclass object. This upcast is automatic and does not change the object.</li>
+<li>The variable's type limits which methods you may call.</li>
+<li>The object's class decides which override runs, even for calls made inside superclass methods. This is polymorphism.</li>
+<li>Arrays, lists and parameters of a superclass type work with every subclass, including ones written later.</li>
+<li><code>(Lamp) thing</code> is a downcast. It is checked while running and throws <code>ClassCastException</code> if the object is not a <code>Lamp</code>.</li>
+<li><code>thing instanceof Lamp light</code> tests and casts in one step, and is <code>false</code> for <code>null</code>.</li>
+</ul>
+    </article>
+    <section class="drill-section" id="drill">
+      <h2>Drill</h2>
+      <p>New questions on what you just read, plus anything you missed on the way and a few from earlier lessons. Misses come back at the end.</p>
+      <div data-drill="32.r-super-in-chain 32.r-guarded-cast 32.r-two-rules 32.r-sibling-cast"></div>
+    </section>
+    <section class="problems" id="problems">
+      <h2>Four problems</h2>
+      <p>Do these in VS Code. <strong>Open in VS Code</strong> creates the file with the starting code and both examples, and <strong>Check my file</strong> compiles what you saved and compares the output.</p>
+      
+<article class="problem" id="problem-1" data-key="32-1">
+  <header><p class="eyebrow">Problem 1 <span class="pill easy">Easy</span></p>
+    <h3>Parcel Postage</h3>
+    <label class="solved"><input type="checkbox" data-solved="32-1"><span>Solved</span></label></header>
+  <div class="prose"><p>A post counter handles different kinds of items. <code>Item</code> and two of its subclasses, <code>Letter</code> and <code>Parcel</code>, are written for you. Each overrides <code>postage()</code> to give a price in cents.</p>
+<p>Write the method <code>int totalPostage(Item[] items)</code> that returns the sum of the postage of all the items.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>items</code>: an array of items, possibly empty. No element is <code>null</code>.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>The total postage in cents.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Item[] counter = {new Letter(), new Parcel(3), new Letter()};
+System.out.println(totalPostage(counter));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>500</pre></div></div></div><div class="why"><p>Each letter costs 70. The 3 kilogram parcel costs 360, so the total is 500.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(totalPostage(new Item[0]));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>0</pre></div></div></div><div class="why"><p>With nothing at the counter there is nothing to pay.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Do not use <code>instanceof</code> or casts.</li>
+<li>Do not change the given classes.</li>
+</ul></div>
+  <div class="vs" data-vs="32-1"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Every element can answer <code>postage()</code> itself. Your method does not need to know which kind it is talking to.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Item</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">postage</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Letter</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">Item</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">postage</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">70</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Parcel</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">Item</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">kilos</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">Parcel</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">setKilos</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">kilos</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setKilos</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">postage</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">120</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">kilos</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">totalPostage</span><span class="p">(</span><span class="n">Item</span><span class="o">[]</span><span class="w"> </span><span class="n">items</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">total</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">Item</span><span class="w"> </span><span class="n">item</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">items</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">total</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">item</span><span class="p">.</span><span class="na">postage</span><span class="p">();</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">total</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p>The loop variable has type <code>Item</code>, so <code>postage()</code> is allowed. Which version runs is decided by each object, so letters and parcels are priced correctly, and a new kind of item would work without touching the loop.</p></div></details>
+</article>
+<article class="problem" id="problem-2" data-key="32-2">
+  <header><p class="eyebrow">Problem 2 <span class="pill medium">Medium</span></p>
+    <h3>Instrument Roll Call</h3>
+    <label class="solved"><input type="checkbox" data-solved="32-2"><span>Solved</span></label></header>
+  <div class="prose"><p>A band program needs to know who makes which sound. Write three classes:</p>
+<ul>
+<li><code>Instrument</code>: <code>sound()</code> returns <code>"..."</code>, and <code>solo()</code> returns the sound twice with a space between.</li>
+<li><code>Drum extends Instrument</code>: its sound is <code>"boom"</code>.</li>
+<li><code>Flute extends Instrument</code>: its sound is <code>"toot"</code>.</li>
+</ul>
+<p>Then write <code>String rehearse(Instrument[] band)</code>, which returns the solos of all the instruments, in order, separated by <code>" / "</code>.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>band</code>: an array with at least one element, none <code>null</code>.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>One <code>String</code> with all the solos.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Instrument[] band = {new Drum(), new Flute()};
+System.out.println(rehearse(band));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>boom boom / toot toot</pre></div></div></div><div class="why"><p>Each instrument plays its own sound twice.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(rehearse(new Instrument[] {new Instrument()}));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>... ...</pre></div></div></div><div class="why"><p>A plain instrument uses the default sound, and with one player there is no separator.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li><code>solo()</code> is written only in <code>Instrument</code>.</li>
+<li>Do not use <code>instanceof</code>.</li>
+</ul></div>
+  <div class="vs" data-vs="32-2"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p><code>solo()</code> can call <code>sound()</code>. Which version of <code>sound()</code> will that be when the object is a <code>Drum</code>?</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Instrument</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">sound</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="s">"..."</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">solo</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">sound</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">sound</span><span class="p">();</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Drum</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">Instrument</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">sound</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="s">"boom"</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Flute</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">Instrument</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">sound</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="s">"toot"</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">rehearse</span><span class="p">(</span><span class="n">Instrument</span><span class="o">[]</span><span class="w"> </span><span class="n">band</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">String</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">band</span><span class="o">[</span><span class="mi">0</span><span class="o">]</span><span class="p">.</span><span class="na">solo</span><span class="p">();</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">band</span><span class="p">.</span><span class="na">length</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">result</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="s">" / "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">band</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="p">.</span><span class="na">solo</span><span class="p">();</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">result</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p><code>solo()</code> is inherited by both subclasses, but its calls to <code>sound()</code> run the override that belongs to the object. Starting the result with the first solo puts separators only between entries.</p></div></details>
+</article>
+<article class="problem" id="problem-3" data-key="32-3">
+  <header><p class="eyebrow">Problem 3 <span class="pill medium">Medium</span></p>
+    <h3>Battery Check</h3>
+    <label class="solved"><input type="checkbox" data-solved="32-3"><span>Solved</span></label></header>
+  <div class="prose"><p>A toolbox holds tools of several kinds. Only some run on a battery. <code>Tool</code>, <code>Hammer</code>, <code>Drill</code> and <code>Sander</code> are given. <code>Drill</code> and <code>Sander</code> each have their own <code>getCharge()</code> method, returning a percentage, but <code>Tool</code> does not.</p>
+<p>Write <code>int countLow(List&lt;Tool&gt; box)</code> that returns how many drills and sanders have a charge below 20.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>box</code>: a list of tools. It may be empty and may contain <code>null</code>, which stands for an empty slot.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>The number of battery tools with a charge below 20.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>List&lt;Tool&gt; box = new ArrayList&lt;&gt;();
+box.add(new Drill(10));
+box.add(new Hammer());
+box.add(new Sander(20));
+box.add(new Sander(5));
+System.out.println(countLow(box));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>2</pre></div></div></div><div class="why"><p>The drill at 10 and the sander at 5 are low. A charge of exactly 20 is not below 20, and a hammer has no charge.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>List&lt;Tool&gt; box = new ArrayList&lt;&gt;();
+box.add(null);
+box.add(new Hammer());
+System.out.println(countLow(box));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>0</pre></div></div></div><div class="why"><p>The empty slot and the hammer are both skipped.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Do not change the given classes.</li>
+<li>The program must never throw an exception.</li>
+</ul></div>
+  <div class="vs" data-vs="32-3"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>One <code>instanceof</code> test with a pattern variable for each battery class is enough. Think about what <code>instanceof</code> says about <code>null</code>.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.ArrayList</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.List</span><span class="p">;</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Tool</span><span class="w"> </span><span class="p">{</span>
+<span class="p">}</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Hammer</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">Tool</span><span class="w"> </span><span class="p">{</span>
+<span class="p">}</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Drill</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">Tool</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">charge</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">Drill</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">setCharge</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">charge</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setCharge</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">getCharge</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">charge</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Sander</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">Tool</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">charge</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">Sander</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">setCharge</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">charge</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setCharge</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">getCharge</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">charge</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">countLow</span><span class="p">(</span><span class="n">List</span><span class="o">&lt;</span><span class="n">Tool</span><span class="o">&gt;</span><span class="w"> </span><span class="n">box</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">low</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">Tool</span><span class="w"> </span><span class="n">tool</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">box</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">tool</span><span class="w"> </span><span class="k">instanceof</span><span class="w"> </span><span class="n">Drill</span><span class="w"> </span><span class="n">drill</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">drill</span><span class="p">.</span><span class="na">getCharge</span><span class="p">()</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">20</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">low</span><span class="o">++</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">tool</span><span class="w"> </span><span class="k">instanceof</span><span class="w"> </span><span class="n">Sander</span><span class="w"> </span><span class="n">sander</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">sander</span><span class="p">.</span><span class="na">getCharge</span><span class="p">()</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">20</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">low</span><span class="o">++</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">low</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p>A pattern variable can be used on the right of <code>&amp;&amp;</code>, because that side runs only after the test succeeded. <code>null</code> fails every <code>instanceof</code> test, so no separate check is needed. If you could change the classes, a <code>BatteryTool</code> superclass with <code>getCharge()</code> would leave only one test.</p></div></details>
+</article>
+<article class="problem" id="problem-4" data-key="32-4">
+  <header><p class="eyebrow">Problem 4 <span class="pill hard">Hard</span></p>
+    <h3>Dungeon Traps</h3>
+    <label class="solved"><input type="checkbox" data-solved="32-4"><span>Solved</span></label></header>
+  <div class="prose"><p>In a game, a hero walks down a corridor of rooms. Each room is a <code>Room</code> object, and entering it changes the hero's health.</p>
+<ul>
+<li><code>Room</code>: <code>int enter(int health)</code> returns the health after the visit. A plain room changes nothing.</li>
+<li><code>Spikes extends Room</code>: the constructor takes a damage amount, which is subtracted from the health.</li>
+<li><code>Spring extends Room</code>: adds 15 to the health, but the result is never more than 100.</li>
+<li><code>Poison extends Spikes</code>: does the spike damage and then halves what is left, using integer division.</li>
+</ul>
+<p>Then write <code>int walk(Room[] corridor, int health)</code>. The hero enters the rooms in order. As soon as the health is 0 or less, the walk ends and the method returns 0. Otherwise it returns the health at the end.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>corridor</code>: an array of rooms, none <code>null</code>.</li>
+<li><code>health</code>: from 1 to 100.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>The final health, or 0 if the hero did not survive.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Room[] corridor = {new Spikes(30), new Spring(), new Poison(5)};
+System.out.println(walk(corridor, 100));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>40</pre></div></div></div><div class="why"><p>Spikes leave 70, the spring restores it to 85, and the poison takes 5 and halves 80 to 40.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Room[] corridor = {new Spikes(50), new Spring()};
+System.out.println(walk(corridor, 40));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>0</pre></div></div></div><div class="why"><p>The spikes finish the hero, so the spring is never reached.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li><code>walk</code> does not use <code>instanceof</code> or casts.</li>
+<li><code>Poison</code> does not have its own damage field.</li>
+</ul></div>
+  <div class="vs" data-vs="32-4"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p><code>Poison</code> can get the spike result from its superclass and then work on that number. In <code>walk</code>, check the health after every room, not only at the end.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Room</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">enter</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">health</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">health</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Spikes</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">Room</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">damage</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">Spikes</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">setDamage</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">damage</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setDamage</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">enter</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">health</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">health</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">damage</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Spring</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">Room</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">enter</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">health</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">health</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">15</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">100</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="mi">100</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">health</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">15</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Poison</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">Spikes</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">Poison</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">setDamage</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">super</span><span class="p">(</span><span class="n">setDamage</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">enter</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">health</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="kd">super</span><span class="p">.</span><span class="na">enter</span><span class="p">(</span><span class="n">health</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">2</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">walk</span><span class="p">(</span><span class="n">Room</span><span class="o">[]</span><span class="w"> </span><span class="n">corridor</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">health</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">Room</span><span class="w"> </span><span class="n">room</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">corridor</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">health</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">room</span><span class="p">.</span><span class="na">enter</span><span class="p">(</span><span class="n">health</span><span class="p">);</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">health</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">health</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p>Each room knows its own effect, so <code>walk</code> is a short loop that works for any kind of room. <code>Poison</code> reaches the private damage through <code>super.enter</code>. Reassigning the parameter <code>health</code> is harmless here, since it is the method's own copy of the number.</p></div></details>
+</article>
+    </section>
+    <nav class="pager" aria-label="Previous and next lesson"><a class="prev" href="31-inheritance.html"><span>Previous</span><strong>Inheritance</strong></a><a class="next" href="33-equality-and-object-copying.html"><span>Next lesson</span><strong>Equality and Object Copying</strong></a></nav>
+  </main>
+</div>
+<script src="../assets/manifest.js"></script>
+<script src="../assets/core.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/editor.js"></script>
+<script src="../assets/code.js"></script>
+<script src="../assets/bank/32.js"></script>
+<script src="../assets/lesson.js"></script>
+</body>
+</html>

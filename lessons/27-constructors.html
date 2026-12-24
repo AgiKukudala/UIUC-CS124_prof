@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="cs124-token" content="__CS124_TOKEN__">
+<title>Constructors: Java lesson and practice | CS 124 UIUC</title>
+<meta name="description" content="A constructor runs when new creates an object, so every instance can start out complete; learn parameters, overloading and the default constructor.">
+<link rel="canonical" href="https://agikukudala.github.io/UIUC-CS124_prof/lessons/27-constructors.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Constructors: Java lesson and practice | CS 124 UIUC">
+<meta property="og:url" content="https://agikukudala.github.io/UIUC-CS124_prof/lessons/27-constructors.html">
+<meta property="og:image" content="https://agikukudala.github.io/UIUC-CS124_prof/docs/question.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="A constructor runs when new creates an object, so every instance can start out complete; learn parameters, overloading and the default constructor.">
+<script>try{var t=localStorage.getItem('cs124:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body class="lesson" data-lesson="27">
+<header class="topbar">
+  <a class="brand" href="../index.html"><strong>CS 124</strong><span>Study site</span></a>
+  <nav aria-label="Site">
+    <a href="../index.html">Lessons</a>
+    <a href="../review.html">Review<span class="badge" data-due hidden></span></a>
+    <a href="../playground.html">Playground</a>
+    <a href="../proficiency-exam.html">Prof exam</a>
+  </nav>
+  <div class="tools">
+    <span class="compiler" data-compiler><i></i><span>Compiler</span></span>
+    <button class="theme" type="button" data-theme-toggle aria-label="Switch between light and dark mode"><i aria-hidden="true"></i></button>
+  </div>
+</header>
+<div class="offline" data-offline hidden></div>
+
+<div class="layout">
+  <aside class="toc" aria-label="On this page">
+    <p class="tag">Reading</p><ol><li><a href="#objects-born-half-finished" data-marks=""><span>Objects born half finished</span></a></li><li><a href="#writing-a-constructor" data-marks="q:27.why-constructor q:27.args-order"><span>Writing a constructor</span></a></li><li><a href="#parameters-and-their-names" data-marks="q:27.self-assign"><span>Parameters and their names</span></a></li><li><a href="#running-code-at-creation" data-marks="q:27.order-of-init q:27.runs-each-new q:27.declare-constructor"><span>Running code at creation</span></a></li><li><a href="#the-default-constructor" data-marks="q:27.lost-default q:27.void-impostor"><span>The default constructor</span></a></li><li><a href="#overloaded-constructors" data-marks="q:27.overload-pick q:27.overload-clash c:27.write-ticket"><span>Overloaded constructors</span></a></li><li><a href="#after-construction" data-marks="c:27.guard-constructor"><span>After construction</span></a></li><li><a href="#recap" data-marks=""><span>Recap</span></a></li></ol>
+    <p class="tag">Then</p><ol><li><a href="#drill" data-marks="q:27.r-local-array q:27.r-still-default q:27.r-chain-method q:27.r-later-write"><span>Drill</span></a></li></ol>
+    <p class="tag">In VS Code</p><ol><li><a href="#problem-1" data-pmark="27-1"><span>Garden Bed</span></a></li><li><a href="#problem-2" data-pmark="27-2"><span>Alarm Settings</span></a></li><li><a href="#problem-3" data-pmark="27-3"><span>Dice Tally</span></a></li><li><a href="#problem-4" data-pmark="27-4"><span>Clock Time</span></a></li></ol>
+  </aside>
+  <main>
+    <header class="lesson-head">
+      <p class="eyebrow">Week 6, lesson 27 of 70</p>
+      <h1>Constructors</h1>
+      <p class="lede">A constructor runs when new creates an object, so every instance can start out complete; learn parameters, overloading and the default constructor.</p>
+    </header>
+    <section class="warmup" data-warmup hidden></section>
+    <article class="prose tutorial">
+<h2 id="objects-born-half-finished">Objects born half finished</h2>
+<p>Creating an object has taken several lines so far: one <code>new</code>, then an assignment for each field.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">class</span> <span class="nc">Dog</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">String</span><span class="w"> </span><span class="n">name</span><span class="p">;</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">age</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kt">void</span><span class="w"> </span><span class="nf">greet</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">name</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" is "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">age</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">Dog</span><span class="w"> </span><span class="n">pup</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Dog</span><span class="p">();</span>
+<span class="n">pup</span><span class="p">.</span><span class="na">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Biscuit"</span><span class="p">;</span>
+<span class="n">pup</span><span class="p">.</span><span class="na">greet</span><span class="p">();</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>Biscuit is 0</pre></div>
+<p>The line that should have set <code>age</code> was forgotten. Nothing complained, because the field already had the default value 0. Between the <code>new</code> and the last assignment the object is incomplete, and every place in the program that creates a dog has to remember the full list of steps. If <code>Dog</code> gets a new field next week, you have to find all of those places.</p>
+<p>What you want is to hand over the information at the moment of creation and have the class do the setting up.</p>
+<h2 id="writing-a-constructor">Writing a constructor</h2>
+<p>A <strong>constructor</strong> is a block of code in a class that runs every time <code>new</code> creates an object of that class. It looks much like a method, with two differences: its name is exactly the name of the class, and it has no return type, not even <code>void</code>.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">class</span> <span class="nc">Dog</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">String</span><span class="w"> </span><span class="n">name</span><span class="p">;</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">age</span><span class="p">;</span>
+
+<span class="w">  </span><span class="n">Dog</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">setName</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">setAge</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setName</span><span class="p">;</span>
+<span class="w">    </span><span class="n">age</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setAge</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">Dog</span><span class="w"> </span><span class="n">pup</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Dog</span><span class="p">(</span><span class="s">"Biscuit"</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">);</span>
+<span class="n">Dog</span><span class="w"> </span><span class="n">elder</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Dog</span><span class="p">(</span><span class="s">"Moss"</span><span class="p">,</span><span class="w"> </span><span class="mi">11</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">pup</span><span class="p">.</span><span class="na">name</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">pup</span><span class="p">.</span><span class="na">age</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">elder</span><span class="p">.</span><span class="na">name</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">elder</span><span class="p">.</span><span class="na">age</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>Biscuit 2
+Moss 11</pre></div>
+<p>The values in the parentheses after <code>new Dog</code> are the arguments. Java creates an empty object, then runs the constructor on it with those values. Like an instance method, the constructor works on one particular object, the one being built, so <code>name</code> and <code>age</code> mean that object's fields.</p>
+<p>You do not call a constructor with a dot, and you do not write <code>return</code> to give back the object. The <code>new</code> expression produces the reference by itself.</p>
+<p>The arguments are matched to the parameters by position, as in any method call. <code>new Dog(2, "Biscuit")</code> does not compile, because the first parameter is a <code>String</code>. When two parameters have the same type, such as a width and a height, swapping them compiles and gives a wrong object, so read the constructor's header before you call it.</p>
+<p>A class with a constructor can still declare fields, instance methods and everything else you know. By habit, the fields come first, then the constructors, then the methods, so a reader learns what an object holds, how it is made, and what it does, in that order. Java does not require this order, but following it makes any class easier to scan.</p>
+<section class="deck" data-deck="27.why-constructor 27.args-order" aria-label="Check yourself"></section>
+<h2 id="parameters-and-their-names">Parameters and their names</h2>
+<p>A constructor's parameters are ordinary parameters. They exist only while the constructor runs. To keep a value, copy it into a field.</p>
+<p>Because a parameter with the same name as a field would hide the field, the examples here name the parameter <code>set</code> plus the field's name: <code>setAge</code> for the field <code>age</code>. Compare what happens without that:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">class</span> <span class="nc">Dog</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">age</span><span class="p">;</span>
+
+<span class="w">  </span><span class="n">Dog</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">age</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">age</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">age</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">Dog</span><span class="w"> </span><span class="n">pup</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Dog</span><span class="p">(</span><span class="mi">2</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">pup</span><span class="p">.</span><span class="na">age</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>0</pre></div>
+<p>Both sides of <code>age = age;</code> mean the parameter, so the field keeps its default. The program compiles and runs, and the value is silently lost.</p>
+<p>A constructor does not need one parameter for every field. Fields that always start the same way can be given their value in the class or left at the default:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">class</span> <span class="nc">Account</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">String</span><span class="w"> </span><span class="n">owner</span><span class="p">;</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">cents</span><span class="p">;</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">deposits</span><span class="p">;</span>
+
+<span class="w">  </span><span class="n">Account</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">setOwner</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">owner</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setOwner</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">Account</span><span class="w"> </span><span class="n">mine</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Account</span><span class="p">(</span><span class="s">"Noor"</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">mine</span><span class="p">.</span><span class="na">owner</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">mine</span><span class="p">.</span><span class="na">cents</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">mine</span><span class="p">.</span><span class="na">deposits</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>Noor 0 0</pre></div>
+<p>Parameters can have any type, including arrays and other classes. If a constructor takes an array and stores it in a field, the field holds a reference to the <strong>caller's</strong> array, not a copy. Changing that array later changes what the object sees. When the object should have its own data, create a new array in the constructor and copy the elements into it.</p>
+<section class="deck" data-deck="27.self-assign" aria-label="Check yourself"></section>
+<h2 id="running-code-at-creation">Running code at creation</h2>
+<p>A constructor is not limited to copying values. It can use <code>if</code>, loops and method calls, like any method body. This is the place to reject or repair a bad argument and to build whatever the object needs.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">class</span> <span class="nc">SeatRow</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">boolean</span><span class="o">[]</span><span class="w"> </span><span class="n">taken</span><span class="p">;</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">free</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">4</span><span class="p">;</span>
+
+<span class="w">  </span><span class="n">SeatRow</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">setSize</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">setSize</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">free</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setSize</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="n">taken</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="kt">boolean</span><span class="o">[</span><span class="n">free</span><span class="o">]</span><span class="p">;</span>
+<span class="w">    </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"row ready"</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">SeatRow</span><span class="w"> </span><span class="n">front</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">SeatRow</span><span class="p">(</span><span class="mi">6</span><span class="p">);</span>
+<span class="n">SeatRow</span><span class="w"> </span><span class="n">odd</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">SeatRow</span><span class="p">(</span><span class="o">-</span><span class="mi">3</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">front</span><span class="p">.</span><span class="na">taken</span><span class="p">.</span><span class="na">length</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">odd</span><span class="p">.</span><span class="na">taken</span><span class="p">.</span><span class="na">length</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>row ready
+row ready
+6 4</pre></div>
+<p>The output also shows the order of events. For each <code>new</code>, the fields first get their defaults and any values written in the class (here <code>free</code> becomes 4). Only then does the constructor body run, so it can overwrite those values. The message appears once per object.</p>
+<p>Keep a constructor's job to getting the object ready. Code that belongs to the object's later life, such as printing a report or running a whole simulation, is clearer in a method that the caller asks for explicitly. Someone who writes <code>new SeatRow(6)</code> expects to get a row of seats and not much else.</p>
+<p>A constructor cannot refuse to finish by returning <code>false</code>, because it returns nothing. With a bad argument it has two choices for now: replace the value with a sensible one, as <code>SeatRow</code> does, or stop the program with <code>assert</code> if the bad value can only be a programming mistake. Exceptions, which you will meet later, give a third.</p>
+<section class="deck" data-deck="27.order-of-init 27.runs-each-new 27.declare-constructor" aria-label="Check yourself"></section>
+<h2 id="the-default-constructor">The default constructor</h2>
+<p>The classes in your earlier programs had no constructor, yet <code>new Dog()</code> worked. That is because Java adds one for you when a class declares none. This <strong>default constructor</strong> takes no parameters and leaves the fields at their starting values.</p>
+<p>The moment you write any constructor of your own, Java stops adding it:</p>
+<div class="code bad"><div class="code-bar"><span class="code-lang">Java</span><span class="code-flag">Won't compile</span><button class="run" type="button" data-run>See the error</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">class</span> <span class="nc">Dog</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">age</span><span class="p">;</span>
+
+<span class="w">  </span><span class="n">Dog</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">setAge</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">age</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setAge</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">Dog</span><span class="w"> </span><span class="n">stray</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Dog</span><span class="p">();</span></code></pre></div>
+<p>The only constructor <code>Dog</code> has now requires an <code>int</code>, so a call with no arguments matches nothing. This is deliberate. By writing that constructor you said what is needed to make a dog, and Java will not let code get around it.</p>
+<div class="admonition warning">
+<p class="admonition-title">Common mistake: a constructor with a return type</p>
+<p>If you write <code>void Dog(int setAge)</code>, you have written an ordinary method that happens to be called <code>Dog</code>. It is not a constructor. The class then still has the default constructor, so <code>new Dog()</code> compiles, <code>new Dog(2)</code> does not, and your setup code never runs on its own.</p>
+</div>
+<p>So there are three situations to keep apart. A class with no constructor allows <code>new Dog()</code> through the default one. A class with only <code>Dog(int setAge)</code> does not allow it. A class that declares both <code>Dog()</code> and <code>Dog(int setAge)</code> allows it again, this time running the one you wrote.</p>
+<section class="deck" data-deck="27.lost-default 27.void-impostor" aria-label="Check yourself"></section>
+<h2 id="overloaded-constructors">Overloaded constructors</h2>
+<p>A class can have several constructors, as long as their parameter lists differ in the number or types of the parameters. This is overloading, as with methods, and Java picks the one that matches the arguments of the <code>new</code> expression.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">class</span> <span class="nc">Timer</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">String</span><span class="w"> </span><span class="n">label</span><span class="p">;</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">seconds</span><span class="p">;</span>
+
+<span class="w">  </span><span class="n">Timer</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">label</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"timer"</span><span class="p">;</span>
+<span class="w">    </span><span class="n">seconds</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">60</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="n">Timer</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">setSeconds</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">label</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"timer"</span><span class="p">;</span>
+<span class="w">    </span><span class="n">seconds</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setSeconds</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="n">Timer</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">setLabel</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">setSeconds</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">label</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setLabel</span><span class="p">;</span>
+<span class="w">    </span><span class="n">seconds</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setSeconds</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">Timer</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Timer</span><span class="p">();</span>
+<span class="n">Timer</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Timer</span><span class="p">(</span><span class="mi">90</span><span class="p">);</span>
+<span class="n">Timer</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Timer</span><span class="p">(</span><span class="s">"eggs"</span><span class="p">,</span><span class="w"> </span><span class="mi">420</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">a</span><span class="p">.</span><span class="na">label</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">a</span><span class="p">.</span><span class="na">seconds</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">b</span><span class="p">.</span><span class="na">label</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="na">seconds</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">c</span><span class="p">.</span><span class="na">label</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">c</span><span class="p">.</span><span class="na">seconds</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>timer 60
+timer 90
+eggs 420</pre></div>
+<p>Note that <code>Timer()</code> here is one you wrote. If you want <code>new Timer()</code> to keep working alongside other constructors, this is how.</p>
+<p>Parameter <strong>names</strong> do not count. Two constructors that each take a single <code>int</code>, one meaning seconds and one meaning minutes, cannot exist together, because <code>new Timer(5)</code> would fit both.</p>
+<p>When several constructors share work, you can put the shared part in a method and call it from each. That way a rule such as "seconds cannot be negative" is written only once.</p>
+<p>Arrays of objects work with constructors just as you would expect. <code>Timer[] timers = new Timer[3];</code> calls no constructor at all, since it only makes three <code>null</code> slots. Each element needs its own <code>new</code>, often in a loop such as <code>timers[i] = new Timer(30);</code>.</p>
+<section class="deck" data-deck="27.overload-pick 27.overload-clash" aria-label="Check yourself"></section><section class="exercise" id="ex-write-ticket" data-exercise="27.write-ticket" aria-label="Exercise"></section>
+<h2 id="after-construction">After construction</h2>
+<p>A constructor makes sure an object starts out sensible. It says nothing about what happens later. With the classes above, any code can still write <code>timer.seconds = -5;</code> a line after creating a perfectly good timer. Closing that gap is the subject of encapsulation, which comes next.</p>
+<section class="exercise" id="ex-guard-constructor" data-exercise="27.guard-constructor" aria-label="Exercise"></section>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>A constructor has the class's name and no return type. It runs on each <code>new</code>.</li>
+<li>Arguments given to <code>new</code> go to the constructor's parameters. Copy what you need into fields.</li>
+<li>Name parameters so that they do not hide the fields, such as <code>setAge</code> for <code>age</code>.</li>
+<li>Fields get their starting values first, then the constructor body runs.</li>
+<li>With no constructor written, Java supplies one with no parameters. Writing any constructor removes it.</li>
+<li>Constructors can be overloaded if their parameter types or count differ.</li>
+<li>Writing <code>void</code> in front turns a would-be constructor into an ordinary method.</li>
+</ul>
+    </article>
+    <section class="drill-section" id="drill">
+      <h2>Drill</h2>
+      <p>New questions on what you just read, plus anything you missed on the way and a few from earlier lessons. Misses come back at the end.</p>
+      <div data-drill="27.r-local-array 27.r-still-default 27.r-chain-method 27.r-later-write"></div>
+    </section>
+    <section class="problems" id="problems">
+      <h2>Four problems</h2>
+      <p>Do these in VS Code. <strong>Open in VS Code</strong> creates the file with the starting code and both examples, and <strong>Check my file</strong> compiles what you saved and compares the output.</p>
+      
+<article class="problem" id="problem-1" data-key="27-1">
+  <header><p class="eyebrow">Problem 1 <span class="pill easy">Easy</span></p>
+    <h3>Garden Bed</h3>
+    <label class="solved"><input type="checkbox" data-solved="27-1"><span>Solved</span></label></header>
+  <div class="prose"><p>A gardener wants to know how much soil each raised bed needs. Write a constructor for the class <code>Bed</code>, which has the fields <code>plant</code>, <code>widthCm</code> and <code>lengthCm</code>. The instance method <code>area()</code> is written for you.</p>
+<p>The constructor takes the plant name, the width and the length, in that order.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>Bed(String setPlant, int setWidthCm, int setLengthCm)</code>: the plant is not <code>null</code> and both sizes are positive.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>After construction, each field holds the value that was passed in.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Bed herbs = new Bed(&quot;basil&quot;, 60, 100);
+System.out.println(herbs.plant + &quot; &quot; + herbs.area());</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>basil 6000</pre></div></div></div><div class="why"><p>A bed 60 cm by 100 cm covers 6000 square centimeters.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Bed a = new Bed(&quot;kale&quot;, 30, 40);
+Bed b = new Bed(&quot;beet&quot;, 50, 20);
+System.out.println(a.widthCm + &quot; &quot; + b.widthCm);
+System.out.println(a.area() + &quot; &quot; + b.area());</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>30 50
+1200 1000</pre></div></div></div><div class="why"><p>Each bed keeps its own sizes.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Do not change <code>area()</code>.</li>
+</ul></div>
+  <div class="vs" data-vs="27-1"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>The constructor has no return type, and its name is not up to you.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">class</span> <span class="nc">Bed</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">String</span><span class="w"> </span><span class="n">plant</span><span class="p">;</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">widthCm</span><span class="p">;</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">lengthCm</span><span class="p">;</span>
+
+<span class="w">  </span><span class="n">Bed</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">setPlant</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">setWidthCm</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">setLengthCm</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">plant</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setPlant</span><span class="p">;</span>
+<span class="w">    </span><span class="n">widthCm</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setWidthCm</span><span class="p">;</span>
+<span class="w">    </span><span class="n">lengthCm</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setLengthCm</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="nf">area</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">widthCm</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">lengthCm</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span></code></pre></div>
+<p>Each parameter is copied into the matching field. Once the class declares this constructor, <code>new Bed()</code> no longer compiles, so no bed can be created without a size.</p></div></details>
+</article>
+<article class="problem" id="problem-2" data-key="27-2">
+  <header><p class="eyebrow">Problem 2 <span class="pill medium">Medium</span></p>
+    <h3>Alarm Settings</h3>
+    <label class="solved"><input type="checkbox" data-solved="27-2"><span>Solved</span></label></header>
+  <div class="prose"><p>An alarm clock has the fields <code>hour</code>, <code>minute</code> and <code>label</code>. Write two constructors for <code>Alarm</code>:</p>
+<ul>
+<li><code>Alarm(int setHour, int setMinute, String setLabel)</code> stores the three values. An hour outside 0 to 23 becomes 0, and a minute outside 0 to 59 becomes 0.</li>
+<li><code>Alarm(int setHour)</code> makes an alarm on the hour, with minute 0 and the label <code>alarm</code>. The same rule for the hour applies.</li>
+</ul></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li>Any <code>int</code> values for the hour and the minute, and a label that is not <code>null</code>.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>The fields hold valid values as soon as the object exists.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Alarm gym = new Alarm(6, 45, &quot;gym&quot;);
+Alarm noon = new Alarm(12);
+System.out.println(gym.hour + &quot; &quot; + gym.minute + &quot; &quot; + gym.label);
+System.out.println(noon.hour + &quot; &quot; + noon.minute + &quot; &quot; + noon.label);</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>6 45 gym
+12 0 alarm</pre></div></div></div><div class="why"><p>The first call uses the three-parameter constructor and the second uses the one-parameter constructor.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Alarm odd = new Alarm(24, 60, &quot;late&quot;);
+Alarm early = new Alarm(23, -1, &quot;bed&quot;);
+System.out.println(odd.hour + &quot; &quot; + odd.minute);
+System.out.println(early.hour + &quot; &quot; + early.minute);</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>0 0
+23 0</pre></div></div></div><div class="why"><p>24 and 60 are each one past the end of their ranges. In the second alarm only the minute is bad.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Each of the two values is checked separately.</li>
+</ul></div>
+  <div class="vs" data-vs="27-2"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>The fields already hold 0 when the constructor starts. You could write the shared rules in a method that both constructors call.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">class</span> <span class="nc">Alarm</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">hour</span><span class="p">;</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">minute</span><span class="p">;</span>
+<span class="w">  </span><span class="n">String</span><span class="w"> </span><span class="n">label</span><span class="p">;</span>
+
+<span class="w">  </span><span class="n">Alarm</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">setHour</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">setMinute</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">setLabel</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">setUp</span><span class="p">(</span><span class="n">setHour</span><span class="p">,</span><span class="w"> </span><span class="n">setMinute</span><span class="p">,</span><span class="w"> </span><span class="n">setLabel</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="n">Alarm</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">setHour</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">setUp</span><span class="p">(</span><span class="n">setHour</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="s">"alarm"</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kt">void</span><span class="w"> </span><span class="nf">setUp</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">setHour</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">setMinute</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">setLabel</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">setHour</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">setHour</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">23</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">hour</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setHour</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">setMinute</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">setMinute</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">59</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">minute</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setMinute</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="n">label</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setLabel</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span></code></pre></div>
+<p>The rules are written once, in <code>setUp</code>, and both constructors use it. A bad value is simply not stored, which leaves the default 0 that the task asks for.</p></div></details>
+</article>
+<article class="problem" id="problem-3" data-key="27-3">
+  <header><p class="eyebrow">Problem 3 <span class="pill medium">Medium</span></p>
+    <h3>Dice Tally</h3>
+    <label class="solved"><input type="checkbox" data-solved="27-3"><span>Solved</span></label></header>
+  <div class="prose"><p>A board game group wants to know how often each face of a six-sided die came up. Write the class <code>Tally</code>.</p>
+<ul>
+<li>The constructor takes an <code>int</code> array of rolls and counts them. It stores the counts in a field, not the array of rolls.</li>
+<li><code>int countOf(int face)</code> returns how many times that face was rolled, or 0 if the face is not from 1 to 6.</li>
+<li><code>int mostCommon()</code> returns the face rolled most often. On a tie, return the smallest such face.</li>
+</ul></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>Tally(int[] rolls)</code>: the array is not <code>null</code> and may be empty. Ignore any value that is not from 1 to 6.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>Both methods return an <code>int</code>.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Tally night = new Tally(new int[] {3, 5, 3, 1, 5, 3});
+System.out.println(night.countOf(3) + &quot; &quot; + night.countOf(5) + &quot; &quot; + night.countOf(2));
+System.out.println(night.mostCommon());</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>3 2 0
+3</pre></div></div></div><div class="why"><p>Three was rolled three times, more than any other face.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>int[] rolls = {6, 9, 0, 2};
+Tally odd = new Tally(rolls);
+rolls[0] = 2;
+System.out.println(odd.countOf(6) + &quot; &quot; + odd.countOf(9));
+System.out.println(odd.mostCommon());</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>1 0
+2</pre></div></div></div><div class="why"><p>9 and 0 are ignored. Changing the array afterwards does not affect the counts, and 2 and 6 tie, so the smaller face wins.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Count in the constructor. The other methods must not need the rolls.</li>
+</ul></div>
+  <div class="vs" data-vs="27-3"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>An array of six counters is enough. Which index belongs to face 1?</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">class</span> <span class="nc">Tally</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">counts</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="kt">int</span><span class="o">[</span><span class="mi">6</span><span class="o">]</span><span class="p">;</span>
+
+<span class="w">  </span><span class="n">Tally</span><span class="p">(</span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">rolls</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">roll</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">rolls</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">roll</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">roll</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">6</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">counts</span><span class="o">[</span><span class="n">roll</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="o">]++</span><span class="p">;</span>
+<span class="w">      </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="nf">countOf</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">face</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">face</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">face</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">6</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">counts</span><span class="o">[</span><span class="n">face</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="o">]</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="nf">mostCommon</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">best</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">face</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span><span class="p">;</span><span class="w"> </span><span class="n">face</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">6</span><span class="p">;</span><span class="w"> </span><span class="n">face</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">countOf</span><span class="p">(</span><span class="n">face</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">countOf</span><span class="p">(</span><span class="n">best</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">best</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">face</span><span class="p">;</span>
+<span class="w">      </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">best</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span></code></pre></div>
+<p>The array of counters is created by the field's starting value, so it exists before the constructor body runs. The constructor does all the work once. Because the object keeps its own counts, later changes to the caller's array have no effect.</p></div></details>
+</article>
+<article class="problem" id="problem-4" data-key="27-4">
+  <header><p class="eyebrow">Problem 4 <span class="pill hard">Hard</span></p>
+    <h3>Clock Time</h3>
+    <label class="solved"><input type="checkbox" data-solved="27-4"><span>Solved</span></label></header>
+  <div class="prose"><p>Write a class <code>ClockTime</code> for a time of day, stored in the field <code>minutes</code> as the number of minutes after midnight, from 0 to 1439.</p>
+<ul>
+<li><code>ClockTime(int totalMinutes)</code> accepts any number of minutes, including more than a day or less than zero, and wraps it round into the day.</li>
+<li><code>ClockTime(int hour, int minute)</code> builds the time from hours and minutes, wrapping in the same way.</li>
+<li><code>ClockTime(String text)</code> reads a text such as <code>"9:05"</code>.</li>
+<li><code>ClockTime plus(int more)</code> returns a <strong>new</strong> time that many minutes later. The original does not change.</li>
+<li><code>String show()</code> returns the time with the hour as it is and two digits for the minute, such as <code>9:05</code>.</li>
+</ul></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li>The <code>String</code> always has the form hour, colon, minute, with valid numbers.</li>
+<li><code>more</code> may be negative.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p><code>show</code> returns a <code>String</code>, and <code>plus</code> returns a new <code>ClockTime</code>.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>ClockTime start = new ClockTime(&quot;23:50&quot;);
+ClockTime later = start.plus(15);
+System.out.println(later.show());
+System.out.println(start.show());</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>0:05
+23:50</pre></div></div></div><div class="why"><p>Fifteen minutes after 23:50 is past midnight. <code>start</code> keeps its own time.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>ClockTime a = new ClockTime(-30);
+ClockTime b = new ClockTime(2, 75);
+System.out.println(a.show() + &quot; &quot; + b.show());
+System.out.println(a.minutes + &quot; &quot; + b.minutes);</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>23:30 3:15
+1410 195</pre></div></div></div><div class="why"><p>30 minutes before midnight is 23:30. 2 hours and 75 minutes is 3:15.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>The wrapping rule is written only once.</li>
+</ul></div>
+  <div class="vs" data-vs="27-4"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>In Java, <code>-30 % 1440</code> is <code>-30</code>, so one <code>%</code> is not enough for negative numbers. For the text, <code>split(":")</code> and <code>Integer.parseInt</code> do the work.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">class</span> <span class="nc">ClockTime</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">minutes</span><span class="p">;</span>
+
+<span class="w">  </span><span class="n">ClockTime</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">totalMinutes</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">store</span><span class="p">(</span><span class="n">totalMinutes</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="n">ClockTime</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">hour</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">minute</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">store</span><span class="p">(</span><span class="n">hour</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">60</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">minute</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="n">ClockTime</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">text</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="n">parts</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">text</span><span class="p">.</span><span class="na">split</span><span class="p">(</span><span class="s">":"</span><span class="p">);</span>
+<span class="w">    </span><span class="n">store</span><span class="p">(</span><span class="n">Integer</span><span class="p">.</span><span class="na">parseInt</span><span class="p">(</span><span class="n">parts</span><span class="o">[</span><span class="mi">0</span><span class="o">]</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">60</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">Integer</span><span class="p">.</span><span class="na">parseInt</span><span class="p">(</span><span class="n">parts</span><span class="o">[</span><span class="mi">1</span><span class="o">]</span><span class="p">));</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kt">void</span><span class="w"> </span><span class="nf">store</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">total</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">minutes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">total</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">1440</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1440</span><span class="p">)</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">1440</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="n">ClockTime</span><span class="w"> </span><span class="nf">plus</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">more</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ClockTime</span><span class="p">(</span><span class="n">minutes</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">more</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="n">String</span><span class="w"> </span><span class="nf">show</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">minute</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">minutes</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">60</span><span class="p">;</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">minute</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">10</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="n">minutes</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">60</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">":0"</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">minute</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">minutes</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">60</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">":"</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">minute</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span></code></pre></div>
+<p>The three constructors differ in what they accept, and all of them finish by calling <code>store</code>, which holds the wrapping rule. Adding 1440 and taking the remainder again turns a negative remainder into a positive one. <code>plus</code> creates its answer with <code>new</code>, so the constructor wraps the sum and the receiver stays as it was.</p></div></details>
+</article>
+    </section>
+    <nav class="pager" aria-label="Previous and next lesson"><a class="prev" href="26-objects-continued.html"><span>Previous</span><strong>Objects, Continued</strong></a><a class="next" href="28-encapsulation.html"><span>Next lesson</span><strong>Encapsulation</strong></a></nav>
+  </main>
+</div>
+<script src="../assets/manifest.js"></script>
+<script src="../assets/core.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/editor.js"></script>
+<script src="../assets/code.js"></script>
+<script src="../assets/bank/27.js"></script>
+<script src="../assets/lesson.js"></script>
+</body>
+</html>

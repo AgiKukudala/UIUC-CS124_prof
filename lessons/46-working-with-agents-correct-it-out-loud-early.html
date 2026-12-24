@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="cs124-token" content="__CS124_TOKEN__">
+<title>Working With Agents: Correct It, Out Loud, Early: Java lesson and practice | CS 124 UIUC</title>
+<meta name="description" content="When you disagree with what a coding agent is doing, say so plainly and at once, because everything built on a mistake has to be redone.">
+<link rel="canonical" href="https://agikukudala.github.io/UIUC-CS124_prof/lessons/46-working-with-agents-correct-it-out-loud-early.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Working With Agents: Correct It, Out Loud, Early: Java lesson and practice | CS 124 UIUC">
+<meta property="og:url" content="https://agikukudala.github.io/UIUC-CS124_prof/lessons/46-working-with-agents-correct-it-out-loud-early.html">
+<meta property="og:image" content="https://agikukudala.github.io/UIUC-CS124_prof/docs/question.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="When you disagree with what a coding agent is doing, say so plainly and at once, because everything built on a mistake has to be redone.">
+<script>try{var t=localStorage.getItem('cs124:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body class="lesson" data-lesson="46">
+<header class="topbar">
+  <a class="brand" href="../index.html"><strong>CS 124</strong><span>Study site</span></a>
+  <nav aria-label="Site">
+    <a href="../index.html">Lessons</a>
+    <a href="../review.html">Review<span class="badge" data-due hidden></span></a>
+    <a href="../playground.html">Playground</a>
+    <a href="../proficiency-exam.html">Prof exam</a>
+  </nav>
+  <div class="tools">
+    <span class="compiler" data-compiler><i></i><span>Compiler</span></span>
+    <button class="theme" type="button" data-theme-toggle aria-label="Switch between light and dark mode"><i aria-hidden="true"></i></button>
+  </div>
+</header>
+<div class="offline" data-offline hidden></div>
+
+<div class="layout">
+  <aside class="toc" aria-label="On this page">
+    <p class="tag">Reading</p><ol><li><a href="#the-cost-of-saying-nothing" data-marks="q:46.silence-reads"><span>The cost of saying nothing</span></a></li><li><a href="#say-it-when-you-see-it" data-marks="q:46.mid-plan q:46.disagree-not-dictate"><span>Say it when you see it</span></a></li><li><a href="#why-late-costs-more" data-marks="q:46.late-patch q:46.interrupt"><span>Why late costs more</span></a></li><li><a href="#say-what-is-wrong-plainly" data-marks="q:46.plain-correction"><span>Say what is wrong, plainly</span></a></li><li><a href="#when-it-was-your-mistake" data-marks="q:46.your-own-mistake"><span>When it was your mistake</span></a></li><li><a href="#check-what-was-built-on-it" data-marks="q:46.after-correcting q:46.one-constant c:46.fix-both"><span>Check what was built on it</span></a></li><li><a href="#when-you-are-not-sure" data-marks="q:46.unsure-doubt c:46.root-not-patch"><span>When you are not sure</span></a></li><li><a href="#recap" data-marks=""><span>Recap</span></a></li></ol>
+    <p class="tag">Then</p><ol><li><a href="#drill" data-marks="q:46.r-cheapest q:46.r-already-saved q:46.r-pushback q:46.r-two-copies"><span>Drill</span></a></li></ol>
+    <p class="tag">In VS Code</p><ol><li><a href="#problem-1" data-pmark="46-1"><span>When To Object</span></a></li><li><a href="#problem-2" data-pmark="46-2"><span>Trace the Damage</span></a></li><li><a href="#problem-3" data-pmark="46-3"><span>What Has To Be Redone</span></a></li><li><a href="#problem-4" data-pmark="46-4"><span>Sign Up Correction</span></a></li></ol>
+  </aside>
+  <main>
+    <header class="lesson-head">
+      <p class="eyebrow">Week 10, lesson 46 of 70</p>
+      <h1>Working With Agents: Correct It, Out Loud, Early</h1>
+      <p class="lede">When you disagree with what a coding agent is doing, say so plainly and at once, because everything built on a mistake has to be redone.</p>
+    </header>
+    <section class="warmup" data-warmup hidden></section>
+    <article class="prose tutorial">
+<h2 id="the-cost-of-saying-nothing">The cost of saying nothing</h2>
+<p>You ask your agent to add a history screen to your study timer. Before writing anything, it says:</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>I'll store each session's length in whole hours, then build the daily
+and weekly totals on top of that.</code></pre></div>
+<p>Your sessions are 25 minutes long. In whole hours, every one of them is 0. You notice this, or half notice it, and think: maybe it has a plan. Or: I will fix it afterwards. Or: it is in the middle of working and I should not interrupt.</p>
+<p>Each of those thoughts feels reasonable. Each one ends the same way. The storage, the daily total, the weekly total, the screen and the tests all get built around whole hours, and then you have to say the thing you could have said in one line at the start.</p>
+<p>A coding agent works from what you tell it and what it can read. It does not see you frown. If you keep your disagreement to yourself, then as far as the agent knows, you agree. And it works fast: in the few minutes you spend wondering whether to mention something, it can write several files on top of the misunderstanding.</p>
+<section class="deck" data-deck="46.silence-reads" aria-label="Check yourself"></section>
+<h2 id="say-it-when-you-see-it">Say it when you see it</h2>
+<p>The moment to speak is the moment you notice. You do not need a full argument or a fix. Two things are enough: what you think is wrong, and why.</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>Stop: whole hours won't work. My sessions are about 25 minutes, so each
+one would be stored as 0. I need at least minutes.</code></pre></div>
+<p>This takes a few seconds to write. The agent now has a fact it did not have, about how you use the program, and it can change course before a single line depends on the wrong choice.</p>
+<p>Disagreeing is not the same as taking over. The reply above does not say which type to use, which method to change or how to convert. It states what is wrong and what has to be true, and leaves the repair to the agent. If every correction turns into a list of steps, you are back to dictating.</p>
+<p>Good moments to check are built into the way an agent works:</p>
+<ul>
+<li>when it describes a <strong>plan</strong>, before any code exists</li>
+<li>when it <strong>states an assumption</strong>, such as "I'll assume names are unique"</li>
+<li>when it <strong>asks a question</strong> and offers a default you do not like</li>
+<li>while you watch it <strong>edit</strong>, and a change surprises you</li>
+<li>when it <strong>reports</strong> what it did</li>
+</ul>
+<p>The earlier in that list you catch something, the less there is to undo. Half a minute spent skimming a plan is some of the most useful time you can spend.</p>
+<section class="deck" data-deck="46.mid-plan 46.disagree-not-dictate" aria-label="Check yourself"></section>
+<h2 id="why-late-costs-more">Why late costs more</h2>
+<p>Code is built on other code. A decision made early sits underneath everything written after it.</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>  store sessions in whole hours        &lt;- the wrong decision
+      |
+      +-- add up one day
+      |       |
+      |       +-- add up one week
+      |       +-- "daily goal met?" message
+      |
+      +-- save and load the history file
+      +-- tests that expect whole hours</code></pre></div>
+<p>Correct the top line early and one decision changes. Correct it at the bottom and every box below has to be found and checked, and the history file you already saved is in the wrong format too.</p>
+<p>Late corrections also tend to get patched instead of fixed. The agent, or you, bends the code around the mistake, and the mistake stays inside:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="nf">storedHours</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">minutes</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">minutes</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">60</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">shownMinutes</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">hours</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">hours</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">25</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">hours</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">60</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">shownMinutes</span><span class="p">(</span><span class="n">storedHours</span><span class="p">(</span><span class="mi">25</span><span class="p">)));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">shownMinutes</span><span class="p">(</span><span class="n">storedHours</span><span class="p">(</span><span class="mi">10</span><span class="p">)));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">shownMinutes</span><span class="p">(</span><span class="n">storedHours</span><span class="p">(</span><span class="mi">90</span><span class="p">)));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>25
+25
+60</pre></div>
+<p>The patch makes a 25 minute session look right, which is the only case anyone tried. A 10 minute session is now reported as 25, and 90 minutes as 60. The information was thrown away when the value was stored, and nothing later can bring it back.</p>
+<div class="admonition warning">
+<p class="admonition-title">Common mistake: let it finish first</p>
+<p>Waiting until the agent is done does not make the correction cheaper. Everything it writes in the meantime is more to change. If you can interrupt, interrupt.</p>
+</div>
+<p>Suppose you catch the hours decision only after a week of using the timer. The correction now has two parts: the code, and the history already saved in hours. Say both, because the agent may fix the first and never think about the second:</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>Sessions must be kept in minutes. I also have a week of history saved in
+hours, and those numbers are wrong. Tell me what can be recovered from it
+before you change the file.</code></pre></div>
+<p>Here the honest answer is that the minutes are gone. It is better to hear that than to find a history screen full of made-up numbers.</p>
+<section class="deck" data-deck="46.late-patch 46.interrupt" aria-label="Check yourself"></section>
+<h2 id="say-what-is-wrong-plainly">Say what is wrong, plainly</h2>
+<p>Many people soften a disagreement until it no longer says anything.</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>Hmm, interesting. Are hours maybe a bit coarse? Up to you though.</code></pre></div>
+<p>The agent can read this as a small doubt that it may overrule. It might answer "Hours keep the display tidy" and carry on. Compare:</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>No, don't use hours. Sessions are about 25 minutes and must be kept to
+the minute.</code></pre></div>
+<p>The second one is not rude. It is clear. It says what is wrong, what is required, and leaves nothing to interpret. You can be friendly and plain at the same time.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Weak</th>
+<th>Plain</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Not sure about that...</td>
+<td>That is wrong: a member can sign up for two events.</td>
+</tr>
+<tr>
+<td>Can you double check the totals?</td>
+<td>The total is wrong. It should not include refunds twice.</td>
+</tr>
+<tr>
+<td>Maybe think about the names?</td>
+<td>Treat "ana" and "Ana" as the same person.</td>
+</tr>
+<tr>
+<td>This isn't quite what I meant.</td>
+<td>I meant the weekly total, not the daily one.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Notice that every plain version gives a <strong>fact</strong> the agent can act on. "No, that's wrong" alone is honest but leaves it guessing which part you mean.</p>
+<section class="deck" data-deck="46.plain-correction" aria-label="Check yourself"></section>
+<h2 id="when-it-was-your-mistake">When it was your mistake</h2>
+<p>Sometimes the agent did exactly what you asked, and reading its work shows you that you asked for the wrong thing. Say that too, just as quickly.</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>I asked for the list sorted by name, but now that I see it, I need
+sign-up order: that decides who gets the last places. Please keep the
+order people signed up in.</code></pre></div>
+<p>There is nothing to defend. Requests are often unclear until you see a result. What would be costly is keeping the sorted list because changing your mind feels awkward, and then building the waiting list on top of it.</p>
+<section class="deck" data-deck="46.your-own-mistake" aria-label="Check yourself"></section>
+<h2 id="check-what-was-built-on-it">Check what was built on it</h2>
+<p>A correction fixes the thing you named. Other parts may still carry the old idea. After correcting, ask the agent to look for them:</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>We changed sessions from hours to minutes. List every place that assumed
+hours, including saved files and tests, and update them.</code></pre></div>
+<p>Then check the list against what you know. The same idea often appears twice, written in two different ways. Here a club limits each event to 3 people, and the number was repeated instead of named:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">boolean</span><span class="w"> </span><span class="nf">isFull</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">signedUp</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">signedUp</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">3</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">placesLeft</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">signedUp</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="mi">5</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">signedUp</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">isFull</span><span class="p">(</span><span class="mi">3</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">placesLeft</span><span class="p">(</span><span class="mi">3</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>true
+2</pre></div>
+<p>The event is full and has 2 places left. Someone corrected the limit from 5 to 3 in one method and not the other. A single constant, such as <code>static final int LIMIT = 3;</code> in a class, leaves only one place to change.</p>
+<section class="deck" data-deck="46.after-correcting 46.one-constant" aria-label="Check yourself"></section><section class="exercise" id="ex-fix-both" data-exercise="46.fix-both" aria-label="Exercise"></section>
+<h2 id="when-you-are-not-sure">When you are not sure</h2>
+<p>You may suspect something is wrong without knowing. Raise it anyway, and say how sure you are. A question costs little:</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>I might be wrong, but if two people are both named Sam, won't removing
+one remove the other? Check that before going on.</code></pre></div>
+<p>You are a beginner in Java and the agent writes fluent code, which makes it tempting to assume it must be right. But you know things it does not: how your club works, how long your sessions are, who reads the output. When the doubt is about those, you are the expert.</p>
+<p>If the agent answers that your worry does not apply, ask it to show you with an example you can run. Then either you learn something or it finds the problem. Both outcomes are worth the one message it took to ask.</p>
+<section class="deck" data-deck="46.unsure-doubt" aria-label="Check yourself"></section><section class="exercise" id="ex-root-not-patch" data-exercise="46.root-not-patch" aria-label="Exercise"></section>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Say you disagree as soon as you notice. Silence reads as agreement.</li>
+<li>Read plans and stated assumptions, where a correction is cheapest.</li>
+<li>Disagreeing means saying what is wrong and what must be true, not dictating the steps.</li>
+<li>Everything built on a wrong decision has to be found and redone, so late costs more.</li>
+<li>Say what is wrong and what is required, in plain words.</li>
+<li>If your own request was the mistake, say that just as quickly.</li>
+<li>After a correction, ask what else was built on the old idea, and check it.</li>
+<li>A doubt is worth raising. State it, and say how sure you are.</li>
+</ul>
+    </article>
+    <section class="drill-section" id="drill">
+      <h2>Drill</h2>
+      <p>New questions on what you just read, plus anything you missed on the way and a few from earlier lessons. Misses come back at the end.</p>
+      <div data-drill="46.r-cheapest 46.r-already-saved 46.r-pushback 46.r-two-copies"></div>
+    </section>
+    <section class="problems" id="problems">
+      <h2>Four problems</h2>
+      <p>Do these in VS Code. <strong>Open in VS Code</strong> creates the file with the starting code and both examples, and <strong>Check my file</strong> compiles what you saved and compares the output.</p>
+      
+<article class="problem" id="problem-1" data-key="46-1">
+  <header><p class="eyebrow">Problem 1 <span class="pill easy">Easy</span></p>
+    <h3>When To Object</h3>
+    <label class="solved"><input type="checkbox" data-solved="46-1"><span>Solved</span></label></header>
+  <div class="prose"><p>Your club is renting a bus with 30 seats, and you asked your agent to build the trip sign-up list. You did not mention the bus. Here is how it went.</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>[1] Agent: I'll start by reading the project to see how lists are saved.
+[2] You:   Thanks.
+[3] Agent: Plan: one list of names with no limit on how many can join.
+           After that I'll write the reminder messages.
+[4] You:   Sounds fine.
+[5] Agent: The list is done. Now writing reminders for everyone on it.
+[6] Agent: Reminders are done and all tests pass.</code></pre></div>
+<p>At which numbered message should you first have disagreed? Answer with the number.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li>The six messages, and the fact that the bus has 30 seats.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>The number of the agent's message that you should have objected to first.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Which message first states something that your bus makes wrong?</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>3</pre></div></div></div><div class="why"><p>It plans a list with no limit, and nothing has been built yet. Message 4 approved it.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Which message first shows work being built on top of the mistake?</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>5</pre></div></div></div><div class="why"><p>The reminders are written for everyone on a list that may hold more people than the bus.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Choose the earliest moment at which you had what you needed to object.</li>
+<li>Messages 2 and 4 are your own replies.</li>
+</ul></div>
+  <p class="muted">Work this one out by hand, then compare with the solution.</p>
+  <details><summary>Hint</summary><div class="prose"><p>Find the first place where the agent says something you know more about than it does.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><p><strong>3.</strong> The plan says there is no limit, and you know there are 30 seats. A reply such as "Stop: the bus has 30 seats, so the list must not take a 31st name" would have changed one line of a plan.</p>
+<p>Message 1 says only what the agent will read, so there is nothing to disagree with. By message 5 the list exists, and by message 6 the reminders and tests also assume no limit. The passing tests do not help, since they were written from the same plan.</p></div></details>
+</article>
+<article class="problem" id="problem-2" data-key="46-2">
+  <header><p class="eyebrow">Problem 2 <span class="pill medium">Medium</span></p>
+    <h3>Trace the Damage</h3>
+    <label class="solved"><input type="checkbox" data-solved="46-2"><span>Solved</span></label></header>
+  <div class="prose"><p>An agent built a budget tracker in this order. You were watching and saw, at step 2, that it stored amounts as whole dollars, although you enter cents.</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>1. Read an expense line typed by the user.
+2. Store the amount as a whole number of dollars.
+3. Show a list of expense categories. (uses no amounts)
+4. Add up the total per category.          (uses the stored amounts)
+5. Warn when a category is over its limit. (uses step 4)
+6. Choose the color theme of the screen.   (uses no amounts)</code></pre></div>
+<p>You said nothing and let it finish. Which step numbers may now need to change?</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li>The six steps and what each one uses.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>The numbers of the steps to revisit, separated by commas, smallest first.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>If you had spoken up right after step 2, which steps would need changing?</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>2</pre></div></div></div><div class="why"><p>Nothing had been built on it yet, so only the decision itself changes.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>After all six steps, which steps need another look?</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>2, 4, 5</pre></div></div></div><div class="why"><p>Step 4 uses the stored amounts and step 5 uses step 4. The others never touch an amount.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>A step needs another look if it is the wrong one or uses something from a step that does.</li>
+<li>Step 1 reads text and keeps no amount.</li>
+</ul></div>
+  <p class="muted">Work this one out by hand, then compare with the solution.</p>
+  <details><summary>Hint</summary><div class="prose"><p>Follow the chain forward from step 2. A step can depend on the mistake without mentioning it.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><p><strong>2, 4, 5.</strong></p>
+<p>Step 4 reads the stored amounts, so its totals are in the wrong unit. Step 5 never reads an amount itself, but it compares step 4's totals with limits, so it is affected too. This second kind is the one that gets missed. Steps 1, 3 and 6 stand apart.</p>
+<p>The same mistake cost one change when caught at once and three when caught at the end, and in a real project the list is usually longer.</p></div></details>
+</article>
+<article class="problem" id="problem-3" data-key="46-3">
+  <header><p class="eyebrow">Problem 3 <span class="pill medium">Medium</span></p>
+    <h3>What Has To Be Redone</h3>
+    <label class="solved"><input type="checkbox" data-solved="46-3"><span>Solved</span></label></header>
+  <div class="prose"><p>An agent builds a program one piece at a time, and each piece is built on at most one earlier piece. You find that one piece is wrong. Write <code>toRedo</code>, which returns every piece that has to be looked at again: the wrong one and everything built on it, directly or through other pieces.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>pieces</code>: the names of the pieces in the order they were built, all different.</li>
+<li><code>builtOn</code>: for the piece at the same position, the name of the earlier piece it uses, or <code>""</code> if it uses none.</li>
+<li><code>wrong</code>: the name of the wrong piece.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>A <code>List&lt;String&gt;</code> of the pieces to redo, in the order they were built. It is empty if <code>wrong</code> is not one of the pieces.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>String[] pieces = {&quot;store&quot;, &quot;day&quot;, &quot;theme&quot;, &quot;week&quot;, &quot;goal&quot;};
+String[] builtOn = {&quot;&quot;, &quot;store&quot;, &quot;&quot;, &quot;day&quot;, &quot;day&quot;};
+System.out.println(toRedo(pieces, builtOn, &quot;store&quot;));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>[store, day, week, goal]</pre></div></div></div><div class="why"><p><code>day</code> uses <code>store</code>, and both <code>week</code> and <code>goal</code> use <code>day</code>. Only <code>theme</code> stands apart.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>String[] pieces = {&quot;store&quot;, &quot;day&quot;, &quot;theme&quot;, &quot;week&quot;, &quot;goal&quot;};
+String[] builtOn = {&quot;&quot;, &quot;store&quot;, &quot;&quot;, &quot;day&quot;, &quot;day&quot;};
+System.out.println(toRedo(pieces, builtOn, &quot;week&quot;));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>[week]</pre></div></div></div><div class="why"><p>Nothing was built on <code>week</code> yet, so correcting it is cheap.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>A piece is only built on a piece that appears earlier.</li>
+<li><code>pieces</code> and <code>builtOn</code> have the same length.</li>
+</ul></div>
+  <div class="vs" data-vs="46-3"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Go through the pieces once, in order. A piece belongs if it is the wrong one, or if the piece it is built on already belongs. Why is one pass enough?</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.ArrayList</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.List</span><span class="p">;</span>
+
+<span class="n">List</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">toRedo</span><span class="p">(</span><span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="n">pieces</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="n">builtOn</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">wrong</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">List</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">redo</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ArrayList</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">pieces</span><span class="p">.</span><span class="na">length</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">pieces</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="p">.</span><span class="na">equals</span><span class="p">(</span><span class="n">wrong</span><span class="p">)</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">redo</span><span class="p">.</span><span class="na">contains</span><span class="p">(</span><span class="n">builtOn</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">redo</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="n">pieces</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">redo</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p>Because every piece comes after the one it uses, the answer for that earlier piece is already settled when you reach it. So a single pass follows chains of any length. The empty string is never a piece's name, so pieces built on nothing are only added if they are the wrong one.</p></div></details>
+</article>
+<article class="problem" id="problem-4" data-key="46-4">
+  <header><p class="eyebrow">Problem 4 <span class="pill hard">Hard</span></p>
+    <h3>Sign Up Correction</h3>
+    <label class="solved"><input type="checkbox" data-solved="46-4"><span>Solved</span></label></header>
+  <div class="prose"><p>An agent wrote a sign-up sheet for an event with limited places. It assumed that <code>"Sam"</code> and <code>"sam"</code> are different people, and that assumption is in every method. You corrected it:</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>Capital letters don't make a different person. Keep the spelling they
+used the first time. And check everything that relied on the old idea,
+including moving people up from the waiting list.</code></pre></div>
+<p>Repair the class so that it behaves like this:</p>
+<ul>
+<li><code>join(name)</code> returns <code>"in"</code> if the name gets a place, <code>"waiting"</code> if the places are full, and <code>"duplicate"</code> if that person is already in or waiting.</li>
+<li><code>leave(name)</code> removes that person from the places or from the waiting list and returns <code>true</code>. It returns <code>false</code> if they are in neither. When a place frees up, the person who has waited longest gets it.</li>
+<li><code>isIn(name)</code> returns whether that person has a place.</li>
+<li><code>toString()</code> gives the places, a space, a <code>|</code>, a space and the waiting list.</li>
+</ul></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>SignUpSheet(int setPlaces)</code>: the number of places, at least 1.</li>
+<li>Every name is a non-empty string.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>As described above, with names shown as first typed.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>SignUpSheet sheet = new SignUpSheet(1);
+System.out.println(sheet.join(&quot;Sam&quot;));
+System.out.println(sheet.join(&quot;SAM&quot;));
+System.out.println(sheet.join(&quot;Lee&quot;));
+System.out.println(sheet.isIn(&quot;sam&quot;));
+System.out.println(sheet);</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>in
+duplicate
+waiting
+true
+[Sam] | [Lee]</pre></div></div></div><div class="why"><p><code>SAM</code> is Sam again. Lee finds the one place taken.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>SignUpSheet sheet = new SignUpSheet(1);
+sheet.join(&quot;Ada&quot;);
+sheet.join(&quot;Bo&quot;);
+sheet.join(&quot;Cy&quot;);
+System.out.println(sheet.leave(&quot;bo&quot;));
+System.out.println(sheet.leave(&quot;ADA&quot;));
+System.out.println(sheet.leave(&quot;Ada&quot;));
+System.out.println(sheet);</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>true
+true
+false
+[Cy] | []</pre></div></div></div><div class="why"><p>Bo leaves the waiting list, so when Ada leaves, Cy is next. Ada cannot leave twice.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>A person is never on both lists.</li>
+<li>Keep the fields private.</li>
+</ul></div>
+  <div class="vs" data-vs="46-4"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>The <code>join</code>, <code>leave</code> and <code>isIn</code> methods all need to find a person in a list, ignoring case. Write that once, as a helper that returns the position or -1, and use it everywhere.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.ArrayList</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.List</span><span class="p">;</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">SignUpSheet</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">places</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">in</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ArrayList</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">waiting</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ArrayList</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">SignUpSheet</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">setPlaces</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">places</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setPlaces</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">find</span><span class="p">(</span><span class="n">List</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">names</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">name</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">names</span><span class="p">.</span><span class="na">size</span><span class="p">();</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">names</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="n">i</span><span class="p">).</span><span class="na">equalsIgnoreCase</span><span class="p">(</span><span class="n">name</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">i</span><span class="p">;</span>
+<span class="w">      </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">join</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">name</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">find</span><span class="p">(</span><span class="n">in</span><span class="p">,</span><span class="w"> </span><span class="n">name</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">find</span><span class="p">(</span><span class="n">waiting</span><span class="p">,</span><span class="w"> </span><span class="n">name</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="s">"duplicate"</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">in</span><span class="p">.</span><span class="na">size</span><span class="p">()</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">places</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">in</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="n">name</span><span class="p">);</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="s">"in"</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="n">waiting</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="n">name</span><span class="p">);</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="s">"waiting"</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">leave</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">name</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">spot</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">find</span><span class="p">(</span><span class="n">in</span><span class="p">,</span><span class="w"> </span><span class="n">name</span><span class="p">);</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">spot</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">in</span><span class="p">.</span><span class="na">remove</span><span class="p">(</span><span class="n">spot</span><span class="p">);</span>
+<span class="w">      </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">waiting</span><span class="p">.</span><span class="na">isEmpty</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">in</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="n">waiting</span><span class="p">.</span><span class="na">remove</span><span class="p">(</span><span class="mi">0</span><span class="p">));</span>
+<span class="w">      </span><span class="p">}</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">queued</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">find</span><span class="p">(</span><span class="n">waiting</span><span class="p">,</span><span class="w"> </span><span class="n">name</span><span class="p">);</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">queued</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">waiting</span><span class="p">.</span><span class="na">remove</span><span class="p">(</span><span class="n">queued</span><span class="p">);</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">isIn</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">name</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">find</span><span class="p">(</span><span class="n">in</span><span class="p">,</span><span class="w"> </span><span class="n">name</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">toString</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">in</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" | "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">waiting</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span></code></pre></div>
+<p>The wrong assumption showed up in <code>contains</code> and <code>remove</code>, which both compare exactly. Replacing them with one helper puts the rule about who counts as the same person in a single place. The original also forgot the waiting list in <code>join</code> and <code>leave</code>, which you only notice by checking everything, not just the line you complained about.</p></div></details>
+</article>
+    </section>
+    <nav class="pager" aria-label="Previous and next lesson"><a class="prev" href="45-working-with-agents-discuss-ideas-not-implementations.html"><span>Previous</span><strong>Working With Agents: Discuss Ideas, Not Implementations</strong></a><a class="next" href="47-algorithms-and-lists.html"><span>Next lesson</span><strong>Algorithms and Lists</strong></a></nav>
+  </main>
+</div>
+<script src="../assets/manifest.js"></script>
+<script src="../assets/core.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/editor.js"></script>
+<script src="../assets/code.js"></script>
+<script src="../assets/bank/46.js"></script>
+<script src="../assets/lesson.js"></script>
+</body>
+</html>

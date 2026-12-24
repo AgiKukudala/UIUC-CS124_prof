@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="cs124-token" content="__CS124_TOKEN__">
+<title>Conditional Expressions and Statements: Java lesson and practice | CS 124 UIUC</title>
+<meta name="description" content="Compare values to get true or false, then use if and else so that your program does different things in different situations, and avoid confusing = with ==.">
+<link rel="canonical" href="https://agikukudala.github.io/UIUC-CS124_prof/lessons/04-conditional-expressions-and-statements.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Conditional Expressions and Statements: Java lesson and practice | CS 124 UIUC">
+<meta property="og:url" content="https://agikukudala.github.io/UIUC-CS124_prof/lessons/04-conditional-expressions-and-statements.html">
+<meta property="og:image" content="https://agikukudala.github.io/UIUC-CS124_prof/docs/question.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="Compare values to get true or false, then use if and else so that your program does different things in different situations, and avoid confusing = with ==.">
+<script>try{var t=localStorage.getItem('cs124:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body class="lesson" data-lesson="04">
+<header class="topbar">
+  <a class="brand" href="../index.html"><strong>CS 124</strong><span>Study site</span></a>
+  <nav aria-label="Site">
+    <a href="../index.html">Lessons</a>
+    <a href="../review.html">Review<span class="badge" data-due hidden></span></a>
+    <a href="../playground.html">Playground</a>
+    <a href="../proficiency-exam.html">Prof exam</a>
+  </nav>
+  <div class="tools">
+    <span class="compiler" data-compiler><i></i><span>Compiler</span></span>
+    <button class="theme" type="button" data-theme-toggle aria-label="Switch between light and dark mode"><i aria-hidden="true"></i></button>
+  </div>
+</header>
+<div class="offline" data-offline hidden></div>
+
+<div class="layout">
+  <aside class="toc" aria-label="On this page">
+    <p class="tag">Reading</p><ol><li><a href="#programs-that-choose" data-marks=""><span>Programs that choose</span></a></li><li><a href="#comparison-operators" data-marks="q:04.at-least q:04.compare-after-math"><span>Comparison operators</span></a></li><li><a href="#storing-a-comparison" data-marks="q:04.stored-check"><span>Storing a comparison</span></a></li><li><a href="#is-not" data-marks="q:04.assign-boolean q:04.equal-op"><span>= is not ==</span></a></li><li><a href="#the-if-statement" data-marks="q:04.skip-block q:04.stray-semicolon"><span>The if statement</span></a></li><li><a href="#blocks-and-braces" data-marks="q:04.no-braces c:04.fix-the-check"><span>Blocks and braces</span></a></li><li><a href="#if-and-else" data-marks="q:04.else-runs q:04.two-ifs c:04.cap-charge"><span>if and else</span></a></li><li><a href="#changing-a-variable-inside-a-block" data-marks="q:04.adjust-inside"><span>Changing a variable inside a block</span></a></li><li><a href="#testing-the-boundaries" data-marks="q:04.boundary-test"><span>Testing the boundaries</span></a></li><li><a href="#recap" data-marks=""><span>Recap</span></a></li></ol>
+    <p class="tag">Then</p><ol><li><a href="#drill" data-marks="q:04.r-which-compiles q:04.r-else-condition q:04.r-swap-order q:04.r-parity"><span>Drill</span></a></li></ol>
+    <p class="tag">In VS Code</p><ol><li><a href="#problem-1" data-pmark="04-1"><span>Frost Warning</span></a></li><li><a href="#problem-2" data-pmark="04-2"><span>Height Difference</span></a></li><li><a href="#problem-3" data-pmark="04-3"><span>Pairing Up</span></a></li><li><a href="#problem-4" data-pmark="04-4"><span>Best of Three Jumps</span></a></li></ol>
+  </aside>
+  <main>
+    <header class="lesson-head">
+      <p class="eyebrow">Week 1, lesson 4 of 70</p>
+      <h1>Conditional Expressions and Statements</h1>
+      <p class="lede">Compare values to get true or false, then use if and else so that your program does different things in different situations, and avoid confusing = with ==.</p>
+    </header>
+    <section class="warmup" data-warmup hidden></section>
+    <article class="prose tutorial">
+<h2 id="programs-that-choose">Programs that choose</h2>
+<p>Every program so far has done the same statements in the same order every time. Real programs have to react. A thermostat turns on the heat only when the room is cold. A shop gives a discount only on large orders. To do that, a program needs to ask a yes-or-no question and then act on the answer.</p>
+<p>The question is a <strong>boolean expression</strong>: an expression whose value is <code>true</code> or <code>false</code>. The acting is done by a <strong>conditional statement</strong>, which runs some code only when the answer calls for it.</p>
+<h2 id="comparison-operators">Comparison operators</h2>
+<p><strong>Comparison operators</strong> take two values and produce a <code>boolean</code>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Operator</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>==</code></td>
+<td>is equal to</td>
+</tr>
+<tr>
+<td><code>!=</code></td>
+<td>is not equal to</td>
+</tr>
+<tr>
+<td><code>&lt;</code></td>
+<td>is less than</td>
+</tr>
+<tr>
+<td><code>&gt;</code></td>
+<td>is greater than</td>
+</tr>
+<tr>
+<td><code>&lt;=</code></td>
+<td>is less than or equal to</td>
+</tr>
+<tr>
+<td><code>&gt;=</code></td>
+<td>is greater than or equal to</td>
+</tr>
+</tbody>
+</table></div>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="n">age</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">17</span><span class="p">;</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">age</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">18</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">age</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">18</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">age</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="mi">18</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">age</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">17</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>true
+false
+true
+true</pre></div>
+<p>The two-character operators are written in that order: <code>&lt;=</code> and <code>&gt;=</code>, never <code>=&lt;</code>. The boundary deserves attention. <code>age &gt; 17</code> and <code>age &gt;= 17</code> differ only when <code>age</code> is exactly 17, and that is where mistakes hide. "At least 17" means <code>&gt;=</code>. "More than 17" means <code>&gt;</code>.</p>
+<p>Arithmetic happens before comparison, so <code>total + 5 &gt; 20</code> adds first and then compares.</p>
+<p>Comparisons work on numbers of different types: an <code>int</code> can be compared with a <code>double</code>, and <code>3 == 3.0</code> is <code>true</code>. Characters can be compared too, using their number codes, so <code>letter == 'y'</code> asks whether a <code>char</code> variable holds a small <code>y</code>. Be careful with calculated <code>double</code> values. Because they are stored approximately, <code>0.1 + 0.2 == 0.3</code> is <code>false</code>. To compare measurements, ask whether they are close enough, using <code>&lt;</code> and <code>&gt;</code>.</p>
+<section class="deck" data-deck="04.at-least 04.compare-after-math" aria-label="Check yourself"></section>
+<h2 id="storing-a-comparison">Storing a comparison</h2>
+<p>The result of a comparison is an ordinary value, and you can keep it in a <code>boolean</code> variable:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="n">battery</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">12</span><span class="p">;</span>
+<span class="kt">boolean</span><span class="w"> </span><span class="n">low</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">battery</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">20</span><span class="p">;</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">low</span><span class="p">);</span>
+<span class="n">battery</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">90</span><span class="p">;</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">low</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>true
+true</pre></div>
+<p><code>low</code> was computed once, from the value <code>battery</code> had at that moment. Changing <code>battery</code> later does not change it, in the same way that a stored sum is not recalculated.</p>
+<p>Storing a comparison is useful when a good name makes the code explain itself. A line such as <code>boolean isAdult = age &gt;= 18;</code> says what the number 18 is for. Names for <code>boolean</code> variables often read like a claim that is either true or false: <code>isOpen</code>, <code>hasKey</code>, <code>tooHot</code>.</p>
+<section class="deck" data-deck="04.stored-check" aria-label="Check yourself"></section>
+<h2 id="is-not"><code>=</code> is not <code>==</code></h2>
+<p>These two look alike and do completely different jobs.</p>
+<ul>
+<li><code>=</code> <strong>assigns</strong>. <code>x = 5</code> stores 5 in <code>x</code>.</li>
+<li><code>==</code> <strong>compares</strong>. <code>x == 5</code> asks whether <code>x</code> holds 5, and changes nothing.</li>
+</ul>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">3</span><span class="p">;</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">x</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">5</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">x</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">5</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">x</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>false
+3
+5
+5</pre></div>
+<p>The third statement is legal but surprising: an assignment also has a value, namely what was stored. In a condition that expects a <code>boolean</code>, Java catches the slip for numbers, because an <code>int</code> is not a <code>boolean</code>:</p>
+<div class="code bad"><div class="code-bar"><span class="code-lang">Java</span><span class="code-flag">Won't compile</span><button class="run" type="button" data-run>See the error</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">3</span><span class="p">;</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">5</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">   </span><span class="c1">// error: int cannot be converted to boolean</span>
+<span class="w">  </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"five"</span><span class="p">);</span>
+<span class="p">}</span></code></pre></div>
+<p>With a <code>boolean</code> variable, though, <code>if (done = true)</code> compiles. It stores <code>true</code> and then runs the body every time.</p>
+<div class="admonition warning">
+<p class="admonition-title">Common mistake: assigning inside a condition</p>
+<p>Never put <code>=</code> inside a condition. To compare, write <code>==</code>. To test a <code>boolean</code>, write its name alone: <code>if (done)</code>.</p>
+</div>
+<section class="deck" data-deck="04.assign-boolean 04.equal-op" aria-label="Check yourself"></section>
+<h2 id="the-if-statement">The <code>if</code> statement</h2>
+<p>An <strong><code>if</code> statement</strong> runs a group of statements only when its condition is <code>true</code>.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="n">temperature</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">35</span><span class="p">;</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">temperature</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">30</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"Stay in the shade."</span><span class="p">);</span>
+<span class="p">}</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"Have a good day."</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>Stay in the shade.
+Have a good day.</pre></div>
+<p>The parts are: the word <code>if</code>, a boolean <strong>condition</strong> in parentheses, and then statements between braces <code>{</code> and <code>}</code>. If the condition is <code>true</code>, the statements between the braces run. If it is <code>false</code>, they are skipped. Either way the program continues after the closing brace. With <code>temperature</code> at 20, only <code>Have a good day.</code> would appear.</p>
+<p>There is no semicolon after the condition. Writing <code>if (x &gt; 0);</code> creates an <code>if</code> that does nothing, and the braces after it then run every time.</p>
+<section class="deck" data-deck="04.skip-block 04.stray-semicolon" aria-label="Check yourself"></section>
+<h2 id="blocks-and-braces">Blocks and braces</h2>
+<p>A group of statements between braces is called a <strong>block</strong>. Indent the statements inside a block by two spaces so that the structure is visible.</p>
+<p>Java allows you to leave the braces off, and then only the <strong>single next statement</strong> belongs to the <code>if</code>. Indentation has no effect on this:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="n">coins</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">coins</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span>
+<span class="w">  </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"You can buy a snack."</span><span class="p">);</span>
+<span class="w">  </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"Enjoy it."</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>Enjoy it.</pre></div>
+<p>The second message looks as if it belongs to the <code>if</code>, but it does not. Always write the braces, even for one statement. It costs two characters and prevents this bug.</p>
+<p>A few other habits make conditions easy to read: put a space after <code>if</code> and around each operator, put the opening brace on the same line as the condition, and give the closing brace its own line.</p>
+<section class="deck" data-deck="04.no-braces" aria-label="Check yourself"></section><section class="exercise" id="ex-fix-the-check" data-exercise="04.fix-the-check" aria-label="Exercise"></section>
+<h2 id="if-and-else"><code>if</code> and <code>else</code></h2>
+<p>Often you want one thing when the condition holds and another when it does not. Add <strong><code>else</code></strong> followed by a second block:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="n">score</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">48</span><span class="p">;</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">score</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">60</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"You passed."</span><span class="p">);</span>
+<span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"Try again."</span><span class="p">);</span>
+<span class="p">}</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>Try again.</pre></div>
+<p>Exactly one of the two blocks runs, never both and never neither. <code>else</code> has no condition of its own: it means "in every other case".</p>
+<p>Compare that with two separate <code>if</code> statements. Each one is checked on its own, and the first block can change what the second one sees:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="n">level</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">4</span><span class="p">;</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">level</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">5</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">level</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">level</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">10</span><span class="p">;</span>
+<span class="p">}</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">level</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">5</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">level</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">level</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="p">}</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">level</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>13</pre></div>
+<p>Both blocks ran. The first raised <code>level</code> from 4 to 14. The second condition was then checked against 14, not 4, so it was true as well and took one away. With <code>else</code> in place of the second <code>if</code>, only the first block would have run, leaving 14.</p>
+<p>Choose between the two forms by asking whether the cases exclude each other. "Pass or fail" is one decision with two outcomes, so use <code>if</code> and <code>else</code>. "Add a gift if the order is large" and "add a card if it is a birthday" are two separate decisions, so use two <code>if</code> statements.</p>
+<p>To trace a conditional, work out the condition to <code>true</code> or <code>false</code> first, write that down, and only then decide which lines to follow. Do not read a block's contents as if they had happened until you know the block runs.</p>
+<section class="deck" data-deck="04.else-runs 04.two-ifs" aria-label="Check yourself"></section><section class="exercise" id="ex-cap-charge" data-exercise="04.cap-charge" aria-label="Exercise"></section>
+<h2 id="changing-a-variable-inside-a-block">Changing a variable inside a block</h2>
+<p>A block may assign to a variable that was declared before it, and the new value remains afterwards. This is how a condition can adjust a result:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="n">total</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">80</span><span class="p">;</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">shipping</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">6</span><span class="p">;</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">total</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">50</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">shipping</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="p">}</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">total</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">shipping</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>80</pre></div>
+<p>Notice where <code>shipping</code> is declared: before the <code>if</code>, so that it still exists when the last line needs it. The block only assigns to it. Writing <code>int shipping = 0;</code> inside the braces would be a mistake, because <code>shipping</code> already exists.</p>
+<p>Start with the ordinary case, then let an <code>if</code> handle the exception. It often reads better than an <code>if</code> with an <code>else</code>.</p>
+<section class="deck" data-deck="04.adjust-inside" aria-label="Check yourself"></section>
+<h2 id="testing-the-boundaries">Testing the boundaries</h2>
+<p>A condition that is wrong by one usually works for most values, so trying a few convenient numbers will not reveal it. Test the values where the answer is supposed to change.</p>
+<p>Suppose a parcel travels free when it weighs at most 5 kilograms and costs 4 otherwise. The boundary is 5, so try 4, 5 and 6:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="n">weight</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">5</span><span class="p">;</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">weight</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">5</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"free"</span><span class="p">);</span>
+<span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"costs 4"</span><span class="p">);</span>
+<span class="p">}</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>free</pre></div>
+<p>Run it again with <code>weight</code> set to 4 and to 6. If you had written <code>&lt;</code> by mistake, only the value 5 would give the mistake away.</p>
+<p>It also helps to say each condition aloud with the words of the problem. "At most 5" is <code>&lt;= 5</code>. "Fewer than 5" is <code>&lt; 5</code>. "No less than 5" is <code>&gt;= 5</code>. When a sentence could mean either one, such as "up to 5", find out which is meant before you write the code.</p>
+<p>Then check that both paths do something sensible. For each block, name one value that reaches it. If you cannot find such a value, the condition is wrong. In a program with <code>if (age &lt; 0)</code> after ages have already been checked, that block would never run, and code that never runs is a sign of confused thinking.</p>
+<section class="deck" data-deck="04.boundary-test" aria-label="Check yourself"></section>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>A comparison such as <code>a &lt; b</code> has the value <code>true</code> or <code>false</code>.</li>
+<li><code>==</code> compares, <code>=</code> assigns. Never assign inside a condition.</li>
+<li><code>if (condition) { ... }</code> runs the block only when the condition is <code>true</code>.</li>
+<li><code>else { ... }</code> runs when it is <code>false</code>. Exactly one of the two blocks runs.</li>
+<li>Without braces, an <code>if</code> controls only the next statement. Always use braces.</li>
+<li>No semicolon goes after the condition.</li>
+<li>Two separate <code>if</code> statements are checked independently.</li>
+</ul>
+    </article>
+    <section class="drill-section" id="drill">
+      <h2>Drill</h2>
+      <p>New questions on what you just read, plus anything you missed on the way and a few from earlier lessons. Misses come back at the end.</p>
+      <div data-drill="04.r-which-compiles 04.r-else-condition 04.r-swap-order 04.r-parity"></div>
+    </section>
+    <section class="problems" id="problems">
+      <h2>Four problems</h2>
+      <p>Do these in VS Code. <strong>Open in VS Code</strong> creates the file with the starting code and both examples, and <strong>Check my file</strong> compiles what you saved and compares the output.</p>
+      
+<article class="problem" id="problem-1" data-key="04-1">
+  <header><p class="eyebrow">Problem 1 <span class="pill easy">Easy</span></p>
+    <h3>Frost Warning</h3>
+    <label class="solved"><input type="checkbox" data-solved="04-1"><span>Solved</span></label></header>
+  <div class="prose"><p>A garden sensor reports tonight's lowest temperature. If it is 2 degrees or lower, print <code>Cover the plants</code>. In every case, print the temperature afterwards with the label <code>Low:</code>.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>low</code>: an <code>int</code>, the lowest temperature expected.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>The warning line, only when needed, followed by the <code>Low:</code> line.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>int low = -1;</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>Cover the plants
+Low: -1</pre></div></div></div><div class="why"><p>-1 is below 2, so the warning is printed first.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>int low = 3;</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>Low: 3</pre></div></div></div><div class="why"><p>3 is above 2, so only the temperature appears.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li><code>low</code> can be negative.</li>
+<li>At exactly 2 degrees the warning is printed.</li>
+</ul></div>
+  <div class="vs" data-vs="04-1"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>One <code>if</code> with no <code>else</code> is enough. Think carefully about which comparison includes 2.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">low</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"Cover the plants"</span><span class="p">);</span>
+<span class="p">}</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"Low: "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">low</span><span class="p">);</span></code></pre></div>
+<p>The warning is inside the block, so it depends on the condition. The last statement is after the block and always runs.</p></div></details>
+</article>
+<article class="problem" id="problem-2" data-key="04-2">
+  <header><p class="eyebrow">Problem 2 <span class="pill medium">Medium</span></p>
+    <h3>Height Difference</h3>
+    <label class="solved"><input type="checkbox" data-solved="04-2"><span>Solved</span></label></header>
+  <div class="prose"><p>Two climbers are standing at different heights. Print which one is higher, <code>First</code> or <code>Second</code>, and then on the next line how far apart they are, as a number that is never negative. If they are level, the first climber counts as higher.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>first</code>: an <code>int</code>, the first climber's height in meters.</li>
+<li><code>second</code>: an <code>int</code>, the second climber's height in meters.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>Two lines: the word, then the difference.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>int first = 120;
+int second = 185;</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>Second
+65</pre></div></div></div><div class="why"><p>The second climber is higher, by 185 minus 120.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>int first = 90;
+int second = 90;</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>First
+0</pre></div></div></div><div class="why"><p>They are level, so the first one is named and the difference is zero.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Heights are from 0 to 9000.</li>
+</ul></div>
+  <div class="vs" data-vs="04-2"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>The order of the subtraction depends on who is higher, so each branch can handle both lines.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">first</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="n">second</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"First"</span><span class="p">);</span>
+<span class="w">  </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">first</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">second</span><span class="p">);</span>
+<span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"Second"</span><span class="p">);</span>
+<span class="w">  </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">second</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">first</span><span class="p">);</span>
+<span class="p">}</span></code></pre></div>
+<p><code>&gt;=</code> gives the tie to the first climber. Each branch subtracts the smaller height from the larger one, so the result is never negative.</p></div></details>
+</article>
+<article class="problem" id="problem-3" data-key="04-3">
+  <header><p class="eyebrow">Problem 3 <span class="pill medium">Medium</span></p>
+    <h3>Pairing Up</h3>
+    <label class="solved"><input type="checkbox" data-solved="04-3"><span>Solved</span></label></header>
+  <div class="prose"><p>A dance teacher pairs up the students in a class. Print how many pairs can be made. If one student is left without a partner, also print <code>One dances with the teacher</code>. Otherwise print <code>Everyone has a partner</code>.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>students</code>: an <code>int</code>, the number of students.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>First the number of pairs, then one of the two messages.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>int students = 17;</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>8
+One dances with the teacher</pre></div></div></div><div class="why"><p>17 students make 8 pairs with 1 student over.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>int students = 24;</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>12
+Everyone has a partner</pre></div></div></div><div class="why"><p>24 divides evenly, so nobody is left over.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li><code>students</code> is 0 or more.</li>
+</ul></div>
+  <div class="vs" data-vs="04-3"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>The remainder after dividing by 2 tells you whether anyone is left over.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">students</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">2</span><span class="p">);</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">students</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"Everyone has a partner"</span><span class="p">);</span>
+<span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"One dances with the teacher"</span><span class="p">);</span>
+<span class="p">}</span></code></pre></div>
+<p><code>/</code> counts the full pairs and <code>%</code> finds the leftover. An even number has remainder 0, and the <code>else</code> covers odd numbers.</p></div></details>
+</article>
+<article class="problem" id="problem-4" data-key="04-4">
+  <header><p class="eyebrow">Problem 4 <span class="pill hard">Hard</span></p>
+    <h3>Best of Three Jumps</h3>
+    <label class="solved"><input type="checkbox" data-solved="04-4"><span>Solved</span></label></header>
+  <div class="prose"><p>A long jumper gets three tries. Find the longest jump and print it, labeled <code>Best:</code>. Then print which try it was, labeled <code>Try:</code> (1, 2 or 3). If the longest distance was reached more than once, report the earliest try.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>one</code>, <code>two</code>, <code>three</code>: <code>int</code> distances in centimeters for tries 1, 2 and 3.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>Two lines: the best distance and the try number.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>int one = 512;
+int two = 547;
+int three = 530;</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>Best: 547
+Try: 2</pre></div></div></div><div class="why"><p>The second jump is the longest.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>int one = 600;
+int two = 580;
+int three = 600;</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>Best: 600
+Try: 1</pre></div></div></div><div class="why"><p>Tries 1 and 3 tie, and the earlier one is reported.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Distances are positive.</li>
+<li>Each condition must be a single comparison.</li>
+</ul></div>
+  <div class="vs" data-vs="04-4"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Keep two variables: the best distance so far and its try number. Start by assuming try 1 is the best, then challenge it twice.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="n">best</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">one</span><span class="p">;</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">bestTry</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">two</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">best</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">best</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">two</span><span class="p">;</span>
+<span class="w">  </span><span class="n">bestTry</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span><span class="p">;</span>
+<span class="p">}</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">three</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">best</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">best</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">three</span><span class="p">;</span>
+<span class="w">  </span><span class="n">bestTry</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">3</span><span class="p">;</span>
+<span class="p">}</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"Best: "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">best</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"Try: "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">bestTry</span><span class="p">);</span></code></pre></div>
+<p>The variables always describe the best jump seen so far. A later try replaces them only when it is strictly longer, so ties stay with the earlier try. These are two separate <code>if</code> statements, because the third jump must be checked whether or not the second one won.</p></div></details>
+</article>
+    </section>
+    <nav class="pager" aria-label="Previous and next lesson"><a class="prev" href="03-operations-on-variables.html"><span>Previous</span><strong>Operations on Variables</strong></a><a class="next" href="05-compound-conditionals.html"><span>Next lesson</span><strong>Compound Conditionals</strong></a></nav>
+  </main>
+</div>
+<script src="../assets/manifest.js"></script>
+<script src="../assets/core.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/editor.js"></script>
+<script src="../assets/code.js"></script>
+<script src="../assets/bank/04.js"></script>
+<script src="../assets/lesson.js"></script>
+</body>
+</html>

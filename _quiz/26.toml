@@ -1,0 +1,424 @@
+[[mcq]]
+id = "call-syntax"
+after = "Methods inside a class"
+ask = '''Which line completes this so that it prints `7`?'''
+code = '''
+class Plant {
+  int height;
+
+  void grow(int cm) {
+    height += cm;
+  }
+}
+Plant fern = new Plant();
+fern.height = 5;
+____
+System.out.println(fern.height);
+'''
+verify = "fill"
+prints = "7"
+right = ['''`fern.grow(2);`''', '''The object goes before the dot and becomes the receiver. Inside `grow`, `height` then means `fern`'s height.''']
+wrong = [
+  ['''`grow(fern, 2);`''', '''This is the shape of a method outside a class that takes the object as a parameter. `grow` has only one parameter and needs a receiver.'''],
+  ['''`Plant.grow(2);`''', '''`Plant` is the class. An instance method needs a particular plant to work on.'''],
+  ['''`fern.height.grow(2);`''', '''`height` is an `int`, which has no methods. The method belongs to the plant.'''],
+]
+
+[[mcq]]
+id = "no-receiver"
+after = "Methods inside a class"
+ask = '''Which line does **not** compile?'''
+code = '''
+class Bell {
+  int rings;
+
+  void ring() {
+    rings++;
+  }
+}
+Bell door = new Bell();
+door.ring();
+ring();
+System.out.println(door.rings);
+'''
+verify = "error"
+error_line = 10
+right = ['''`ring();`''', '''Outside the class there is no receiver, so Java cannot tell which bell to ring, even if only one bell exists.''']
+wrong = [
+  ['''`rings++;`''', '''Inside an instance method a field can be used by its name alone. It belongs to the receiver.'''],
+  ['''`door.ring();`''', '''This is the normal way to call an instance method, with the object before the dot.'''],
+  ['''`System.out.println(door.rings);`''', '''`rings` is an ordinary field of `door` and can be read with a dot.'''],
+]
+
+[[mcq]]
+id = "separate-state"
+after = "Which object's fields"
+ask = '''What does this print?'''
+code = '''
+class Clicker {
+  int total;
+
+  void click(int times) {
+    total += times;
+  }
+}
+Clicker a = new Clicker();
+Clicker b = new Clicker();
+a.click(4);
+b.click(1);
+a.click(2);
+System.out.println(a.total + " " + b.total);
+'''
+verify = "output"
+right = ['''`6 1`''', '''Each object has its own `total`. The calls on `a` add 4 and then 2, and the single call on `b` adds 1.''']
+wrong = [
+  ['''`7 7`''', '''This treats `total` as shared by all clickers. The method is shared, but each instance has its own field.'''],
+  ['''`2 1`''', '''`+=` adds to the value already stored, and the field keeps its value between calls.'''],
+  ['''`4 1`''', '''The second call on `a` also counts. Its change is stored in the same object.'''],
+]
+
+[[mcq]]
+id = "lasting-or-not"
+after = "Changing the state"
+ask = '''What does this print?'''
+code = '''
+class Meter {
+  int reading;
+
+  int tick() {
+    int step = 0;
+    step += 5;
+    reading += step;
+    return step;
+  }
+}
+Meter m = new Meter();
+m.tick();
+System.out.println(m.tick() + " " + m.reading);
+'''
+verify = "output"
+right = ['''`5 10`''', '''`step` is created again at 0 on each call, so it returns 5 both times. `reading` is a field and collects both fives.''']
+wrong = [
+  ['''`10 10`''', '''A local variable does not survive from one call to the next, so `step` cannot reach 10.'''],
+  ['''`5 5`''', '''The first call changed `reading` too, even though its return value was ignored.'''],
+  ['''`10 15`''', '''This lets `step` keep its 5 between calls. It starts again from 0 each time.'''],
+]
+
+[[mcq]]
+id = "which-area"
+after = "Parameters and return values"
+ask = '''What does this print?'''
+code = '''
+class Jug {
+  int ml;
+
+  int extra(Jug other) {
+    return ml - other.ml;
+  }
+}
+Jug small = new Jug();
+small.ml = 200;
+Jug big = new Jug();
+big.ml = 900;
+System.out.println(small.extra(big));
+'''
+verify = "output"
+right = ['''`-700`''', '''`small` is the receiver, so plain `ml` is 200, and `other.ml` is 900.''']
+wrong = [
+  ['''`700`''', '''This makes the parameter the receiver. The object before the dot, `small`, supplies the plain `ml`.'''],
+  ['''`0`''', '''`ml` and `other.ml` are fields of two different objects here, so they are not equal.'''],
+  ['''`200`''', '''The method subtracts the other jug's amount. It does not just return its own field.'''],
+]
+
+[[type]]
+id = "receiver-field"
+after = "Parameters and return values"
+ask = '''What does this print?'''
+code = '''
+class Shelf {
+  int books;
+
+  boolean fuller(Shelf other) {
+    return books > other.books;
+  }
+}
+Shelf top = new Shelf();
+top.books = 3;
+Shelf low = new Shelf();
+low.books = 3;
+System.out.println(top.fuller(low));
+'''
+verify = "output"
+answers = ["false"]
+why = '''Plain `books` is the receiver's and `other.books` is the parameter's. Both are 3, and `3 > 3` is `false`.'''
+
+[[mcq]]
+id = "inner-call"
+after = "Methods calling methods"
+ask = '''What does this print?'''
+code = '''
+class Score {
+  int points;
+
+  void add() {
+    points += 3;
+  }
+
+  void addTwice() {
+    add();
+    add();
+  }
+}
+Score home = new Score();
+Score away = new Score();
+home.addTwice();
+away.add();
+System.out.println(home.points + " " + away.points);
+'''
+verify = "output"
+right = ['''`6 3`''', '''A call with no dot runs on the same receiver, so both `add()` calls inside `home.addTwice()` change `home`.''']
+wrong = [
+  ['''`0 3`''', '''This assumes the inner calls work on some other object. They work on the receiver of `addTwice`.'''],
+  ['''`9 9`''', '''The two objects do not share `points`. Each call changes only its receiver.'''],
+  ['''`3 3`''', '''`addTwice` contains two calls to `add`, and each one adds 3.'''],
+]
+
+[[code]]
+id = "lift-moves"
+after = "Methods calling methods"
+title = "Ride the lift"
+kind = "function"
+prompt = '''
+Give `Lift` two instance methods:
+
+- `void up()` raises `floor` by 1, but never above `top`.
+- `void upMany(int times)` moves up that many floors, using `up()`.
+'''
+starter = '''
+class Lift {
+  int floor;
+  int top;
+
+  void up() {
+  }
+
+  void upMany(int times) {
+  }
+}
+'''
+solution = '''
+class Lift {
+  int floor;
+  int top;
+
+  void up() {
+    if (floor < top) {
+      floor++;
+    }
+  }
+
+  void upMany(int times) {
+    for (int i = 0; i < times; i++) {
+      up();
+    }
+  }
+}
+'''
+hint = '''Put the limit in one method only. The other method just repeats it.'''
+takeaway = '''Write a rule in one method and let the other methods of the class call it.'''
+[[code.tests]]
+run = '''Lift a = new Lift();
+a.top = 5;
+a.up();
+System.out.println(a.floor);'''
+expect = "1"
+[[code.tests]]
+run = '''Lift a = new Lift();
+a.top = 5;
+a.upMany(3);
+System.out.println(a.floor);'''
+expect = "3"
+[[code.tests]]
+run = '''Lift a = new Lift();
+a.top = 2;
+a.upMany(9);
+System.out.println(a.floor);'''
+expect = "2"
+
+[[mcq]]
+id = "local-hides"
+after = "Mistakes to watch for"
+ask = '''What does this print?'''
+code = '''
+class Fan {
+  int speed;
+
+  void boost() {
+    int speed = 3;
+    speed++;
+  }
+}
+Fan ceiling = new Fan();
+ceiling.speed = 1;
+ceiling.boost();
+System.out.println(ceiling.speed);
+'''
+verify = "output"
+right = ['''`1`''', '''`int speed` declares a new local variable. The method changes only that local, which vanishes when the method ends.''']
+wrong = [
+  ['''`4`''', '''This treats `int speed = 3;` as an assignment to the field. The type in front makes it a new variable.'''],
+  ['''`2`''', '''This applies `speed++` to the field. After the declaration, the name `speed` means the local.'''],
+  ['''`3`''', '''The field is never assigned inside `boost`, so it keeps the value set before the call.'''],
+]
+
+[[code]]
+id = "fix-rename"
+after = "Mistakes to watch for"
+title = "Make the setter work"
+kind = "function"
+prompt = '''
+`setVolume` should store its argument in the field, but the field never changes. Fix the method. Keep the method's name.
+'''
+starter = '''
+class Radio {
+  int volume;
+
+  void setVolume(int volume) {
+    volume = volume;
+  }
+}
+'''
+solution = '''
+class Radio {
+  int volume;
+
+  void setVolume(int newVolume) {
+    volume = newVolume;
+  }
+}
+'''
+hint = '''Inside the method, what does the name `volume` refer to on each side of the `=`?'''
+takeaway = '''A parameter with the same name as a field hides the field, so give them different names.'''
+[[code.tests]]
+run = '''Radio r = new Radio();
+r.setVolume(6);
+System.out.println(r.volume);'''
+expect = "6"
+[[code.tests]]
+run = '''Radio r = new Radio();
+r.setVolume(6);
+r.setVolume(2);
+System.out.println(r.volume);'''
+expect = "2"
+
+# ---- recall
+
+[[mcq]]
+id = "r-alias-call"
+recall = true
+ask = '''What does this print?'''
+code = '''
+class Cart {
+  int items;
+
+  void add() {
+    items++;
+  }
+}
+Cart one = new Cart();
+Cart two = one;
+Cart three = new Cart();
+one.add();
+two.add();
+three.add();
+System.out.println(one.items + " " + three.items);
+'''
+verify = "output"
+right = ['''`2 1`''', '''`one` and `two` refer to the same cart, so both calls have the same receiver. `three` is a separate cart.''']
+wrong = [
+  ['''`1 1`''', '''This treats `two` as a copy. No `new` ran for it, so calling a method through it changes `one`'s cart.'''],
+  ['''`3 3`''', '''Carts do not share a counter. Only two `new` calls ran, so there are two separate counts.'''],
+  ['''`3 1`''', '''The call on `three` changes only the third variable's cart.'''],
+]
+
+[[mcq]]
+id = "r-discarded"
+recall = true
+ask = '''What does this print?'''
+code = '''
+class Wage {
+  int hours;
+
+  int doubled() {
+    hours++;
+    return hours * 2;
+  }
+}
+Wage w = new Wage();
+w.hours = 8;
+w.doubled();
+System.out.println(w.doubled() + " " + w.hours);
+'''
+verify = "output"
+right = ['''`20 10`''', '''Each call adds 1 to the field, even the one whose result is ignored. The second returns 10 * 2, and nothing stores the doubled value.''']
+wrong = [
+  ['''`18 9`''', '''This skips the first call. Ignoring a return value does not stop the method from changing the field.'''],
+  ['''`20 20`''', '''Returning `hours * 2` does not assign it to `hours`.'''],
+  ['''`18 10`''', '''The second call adds 1 before it multiplies, so it works with 10.'''],
+]
+
+[[mcq]]
+id = "r-null-receiver"
+recall = true
+ask = '''What happens when this runs?'''
+code = '''
+class Dial {
+  int mark;
+
+  void turn() {
+    mark++;
+  }
+}
+Dial[] dials = new Dial[2];
+dials[0] = new Dial();
+dials[0].turn();
+dials[1].turn();
+'''
+verify = "throws"
+throws = "NullPointerException"
+right = ['''It crashes on `dials[1].turn()`''', '''Element 1 was never given a `Dial`, so it is `null`. There is no object to be the receiver.''']
+wrong = [
+  ['''It runs, and both dials read 1''', '''Creating the array does not create any dials. Only element 0 was given one.'''],
+  ['''It crashes on `dials[0].turn()`''', '''Element 0 holds a real object, so this call works.'''],
+  ['''It is rejected by the compiler''', '''The compiler allows the call because `dials[1]` has type `Dial`. Its being `null` shows up only when the line runs.'''],
+]
+
+[[mcq]]
+id = "r-why-instance"
+recall = true
+ask = '''What does this print?'''
+code = '''
+class Sock {
+  int holes;
+
+  void swap(Sock other) {
+    int mine = holes;
+    holes = other.holes;
+    other.holes = mine;
+  }
+}
+Sock left = new Sock();
+left.holes = 1;
+Sock right = new Sock();
+right.holes = 4;
+right.swap(left);
+right.swap(right);
+System.out.println(left.holes + " " + right.holes);
+'''
+verify = "output"
+right = ['''`4 1`''', '''The first call exchanges the two counts. In the second, the receiver and `other` are the same sock, so its value is written back unchanged.''']
+wrong = [
+  ['''`1 4`''', '''The method assigns to fields through references, so the first swap really changes both socks.'''],
+  ['''`4 4`''', '''The old value is saved in `mine` before `holes` is overwritten, so it is not lost.'''],
+  ['''`1 1`''', '''Swapping a sock with itself does not copy anything from the other sock.'''],
+]

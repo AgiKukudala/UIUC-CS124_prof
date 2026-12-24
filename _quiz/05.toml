@@ -1,0 +1,351 @@
+[[mcq]]
+id = "or-both"
+after = "And, or and not"
+ask = '''What does this print?'''
+code = '''
+boolean wet = true;
+boolean cold = true;
+boolean stayIn = wet || cold;
+boolean walk = !wet && cold;
+System.out.println(stayIn + " " + walk);
+'''
+verify = "output"
+right = ['''`true false`''', '''`||` is true when at least one side is, including both. `!wet` is `false`, so the `&&` fails.''']
+wrong = [
+  ['''`false false`''', '''This reads `||` as "one or the other but not both". Java's "or" is also true when both are.'''],
+  ['''`true true`''', '''`!` flips `wet` to `false` first, and `&&` needs both sides true.'''],
+  ['''`false true`''', '''This swaps the two operators. `||` is "or" and `&&` is "and".'''],
+]
+
+[[mcq]]
+id = "range-fill"
+after = "Writing ranges"
+ask = '''Which condition is true when `n` is from 1 to 6, ends included, so that this prints `ok` for 6?'''
+code = '''
+int n = 6;
+if (____) {
+  System.out.println("ok");
+}
+'''
+verify = "fill"
+prints = "ok"
+right = ['''`n >= 1 && n <= 6`''', '''Two complete comparisons joined by "and" describe a range that includes both ends.''']
+wrong = [
+  ['''`1 <= n <= 6`''', '''Java compares `1 <= n` first, giving a `boolean` that cannot be compared with 6.'''],
+  ['''`n >= 1 && n < 6`''', '''`<` leaves out 6 itself, which the range includes.'''],
+  ['''`n >= 1 && <= 6`''', '''Each side of `&&` must be a full condition. The second has no left operand.'''],
+]
+
+[[mcq]]
+id = "and-before-or"
+after = "Parentheses and precedence"
+ask = '''What does this print?'''
+code = '''
+boolean a = true;
+boolean b = false;
+boolean c = false;
+System.out.println(a || b && c);
+System.out.println((a || b) && c);
+'''
+verify = "output"
+right = ['''
+true
+false''', '''`&&` groups first, so line one is `a || (b && c)`. The parentheses in line two force the "or" first.''']
+wrong = [
+  ['''
+false
+false''', '''This works left to right on line one. `&&` binds more tightly than `||`.'''],
+  ['''
+true
+true''', '''In line two, `c` is `false`, and `&&` with `false` is always `false`.'''],
+  ['''
+false
+true''', '''Line one has a `true` side of `||`, so it cannot be `false`.'''],
+]
+
+[[mcq]]
+id = "negate-range"
+after = "Parentheses and precedence"
+ask = '''Which expression means the same as `!(x > 3 && x < 8)`?'''
+right = ['''`x <= 3 || x >= 8`''', '''Negating an "and" gives an "or" of the opposites, and the opposite of `>` is `<=`.''']
+wrong = [
+  ['''`x <= 3 && x >= 8`''', '''No number is both at most 3 and at least 8, so this is never true.'''],
+  ['''`x < 3 || x > 8`''', '''The opposite of `x > 3` is `x <= 3`. This wrongly leaves out 3 and 8.'''],
+  ['''`x >= 3 || x <= 8`''', '''This is true for every number, because each side is the wrong way round.'''],
+]
+
+[[mcq]]
+id = "guard-crash"
+after = "Short-circuit evaluation"
+ask = '''What happens when this runs?'''
+code = '''
+int items = 0;
+int total = 50;
+if (total / items > 5 && items != 0) {
+  System.out.println("bulk");
+}
+System.out.println("end");
+'''
+verify = "throws"
+throws = "ArithmeticException"
+right = ['''It stops with an error''', '''The left side runs first and divides by zero. The check on the right comes too late.''']
+wrong = [
+  ['''It prints `end` only''', '''This would happen if `items != 0` were written first. Java evaluates from left to right.'''],
+  ['''It prints `bulk`, then `end`''', '''The division by zero stops the program before any condition is decided.'''],
+  ['''It does not compile''', '''The compiler does not check the value of `items`. The failure happens while running.'''],
+]
+
+[[mcq]]
+id = "chain-first-true"
+after = "`else if` chains"
+ask = '''What does this print?'''
+code = '''
+int temp = 30;
+if (temp > 35) {
+  System.out.print("hot ");
+} else if (temp > 25) {
+  System.out.print("warm ");
+} else if (temp > 15) {
+  System.out.print("mild ");
+} else {
+  System.out.print("cool ");
+}
+'''
+verify = "output"
+prints = "warm "
+right = ['''Only `warm`''', '''The first true condition wins, and the rest of the chain is skipped.''']
+wrong = [
+  ['''Both `warm` and `mild`''', '''`temp > 15` is also true, but it is never checked once an earlier branch ran.'''],
+  ['''`warm`, `mild` and `cool`''', '''A chain runs one block at most. `else` is used only when every test failed.'''],
+  ['''Only `mild`''', '''Java takes the first true test from the top, not the last one.'''],
+]
+
+[[mcq]]
+id = "wrong-order"
+after = "Order matters"
+ask = '''Orders of 100 or more should get 20 off, and orders of 50 or more 10 off. What does this print?'''
+code = '''
+int order = 120;
+int off = 0;
+if (order >= 50) {
+  off = 10;
+} else if (order >= 100) {
+  off = 20;
+}
+System.out.println(off);
+'''
+verify = "output"
+right = ['''`10`''', '''120 passes the first test, so the branch for 100 is never reached. The tests are in the wrong order.''']
+wrong = [
+  ['''`20`''', '''Java does not look for the best match. It takes the first true condition.'''],
+  ['''`30`''', '''Only one branch of a chain can run, so the discounts are never added.'''],
+  ['''`0`''', '''The first condition is true, so `off` is assigned.'''],
+]
+
+[[mcq]]
+id = "nested-path"
+after = "Nesting"
+ask = '''What does this print?'''
+code = '''
+int age = 15;
+int money = 50;
+if (age >= 18) {
+  if (money >= 20) {
+    System.out.print("in ");
+  }
+} else {
+  System.out.print("home ");
+}
+System.out.println("done");
+'''
+verify = "output"
+right = ['''`home done`''', '''The `else` follows the braces of the age test. That test is false, and the money check is never reached.''']
+wrong = [
+  ['''`done`''', '''This attaches the `else` to the inner `if`. Its braces show that it belongs to the outer one.'''],
+  ['''`in done`''', '''The inner test is inside the age block, which is skipped even though 50 is enough money.'''],
+  ['''`in home done`''', '''An `if` and its `else` never both run, and the age block was skipped.'''],
+]
+
+[[mcq]]
+id = "scope-error"
+after = "Where a variable exists"
+ask = '''Which line does **not** compile?'''
+code = '''
+int a = 1;
+if (a > 0) {
+  int b = a + 1;
+  a = b;
+}
+System.out.println(a);
+System.out.println(b);
+'''
+verify = "error"
+error_line = 7
+right = ['''`System.out.println(b);`''', '''`b` was declared inside the block, so it no longer exists after the closing brace.''']
+wrong = [
+  ['''`int b = a + 1;`''', '''Declaring a variable inside a block is fine, and `a` is visible there.'''],
+  ['''`a = b;`''', '''This is inside the block, where `b` is still in scope.'''],
+  ['''`System.out.println(a);`''', '''`a` was declared outside the block, so it still exists.'''],
+]
+
+[[type]]
+id = "and-op"
+after = "And, or and not"
+ask = '''Fill in the operator that requires both conditions to be true.'''
+code = '''
+int hour = 10;
+System.out.println(hour >= 9 ____ hour < 17);
+'''
+verify = "fill"
+prints = "true"
+answers = ["&&"]
+why = '''`&&` is "and". It takes two complete conditions, one on each side.'''
+
+[[code]]
+id = "fix-chain-order"
+after = "Order matters"
+title = "Repair the size labels"
+kind = "snippet"
+prompt = '''
+A box is `small` below 10, `medium` from 10 to 49, and `large` from 50 up. This code prints the wrong label for large boxes. Fix it so that exactly one label is printed.
+'''
+starter = '''
+if (size >= 10) {
+  System.out.println("medium");
+} else if (size >= 50) {
+  System.out.println("large");
+} else {
+  System.out.println("small");
+}
+'''
+solution = '''
+if (size >= 50) {
+  System.out.println("large");
+} else if (size >= 10) {
+  System.out.println("medium");
+} else {
+  System.out.println("small");
+}
+'''
+hint = '''Which test lets the biggest boxes through before they can reach their own branch?'''
+takeaway = '''In a chain, test the narrowest case first.'''
+[[code.tests]]
+before = '''int size = 75;'''
+expect = "large"
+[[code.tests]]
+before = '''int size = 50;'''
+expect = "large"
+[[code.tests]]
+before = '''int size = 10;'''
+expect = "medium"
+[[code.tests]]
+before = '''int size = 3;'''
+expect = "small"
+
+[[code]]
+id = "keep-in-scope"
+after = "Where a variable exists"
+title = "Bring it into scope"
+kind = "snippet"
+prompt = '''
+This should give members a fee of 0 and everyone else a fee of 15, then print the fee. It does not compile. Fix it.
+'''
+starter = '''
+if (member) {
+  int fee = 0;
+} else {
+  int fee = 15;
+}
+System.out.println(fee);
+'''
+solution = '''
+int fee = 0;
+if (!member) {
+  fee = 15;
+}
+System.out.println(fee);
+'''
+starter_broken = true
+hint = '''A variable needed after the blocks has to be declared before them.'''
+takeaway = '''Declare a variable in the outermost block that needs it.'''
+[[code.tests]]
+before = '''boolean member = true;'''
+expect = "0"
+[[code.tests]]
+before = '''boolean member = false;'''
+expect = "15"
+
+# ---- recall
+
+[[mcq]]
+id = "r-separate-ifs"
+recall = true
+ask = '''What does this print?'''
+code = '''
+int n = 12;
+if (n > 10) {
+  System.out.print("a");
+}
+if (n > 5) {
+  System.out.print("b");
+} else if (n > 0) {
+  System.out.print("c");
+}
+'''
+verify = "output"
+right = ['''`ab`''', '''The first `if` stands alone. The second starts a new chain, and only its first true branch runs.''']
+wrong = [
+  ['''`a`''', '''The second `if` has no `else` before it, so it is checked regardless of the first.'''],
+  ['''`abc`''', '''`else if` is skipped once the branch above it has run.'''],
+  ['''`b`''', '''12 is greater than 10, so the first block runs as well.'''],
+]
+
+[[mcq]]
+id = "r-or-short"
+recall = true
+ask = '''In `x > 0 || y / x > 1`, with `int x = 0` and `int y = 4`, what happens?'''
+code = '''
+int x = 0;
+int y = 4;
+System.out.println(x > 0 || y / x > 1);
+'''
+verify = "throws"
+throws = "ArithmeticException"
+right = ['''The division runs and fails''', '''The left side is `false`, so `||` still needs the right side, which divides by zero.''']
+wrong = [
+  ['''It prints `false` safely''', '''`||` skips the right side only when the left side is `true`.'''],
+  ['''It prints `true` instead''', '''Neither side can produce `true`: the left is false and the right fails.'''],
+  ['''The code does not compile''', '''The compiler accepts it. The value of `x` matters only while running.'''],
+]
+
+[[mcq]]
+id = "r-either-end"
+recall = true
+ask = '''A night rate applies from 22:00 through 05:59. Which condition is true for exactly those `int` hours from 0 to 23?'''
+right = ['''`hour >= 22 || hour < 6`''', '''The period wraps past midnight, so an hour qualifies by being in either end.''']
+wrong = [
+  ['''`hour >= 22 && hour < 6`''', '''No hour is both at least 22 and below 6, so this is never true.'''],
+  ['''`hour >= 6 || hour < 22`''', '''Every hour satisfies at least one of these, so this is always true.'''],
+  ['''`hour > 22 || hour <= 6`''', '''This leaves out 22 and lets in 6, one hour off at each end.'''],
+]
+
+[[mcq]]
+id = "r-redeclare"
+recall = true
+ask = '''Which declaration causes a compile error?'''
+code = '''
+int total = 0;
+if (total == 0) {
+  int extra = 2;
+  int total = 5;
+}
+int extra = 3;
+'''
+verify = "error"
+error_line = 4
+right = ['''`int total = 5;`''', '''`total` from outside is still in scope inside the block, so the name cannot be declared again.''']
+wrong = [
+  ['''`int extra = 3;`''', '''The earlier `extra` ended with its block, so the name is free again.'''],
+  ['''`int extra = 2;`''', '''No variable named `extra` exists at this point.'''],
+  ['''`int total = 0;`''', '''This is the first declaration of `total`.'''],
+]

@@ -1,0 +1,347 @@
+[[mcq]]
+id = "nested-type"
+after = "When one value is not enough"
+ask = '''Each borrower may hold several books. Which declaration lets this code run?'''
+code = '''
+____
+loans.put("Ona", new ArrayList<>());
+loans.get("Ona").add("Dune");
+loans.get("Ona").add("Emma");
+System.out.println(loans.get("Ona").size());
+'''
+verify = "fill"
+prints = "2"
+right = ['''`Map<String, List<String>> loans = new TreeMap<>();`''', '''Each name leads to a whole list of titles, so the value type is itself a list.''']
+wrong = [
+  ['''`Map<String, String> loans = new TreeMap<>();`''', '''Here each name has a single title, so a new list cannot be stored as the value.'''],
+  ['''`List<Map<String, String>> loans = new ArrayList<>();`''', '''A list is indexed by position, so it cannot take a name in `put`.'''],
+  ['''`Map<List<String>, String> loans = new TreeMap<>();`''', '''This uses the list as the key and a title as the value, the wrong way round.'''],
+]
+
+[[mcq]]
+id = "list-inside"
+after = "When one value is not enough"
+ask = '''What does this print?'''
+code = '''
+Map<String, List<Integer>> m = new TreeMap<>();
+m.put("a", new ArrayList<>());
+List<Integer> a = m.get("a");
+a.add(3);
+a.add(4);
+System.out.println(m);
+'''
+verify = "output"
+right = ['''`{a=[3, 4]}`''', '''`get` returns a reference to the stored list, not a copy, so adding through `a` changes the list in the map.''']
+wrong = [
+  ['''`{a=[]}`''', '''This assumes `get` returns a copy. It returns the same list object.'''],
+  ['''`{a=[4]}`''', '''`add` appends. It does not replace the earlier element.'''],
+  ['''`{a=3, a=4}`''', '''A key appears only once, and its single value here is a list.'''],
+]
+
+[[mcq]]
+id = "group-null"
+after = "Creating the group when needed"
+ask = '''What happens when this runs?'''
+code = '''
+Map<String, List<String>> m = new HashMap<>();
+System.out.println(m.size());
+m.get("pets").add("dog");
+System.out.println(m.size());
+'''
+verify = "throws"
+throws = "NullPointerException"
+prints = "0"
+right = ['''It prints `0`, then throws''', '''No list was stored under "pets", so `get` returns `null` and calling `add` on it fails.''']
+wrong = [
+  ['''It prints `0`, then `1`''', '''A map does not create a list for a key by itself. You must `put` one first.'''],
+  ['''It prints `0`, then `0`''', '''Calling a method on `null` is not silently ignored.'''],
+  ['''It does not compile''', '''The types are fine: `get` returns a `List<String>`, which has `add`.'''],
+]
+
+[[mcq]]
+id = "default-list-lost"
+after = "Creating the group when needed"
+ask = '''What does this print?'''
+code = '''
+Map<String, List<String>> m = new HashMap<>();
+m.getOrDefault("k", new ArrayList<>()).add("v");
+System.out.println(m.size());
+'''
+verify = "output"
+right = ['''`0`''', '''The fallback list is returned and receives "v", but it was never put in the map, so it is thrown away.''']
+wrong = [
+  ['''`1`''', '''`getOrDefault` only reads. It does not store the fallback under the key.'''],
+  ['''`null`''', '''`size` returns a number. A map with nothing in it has size 0.'''],
+  ['''It throws an exception''', '''The fallback is a real list, so calling `add` on it works.'''],
+]
+
+[[code]]
+id = "group-by-first"
+after = "Creating the group when needed"
+title = "File by first letter"
+kind = "function"
+prompt = '''Write `byInitial`, which maps each first letter to the words that start with it, in the order they appear. No word is empty. The keys must come out sorted.'''
+starter = '''
+Map<Character, List<String>> byInitial(String[] words) {
+  return new TreeMap<>();
+}
+'''
+solution = '''
+Map<Character, List<String>> byInitial(String[] words) {
+  Map<Character, List<String>> result = new TreeMap<>();
+  for (String word : words) {
+    char first = word.charAt(0);
+    if (!result.containsKey(first)) {
+      result.put(first, new ArrayList<>());
+    }
+    result.get(first).add(word);
+  }
+  return result;
+}
+'''
+hint = '''For each word, find the letter, make its list if it is new, then add the word.'''
+takeaway = '''Grouping: create the list the first time, then always add to it.'''
+[[code.tests]]
+run = '''System.out.println(byInitial(new String[] {"pea", "fig", "plum"}));'''
+expect = "{f=[fig], p=[pea, plum]}"
+[[code.tests]]
+run = '''System.out.println(byInitial(new String[] {}));'''
+expect = "{}"
+
+[[mcq]]
+id = "set-of-lists"
+after = "Sets inside maps"
+ask = '''What does this print?'''
+code = '''
+Set<List<Integer>> s = new HashSet<>();
+s.add(List.of(1, 2));
+s.add(new ArrayList<>(List.of(1, 2)));
+s.add(List.of(2, 1));
+System.out.println(s.size());
+'''
+verify = "output"
+right = ['''`2`''', '''Lists are equal when they hold equal elements in the same order. The first two match; the third is in another order.''']
+wrong = [
+  ['''`3`''', '''A set compares with `equals`, not by object identity or by the kind of list.'''],
+  ['''`1`''', '''Order matters for lists, so `[2, 1]` differs from `[1, 2]`.'''],
+  ['''`4`''', '''`size` counts the lists in the set, not the numbers inside them.'''],
+]
+
+[[mcq]]
+id = "split-trim"
+after = "Parsing text into structures"
+ask = '''What does this print?'''
+code = '''
+String[] p = "cat, dog".split(",");
+System.out.println(p[1].equals("dog"));
+System.out.println(p[1].trim().equals("dog"));
+'''
+verify = "output"
+right = ['''`false`, then `true`''', '''Splitting at the comma leaves the space, so `p[1]` is `" dog"` until it is trimmed.''']
+prints = '''false
+true'''
+wrong = [
+  ['''`true`, then `true`''', '''`split(",")` removes only the comma. The space after it stays in the second piece.'''],
+  ['''`false`, then `false`''', '''`trim` returns a new string without the outer spaces, and that one equals "dog".'''],
+  ['''`true`, then `false`''', '''Trimming removes the space, so it can only bring the text closer to "dog".'''],
+]
+
+[[mcq]]
+id = "inner-reset"
+after = "Using what you built"
+ask = '''What does this print?'''
+code = '''
+Map<String, List<Integer>> m = new TreeMap<>();
+m.put("a", List.of(1, 2));
+m.put("b", List.of(5));
+int total = 0;
+for (List<Integer> list : m.values()) {
+  for (int n : list) {
+    total += n;
+  }
+  System.out.print(total + " ");
+}
+'''
+verify = "output"
+right = ['''`3 8`''', '''`total` is declared outside the outer loop, so it keeps growing from one group to the next.''']
+wrong = [
+  ['''`3 5`''', '''That would need `total` to be set to 0 inside the outer loop.'''],
+  ['''`1 3 8`''', '''The print statement is after the inner loop, so it runs once per group.'''],
+  ['''`8`''', '''The print is inside the outer loop, which runs twice.'''],
+]
+
+[[mcq]]
+id = "first-decision"
+after = "Plan before you code"
+ask = '''You are given `"student course"` pairs and will be asked for the students in a particular course. What should the map's key be?'''
+right = ['''The course name''', '''The key is what you are asked about. Here the question names a course and wants students.''']
+wrong = [
+  ['''The student name''', '''That answers which courses a student takes. Finding a course would mean checking every student.'''],
+  ['''The whole pair''', '''With the full line as a key, you could not look anything up by course alone.'''],
+  ['''The line number''', '''Positions say nothing about courses, so you would have to search every entry.'''],
+]
+
+[[mcq]]
+id = "inner-map-count"
+after = "Maps inside maps"
+ask = '''What does this print?'''
+code = '''
+Map<String, Map<String, Integer>> m = new TreeMap<>();
+for (String pair : new String[] {"a x", "b x", "a x"}) {
+  String[] p = pair.split(" ");
+  if (!m.containsKey(p[0])) {
+    m.put(p[0], new TreeMap<>());
+  }
+  m.get(p[0]).put(p[1], m.get(p[0]).getOrDefault(p[1], 0) + 1);
+}
+System.out.println(m);
+'''
+verify = "output"
+right = ['''`{a={x=2}, b={x=1}}`''', '''Each outer key has its own inner map, so the two "x" counts under "a" are separate from the one under "b".''']
+wrong = [
+  ['''`{a={x=1}, b={x=1}}`''', '''The second "a x" finds the existing inner map and raises its count to 2.'''],
+  ['''`{a={x=3}, b={x=3}}`''', '''The inner maps are separate objects, so counts are not shared between outer keys.'''],
+  ['''`{x={a=2, b=1}}`''', '''The first word of each pair is the outer key, so the outer keys are "a" and "b".'''],
+]
+
+[[mcq]]
+id = "safe-inner"
+after = "Looking things up safely"
+ask = '''`Map<String, Map<String, Integer>> m` may not contain the key `"sam"`. Which expression can safely be run in every case, giving 0 when anything is missing?'''
+code = '''
+Map<String, Map<String, Integer>> m = new TreeMap<>();
+System.out.println(____);
+'''
+verify = "fill"
+prints = "0"
+right = ['''`m.getOrDefault("sam", Map.of()).getOrDefault("tea", 0)`''', '''A missing person gives an empty map, and looking up "tea" in that gives 0. Nothing is added to `m`.''']
+wrong = [
+  ['''`m.get("sam").getOrDefault("tea", 0)`''', '''With no "sam", `get` returns `null` and calling a method on it throws.'''],
+  ['''`Math.max(0, m.get("sam").getOrDefault("tea", 0))`''', '''`Math.max` cannot help: its argument is evaluated first, and calling a method on the `null` from `get` throws.'''],
+  ['''`m.getOrDefault("sam", null).getOrDefault("tea", 0)`''', '''A `null` fallback is no help, because `get` is then called on `null`.'''],
+]
+
+[[type]]
+id = "make-inner"
+after = "Creating the group when needed"
+ask = '''Fill in the method name so that a list is created only when the key is new.'''
+code = '''
+Map<String, List<Integer>> m = new TreeMap<>();
+if (!m.____("a")) {
+  m.put("a", new ArrayList<>());
+}
+m.get("a").add(1);
+System.out.println(m);
+'''
+verify = "fill"
+prints = "{a=[1]}"
+answers = ["containsKey"]
+why = '''`containsKey` tells you whether the map already has a group for this key. Without the check, `put` would replace an existing list with an empty one.'''
+
+[[code]]
+id = "biggest-group"
+after = "Using what you built"
+title = "The biggest group"
+kind = "function"
+prompt = '''Write `largest`, which returns the key whose list is longest. If there is a tie, return the key that comes first in the map's order. The map is not empty.'''
+starter = '''
+String largest(Map<String, List<String>> groups) {
+  return "";
+}
+'''
+solution = '''
+String largest(Map<String, List<String>> groups) {
+  String best = "";
+  int most = -1;
+  for (Map.Entry<String, List<String>> entry : groups.entrySet()) {
+    if (entry.getValue().size() > most) {
+      most = entry.getValue().size();
+      best = entry.getKey();
+    }
+  }
+  return best;
+}
+'''
+hint = '''Keep the best key and its size while looping over the entries. Which comparison keeps the earlier key on a tie?'''
+takeaway = '''Each value is an ordinary list, so ask it for its `size`.'''
+[[code.tests]]
+run = '''System.out.println(largest(new TreeMap<>(Map.of("a", List.of("x"), "b", List.of("y", "z")))));'''
+expect = "b"
+[[code.tests]]
+run = '''System.out.println(largest(new TreeMap<>(Map.of("m", List.of("x"), "c", List.of("y")))));'''
+expect = "c"
+[[code.tests]]
+run = '''System.out.println(largest(new TreeMap<>(Map.of("k", new ArrayList<String>()))));'''
+expect = "k"
+
+# ---- recall
+
+[[mcq]]
+id = "r-count-groups"
+recall = true
+ask = '''What does this print?'''
+code = '''
+Map<String, List<String>> m = new TreeMap<>();
+m.put("a", new ArrayList<>(List.of("x", "y")));
+m.put("b", new ArrayList<>(List.of("z")));
+m.get("b").add("x");
+System.out.println(m.size() + " " + m.get("b").size());
+'''
+verify = "output"
+right = ['''`2 2`''', '''The map still has two keys. Only the list under "b" grew, from one element to two.''']
+wrong = [
+  ['''`4 2`''', '''`m.size()` counts keys, not the values held inside the lists.'''],
+  ['''`3 2`''', '''Adding to a list inside the map does not create a new key.'''],
+  ['''`2 1`''', '''`get` returns the stored list itself, so the `add` changes it.'''],
+]
+
+[[mcq]]
+id = "r-value-choice"
+recall = true
+ask = '''A shop records every purchase as `"customer item"` and must report how many times each customer bought anything, including repeats. Which map is enough?'''
+right = ['''`Map<String, Integer>`''', '''Only the number of purchases is asked for, so a count per customer holds all of it.''']
+wrong = [
+  ['''`Map<String, Set<String>>`''', '''A set drops repeated items, so the number of purchases would be too low.'''],
+  ['''`Set<String>`''', '''A set can say who bought something, but not how often.'''],
+  ['''`Map<Integer, String>`''', '''A key appears once, so two customers with the same count would overwrite each other.'''],
+]
+
+[[mcq]]
+id = "r-same-list-twice"
+recall = true
+ask = '''What does this print?'''
+code = '''
+List<String> shared = new ArrayList<>();
+Map<String, List<String>> m = new TreeMap<>();
+m.put("p", shared);
+m.put("q", shared);
+m.get("p").add("z");
+System.out.println(m);
+'''
+verify = "output"
+right = ['''`{p=[z], q=[z]}`''', '''Both keys refer to one list, so a change through either shows under both.''']
+wrong = [
+  ['''`{p=[z], q=[]}`''', '''This needs two separate lists. `put` stores a reference and makes no copy.'''],
+  ['''`{p=[z]}`''', '''Both keys are still in the map. Only one list object is involved.'''],
+  ['''`{p=[z], q=null}`''', '''The key "q" was given the same list, not left empty.'''],
+]
+
+[[mcq]]
+id = "r-loop-entries"
+recall = true
+ask = '''Which header completes this loop over `Map<String, Set<Integer>> m`?'''
+code = '''
+Map<String, Set<Integer>> m = new TreeMap<>();
+m.put("k", Set.of(5));
+for (____ : m.entrySet()) {
+  System.out.println(e.getValue().size());
+}
+'''
+verify = "fill"
+prints = "1"
+right = ['''`Map.Entry<String, Set<Integer>> e`''', '''Each element of `entrySet` is an entry with the same two type parameters as the map.''']
+wrong = [
+  ['''`Map.Entry<Set<Integer>, String> e`''', '''The key type comes first and the value type second, in the same order as in the map.'''],
+  ['''`Map.Entry<String, Integer> e`''', '''Each value is a whole set of integers, so the second type parameter is `Set<Integer>`.'''],
+  ['''`Map<String, Set<Integer>> e`''', '''This is the type of the whole map, not of one pair.'''],
+]

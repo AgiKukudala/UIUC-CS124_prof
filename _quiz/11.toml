@@ -1,0 +1,369 @@
+[[mcq]]
+id = "caught-early"
+after = "Three ways to be wrong"
+ask = '''A program has one of these mistakes. Which one does Java report before any line runs?'''
+right = ['''Writing `Total` for the variable `total`''', '''Capitals matter, so `Total` is a name that was never declared. The compiler checks every name before the program starts.''']
+wrong = [
+  ['''Reading index 5 of a five-element array''', '''Index values are checked only when the line runs, so this is a runtime error.'''],
+  ['''Dividing by a variable that holds 0''', '''The compiler does not follow what a variable holds. The crash comes when the division runs.'''],
+  ['''Adding tax twice when computing a price''', '''This follows every rule of Java. Nothing reports it, and you only find it by checking the result.'''],
+]
+
+[[mcq]]
+id = "nothing-runs"
+after = "Reading compiler errors"
+ask = '''What is printed when you try to run this?'''
+code = '''
+System.out.println("start");
+int count = 3;
+System.out.println(count);
+count = count + one;
+'''
+verify = "error"
+error_line = 4
+right = ['''Nothing from the program, only an error''', '''The whole program is compiled before any of it runs. `one` was never declared, so no line is executed, not even the first.''']
+wrong = [
+  ['''`start` and `3`, followed by an error''', '''Lines do not run one by one as they are checked. A compiler error anywhere stops all of them.'''],
+  ['''`start`, `3`, and nothing else''', '''The bad line is not ignored. Until it is fixed there is no program to run.'''],
+  ['''`start` only, followed by an error''', '''The compiler does not run the lines above the mistake. Checking finishes before running begins.'''],
+]
+
+[[mcq]]
+id = "cannot-find"
+after = "Messages you will meet often"
+ask = '''Which message does the compiler report for this code?'''
+code = '''
+int[] seats = {1, 2};
+int total = 0;
+for (int i = 0; i < seats.length; i++) {
+  int current = seats[i];
+  total = total + current;
+}
+System.out.println(current);
+'''
+verify = "error"
+error_line = 7
+error_has = '''cannot find symbol'''
+right = ['''`cannot find symbol`''', '''`current` is declared inside the loop body, so the name does not exist after the closing brace.''']
+wrong = [
+  ['''`variable might not have been initialized`''', '''That message is for a variable that is in scope but has no value yet. Here the name is not in scope at all.'''],
+  ['''`incompatible types`''', '''Every value here is an `int` stored in an `int`. The problem is where the name can be used.'''],
+  ['''`missing return statement`''', '''There is no method here that has to return anything.'''],
+]
+
+[[mcq]]
+id = "style-only"
+after = "Style errors"
+ask = '''A program contains `if (n > 0) {`. Which change leaves it compiling and behaving the same, but is likely to be reported as a style error?'''
+right = ['''Writing `if(n>0){` instead''', '''Java ignores those spaces, so nothing changes when it runs. A style checker expects them, because they make the line easier to read.''']
+wrong = [
+  ['''Writing `If (n > 0) {` instead''', '''Capitals matter to Java. `If` is not the word `if`, so this is a compiler error.'''],
+  ['''Writing `if (n >= 0) {` instead''', '''This changes what the program does when `n` is 0. It is a possible logic error, not a matter of style.'''],
+  ['''Writing `if n > 0 {` instead''', '''The parentheses around a condition are required, so this is a compiler error.'''],
+]
+
+[[type]]
+id = "lossy-type"
+after = "Messages you will meet often"
+ask = '''Javac rejects this with `possible lossy conversion`. Which type should go in the blank so that `7.5` is kept exactly?'''
+code = '''
+____ width = 7.5;
+System.out.println(width);
+'''
+verify = "fill"
+prints = "7.5"
+answers = ["double"]
+why = '''`7.5` is a `double`. Storing it in an `int` would lose the fraction, so the compiler refuses instead of dropping it silently.'''
+
+[[mcq]]
+id = "trace-origin"
+after = "Runtime errors and stack traces"
+ask = '''The trace for this crash lists line 2 first, then line 6. Where should you look for the cause?'''
+code = '''
+int perBox(int items, int boxes) {
+  return items / boxes;
+}
+int full = 3;
+int spare = full - 3;
+System.out.println(perBox(12, spare));
+'''
+verify = "throws"
+throws = "ArithmeticException"
+right = ['''At how `spare` came to be 0''', '''Line 2 is where the division failed, but it only used what it was given. The trace leads back to line 6, which passed `spare`, and line 5 shows why that is 0.''']
+wrong = [
+  ['''At line 2, which needs a `double`''', '''With no boxes there is no sensible answer in any type. The trouble is that a 0 arrived at all.'''],
+  ['''At line 6, which swaps the arguments''', '''The first argument is the items, 12, and the second is the box count. They are in the declared order.'''],
+  ['''At line 1, which should forbid `int`''', '''Counting boxes with an `int` is right. The problem is one particular value, not the type.'''],
+]
+
+[[mcq]]
+id = "crash-output"
+after = "Runtime errors and stack traces"
+ask = '''What appears before this program crashes?'''
+code = '''
+int[] parts = {10, 2, 0, 5};
+for (int i = 0; i < parts.length; i++) {
+  System.out.println(100 / parts[i]);
+}
+'''
+verify = "throws"
+throws = "ArithmeticException"
+prints = '''
+10
+50
+'''
+right = ['''`10` then `50`''', '''The loop runs normally until `parts[2]`, which is 0. Everything printed before that stays printed, and the loop goes no further.''']
+wrong = [
+  ['''Nothing at all''', '''This is how a compiler error behaves. A runtime error happens partway, after earlier lines have already run.'''],
+  ['''`10`, `50` and `20`''', '''An exception does not just skip one turn of the loop. It ends the program.'''],
+  ['''`10`, `50` and `0`''', '''Dividing an `int` by zero does not produce 0 or any other value. It throws.'''],
+]
+
+[[mcq]]
+id = "revealing-test"
+after = "When the answer is just wrong"
+ask = '''This should return the smallest element, but it has a bug. Which array makes it return a wrong answer?'''
+code = '''
+int smallest(int[] values) {
+  int best = values[0];
+  for (int i = 1; i < values.length - 1; i++) {
+    if (values[i] < best) {
+      best = values[i];
+    }
+  }
+  return best;
+}
+'''
+verify = "compiles"
+right = ['''`{5, 7, 6, 2}`''', '''The loop stops before the last index, so the 2 is never examined. A test with the answer at the very end catches this.''']
+wrong = [
+  ['''`{2, 5, 7, 6}`''', '''The smallest value is first, and `best` starts there, so the bug has no effect.'''],
+  ['''`{5, 2, 7, 6}`''', '''The smallest value is in the middle, which the loop does visit.'''],
+  ['''`{4, 4, 4, 4}`''', '''Every element is the same, so skipping one cannot change the answer. Such a test hides many bugs.'''],
+]
+
+[[mcq]]
+id = "read-debug-print"
+after = "Print debugging"
+ask = '''`total` should reach 9 here. The labeled prints show what happens. What do they reveal?'''
+code = '''
+int[] v = {2, 3, 4};
+int total = 0;
+for (int i = 0; i < v.length; i++) {
+  total = v[i];
+  System.out.println("i=" + i + " total=" + total);
+}
+'''
+verify = "output"
+prints = '''
+i=0 total=2
+i=1 total=3
+i=2 total=4
+'''
+right = ['''Each turn replaces `total`''', '''After the second turn `total` is 3 and not 5, so the earlier value was lost. The line needs `total + v[i]`.''']
+wrong = [
+  ['''The loop skips the first element''', '''The first line of output shows `i=0` with the value 2, so the first element was visited.'''],
+  ['''The loop runs one turn too few''', '''There are three lines for three elements, with `i` going from 0 to 2.'''],
+  ['''`total` is reset to 0 in the loop''', '''`total = 0` is outside the loop. If it were reset and then added to, the line would still need a `+`.'''],
+]
+
+[[mcq]]
+id = "assert-meaning"
+after = "Checking requirements with `assert`"
+ask = '''Assertions are switched on. What does this print before it stops?'''
+code = '''
+int slice(int length, int pieces) {
+  assert pieces > 0 : "need a piece";
+  return length / pieces;
+}
+System.out.println(slice(20, 4));
+System.out.println(slice(20, -1));
+System.out.println("end");
+'''
+verify = "throws"
+throws = "AssertionError"
+prints = "5"
+right = ['''`5`, then an `AssertionError`''', '''The first call satisfies the condition. The second makes it false, so the program stops with the message and `end` is never reached.''']
+wrong = [
+  ['''`5`, `-20` and `end`''', '''This would happen with assertions switched off. With them on, a false condition stops the program.'''],
+  ['''`5`, `need a piece` and `end`''', '''The message is not printed as normal output. It is carried by an error that ends the program.'''],
+  ['''`5`, then `end` with no error''', '''A false assert does not quietly skip the call. It stops the whole program.'''],
+]
+
+[[mcq]]
+id = "assert-or-if"
+after = "Checking requirements with `assert`"
+ask = '''A method's description says: "returns -1 when the array is empty". How should it treat an empty array?'''
+right = ['''With an `if` that returns -1''', '''An empty array is an allowed input with a defined answer, so the method must handle it and carry on.''']
+wrong = [
+  ['''With `assert a.length > 0;`''', '''That forbids empty arrays and stops the program, although the description promises to return -1 for them.'''],
+  ['''With `assert a.length >= 0;`''', '''This is true for every array, so it checks nothing. The method still has to produce the -1 itself.'''],
+  ['''With a print saying it is empty''', '''Printing does not give the caller the -1 it was promised.'''],
+]
+
+[[code]]
+id = "require-positive"
+after = "Checking requirements with `assert`"
+title = "State what you require"
+kind = "function"
+prompt = '''
+`tripCost` shares the cost of a trip between riders. It requires at least one rider and a cost that is not negative.
+
+Add `assert` statements for both requirements. Keep the calculation as it is.
+'''
+starter = '''
+int tripCost(int cost, int riders) {
+  return cost / riders;
+}
+'''
+solution = '''
+int tripCost(int cost, int riders) {
+  assert riders > 0 : "need a rider";
+  assert cost >= 0 : "cost cannot be negative";
+  return cost / riders;
+}
+'''
+hint = '''Write one `assert` for each requirement, before the calculation. Think about whether 0 is allowed in each.'''
+takeaway = '''An `assert` at the top of a method says what a caller must provide.'''
+[[code.tests]]
+run = '''System.out.println(tripCost(60, 4));'''
+expect = "15"
+[[code.tests]]
+run = '''System.out.println(tripCost(0, 1));'''
+expect = "0"
+[[code.tests]]
+run = '''try {
+  tripCost(30, -3);
+  System.out.println("allowed");
+} catch (AssertionError e) {
+  System.out.println("stopped");
+}'''
+expect = "stopped"
+[[code.tests]]
+run = '''try {
+  tripCost(-10, 2);
+  System.out.println("allowed");
+} catch (AssertionError e) {
+  System.out.println("stopped");
+}'''
+expect = "stopped"
+
+[[code]]
+id = "fix-count-long"
+after = "A method for finding bugs"
+title = "Two bugs, no crash"
+kind = "function"
+prompt = '''
+`countLong(int[] minutes, int limit)` should return how many calls lasted **at least** `limit` minutes. It gives wrong answers. Fix it.
+'''
+starter = '''
+int countLong(int[] minutes, int limit) {
+  int count = 0;
+  for (int i = 1; i < minutes.length; i++) {
+    if (minutes[i] > limit) {
+      count++;
+    }
+  }
+  return count;
+}
+'''
+solution = '''
+int countLong(int[] minutes, int limit) {
+  int count = 0;
+  for (int i = 0; i < minutes.length; i++) {
+    if (minutes[i] >= limit) {
+      count++;
+    }
+  }
+  return count;
+}
+'''
+hint = '''Test a value exactly equal to the limit, and a long call in the first position.'''
+takeaway = '''Boundary values and first positions are where wrong answers hide.'''
+[[code.tests]]
+run = '''int[] m = {30, 2, 45};
+System.out.println(countLong(m, 10));'''
+expect = "2"
+[[code.tests]]
+run = '''int[] m = {1, 10, 9};
+System.out.println(countLong(m, 10));'''
+expect = "1"
+[[code.tests]]
+run = '''int[] m = new int[0];
+System.out.println(countLong(m, 5));'''
+expect = "0"
+
+# ---- recall
+
+[[mcq]]
+id = "r-double-by-zero"
+recall = true
+ask = '''What happens when this runs?'''
+code = '''
+double total = 12.0;
+int people = 0;
+System.out.println(total / people);
+System.out.println("done");
+'''
+verify = "output"
+right = ['''
+Infinity
+done''', '''One operand is a `double`, so this is `double` division, which does not crash on zero. The useless value is printed and the program carries on.''']
+wrong = [
+  ['''An `ArithmeticException` stops it''', '''That happens when both operands are `int`. Here `total` is a `double`.'''],
+  ['''
+0.0
+done''', '''Dividing by zero does not produce zero. With a `double`, a positive number divided by zero gives `Infinity`.'''],
+  ['''It is rejected by the compiler''', '''The compiler does not follow what `people` holds, and dividing a `double` by an `int` is legal.'''],
+]
+
+[[mcq]]
+id = "r-uninit"
+recall = true
+ask = '''Which line is rejected by the compiler?'''
+code = '''
+int level = 4;
+int reward;
+if (level > 2) {
+  reward = 10;
+}
+System.out.println(reward);
+'''
+verify = "error"
+error_line = 6
+right = ['''`System.out.println(reward);`''', '''If the condition were false, `reward` would have no value. The compiler does not reason from `level` being 4, so it reports that it might not be initialized.''']
+wrong = [
+  ['''`int reward;`''', '''A variable may be declared without a value. The problem is reading it when it may still have none.'''],
+  ['''`reward = 10;`''', '''Assigning inside an `if` is ordinary code.'''],
+  ['''`if (level > 2) {`''', '''This is a normal comparison of an `int` with an `int`.'''],
+]
+
+[[mcq]]
+id = "r-assert-index"
+recall = true
+ask = '''A method requires `index` to be a valid position in the array `a`. Which statement says exactly that?'''
+right = ['''`assert index >= 0 && index < a.length;`''', '''Valid positions run from 0 to the length minus one, and both limits have to hold at once.''']
+wrong = [
+  ['''`assert index >= 0 && index <= a.length;`''', '''This lets through `index == a.length`, which is one past the last element.'''],
+  ['''`assert index >= 0 || index < a.length;`''', '''With `||` one true side is enough, and every `int` satisfies at least one of them, so it never fails.'''],
+  ['''`assert index > 0 && index < a.length;`''', '''This rejects 0, which is the valid position of the first element.'''],
+]
+
+[[mcq]]
+id = "r-silent-division"
+recall = true
+ask = '''A method should return what fraction of seats are full, but it prints `0.0`. Why?'''
+code = '''
+double fraction(int full, int seats) {
+  return full / seats;
+}
+System.out.println(fraction(3, 4));
+'''
+verify = "output"
+prints = "0.0"
+right = ['''The `int` division happens first''', '''`full / seats` is 3 divided by 4 as integers, which is 0. Only then is it turned into a `double`.''']
+wrong = [
+  ['''A `double` cannot hold 0.75''', '''A `double` holds 0.75 exactly. The fraction was lost before it got there.'''],
+  ['''The arguments are in the wrong order''', '''3 goes to `full` and 4 to `seats`, as intended. Swapping them would give 1.0.'''],
+  ['''The method does not return a value''', '''It does return, and the returned value is what gets printed.'''],
+]

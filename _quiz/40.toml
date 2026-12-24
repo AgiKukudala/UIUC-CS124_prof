@@ -1,0 +1,382 @@
+[[mcq]]
+id = "abstract-new"
+after = "Abstract classes"
+ask = '''Which line does **not** compile?'''
+code = '''
+abstract class Vehicle {
+  abstract int wheels();
+}
+class Bike extends Vehicle {
+  int wheels() {
+    return 2;
+  }
+}
+Vehicle a = new Bike();
+Vehicle[] lot = new Vehicle[4];
+Vehicle b = new Vehicle();
+System.out.println(a.wheels());
+'''
+verify = "error"
+error_line = 11
+right = ['''`Vehicle b = new Vehicle();`''', '''This asks for an object of an abstract class, which would have a `wheels` method with no body. Java forbids it.''']
+wrong = [
+  ['''`Vehicle a = new Bike();`''', '''The object is a `Bike`, a concrete class. An abstract type is fine for the variable that refers to it.'''],
+  ['''`Vehicle[] lot = new Vehicle[4];`''', '''This creates an array, not a `Vehicle`. Its four slots start as `null` and can later hold bikes.'''],
+  ['''`System.out.println(a.wheels());`''', '''`wheels` is declared in `Vehicle`, so the call is allowed, and the `Bike` version runs.'''],
+]
+
+[[mcq]]
+id = "abstract-missing-override"
+after = "Abstract classes"
+ask = '''`Shape` declares `public abstract double area();`. A class `Ring extends Shape` defines only `public double area(double radius)`. What happens?'''
+right = ['''`Ring` does not compile''', '''A different parameter list makes a different method, so the abstract `area()` is still missing. A concrete class must provide it.''']
+wrong = [
+  ['''`area()` on a `Ring` returns 0.0''', '''There is no default body for an abstract method. Java does not invent a return value.'''],
+  ['''`area()` runs the version with a radius''', '''A call with no arguments can never run a method that needs one. These are two separate overloads.'''],
+  ['''It compiles, and `area()` throws an exception''', '''The problem is found earlier than that. The compiler checks that every abstract method has been overridden.'''],
+]
+
+[[mcq]]
+id = "abstract-constructor"
+after = "Abstract classes"
+ask = '''What does this print?'''
+code = '''
+abstract class Carton {
+  private int count;
+  Carton(int setCount) {
+    count = setCount;
+  }
+  abstract int each();
+  int total() {
+    return count * each();
+  }
+}
+class Eggs extends Carton {
+  Eggs() {
+    super(4);
+  }
+  int each() {
+    return 3;
+  }
+}
+System.out.println(new Eggs().total());
+'''
+verify = "output"
+right = ['''`12`''', '''The abstract class's constructor stores 4. Its `total` then calls `each` on an `Eggs` object, which returns 3.''']
+wrong = [
+  ['''`0`''', '''`super(4)` runs the constructor in `Carton`, so `count` is set. Abstract classes can have constructors.'''],
+  ['''`4`''', '''This treats the call to `each` as contributing nothing. The `Eggs` version runs and multiplies by 3.'''],
+  ['''`7`''', '''`total` multiplies the two numbers. It does not add them.'''],
+]
+
+[[mcq]]
+id = "what-interface-fits"
+after = "What an object can do"
+ask = '''A game has a `Dragon` (which extends `Monster`) and a `Catapult` (which extends `Machine`). Both can be told to `fire()`. What lets one array hold both and call `fire()` on each?'''
+right = ['''An interface that declares `fire()`''', '''An interface states an ability and can be implemented by classes from unrelated families, so it works as the element type.''']
+wrong = [
+  ['''An abstract class that both also extend''', '''Each class already extends something, and a class can have only one superclass.'''],
+  ['''An array of type `Monster` for both''', '''A `Catapult` is not a `Monster`, so it cannot be stored in that array.'''],
+  ['''Giving both classes a `fire()` method''', '''Matching method names are not enough. Java needs a shared declared type before it allows the call through one variable.'''],
+]
+
+[[mcq]]
+id = "interface-new"
+after = "What an object can do"
+ask = '''Given `interface Ringable { void ring(); }`, which statement is rejected by the compiler?'''
+right = ['''`Ringable r = new Ringable();`''', '''An interface has no method bodies and no constructor, so no object can be built from it alone.''']
+wrong = [
+  ['''`Ringable r = null;`''', '''An interface name is a reference type, and any reference variable can hold `null`.'''],
+  ['''`Ringable[] all = new Ringable[3];`''', '''This builds an array with three `null` slots, not a `Ringable` object.'''],
+  ['''`void use(Ringable r) { r.ring(); }`''', '''An interface is a normal parameter type, and `ring` is one of its methods.'''],
+]
+
+[[mcq]]
+id = "declared-type-limit"
+after = "An interface as a type"
+ask = '''Which line does **not** compile?'''
+code = '''
+interface Flies {
+  String fly();
+}
+class Kite implements Flies {
+  public String fly() {
+    return "up";
+  }
+  public String reel() {
+    return "in";
+  }
+}
+Flies toy = new Kite();
+System.out.println(toy.fly());
+System.out.println(toy.reel());
+'''
+verify = "error"
+error_line = 14
+right = ['''`System.out.println(toy.reel());`''', '''The variable's type is `Flies`, which declares no `reel`. The compiler goes by that type, even though the object is a `Kite`.''']
+wrong = [
+  ['''`System.out.println(toy.fly());`''', '''`fly` is declared in `Flies`, so it can be called through a `Flies` variable.'''],
+  ['''`Flies toy = new Kite();`''', '''`Kite` implements `Flies`, so a `Kite` can be stored in a `Flies` variable without a cast.'''],
+  ['''`public String reel() {`''', '''A class may have more methods than its interfaces ask for.'''],
+]
+
+[[mcq]]
+id = "interface-alias"
+after = "An interface as a type"
+ask = '''What does this print?'''
+code = '''
+interface Markable {
+  void mark();
+}
+class Page implements Markable {
+  private int marks = 0;
+  public void mark() {
+    marks++;
+  }
+  int marks() {
+    return marks;
+  }
+}
+Page page = new Page();
+Markable same = page;
+same.mark();
+page.mark();
+System.out.println(page.marks());
+'''
+verify = "output"
+right = ['''`2`''', '''Both variables refer to one object. The interface type changes what you can call through `same`, not which object it is.''']
+wrong = [
+  ['''`1`''', '''This assumes `same` got its own copy of the page. Assigning a reference never copies an object.'''],
+  ['''`0`''', '''Calling `mark` through an interface variable really does run the method in `Page`.'''],
+  ['''It does not compile''', '''A `Page` can be stored in a `Markable` variable without a cast, and `marks` is called through the `Page` variable.'''],
+]
+
+[[mcq]]
+id = "list-interface"
+after = "Interfaces you already use"
+ask = '''A method is declared as `int countLong(List<String> words)`. Which argument can it accept?'''
+right = ['''Any object whose class implements `List`''', '''`List` is an interface, so the parameter accepts every implementing class, not one particular kind of list.''']
+wrong = [
+  ['''Only an object created with `new List<>()`''', '''`List` is an interface and cannot be created with `new` at all.'''],
+  ['''Only an `ArrayList`, never another list''', '''`ArrayList` is one implementation among several. The method asks for the interface.'''],
+  ['''Any collection, including a `HashSet`''', '''A `HashSet` implements `Set`, not `List`. It has no positions and no `get`.'''],
+]
+
+[[mcq]]
+id = "compare-sign"
+after = "Ordering with `Comparable`"
+ask = '''`x` and `y` are comparable and `x.compareTo(y)` returns `17`. What do you know?'''
+right = ['''`x` comes after `y`''', '''A positive result means the object before the dot is larger than the argument. The size 17 itself has no general meaning.''']
+wrong = [
+  ['''`x` comes before `y`''', '''This reads the sign backwards. A negative result would mean `x` comes first.'''],
+  ['''`x` is 17 places ahead of `y`''', '''Only the sign is part of the contract. Some classes return a distance, others return just 1.'''],
+  ['''Nothing, as only -1, 0 and 1 are valid''', '''`compareTo` may return any `int`. Code that tests `== 1` misses results like this one.'''],
+]
+
+[[mcq]]
+id = "compare-strings-case"
+after = "Ordering with `Comparable`"
+ask = '''What does this print?'''
+code = '''
+String a = "pear";
+String b = "Plum";
+System.out.println(a.compareTo(b) > 0);
+System.out.println("to".compareTo("top") < 0);
+'''
+verify = "output"
+right = ['''
+true
+true''', '''Capital `P` has a smaller code than small `p`, so `"pear"` comes after `"Plum"`. A word comes before a longer word that starts with it.''']
+wrong = [
+  ['''
+false
+true''', '''This compares `pear` and `plum` as in a dictionary. Capitals come before all small letters, so case decides the first line.'''],
+  ['''
+true
+false''', '''`"to"` is the start of `"top"`, so the shorter word comes first and the result is negative.'''],
+  ['''
+false
+false''', '''Both lines have the direction reversed: a positive result means the string before the dot comes later.'''],
+]
+
+[[type]]
+id = "compare-zero"
+after = "Ordering with `Comparable`"
+ask = '''What number does `"lamp".compareTo("lamp")` return?'''
+code = '''
+System.out.println("lamp".compareTo("lamp"));
+'''
+verify = "output"
+answers = ["0"]
+why = '''Zero means that neither value comes before the other.'''
+
+[[mcq]]
+id = "raw-mismatch"
+after = "One method for many types"
+ask = '''What happens with this code?'''
+code = '''
+Comparable first = 5;
+Comparable second = "5";
+System.out.println(first.compareTo(second));
+'''
+verify = "throws"
+throws = "ClassCastException"
+right = ['''It throws when it runs''', '''Raw `Comparable` lets this compile. When it runs, `Integer` cannot treat a `String` as a number and throws `ClassCastException`.''']
+wrong = [
+  ['''It fails to compile''', '''The raw type accepts any object as an argument, so the compiler lets this through, at most with a warning.'''],
+  ['''It runs and prints `0`''', '''The number 5 and the text `"5"` are different kinds of object. Nothing converts one into the other.'''],
+  ['''It runs and prints `-1`''', '''There is no rule that orders numbers before strings. The comparison cannot be carried out at all.'''],
+]
+
+[[code]]
+id = "count-above"
+after = "One method for many types"
+title = "Count what comes after"
+kind = "function"
+prompt = '''Write `int countAfter(Comparable[] values, Comparable limit)`. It returns how many elements come **after** `limit` in their natural order. Elements level with `limit` do not count.'''
+starter = '''
+int countAfter(Comparable[] values, Comparable limit) {
+  return 0;
+}
+'''
+solution = '''
+int countAfter(Comparable[] values, Comparable limit) {
+  int count = 0;
+  for (Comparable value : values) {
+    if (value.compareTo(limit) > 0) {
+      count++;
+    }
+  }
+  return count;
+}
+'''
+hint = '''Ask each element where it stands compared with the limit, and check the sign.'''
+takeaway = '''`value.compareTo(limit) > 0` reads as "value is greater than limit".'''
+[[code.tests]]
+run = '''System.out.println(countAfter(new Integer[] {3, 9, 5, 12}, 5));'''
+expect = "2"
+[[code.tests]]
+run = '''System.out.println(countAfter(new String[] {"ash", "yew", "fir"}, "elm"));'''
+expect = "2"
+[[code.tests]]
+run = '''System.out.println(countAfter(new Integer[0], 1));'''
+expect = "0"
+
+[[code]]
+id = "finish-abstract"
+after = "Abstract classes"
+title = "Fill in the missing method"
+kind = "function"
+prompt = '''`Pet` is abstract. Finish the class `Parrot` so that `introduce()` on a parrot returns `I say hello`. Do not change `Pet`.'''
+given = '''
+abstract class Pet {
+  abstract String sound();
+
+  String introduce() {
+    return "I say " + sound();
+  }
+}
+'''
+starter = '''
+class Parrot extends Pet {
+}
+'''
+solution = '''
+class Parrot extends Pet {
+  String sound() {
+    return "hello";
+  }
+}
+'''
+starter_broken = true
+hint = '''A concrete subclass has to supply a body for every abstract method, with the same header.'''
+takeaway = '''The abstract superclass promises a method; each concrete subclass delivers it.'''
+[[code.tests]]
+run = '''Pet p = new Parrot();
+System.out.println(p.introduce());'''
+expect = "I say hello"
+[[code.tests]]
+run = '''System.out.println(new Parrot().sound());'''
+expect = "hello"
+
+# ---- recall
+
+[[mcq]]
+id = "r-compare-test"
+recall = true
+ask = '''You want the condition that is true when `mine` is **smaller than or level with** `yours`. Which line prints `true` for both checks?'''
+code = '''
+boolean atMost(Comparable mine, Comparable yours) {
+  return ____;
+}
+System.out.println(atMost(2, 9) && atMost("b", "b"));
+System.out.println(atMost(9, 2));
+'''
+verify = "fill"
+prints = '''
+true
+false'''
+right = ['''`mine.compareTo(yours) <= 0`''', '''A negative result means smaller and zero means level, and `<= 0` accepts exactly those two.''']
+wrong = [
+  ['''`mine.compareTo(yours) == -1`''', '''This misses the level case, and `compareTo` is not required to return -1 for "smaller".'''],
+  ['''`yours.compareTo(mine) <= 0`''', '''Swapping the two objects reverses the sign, so this is true when `mine` is larger or level.'''],
+  ['''`mine <= yours`''', '''`<=` does not work on `Comparable` references. It is defined for numbers, not for objects.'''],
+]
+
+[[mcq]]
+id = "r-abstract-or-interface"
+recall = true
+ask = '''Several kinds of account share a `balance` field and a `deposit` method, but each computes its monthly fee differently. What fits best?'''
+right = ['''An abstract class with an abstract fee method''', '''It can hold the shared field and method, and still force every concrete account to define its own fee.''']
+wrong = [
+  ['''An interface that stores the shared balance''', '''An interface has no fields that hold an object's state, so it cannot keep a balance.'''],
+  ['''An ordinary superclass whose fee returns 0''', '''A subclass that forgets to override would silently charge nothing, and plain accounts could be created.'''],
+  ['''A separate unrelated class for every account''', '''The shared field and method would be copied into each one, and no single type could hold them all.'''],
+]
+
+[[mcq]]
+id = "r-interface-param"
+recall = true
+ask = '''What does this print?'''
+code = '''
+interface Scored {
+  int score();
+}
+class Card implements Scored {
+  private int rank;
+  Card(int setRank) {
+    rank = setRank;
+  }
+  public int score() {
+    return Math.min(rank, 10);
+  }
+}
+int total(Scored a, Scored b) {
+  return a.score() + b.score();
+}
+System.out.println(total(new Card(13), new Card(4)));
+'''
+verify = "output"
+right = ['''`14`''', '''`total` sees two `Scored` values and calls `score` on each. The first card caps its 13 at 10, and 10 + 4 is 14.''']
+wrong = [
+  ['''`17`''', '''This adds the ranks and skips `score`. The method that runs is the one in `Card`, which caps at 10.'''],
+  ['''`20`''', '''`Math.min` picks the smaller value, so 4 stays 4. Only values above 10 are cut down.'''],
+  ['''`10`''', '''Both cards are counted. The two parameters refer to two different objects.'''],
+]
+
+[[mcq]]
+id = "r-sort-natural"
+recall = true
+ask = '''What does this print?'''
+code = '''
+String[] tags = {"b", "C", "a"};
+Arrays.sort(tags);
+System.out.println(tags[0] + tags[1] + tags[2]);
+'''
+verify = "output"
+right = ['''`Cab`''', '''`Arrays.sort` orders strings with their `compareTo`, which puts every capital letter before every small one.''']
+wrong = [
+  ['''`abC`''', '''This is dictionary order ignoring case. `compareTo` compares character codes, where `C` is below `a`.'''],
+  ['''`bCa`''', '''This is the original order. `Arrays.sort` rearranges the array itself.'''],
+  ['''`baC`''', '''This is the order from largest to smallest. `Arrays.sort` puts the smallest first.'''],
+]

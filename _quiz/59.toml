@@ -1,0 +1,370 @@
+[[mcq]]
+id = "why-halving-helps"
+after = "A faster way to sort"
+ask = '''An `O(n^2)` sort takes 8 seconds on an array. You sort its two halves separately with it instead. About how long do both sorts take together?'''
+right = ['''4 seconds''', '''Each half takes a quarter of the time, 2 seconds, because the cost grows with the square of the size. Two halves make 4.''']
+wrong = [
+  ['''8 seconds''', '''This assumes the time is proportional to the number of values. For a quadratic sort, half the data costs a quarter as much.'''],
+  ['''2 seconds''', '''That is the time for one half. There are two halves to sort.'''],
+  ['''16 seconds''', '''Sorting two smaller arrays cannot cost more here: each half is much cheaper than the whole.'''],
+]
+
+[[mcq]]
+id = "merge-takes"
+after = "Merging two sorted arrays"
+ask = '''A merge of `{4, 10, 12}` and `{5, 6, 20}` has filled the first three slots of the result. `i` and `j` are the next unused positions in the first and second array. What are they?'''
+right = ['''`i` is 1 and `j` is 2''', '''The three values taken are 4 from the left, then 5 and 6 from the right. Each index counts how many were taken from its own array.''']
+wrong = [
+  ['''`i` is 3 and `j` is 3''', '''Both indices do not advance on every step. Only the array that supplied the value moves forward.'''],
+  ['''`i` is 2 and `j` is 1''', '''This swaps the two arrays. After 4, the next smallest values are 5 and 6, both from the right.'''],
+  ['''`i` is 0 and `j` is 3''', '''4 is the smallest value of all, so it is taken first and `i` cannot still be 0.'''],
+]
+
+[[mcq]]
+id = "comparison-count"
+after = "Merging two sorted arrays"
+ask = '''A merge takes the smaller front value until one side is empty, then copies the rest. How many times does it compare two values when merging `{1, 2, 3}` with `{7, 8, 9, 10}`?'''
+right = ['''3''', '''Each of 1, 2 and 3 is compared with 7 and taken. Then the left side is empty, and the rest is copied without comparing.''']
+wrong = [
+  ['''7''', '''There are seven values to copy, but once one side is used up there is nothing left to compare against.'''],
+  ['''12''', '''This compares every left value with every right value. A merge only ever looks at the two front values.'''],
+  ['''4''', '''The four right values are leftovers. No comparison happens after the 3 is taken.'''],
+]
+
+[[mcq]]
+id = "missing-leftovers"
+after = "When one side runs out"
+ask = '''This merge forgets something. What does it print?'''
+code = '''
+int[] a = {2, 9};
+int[] b = {4, 5};
+int[] r = new int[4];
+int i = 0;
+int j = 0;
+int k = 0;
+while (i < a.length && j < b.length) {
+  if (a[i] <= b[j]) {
+    r[k++] = a[i++];
+  } else {
+    r[k++] = b[j++];
+  }
+}
+System.out.println(java.util.Arrays.toString(r));
+'''
+verify = "output"
+right = ['''`[2, 4, 5, 0]`''', '''The loop ends as soon as `b` is used up. The 9 is never copied, so the last slot keeps its default value.''']
+wrong = [
+  ['''`[2, 4, 5, 9]`''', '''This is the correct merge, but it needs a further loop that copies what is left of `a`.'''],
+  ['''`[2, 4, 5]`''', '''The array `r` was created with length 4, and its length never changes.'''],
+  ['''`[2, 9, 4, 5]`''', '''The loop takes the smaller front value each time, so it does not just join the arrays end to end.'''],
+]
+
+[[mcq]]
+id = "split-sizes"
+after = "Splitting in half"
+ask = '''A merge sort splits with `int middle = values.length / 2;` and copies `0` to `middle` and `middle` to the end. What are the halves of `{8, 6, 7, 5, 3}` before any sorting?'''
+right = ['''`{8, 6}` and `{7, 5, 3}`''', '''5 / 2 is 2 with integer division. The first copy stops before index 2, and the second starts there.''']
+wrong = [
+  ['''`{8, 6, 7}` and `{5, 3}`''', '''This rounds 2.5 up to 3. Integer division throws the fraction away.'''],
+  ['''`{8, 6, 7}` and `{7, 5, 3}`''', '''The end index of `copyOfRange` is not included, so no element lands in both halves.'''],
+  ['''`{3, 5}` and `{6, 7, 8}`''', '''The split is by position. Values are not looked at until the merging starts.'''],
+]
+
+[[mcq]]
+id = "base-case-zero"
+after = "Splitting in half"
+ask = '''In a recursive merge sort, the base case is changed from `values.length <= 1` to `values.length == 0`. What happens when sorting `{4, 2}`?'''
+right = ['''A `StackOverflowError`''', '''An array of one element gives `middle` 0, so the right half is the same single element again. The recursion never gets smaller.''']
+wrong = [
+  ['''It still sorts, only more slowly''', '''The extra calls do not end. A one-element array keeps producing another one-element array.'''],
+  ['''An index out of bounds exception''', '''Splitting a one-element array into 0 and 1 elements is legal. The trouble is that it repeats forever.'''],
+  ['''It returns the array unsorted''', '''No call on a one-element array ever returns, so there is nothing to merge.'''],
+]
+
+[[mcq]]
+id = "merge-order"
+after = "Following the calls"
+ask = '''Each `show` call prints a line at the moment the recursion would merge that range. What is printed?'''
+code = '''
+void show(int from, int to) {
+  if (to - from <= 1) {
+    return;
+  }
+  int middle = (from + to) / 2;
+  show(from, middle);
+  show(middle, to);
+  System.out.print(from + "-" + to + " ");
+}
+show(0, 4);
+'''
+verify = "output"
+right = ['''`0-2 2-4 0-4`''', '''The left half is finished completely, then the right half, and only then are the two combined.''']
+wrong = [
+  ['''`0-4 0-2 2-4`''', '''This prints a range before its halves. The print statement comes after both recursive calls.'''],
+  ['''`2-4 0-2 0-4`''', '''Java runs the statements in order, so the call for the left half finishes first.'''],
+  ['''`0-1 1-2 0-2`''', '''Ranges of one element hit the base case and print nothing, and the right half must be handled too.'''],
+]
+
+[[mcq]]
+id = "layers"
+after = "Why it is `O(n log n)`"
+ask = '''Merge sort runs on 1,024 values. How many times is the length halved on the way from the whole array down to a single value?'''
+right = ['''10''', '''1,024 is 2 to the power 10. That is the `log n` in `O(n log n)`, with `O(n)` work at each of those layers.''']
+wrong = [
+  ['''512''', '''This halves only once and reports the size of a half. Halving continues until the length is 1.'''],
+  ['''1,023''', '''This is the number of merges in total. Many of them sit side by side in the same layer.'''],
+  ['''32''', '''This is the square root of 1,024. Repeated halving is a logarithm, not a root.'''],
+]
+
+[[mcq]]
+id = "sorted-input-merge"
+after = "Why it is `O(n log n)`"
+ask = '''Plain merge sort is given an array that is already sorted. What is its running time?'''
+right = ['''`O(n log n)`, like any other input''', '''It splits by length and merges every layer regardless of the values. It makes fewer comparisons, but still copies `n` values per layer.''']
+wrong = [
+  ['''`O(n)`, since nothing has to move''', '''Plain merge sort never checks whether the array is sorted. Every value is still copied at every layer.'''],
+  ['''`O(n^2)`, its worst possible case''', '''Sorted input does not make the halves uneven. They are always split down the middle.'''],
+  ['''`O(log n)`, one step per layer''', '''There are `log n` layers, but each layer handles all `n` values.'''],
+]
+
+[[mcq]]
+id = "ignore-result"
+after = "The price in memory"
+ask = '''This `mergeSort` returns its sorted result in a new array, using a library call to do the sorting. What does it print?'''
+code = '''
+int[] mergeSort(int[] a) {
+  int[] copy = java.util.Arrays.copyOf(a, a.length);
+  java.util.Arrays.sort(copy);
+  return copy;
+}
+int[] data = {3, 1, 2};
+mergeSort(data);
+System.out.println(data[0] + " " + data[2]);
+'''
+verify = "output"
+right = ['''`3 2`''', '''The sorted array is returned and thrown away. `data` still refers to the original, which was not changed.''']
+wrong = [
+  ['''`1 3`''', '''This needs `data = mergeSort(data);`. The method works on a copy and does not rearrange its argument.'''],
+  ['''`1 2`''', '''No step produces this: index 0 and index 2 of the original hold 3 and 2.'''],
+  ['''`3 1`''', '''`data[2]` is the third element, which holds 2.'''],
+]
+
+[[type]]
+id = "leftover-take"
+after = "When one side runs out"
+ask = '''Fill in the loop condition so that every value left in `a` is copied.'''
+code = '''
+int[] a = {1, 8, 9};
+int[] r = new int[3];
+int i = 1;
+int k = 1;
+r[0] = a[0];
+while (____) {
+  r[k++] = a[i++];
+}
+System.out.println(java.util.Arrays.toString(r));
+'''
+verify = "fill"
+prints = "[1, 8, 9]"
+answers = ["i < a.length", "a.length > i", "k < r.length", "i <= a.length - 1"]
+why = '''The leftover loop has no comparison between values. It only asks whether anything remains in that array.'''
+
+[[code]]
+id = "merge-tail"
+after = "When one side runs out"
+title = "Finish the merge"
+kind = "function"
+prompt = '''
+This merge compares correctly while both arrays have values, then stops. Add what is missing so that the leftovers from either side are copied.
+'''
+starter = '''
+int[] merge(int[] a, int[] b) {
+  int[] r = new int[a.length + b.length];
+  int i = 0;
+  int j = 0;
+  int k = 0;
+  while (i < a.length && j < b.length) {
+    if (a[i] <= b[j]) {
+      r[k++] = a[i++];
+    } else {
+      r[k++] = b[j++];
+    }
+  }
+  return r;
+}
+'''
+solution = '''
+int[] merge(int[] a, int[] b) {
+  int[] r = new int[a.length + b.length];
+  int i = 0;
+  int j = 0;
+  int k = 0;
+  while (i < a.length && j < b.length) {
+    if (a[i] <= b[j]) {
+      r[k++] = a[i++];
+    } else {
+      r[k++] = b[j++];
+    }
+  }
+  while (i < a.length) {
+    r[k++] = a[i++];
+  }
+  while (j < b.length) {
+    r[k++] = b[j++];
+  }
+  return r;
+}
+'''
+hint = '''Two more loops, one for each array. Only one of them will ever run for a given call.'''
+takeaway = '''A merge is not finished when one side runs out: the other side's values still have to be copied.'''
+[[code.tests]]
+run = '''System.out.println(java.util.Arrays.toString(merge(new int[] {1, 9}, new int[] {3})));'''
+expect = "[1, 3, 9]"
+[[code.tests]]
+run = '''System.out.println(java.util.Arrays.toString(merge(new int[] {2}, new int[] {5, 6, 7})));'''
+expect = "[2, 5, 6, 7]"
+[[code.tests]]
+run = '''System.out.println(java.util.Arrays.toString(merge(new int[] {}, new int[] {4, 4})));'''
+expect = "[4, 4]"
+
+[[code]]
+id = "recursive-part"
+after = "Splitting in half"
+title = "Write the recursion"
+kind = "function"
+prompt = '''
+`merge` is written for you. Write `mergeSort`, which returns a sorted version of the array using recursion.
+'''
+given = '''
+int[] merge(int[] a, int[] b) {
+  int[] r = new int[a.length + b.length];
+  int i = 0;
+  int j = 0;
+  for (int k = 0; k < r.length; k++) {
+    if (j >= b.length || (i < a.length && a[i] <= b[j])) {
+      r[k] = a[i++];
+    } else {
+      r[k] = b[j++];
+    }
+  }
+  return r;
+}
+'''
+starter = '''
+int[] mergeSort(int[] values) {
+  return values;
+}
+'''
+solution = '''
+int[] mergeSort(int[] values) {
+  if (values.length <= 1) {
+    return values;
+  }
+  int middle = values.length / 2;
+  int[] left = mergeSort(java.util.Arrays.copyOfRange(values, 0, middle));
+  int[] right = mergeSort(java.util.Arrays.copyOfRange(values, middle, values.length));
+  return merge(left, right);
+}
+'''
+hint = '''Base case first. Then two calls on two halves made with `java.util.Arrays.copyOfRange`, and one merge.'''
+takeaway = '''Trust the recursive calls to return sorted halves; your job is only to split and merge.'''
+[[code.tests]]
+run = '''System.out.println(java.util.Arrays.toString(mergeSort(new int[] {5, 2, 8, 1, 4})));'''
+expect = "[1, 2, 4, 5, 8]"
+[[code.tests]]
+run = '''System.out.println(java.util.Arrays.toString(mergeSort(new int[] {3, -1, 3, 0})));'''
+expect = "[-1, 0, 3, 3]"
+[[code.tests]]
+run = '''System.out.println(java.util.Arrays.toString(mergeSort(new int[] {})));'''
+expect = "[]"
+
+# ---- recall
+
+[[mcq]]
+id = "r-merge-condition"
+recall = true
+ask = '''This merge never checks whether a side has run out. What happens?'''
+code = '''
+int[] a = {1, 2};
+int[] b = {5};
+int[] r = new int[3];
+int i = 0;
+int j = 0;
+for (int k = 0; k < 3; k++) {
+  if (a[i] <= b[j]) {
+    r[k] = a[i++];
+  } else {
+    r[k] = b[j++];
+  }
+}
+System.out.println(r[2]);
+'''
+verify = "throws"
+throws = "ArrayIndexOutOfBoundsException"
+right = ['''It throws an exception''', '''After 1 and 2 are taken, `i` is 2, yet the next turn still reads `a[i]`. The merge has to check that a side has values before looking.''']
+wrong = [
+  ['''It prints `5`''', '''5 is the value that belongs there, but the comparison reads `a[2]` before anything can be taken from `b`.'''],
+  ['''It prints `0`''', '''Reading past the end of `a` does not give a default value. It stops the program.'''],
+  ['''It prints `2`''', '''2 is written to `r[1]`, and the program never gets as far as the print statement.'''],
+]
+
+[[mcq]]
+id = "r-second-half-pass"
+recall = true
+ask = '''An array of 8 values is partway through merge sort, and now holds sorted runs of length 2: `{3,7, 1,9, 4,5, 2,8}`. What are the runs after the next layer of merges?'''
+right = ['''`{1,3,7,9}` and `{2,4,5,8}`''', '''Neighboring runs are merged in pairs, so runs of length 2 become runs of length 4.''']
+wrong = [
+  ['''`{1,2,3,4}` and `{5,7,8,9}`''', '''This moves values across the middle of the array. Only the final merge joins the two halves.'''],
+  ['''`{3,7,1,9}` and `{4,5,2,8}`''', '''These are the two halves with their runs side by side, but not yet merged.'''],
+  ['''`{3,4,5,7}` and `{1,2,8,9}`''', '''This merges the first run with the third. Each merge joins two runs that are next to each other.'''],
+]
+
+[[mcq]]
+id = "r-merge-count"
+recall = true
+ask = '''Merge sort splits an array of 8 values down to single values. How many merges does it perform in total?'''
+right = ['''7''', '''There are 4 merges of single values, 2 merges of pairs and 1 final merge. Each merge turns two runs into one, so 8 runs need 7.''']
+wrong = [
+  ['''3''', '''This is the number of layers of merging. Each layer except the last holds more than one merge.'''],
+  ['''8''', '''There is one run per value at the start, but each merge reduces the number of runs by one and the last run remains.'''],
+  ['''24''', '''This is 8 times 3, the number of values written across all layers, not the number of merges.'''],
+]
+
+[[mcq]]
+id = "r-doubling"
+recall = true
+ask = '''Merge sort takes about 1 second for 1,000,000 values. About how long for 2,000,000?'''
+right = ['''A little more than 2 seconds''', '''`n` doubles and `log n` grows only from about 20 to 21, so the time slightly more than doubles.''']
+wrong = [
+  ['''About 4 seconds''', '''That is how a quadratic algorithm behaves when its input doubles.'''],
+  ['''About 1 second still''', '''Every value has to be handled, so twice the data cannot take the same time.'''],
+  ['''About 21 seconds''', '''The `log n` factor is already included in the 1 second. It only rises from about 20 to 21.'''],
+]
+
+[[mcq]]
+id = "r-which-fill"
+recall = true
+ask = '''Which condition makes this merge produce a sorted result?'''
+code = '''
+int[] a = {2, 6};
+int[] b = {1, 3};
+int[] r = new int[4];
+int i = 0;
+int j = 0;
+for (int k = 0; k < 4; k++) {
+  if (____) {
+    r[k] = a[i++];
+  } else {
+    r[k] = b[j++];
+  }
+}
+System.out.println(java.util.Arrays.toString(r));
+'''
+verify = "fill"
+prints = "[1, 2, 3, 6]"
+right = ['''`j >= 2 || (i < 2 && a[i] <= b[j])`''', '''Take from `a` when `b` is used up, or when `a` still has a value that is no larger.''']
+wrong = [
+  ['''`i < 2 && (j >= 2 || a[i] >= b[j])`''', '''This takes the larger front value first, so the result is not in ascending order.'''],
+  ['''`i < 2 && j < 2 && a[i] <= b[j]`''', '''Once `b` is used up this is `false`, and the `else` reads `b[2]`, which does not exist.'''],
+  ['''`i >= 2 || (j < 2 && a[i] <= b[j])`''', '''The guards are on the wrong indices: when `a` is used up, this reads from it anyway.'''],
+]

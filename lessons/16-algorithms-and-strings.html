@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="cs124-token" content="__CS124_TOKEN__">
+<title>Algorithms and Strings: Java lesson and practice | CS 124 UIUC</title>
+<meta name="description" content="Treat characters as numbers, convert between types with casts, and write loops that examine a string one character at a time and build new strings.">
+<link rel="canonical" href="https://agikukudala.github.io/UIUC-CS124_prof/lessons/16-algorithms-and-strings.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Algorithms and Strings: Java lesson and practice | CS 124 UIUC">
+<meta property="og:url" content="https://agikukudala.github.io/UIUC-CS124_prof/lessons/16-algorithms-and-strings.html">
+<meta property="og:image" content="https://agikukudala.github.io/UIUC-CS124_prof/docs/question.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="Treat characters as numbers, convert between types with casts, and write loops that examine a string one character at a time and build new strings.">
+<script>try{var t=localStorage.getItem('cs124:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body class="lesson" data-lesson="16">
+<header class="topbar">
+  <a class="brand" href="../index.html"><strong>CS 124</strong><span>Study site</span></a>
+  <nav aria-label="Site">
+    <a href="../index.html">Lessons</a>
+    <a href="../review.html">Review<span class="badge" data-due hidden></span></a>
+    <a href="../playground.html">Playground</a>
+    <a href="../proficiency-exam.html">Prof exam</a>
+  </nav>
+  <div class="tools">
+    <span class="compiler" data-compiler><i></i><span>Compiler</span></span>
+    <button class="theme" type="button" data-theme-toggle aria-label="Switch between light and dark mode"><i aria-hidden="true"></i></button>
+  </div>
+</header>
+<div class="offline" data-offline hidden></div>
+
+<div class="layout">
+  <aside class="toc" aria-label="On this page">
+    <p class="tag">Reading</p><ol><li><a href="#characters-are-numbers" data-marks=""><span>Characters are numbers</span></a></li><li><a href="#casting-between-types" data-marks="q:16.truncate-cast q:16.needs-cast"><span>Casting between types</span></a></li><li><a href="#arithmetic-with-characters" data-marks="q:16.char-plus q:16.digit-value q:16.cast-back"><span>Arithmetic with characters</span></a></li><li><a href="#strings-never-change" data-marks="q:16.immutable-alias"><span>Strings never change</span></a></li><li><a href="#looping-over-characters" data-marks="q:16.char-array-copy c:16.count-vowels"><span>Looping over characters</span></a></li><li><a href="#building-a-result-string" data-marks="q:16.build-order q:16.declared-inside c:16.swap-case"><span>Building a result string</span></a></li><li><a href="#comparing-from-both-ends" data-marks="q:16.early-true"><span>Comparing from both ends</span></a></li><li><a href="#recap" data-marks=""><span>Recap</span></a></li></ol>
+    <p class="tag">Then</p><ol><li><a href="#drill" data-marks="q:16.r-average-cast q:16.r-shift-loop q:16.r-loop-bound q:16.r-wrap-around"><span>Drill</span></a></li></ol>
+    <p class="tag">In VS Code</p><ol><li><a href="#problem-1" data-pmark="16-1"><span>Letter Position</span></a></li><li><a href="#problem-2" data-pmark="16-2"><span>Digit Total</span></a></li><li><a href="#problem-3" data-pmark="16-3"><span>Sticky Keys</span></a></li><li><a href="#problem-4" data-pmark="16-4"><span>Mirror Phrase</span></a></li></ol>
+  </aside>
+  <main>
+    <header class="lesson-head">
+      <p class="eyebrow">Week 4, lesson 16 of 70</p>
+      <h1>Algorithms and Strings</h1>
+      <p class="lede">Treat characters as numbers, convert between types with casts, and write loops that examine a string one character at a time and build new strings.</p>
+    </header>
+    <section class="warmup" data-warmup hidden></section>
+    <article class="prose tutorial">
+<h2 id="characters-are-numbers">Characters are numbers</h2>
+<p>Many text problems go deeper than the ready-made <code>String</code> methods. Is this password made only of letters? What does a word look like spelled backwards? To answer, you have to work with the characters one at a time, and it helps to know what a character really is.</p>
+<p>Inside the computer, every <code>char</code> is stored as a number. Each character has its own code, fixed by a standard called <strong>Unicode</strong>. A few are worth recognizing:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Characters</th>
+<th>Codes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>'0'</code> to <code>'9'</code></td>
+<td>48 to 57</td>
+</tr>
+<tr>
+<td><code>'A'</code> to <code>'Z'</code></td>
+<td>65 to 90</td>
+</tr>
+<tr>
+<td><code>'a'</code> to <code>'z'</code></td>
+<td>97 to 122</td>
+</tr>
+<tr>
+<td>space</td>
+<td>32</td>
+</tr>
+</tbody>
+</table></div>
+<p>You never have to memorize these. What matters is the pattern: the digits are in order, the capitals are in order, and the small letters are in order, each in one unbroken run.</p>
+<h2 id="casting-between-types">Casting between types</h2>
+<p>To convert a value to another primitive type, write the type in parentheses in front of it. This is called a <strong>cast</strong>.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">char</span><span class="w"> </span><span class="n">letter</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="sc">'A'</span><span class="p">;</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">code</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="n">letter</span><span class="p">;</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">code</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">((</span><span class="kt">char</span><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="n">code</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">2</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">((</span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="mf">7.9</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">((</span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="mf">7.9</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">((</span><span class="kt">double</span><span class="p">)</span><span class="w"> </span><span class="mi">7</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">2</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>65
+C
+7
+-7
+3.5</pre></div>
+<p>Casting a <code>double</code> to an <code>int</code> drops everything after the decimal point. It does not round. In the last line the cast applies to 7 alone, before the division, so this is <code>7.0 / 2</code>. Writing <code>(double) (7 / 2)</code> would divide the integers first and give <code>3.0</code>.</p>
+<p>Java converts for you when nothing can be lost on the way, as when an <code>int</code> is stored in a <code>double</code> or a <code>char</code> in an <code>int</code>. When something could be lost, it insists on a cast, so that you say you mean it:</p>
+<div class="code bad"><div class="code-bar"><span class="code-lang">Java</span><span class="code-flag">Won't compile</span><button class="run" type="button" data-run>See the error</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">double</span><span class="w"> </span><span class="n">average</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">8.6</span><span class="p">;</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">whole</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">average</span><span class="p">;</span><span class="w">   </span><span class="c1">// error: possible lossy conversion from double to int</span></code></pre></div>
+<p>A cast does not check whether the value fits. A number too large for the new type comes out as something quite different, so cast only when you know the value is in range.</p>
+<section class="deck" data-deck="16.truncate-cast 16.needs-cast" aria-label="Check yourself"></section>
+<h2 id="arithmetic-with-characters">Arithmetic with characters</h2>
+<p>When you do arithmetic with a <code>char</code>, Java turns it into an <code>int</code> first. The result of <code>'a' + 1</code> is the number 98, not the letter <code>b</code>. To get a character back, cast the result:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">char</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="sc">'a'</span><span class="p">;</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">c</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">((</span><span class="kt">char</span><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="n">c</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="sc">'e'</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="sc">'a'</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="sc">'7'</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="sc">'0'</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>98
+b
+4
+7</pre></div>
+<p>The last two lines are the useful ones. <code>c - 'a'</code> gives a small letter's position in the alphabet, counting from 0, and <code>c - '0'</code> gives the number that a digit character stands for. Both work because those characters sit in unbroken runs, and neither requires you to know any codes.</p>
+<p>Since characters are numbers, you can compare them too. This tests for a small letter:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">char</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="sc">'q'</span><span class="p">;</span>
+<span class="kt">boolean</span><span class="w"> </span><span class="n">small</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="sc">'a'</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="sc">'z'</span><span class="p">;</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">small</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>true</pre></div>
+<p>Java also has ready-made tests: <code>Character.isDigit(c)</code>, <code>Character.isLetter(c)</code>, and conversions such as <code>Character.toUpperCase(c)</code>, which returns a <code>char</code>.</p>
+<div class="admonition warning">
+<p class="admonition-title">Common mistake: adding characters to text</p>
+<p><code>"" + 'a' + 1</code> is the string <code>"a1"</code>, but <code>'a' + 1 + ""</code> is <code>"98"</code>. Until a <code>String</code> is involved, <code>+</code> on characters is addition. Also, <code>c = c + 1</code> does not compile for a <code>char</code>, because the right side is an <code>int</code>. Write <code>c = (char) (c + 1)</code>, or <code>c++</code>.</p>
+</div>
+<section class="deck" data-deck="16.char-plus 16.digit-value 16.cast-back" aria-label="Check yourself"></section>
+<h3 id="moving-through-the-alphabet">Moving through the alphabet</h3>
+<p>Put the two ideas together and you can step a letter forward by some number of places. There is one catch: past <code>z</code> the codes do not return to <code>a</code>. The next code after <code>'z'</code> belongs to a punctuation mark. To wrap around, turn the letter into its position from 0 to 25, add the step, take the remainder after dividing by 26, and turn the position back into a letter:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">char</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="sc">'y'</span><span class="p">;</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">position</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="sc">'a'</span><span class="p">;</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">moved</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">position</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">3</span><span class="p">)</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">26</span><span class="p">;</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">((</span><span class="kt">char</span><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="sc">'a'</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">moved</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>b</pre></div>
+<p>Here <code>y</code> is at position 24. Adding 3 gives 27, and <code>27 % 26</code> is 1, which is <code>b</code>. The same three moves work for capitals if you use <code>'A'</code> as the starting point.</p>
+<h2 id="strings-never-change">Strings never change</h2>
+<p>Strings are <strong>immutable</strong>: once a string object exists, its characters can never be altered. There is no method that edits one, and this does not compile:</p>
+<div class="code bad"><div class="code-bar"><span class="code-lang">Java</span><span class="code-flag">Won't compile</span><button class="run" type="button" data-run>See the error</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="n">String</span><span class="w"> </span><span class="n">word</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"cat"</span><span class="p">;</span>
+<span class="n">word</span><span class="p">.</span><span class="na">charAt</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="sc">'b'</span><span class="p">;</span><span class="w">   </span><span class="c1">// error: not something you can assign to</span></code></pre></div>
+<p>What you can do is build a new string and make your variable refer to it:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="n">String</span><span class="w"> </span><span class="n">word</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"cat"</span><span class="p">;</span>
+<span class="n">String</span><span class="w"> </span><span class="n">other</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">word</span><span class="p">;</span>
+<span class="n">word</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"b"</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">word</span><span class="p">.</span><span class="na">substring</span><span class="p">(</span><span class="mi">1</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">word</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">other</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>bat
+cat</pre></div>
+<p>The variable <code>word</code> changed. The string <code>"cat"</code> did not, and <code>other</code> still refers to it. This is why sharing a string is safe: nobody who holds the same object can change it under you. It is also why <code>word.toUpperCase();</code> on a line by itself does nothing useful.</p>
+<section class="deck" data-deck="16.immutable-alias" aria-label="Check yourself"></section>
+<h2 id="looping-over-characters">Looping over characters</h2>
+<p>To visit every character, count an index from 0 up to <code>length() - 1</code>:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="n">String</span><span class="w"> </span><span class="n">code</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"a1b22"</span><span class="p">;</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">digits</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">code</span><span class="p">.</span><span class="na">length</span><span class="p">();</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">Character</span><span class="p">.</span><span class="na">isDigit</span><span class="p">(</span><span class="n">code</span><span class="p">.</span><span class="na">charAt</span><span class="p">(</span><span class="n">i</span><span class="p">)))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">digits</span><span class="o">++</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">digits</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>3</pre></div>
+<p>A string does not work directly in an enhanced <code>for</code> loop. Its method <code>toCharArray</code> gives you a <code>char[]</code> holding the same characters, which does:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="n">String</span><span class="w"> </span><span class="n">word</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"hum"</span><span class="p">;</span>
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">char</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">word</span><span class="p">.</span><span class="na">toCharArray</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">print</span><span class="p">((</span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" "</span><span class="p">);</span>
+<span class="p">}</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">();</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>104 117 109 </pre></div>
+<p>The array is a <strong>copy</strong>. Changing one of its elements is allowed, but the string stays as it was. To turn a <code>char[]</code> back into a string, write <code>new String(letters)</code>.</p>
+<section class="deck" data-deck="16.char-array-copy" aria-label="Check yourself"></section><section class="exercise" id="ex-count-vowels" data-exercise="16.count-vowels" aria-label="Exercise"></section>
+<h2 id="building-a-result-string">Building a result string</h2>
+<p>Many tasks produce a new string from an old one. The pattern resembles computing a sum: start with the empty string, then add one piece per turn.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="n">String</span><span class="w"> </span><span class="n">word</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"a-b-c"</span><span class="p">;</span>
+<span class="n">String</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">""</span><span class="p">;</span>
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">word</span><span class="p">.</span><span class="na">length</span><span class="p">();</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">char</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">word</span><span class="p">.</span><span class="na">charAt</span><span class="p">(</span><span class="n">i</span><span class="p">);</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">c</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="sc">'-'</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">Character</span><span class="p">.</span><span class="na">toUpperCase</span><span class="p">(</span><span class="n">c</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">result</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>ABC</pre></div>
+<p>Each turn creates a new string and lets <code>result</code> refer to it. Where you put the new piece decides the order. <code>result = result + c</code> keeps the original order, while <code>result = c + result</code> puts each new character in front and so reverses the text:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="n">String</span><span class="w"> </span><span class="n">word</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"stop"</span><span class="p">;</span>
+<span class="n">String</span><span class="w"> </span><span class="n">backward</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">""</span><span class="p">;</span>
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">word</span><span class="p">.</span><span class="na">length</span><span class="p">();</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">backward</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">word</span><span class="p">.</span><span class="na">charAt</span><span class="p">(</span><span class="n">i</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">backward</span><span class="p">;</span>
+<span class="p">}</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">backward</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>pots</pre></div>
+<p>Start from <code>""</code>, not from a variable with no value, and declare it <strong>before</strong> the loop. Declared inside, it would be emptied on every turn.</p>
+<p>Filtering and changing are the two things this pattern does. An <code>if</code> decides which characters make it into the result, and the expression you add decides what each one looks like on the way in. You can use either or both in one loop. If you need to know how many characters were kept, ask the finished string for its <code>length()</code> instead of keeping a second counter.</p>
+<p>Watch the type of what you add. <code>result + c</code> attaches a character because <code>result</code> is a string. <code>result + (c + 1)</code> attaches a number, since the parentheses add the two first. Cast inside them when you mean a letter: <code>result + (char) (c + 1)</code>.</p>
+<section class="deck" data-deck="16.build-order 16.declared-inside" aria-label="Check yourself"></section><section class="exercise" id="ex-swap-case" data-exercise="16.swap-case" aria-label="Exercise"></section>
+<h2 id="comparing-from-both-ends">Comparing from both ends</h2>
+<p>A <strong>palindrome</strong> reads the same in both directions, like <code>level</code> or <code>noon</code>. One way to test for it is to reverse the string and compare with <code>equals</code>. Another is to compare the characters in pairs, moving inward from both ends:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">boolean</span><span class="w"> </span><span class="nf">isPalindrome</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">s</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="na">length</span><span class="p">()</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">2</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">s</span><span class="p">.</span><span class="na">charAt</span><span class="p">(</span><span class="n">i</span><span class="p">)</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="na">charAt</span><span class="p">(</span><span class="n">s</span><span class="p">.</span><span class="na">length</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">i</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">isPalindrome</span><span class="p">(</span><span class="s">"level"</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">isPalindrome</span><span class="p">(</span><span class="s">"lever"</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>true
+false</pre></div>
+<p>The partner of index <code>i</code> is <code>length() - 1 - i</code>. The loop only needs to reach the middle, since after that the same pairs would be checked again. In a string of odd length the middle character has no partner and needs no check. An empty string and a one-character string pass without the loop running at all. One mismatch is enough to answer <code>false</code>, but <code>true</code> has to wait until every pair has been seen, so <code>return true</code> goes after the loop.</p>
+<p>This works only on exact characters: <code>"Level"</code> fails because <code>'L'</code> and <code>'l'</code> have different codes. If capitals or spaces should not count, clean the string first, with <code>toLowerCase</code> or by building a copy that keeps only letters, and then test the cleaned copy.</p>
+<section class="deck" data-deck="16.early-true" aria-label="Check yourself"></section>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>A <code>char</code> is stored as a number. Digits, capitals and small letters each form an unbroken run.</li>
+<li>A cast such as <code>(int) x</code> converts a value. From <code>double</code> to <code>int</code> it drops the fraction.</li>
+<li>Arithmetic on a <code>char</code> gives an <code>int</code>. Cast back with <code>(char)</code>.</li>
+<li><code>c - 'a'</code> is a letter's position and <code>c - '0'</code> is a digit's value.</li>
+<li>Strings are immutable. Methods and <code>+</code> make new strings.</li>
+<li>Loop with <code>charAt</code>, or over the copy from <code>toCharArray</code>.</li>
+<li>Build results by starting at <code>""</code> and adding pieces; adding in front reverses.</li>
+<li>The partner of index <code>i</code> from the other end is <code>length() - 1 - i</code>.</li>
+</ul>
+    </article>
+    <section class="drill-section" id="drill">
+      <h2>Drill</h2>
+      <p>New questions on what you just read, plus anything you missed on the way and a few from earlier lessons. Misses come back at the end.</p>
+      <div data-drill="16.r-average-cast 16.r-shift-loop 16.r-loop-bound 16.r-wrap-around"></div>
+    </section>
+    <section class="problems" id="problems">
+      <h2>Four problems</h2>
+      <p>Do these in VS Code. <strong>Open in VS Code</strong> creates the file with the starting code and both examples, and <strong>Check my file</strong> compiles what you saved and compares the output.</p>
+      
+<article class="problem" id="problem-1" data-key="16-1">
+  <header><p class="eyebrow">Problem 1 <span class="pill easy">Easy</span></p>
+    <h3>Letter Position</h3>
+    <label class="solved"><input type="checkbox" data-solved="16-1"><span>Solved</span></label></header>
+  <div class="prose"><p>A puzzle book numbers the letters of the alphabet: A is 1, B is 2, up to Z, which is 26. Write <code>position</code>, which returns the number of a letter. Capitals and small letters get the same number. Any other character gets 0.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>char c</code>: any character.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>An <code>int</code> from 0 to 26.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(position(&#x27;d&#x27;));
+System.out.println(position(&#x27;D&#x27;));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>4
+4</pre></div></div></div><div class="why"><p>D is the fourth letter, in either case.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(position(&#x27;7&#x27;));
+System.out.println(position(&#x27;z&#x27;));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>0
+26</pre></div></div></div><div class="why"><p>A digit is not a letter. Z is the last one.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Do not write a case for each letter.</li>
+</ul></div>
+  <div class="vs" data-vs="16-1"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Subtracting the first letter of the run gives a number counting from 0. You want one counting from 1, and you have two runs to check.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="nf">position</span><span class="p">(</span><span class="kt">char</span><span class="w"> </span><span class="n">c</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">c</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="sc">'a'</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="sc">'z'</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="sc">'a'</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">c</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="sc">'A'</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="sc">'Z'</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="sc">'A'</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p>The distance from the start of a run is the letter's position counting from 0, so add 1. No cast is needed, because the result of subtracting two characters is already the <code>int</code> the method returns.</p></div></details>
+</article>
+<article class="problem" id="problem-2" data-key="16-2">
+  <header><p class="eyebrow">Problem 2 <span class="pill medium">Medium</span></p>
+    <h3>Digit Total</h3>
+    <label class="solved"><input type="checkbox" data-solved="16-2"><span>Solved</span></label></header>
+  <div class="prose"><p>Parcel labels mix letters, dashes and digits. Write <code>digitTotal</code>, which returns the sum of all the digits on a label. Each digit counts on its own, so <code>"42"</code> contributes 4 + 2.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>String label</code>: the text of the label, possibly empty.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>An <code>int</code>: the sum of the digits, or 0 if there are none.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(digitTotal(&quot;AB-42-C7&quot;));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>13</pre></div></div></div><div class="why"><p>The digits are 4, 2 and 7.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(digitTotal(&quot;FRAGILE&quot;));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>0</pre></div></div></div><div class="why"><p>There are no digits to add.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Do not use <code>parseInt</code>.</li>
+</ul></div>
+  <div class="vs" data-vs="16-2"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>The character <code>'4'</code> is not the number 4. What do you have to subtract from it?</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="nf">digitTotal</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">label</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">sum</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">char</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">label</span><span class="p">.</span><span class="na">toCharArray</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">Character</span><span class="p">.</span><span class="na">isDigit</span><span class="p">(</span><span class="n">c</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">sum</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="sc">'0'</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">sum</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p><code>c - '0'</code> turns a digit character into its value. Adding <code>c</code> itself would add the code, 52 for <code>'4'</code>.</p></div></details>
+</article>
+<article class="problem" id="problem-3" data-key="16-3">
+  <header><p class="eyebrow">Problem 3 <span class="pill medium">Medium</span></p>
+    <h3>Sticky Keys</h3>
+    <label class="solved"><input type="checkbox" data-solved="16-3"><span>Solved</span></label></header>
+  <div class="prose"><p>A keyboard with sticky keys sometimes types a character several times in a row. Write <code>unstick</code>, which returns a copy of the text in which every run of the same character has been shortened to a single one.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>String typed</code>: the text as it came out, possibly empty.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>A <code>String</code> with no two neighboring characters that are the same.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(unstick(&quot;hheeelllo&quot;));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>helo</pre></div></div></div><div class="why"><p>Every run becomes one character, including the double <code>l</code>.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(&quot;[&quot; + unstick(&quot;aa  bAa&quot;) + &quot;]&quot;);</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>[a bAa]</pre></div></div></div><div class="why"><p>Two spaces become one. <code>A</code> and <code>a</code> are different characters, and the last <code>a</code> is kept because it is not next to another <code>a</code>.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Only neighbors are compared. A character may appear again later.</li>
+</ul></div>
+  <div class="vs" data-vs="16-3"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Keep a character when it differs from the one just before it. One character has nothing before it.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="n">String</span><span class="w"> </span><span class="nf">unstick</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">typed</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">String</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">""</span><span class="p">;</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">typed</span><span class="p">.</span><span class="na">length</span><span class="p">();</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">i</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">typed</span><span class="p">.</span><span class="na">charAt</span><span class="p">(</span><span class="n">i</span><span class="p">)</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">typed</span><span class="p">.</span><span class="na">charAt</span><span class="p">(</span><span class="n">i</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">typed</span><span class="p">.</span><span class="na">charAt</span><span class="p">(</span><span class="n">i</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">result</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p>The first character is always kept, and the <code>i == 0</code> test comes first so that <code>charAt(-1)</code> is never reached. Every other character is kept only if it starts a new run.</p></div></details>
+</article>
+<article class="problem" id="problem-4" data-key="16-4">
+  <header><p class="eyebrow">Problem 4 <span class="pill hard">Hard</span></p>
+    <h3>Mirror Phrase</h3>
+    <label class="solved"><input type="checkbox" data-solved="16-4"><span>Solved</span></label></header>
+  <div class="prose"><p>Write <code>isMirror</code>, which tells whether a phrase reads the same backwards when only its <strong>letters and digits</strong> are considered and capitals are ignored. Spaces and punctuation are skipped.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>String phrase</code>: any text.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>A <code>boolean</code>. A phrase with no letters or digits counts as a mirror phrase.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(isMirror(&quot;Never odd or even!&quot;));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>true</pre></div></div></div><div class="why"><p>The letters are <code>neveroddoreven</code>, the same in both directions.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(isMirror(&quot;12:31&quot;));
+System.out.println(isMirror(&quot;?!&quot;));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>false
+true</pre></div></div></div><div class="why"><p>The digits <code>1231</code> backwards are <code>1321</code>. The second phrase has nothing to compare.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Do not use <code>replace</code> or <code>split</code>.</li>
+</ul></div>
+  <div class="vs" data-vs="16-4"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Solve it in two steps: first build a clean copy, then compare. <code>Character</code> has a test for "letter or digit" made of two you know.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">boolean</span><span class="w"> </span><span class="nf">isMirror</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">phrase</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">String</span><span class="w"> </span><span class="n">clean</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">""</span><span class="p">;</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">char</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">phrase</span><span class="p">.</span><span class="na">toLowerCase</span><span class="p">().</span><span class="na">toCharArray</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">Character</span><span class="p">.</span><span class="na">isLetter</span><span class="p">(</span><span class="n">c</span><span class="p">)</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">Character</span><span class="p">.</span><span class="na">isDigit</span><span class="p">(</span><span class="n">c</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">clean</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">clean</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">c</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">clean</span><span class="p">.</span><span class="na">length</span><span class="p">()</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">2</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">clean</span><span class="p">.</span><span class="na">charAt</span><span class="p">(</span><span class="n">i</span><span class="p">)</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">clean</span><span class="p">.</span><span class="na">charAt</span><span class="p">(</span><span class="n">clean</span><span class="p">.</span><span class="na">length</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">i</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p>Cleaning first keeps each loop simple. The comparison then works on exact characters, because case and punctuation are already gone.</p></div></details>
+</article>
+    </section>
+    <nav class="pager" aria-label="Previous and next lesson"><a class="prev" href="15-strings.html"><span>Previous</span><strong>Strings</strong></a><a class="next" href="17-null.html"><span>Next lesson</span><strong><code>null</code></strong></a></nav>
+  </main>
+</div>
+<script src="../assets/manifest.js"></script>
+<script src="../assets/core.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/editor.js"></script>
+<script src="../assets/code.js"></script>
+<script src="../assets/bank/16.js"></script>
+<script src="../assets/lesson.js"></script>
+</body>
+</html>

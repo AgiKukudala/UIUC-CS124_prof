@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="cs124-token" content="__CS124_TOKEN__">
+<title>Recursion: Java lesson and practice | CS 124 UIUC</title>
+<meta name="description" content="A recursive method solves a problem by calling itself on a smaller one; learn base cases, trace the calls, and know when a loop is the better choice.">
+<link rel="canonical" href="https://agikukudala.github.io/UIUC-CS124_prof/lessons/52-recursion.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Recursion: Java lesson and practice | CS 124 UIUC">
+<meta property="og:url" content="https://agikukudala.github.io/UIUC-CS124_prof/lessons/52-recursion.html">
+<meta property="og:image" content="https://agikukudala.github.io/UIUC-CS124_prof/docs/question.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="A recursive method solves a problem by calling itself on a smaller one; learn base cases, trace the calls, and know when a loop is the better choice.">
+<script>try{var t=localStorage.getItem('cs124:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body class="lesson" data-lesson="52">
+<header class="topbar">
+  <a class="brand" href="../index.html"><strong>CS 124</strong><span>Study site</span></a>
+  <nav aria-label="Site">
+    <a href="../index.html">Lessons</a>
+    <a href="../review.html">Review<span class="badge" data-due hidden></span></a>
+    <a href="../playground.html">Playground</a>
+    <a href="../proficiency-exam.html">Prof exam</a>
+  </nav>
+  <div class="tools">
+    <span class="compiler" data-compiler><i></i><span>Compiler</span></span>
+    <button class="theme" type="button" data-theme-toggle aria-label="Switch between light and dark mode"><i aria-hidden="true"></i></button>
+  </div>
+</header>
+<div class="offline" data-offline hidden></div>
+
+<div class="layout">
+  <aside class="toc" aria-label="On this page">
+    <p class="tag">Reading</p><ol><li><a href="#a-method-that-calls-itself" data-marks="q:52.first-recursive"><span>A method that calls itself</span></a></li><li><a href="#base-and-recursive-cases" data-marks="q:52.which-base q:52.skip-past-base"><span>Base and recursive cases</span></a></li><li><a href="#tracing-the-calls" data-marks="q:52.before-and-after q:52.own-variables"><span>Tracing the calls</span></a></li><li><a href="#shrinking-arrays-and-strings" data-marks="q:52.string-order c:52.count-evens-from"><span>Shrinking arrays and strings</span></a></li><li><a href="#combining-smaller-results" data-marks="q:52.combine-any q:52.missing-return-piece"><span>Combining smaller results</span></a></li><li><a href="#when-it-never-stops" data-marks="q:52.overflow-kind"><span>When it never stops</span></a></li><li><a href="#recursion-or-a-loop" data-marks="q:52.loop-version"><span>Recursion or a loop</span></a></li><li><a href="#repeating-the-same-work" data-marks="q:52.call-count c:52.memo-steps"><span>Repeating the same work</span></a></li><li><a href="#recap" data-marks=""><span>Recap</span></a></li></ol>
+    <p class="tag">Then</p><ol><li><a href="#drill" data-marks="q:52.r-dropped-result q:52.r-mystery q:52.r-never-shrinks q:52.r-base-for-product"><span>Drill</span></a></li></ol>
+    <p class="tag">In VS Code</p><ol><li><a href="#problem-1" data-pmark="52-1"><span>Count the Beeps</span></a></li><li><a href="#problem-2" data-pmark="52-2"><span>Binary Lamps</span></a></li><li><a href="#problem-3" data-pmark="52-3"><span>Highest Tide</span></a></li><li><a href="#problem-4" data-pmark="52-4"><span>Warehouse Routes</span></a></li></ol>
+  </aside>
+  <main>
+    <header class="lesson-head">
+      <p class="eyebrow">Week 11, lesson 52 of 70</p>
+      <h1>Recursion</h1>
+      <p class="lede">A recursive method solves a problem by calling itself on a smaller one; learn base cases, trace the calls, and know when a loop is the better choice.</p>
+    </header>
+    <section class="warmup" data-warmup hidden></section>
+    <article class="prose tutorial">
+<h2 id="a-method-that-calls-itself">A method that calls itself</h2>
+<p>You have a method that needs to add up the digits of a number: for 4072 the answer is 4 + 0 + 7 + 2 = 13. A loop can do it. There is also a different way to think about it.</p>
+<p>The digit sum of 4072 is the digit sum of 407, plus 2. The digit sum of 407 is the digit sum of 40, plus 7. Each question is the same question about a shorter number, until the number has one digit and the answer is obvious. Java lets you write exactly that, because a method may call itself:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="nf">digitSum</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">n</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">n</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">10</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">n</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">digitSum</span><span class="p">(</span><span class="n">n</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">10</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">10</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">digitSum</span><span class="p">(</span><span class="mi">4072</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">digitSum</span><span class="p">(</span><span class="mi">8</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>13
+8</pre></div>
+<p>A method that calls itself is <strong>recursive</strong>, and solving a problem this way is <strong>recursion</strong>. Recall that <code>n / 10</code> drops the last digit and <code>n % 10</code> is that last digit. The method does one small piece of the work, the last digit, and hands the rest to another call.</p>
+<section class="deck" data-deck="52.first-recursive" aria-label="Check yourself"></section>
+<h2 id="base-and-recursive-cases">Base and recursive cases</h2>
+<p>Every working recursive method has two kinds of path through it.</p>
+<ul>
+<li>A <strong>base case</strong> is an input so simple that you return the answer without calling yourself. In <code>digitSum</code> it is <code>n &lt; 10</code>.</li>
+<li>A <strong>recursive case</strong> calls the method again on a <strong>smaller</strong> problem and builds the answer from the result. Here it is <code>digitSum(n / 10) + n % 10</code>.</li>
+</ul>
+<p>"Smaller" means closer to a base case. <code>n / 10</code> has one digit fewer than <code>n</code>, so after enough calls it must drop below 10.</p>
+<p>When you write the recursive case, do not try to follow every call in your head. Assume that the method already works for the smaller input, and ask one thing: how do I get my answer from that one? Then check the base case, and check that every recursive call moves toward it.</p>
+<p>A recursive method does not have to return anything. This one prints a countdown. When <code>seconds</code> reaches 0, there is nothing left to count:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">void</span><span class="w"> </span><span class="nf">countdown</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">seconds</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">seconds</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"liftoff"</span><span class="p">);</span>
+<span class="w">    </span><span class="k">return</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">seconds</span><span class="p">);</span>
+<span class="w">  </span><span class="n">countdown</span><span class="p">(</span><span class="n">seconds</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="n">countdown</span><span class="p">(</span><span class="mi">3</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>3
+2
+1
+liftoff</pre></div>
+<section class="deck" data-deck="52.which-base 52.skip-past-base" aria-label="Check yourself"></section>
+<h2 id="tracing-the-calls">Tracing the calls</h2>
+<p>How can one method be running several times at once? Each call gets its own parameters and local variables. When a method makes a call, it <strong>pauses</strong> in the middle of its line, keeps its variables, and waits. The paused calls are stacked up in memory in what is called the <strong>call stack</strong>. The newest call finishes first, and its caller then continues from where it stopped.</p>
+<p>To trace a recursive method, write each call indented under the one that made it, then fill in the returns from the inside out.</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>digitSum(4072)                  waits for digitSum(407), will add 2
+  digitSum(407)                 waits for digitSum(40), will add 7
+    digitSum(40)                waits for digitSum(4), will add 0
+      digitSum(4)               base case
+      returns 4
+    returns 4 + 0 = 4
+  returns 4 + 7 = 11
+returns 11 + 2 = 13</code></pre></div>
+<p>Nothing is added on the way down. All the additions happen on the way back up.</p>
+<p>Where you put a statement relative to the recursive call therefore matters. A statement <strong>before</strong> the call runs on the way down, and one <strong>after</strong> it runs on the way back.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">void</span><span class="w"> </span><span class="nf">dig</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">depth</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">depth</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">3</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"down "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">depth</span><span class="p">);</span>
+<span class="w">  </span><span class="n">dig</span><span class="p">(</span><span class="n">depth</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span>
+<span class="w">  </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"up "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">depth</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="n">dig</span><span class="p">(</span><span class="mi">1</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>down 1
+down 2
+down 3
+up 3
+up 2
+up 1</pre></div>
+<p>Here the recursion counts upward, and it still gets smaller in the sense that counts: the distance to the base case shrinks. The base case is an empty one. It just returns.</p>
+<section class="deck" data-deck="52.before-and-after 52.own-variables" aria-label="Check yourself"></section>
+<h2 id="shrinking-arrays-and-strings">Shrinking arrays and strings</h2>
+<p>An array cannot lose its first element, so you keep the same array and pass along the position where the remaining part begins. This method counts the negative values from index <code>from</code> to the end.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="nf">negatives</span><span class="p">(</span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">values</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">from</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">from</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">values</span><span class="p">.</span><span class="na">length</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">here</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">values</span><span class="o">[</span><span class="n">from</span><span class="o">]</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">here</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">here</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">negatives</span><span class="p">(</span><span class="n">values</span><span class="p">,</span><span class="w"> </span><span class="n">from</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">negatives</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="p">{</span><span class="o">-</span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">7</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">},</span><span class="w"> </span><span class="mi">0</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">negatives</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="kt">int</span><span class="o">[</span><span class="mi">0</span><span class="o">]</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>2
+0</pre></div>
+<p>The base case is the empty remainder, which holds no negative values. Stopping there, and not at the last element, means the empty array needs no special treatment. A linked list works the same way: handle one node, recurse on <code>node.next</code>, and stop at <code>null</code>.</p>
+<p>A string can be shortened directly, since <code>substring(1)</code> gives everything after the first character:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="n">String</span><span class="w"> </span><span class="nf">spaced</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">word</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">word</span><span class="p">.</span><span class="na">length</span><span class="p">()</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">word</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">word</span><span class="p">.</span><span class="na">charAt</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">spaced</span><span class="p">(</span><span class="n">word</span><span class="p">.</span><span class="na">substring</span><span class="p">(</span><span class="mi">1</span><span class="p">));</span>
+<span class="p">}</span>
+
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">spaced</span><span class="p">(</span><span class="s">"moon"</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>m o o n</pre></div>
+<section class="deck" data-deck="52.string-order" aria-label="Check yourself"></section><section class="exercise" id="ex-count-evens-from" data-exercise="52.count-evens-from" aria-label="Exercise"></section>
+<h2 id="combining-smaller-results">Combining smaller results</h2>
+<p>The interesting decision in a recursive method is how to <strong>combine</strong> what comes back. Counting adds 1 or 0. A yes-or-no question uses <code>&amp;&amp;</code> or <code>||</code>. A maximum compares:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">boolean</span><span class="w"> </span><span class="nf">isRising</span><span class="p">(</span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">values</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">from</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">from</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="n">values</span><span class="p">.</span><span class="na">length</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">values</span><span class="o">[</span><span class="n">from</span><span class="o">]</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">values</span><span class="o">[</span><span class="n">from</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="o">]</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">isRising</span><span class="p">(</span><span class="n">values</span><span class="p">,</span><span class="w"> </span><span class="n">from</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">isRising</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="p">{</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="mi">9</span><span class="p">},</span><span class="w"> </span><span class="mi">0</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">isRising</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="p">{</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">},</span><span class="w"> </span><span class="mi">0</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>true
+false</pre></div>
+<p>The base case answer has to be right for the way you combine. Fewer than two values cannot be out of order, so it is <code>true</code>. A sum starts from 0 for the same reason.</p>
+<div class="admonition warning">
+<p class="admonition-title">Common mistake: dropping the result</p>
+<p>Writing <code>negatives(values, from + 1);</code> on its own line calls the method and throws the answer away. The caller has to use what comes back, usually in its <code>return</code>.</p>
+</div>
+<section class="deck" data-deck="52.combine-any 52.missing-return-piece" aria-label="Check yourself"></section>
+<h2 id="when-it-never-stops">When it never stops</h2>
+<p>Leave out the base case, or fail to move toward it, and each call makes another. Every paused call takes space on the call stack, and the stack has a limit. When it is full, Java stops the program with a <code>StackOverflowError</code>.</p>
+<div class="code bad"><div class="code-bar"><span class="code-lang">Java</span><span class="code-flag">Throws an exception</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="nf">total</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">n</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">total</span><span class="p">(</span><span class="n">n</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"start"</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">total</span><span class="p">(</span><span class="mi">5</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>start</pre></div>
+<p>The calls go on past 0 into negative numbers. The error message is a very long stack trace with the same line over and over, which is how you recognize it.</p>
+<p>A base case that exists but can be jumped over fails the same way. If the test is <code>n == 0</code> and the method calls itself with <code>n - 2</code>, then an odd <code>n</code> skips from 1 to -1 and never matches. Writing <code>n &lt;= 0</code> closes the gap.</p>
+<section class="deck" data-deck="52.overflow-kind" aria-label="Check yourself"></section>
+<h2 id="recursion-or-a-loop">Recursion or a loop</h2>
+<p>Anything you can do with recursion can be done with a loop, and the other way around. Writing a loop is called the <strong>iterative</strong> version. Compare the digit sum:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="nf">digitSumLoop</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">n</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">sum</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="n">n</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">sum</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">10</span><span class="p">;</span>
+<span class="w">    </span><span class="n">n</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">10</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">sum</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">digitSumLoop</span><span class="p">(</span><span class="mi">4072</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>13</pre></div>
+<p>Both make one step per digit, so both do work proportional to the number of digits. The loop uses a fixed amount of memory. The recursion holds one paused call per step, so its memory grows with the depth, and a depth in the tens of thousands can be enough to overflow even when the logic is correct.</p>
+<p>Use a loop for a plain walk along a line of values. Recursion earns its place when a problem branches into smaller copies of itself, as the trees in the next lesson do. Good code is correct, readable and also reasonably efficient, so choose the version that gives you all three.</p>
+<section class="deck" data-deck="52.loop-version" aria-label="Check yourself"></section>
+<h2 id="repeating-the-same-work">Repeating the same work</h2>
+<p>A staircase has <code>n</code> steps and you climb 1 or 2 at a time. How many different ways are there to reach the top? Your last move was either 1 step, from step <code>n - 1</code>, or 2 steps, from step <code>n - 2</code>. So the ways to reach <code>n</code> are the ways to reach those two, added together.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="nf">ways</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">n</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">n</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">ways</span><span class="p">(</span><span class="n">n</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">ways</span><span class="p">(</span><span class="n">n</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">2</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">callsFor</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">n</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">n</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">callsFor</span><span class="p">(</span><span class="n">n</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">callsFor</span><span class="p">(</span><span class="n">n</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">2</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">ways</span><span class="p">(</span><span class="mi">20</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">callsFor</span><span class="p">(</span><span class="mi">20</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>10946
+21891</pre></div>
+<p>The second method counts how many calls <code>ways</code> makes: itself, plus the calls under each branch. <code>ways</code> is correct and very wasteful: twenty-one thousand calls for twenty steps. Look at what gets computed twice.</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>ways(4)
+  ways(3)
+    ways(2)
+      ways(1)
+      ways(0)
+    ways(1)
+  ways(2)          the same work as above, again
+    ways(1)
+    ways(0)</code></pre></div>
+<p>Each extra step multiplies the number of calls by about 1.6, so the time grows exponentially. The cure is to remember answers in an array and compute each one only once. This is called <strong>memoization</strong>.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">long</span><span class="w"> </span><span class="nf">ways</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="kt">long</span><span class="o">[]</span><span class="w"> </span><span class="n">memo</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">n</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">memo</span><span class="o">[</span><span class="n">n</span><span class="o">]</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">memo</span><span class="o">[</span><span class="n">n</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ways</span><span class="p">(</span><span class="n">n</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">memo</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">ways</span><span class="p">(</span><span class="n">n</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="n">memo</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">memo</span><span class="o">[</span><span class="n">n</span><span class="o">]</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">ways</span><span class="p">(</span><span class="mi">50</span><span class="p">,</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="kt">long</span><span class="o">[</span><span class="mi">51</span><span class="o">]</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>20365011074</pre></div>
+<p>A 0 in <code>memo</code> means "not computed yet", which is safe because every real answer is at least 1. Now the number of calls grows in step with <code>n</code>, so the method is <code>O(n)</code>.</p>
+<section class="deck" data-deck="52.call-count" aria-label="Check yourself"></section><section class="exercise" id="ex-memo-steps" data-exercise="52.memo-steps" aria-label="Exercise"></section>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>A recursive method needs a base case and a recursive case that moves toward it.</li>
+<li>Trust the call on the smaller input, then decide how to build your answer from its result.</li>
+<li>Each call has its own variables and waits on the call stack. Code after the recursive call runs on the way back.</li>
+<li>For arrays, pass the index where the remaining part starts.</li>
+<li>Missing or skipped base cases end in <code>StackOverflowError</code>.</li>
+<li>A loop uses less memory for simple repetition. Recursion suits problems that branch.</li>
+<li>Solving the same subproblem repeatedly can be exponential; memoization fixes it.</li>
+</ul>
+    </article>
+    <section class="drill-section" id="drill">
+      <h2>Drill</h2>
+      <p>New questions on what you just read, plus anything you missed on the way and a few from earlier lessons. Misses come back at the end.</p>
+      <div data-drill="52.r-dropped-result 52.r-mystery 52.r-never-shrinks 52.r-base-for-product"></div>
+    </section>
+    <section class="problems" id="problems">
+      <h2>Four problems</h2>
+      <p>Do these in VS Code. <strong>Open in VS Code</strong> creates the file with the starting code and both examples, and <strong>Check my file</strong> compiles what you saved and compares the output.</p>
+      
+<article class="problem" id="problem-1" data-key="52-1">
+  <header><p class="eyebrow">Problem 1 <span class="pill easy">Easy</span></p>
+    <h3>Count the Beeps</h3>
+    <label class="solved"><input type="checkbox" data-solved="52-1"><span>Solved</span></label></header>
+  <div class="prose"><p>A radio message is a string. Write a <strong>recursive</strong> method <code>countBeeps(String message)</code> that returns how many times the character <code>*</code> appears in it.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>message</code>: any string that is not <code>null</code>, possibly empty.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>The number of <code>*</code> characters.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(countBeeps(&quot;**-*&quot;));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>3</pre></div></div></div><div class="why"><p>Three of the four characters are stars.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(countBeeps(&quot;&quot;));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>0</pre></div></div></div><div class="why"><p>An empty message has no stars.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Use recursion and no loop.</li>
+<li>Do not use <code>replace</code> or <code>split</code>.</li>
+</ul></div>
+  <div class="vs" data-vs="52-1"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Look at the first character, and let another call count the rest.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="nf">countBeeps</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">message</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">message</span><span class="p">.</span><span class="na">isEmpty</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">here</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">message</span><span class="p">.</span><span class="na">charAt</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="sc">'*'</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">here</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">here</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">countBeeps</span><span class="p">(</span><span class="n">message</span><span class="p">.</span><span class="na">substring</span><span class="p">(</span><span class="mi">1</span><span class="p">));</span>
+<span class="p">}</span></code></pre></div>
+<p>Each call decides about one character and adds that to the count for the shorter string. The empty string is the base case, and it covers both the end of a message and a message that was empty to begin with.</p></div></details>
+</article>
+<article class="problem" id="problem-2" data-key="52-2">
+  <header><p class="eyebrow">Problem 2 <span class="pill medium">Medium</span></p>
+    <h3>Binary Lamps</h3>
+    <label class="solved"><input type="checkbox" data-solved="52-2"><span>Solved</span></label></header>
+  <div class="prose"><p>A row of lamps shows a number in binary, with <code>1</code> for on and <code>0</code> for off. Write a recursive method <code>toBinary(int n)</code> that returns the binary digits of <code>n</code> as a string. The last binary digit of <code>n</code> is <code>n % 2</code>, and the digits before it are the binary form of <code>n / 2</code>.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>n</code>: an <code>int</code> that is 0 or more.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>A string of <code>0</code> and <code>1</code> characters with no leading zeros, except that 0 is <code>"0"</code>.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(toBinary(6));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>110</pre></div></div></div><div class="why"><p>6 is 4 + 2, so the lamps are on, on, off.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(toBinary(0));
+System.out.println(toBinary(1));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>0
+1</pre></div></div></div><div class="why"><p>Numbers below 2 are their own binary form.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Use recursion and no loop.</li>
+<li>Do not use <code>Integer.toBinaryString</code> or similar methods.</li>
+</ul></div>
+  <div class="vs" data-vs="52-2"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Which values of <code>n</code> need no further division? And should the digit <code>n % 2</code> go before or after the result of the smaller call?</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="n">String</span><span class="w"> </span><span class="nf">toBinary</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">n</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">n</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="s">""</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">n</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">toBinary</span><span class="p">(</span><span class="n">n</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="p">(</span><span class="n">n</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">2</span><span class="p">);</span>
+<span class="p">}</span></code></pre></div>
+<p>The smaller call produces the leading digits, so its result goes first and the last digit is appended. Swapping the two would write the number backwards. The parentheses keep the remainder together as one value.</p></div></details>
+</article>
+<article class="problem" id="problem-3" data-key="52-3">
+  <header><p class="eyebrow">Problem 3 <span class="pill medium">Medium</span></p>
+    <h3>Highest Tide</h3>
+    <label class="solved"><input type="checkbox" data-solved="52-3"><span>Solved</span></label></header>
+  <div class="prose"><p>A tide gauge records water heights. Write a recursive method <code>highest(int[] heights, int from)</code> that returns the largest value from index <code>from</code> to the end of the array.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>heights</code>: a non-empty array, which may contain negative numbers.</li>
+<li><code>from</code>: a valid index.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>The largest value in that part of the array.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(highest(new int[] {3, 9, 4, 7}, 0));
+System.out.println(highest(new int[] {3, 9, 4, 7}, 2));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>9
+7</pre></div></div></div><div class="why"><p>From index 2 only 4 and 7 are considered.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(highest(new int[] {-8, -2, -5}, 0));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>-2</pre></div></div></div><div class="why"><p>All values are negative, so the answer is negative too.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Use recursion and no loop.</li>
+<li>Call the method on the rest of the array only once in each call.</li>
+</ul></div>
+  <div class="vs" data-vs="52-3"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>When only one value remains, what is the answer? Store what the smaller call returns before you compare.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="nf">highest</span><span class="p">(</span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">heights</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">from</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">from</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">heights</span><span class="p">.</span><span class="na">length</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">heights</span><span class="o">[</span><span class="n">from</span><span class="o">]</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">rest</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">highest</span><span class="p">(</span><span class="n">heights</span><span class="p">,</span><span class="w"> </span><span class="n">from</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">Math</span><span class="p">.</span><span class="na">max</span><span class="p">(</span><span class="n">heights</span><span class="o">[</span><span class="n">from</span><span class="o">]</span><span class="p">,</span><span class="w"> </span><span class="n">rest</span><span class="p">);</span>
+<span class="p">}</span></code></pre></div>
+<p>The base case is the last element, not an empty remainder, since there is no sensible maximum of nothing. Returning 0 there would give the wrong answer for all-negative data. Saving <code>rest</code> in a variable means the recursive call is made once; writing it twice would make the time exponential.</p></div></details>
+</article>
+<article class="problem" id="problem-4" data-key="52-4">
+  <header><p class="eyebrow">Problem 4 <span class="pill hard">Hard</span></p>
+    <h3>Warehouse Routes</h3>
+    <label class="solved"><input type="checkbox" data-solved="52-4"><span>Solved</span></label></header>
+  <div class="prose"><p>A robot starts in the top left square of a warehouse grid and must reach the bottom right. It moves only right or down. Write <code>routes(int rows, int cols)</code>, returning the number of different routes.</p>
+<p>You reach a square either from above or from the left, so the count for a grid is the sum of the counts for a grid one row shorter and one column narrower. A grid with one row or one column has a single route. Grids can be large enough that plain recursion is far too slow, so remember the answers you have computed.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>rows</code>, <code>cols</code>: from 1 to 30.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>The number of routes, as a <code>long</code>.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(routes(2, 3));
+System.out.println(routes(3, 3));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>3
+6</pre></div></div></div><div class="why"><p>In a grid of 2 rows and 3 columns, the single move down can happen in any of 3 columns.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(routes(1, 25));
+System.out.println(routes(18, 18));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>1
+2333606220</pre></div></div></div><div class="why"><p>One row allows only moving right. The large grid needs memoization and a <code>long</code>.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Use recursion with memoization.</li>
+<li>No loops are needed.</li>
+</ul></div>
+  <div class="vs" data-vs="52-4"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Write a helper with a third parameter, a <code>long[][]</code> memo. What value can safely mean "not computed yet"?</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">long</span><span class="w"> </span><span class="nf">routes</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">rows</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">cols</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">routes</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span><span class="w"> </span><span class="n">cols</span><span class="p">,</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="kt">long</span><span class="o">[</span><span class="n">rows</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="o">][</span><span class="n">cols</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="o">]</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="kt">long</span><span class="w"> </span><span class="nf">routes</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">rows</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">cols</span><span class="p">,</span><span class="w"> </span><span class="kt">long</span><span class="o">[][]</span><span class="w"> </span><span class="n">memo</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">rows</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">cols</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">memo</span><span class="o">[</span><span class="n">rows</span><span class="o">][</span><span class="n">cols</span><span class="o">]</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">memo</span><span class="o">[</span><span class="n">rows</span><span class="o">][</span><span class="n">cols</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">routes</span><span class="p">(</span><span class="n">rows</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">cols</span><span class="p">,</span><span class="w"> </span><span class="n">memo</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">routes</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span><span class="w"> </span><span class="n">cols</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">memo</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">memo</span><span class="o">[</span><span class="n">rows</span><span class="o">][</span><span class="n">cols</span><span class="o">]</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p>The public method creates the memo and hands it to an overloaded helper. Every real answer is at least 1, so 0 marks a square that has not been computed. Each pair of sizes is worked out once, about <code>rows * cols</code> calls, where the plain version would make billions for large grids.</p></div></details>
+</article>
+    </section>
+    <nav class="pager" aria-label="Previous and next lesson"><a class="prev" href="51-working-with-agents-say-what-you-saw.html"><span>Previous</span><strong>Working With Agents: Say What You Saw</strong></a><a class="next" href="53-trees.html"><span>Next lesson</span><strong>Trees</strong></a></nav>
+  </main>
+</div>
+<script src="../assets/manifest.js"></script>
+<script src="../assets/core.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/editor.js"></script>
+<script src="../assets/code.js"></script>
+<script src="../assets/bank/52.js"></script>
+<script src="../assets/lesson.js"></script>
+</body>
+</html>

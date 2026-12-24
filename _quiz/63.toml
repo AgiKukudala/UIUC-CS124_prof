@@ -1,0 +1,375 @@
+[[mcq]]
+id = "needs-order"
+after = "Searching a sorted array"
+ask = '''`a` is sorted in ascending order, has 9 elements, and `a[4]` is 50. You are looking for 72. What can you conclude?'''
+right = ['''72 can only be at index 5 to 8''', '''Every element at index 4 or earlier is at most 50, so none of them can be 72. It may also be absent altogether.''']
+wrong = [
+  ['''72 can only be at index 0 to 3''', '''Those elements are no larger than 50. Larger values lie to the right.'''],
+  ['''72 is sure to be at index 5 to 8''', '''Order tells you where it would have to be, not that it is in the array at all.'''],
+  ['''72 must be at index 6, the next middle''', '''The next middle is only the next place to look. The value could be anywhere on that side.'''],
+]
+
+[[mcq]]
+id = "next-range"
+after = "Halving the range"
+ask = '''A binary search has `low` 0 and `high` 11 in an ascending array. The middle index is 5, and `a[5]` is smaller than the target. What is the next range?'''
+right = ['''`low` 6 and `high` 11''', '''The target is larger than `a[5]`, so it can only be to the right. Index 5 has been checked and is left out.''']
+wrong = [
+  ['''`low` 0 and `high` 4''', '''This keeps the smaller side, which cannot contain a value larger than `a[5]`.'''],
+  ['''`low` 5 and `high` 11''', '''Index 5 is already known not to be the target, so it does not belong in the range.'''],
+  ['''`low` 6 and `high` 10''', '''Nothing is known about the top end, so `high` stays at 11.'''],
+]
+
+[[mcq]]
+id = "indices-visited"
+after = "Writing it with a loop"
+ask = '''What does this print?'''
+code = '''
+int[] a = {2, 5, 8, 12, 16, 23, 38, 56};
+int low = 0;
+int high = a.length - 1;
+while (low <= high) {
+  int mid = low + (high - low) / 2;
+  System.out.print(mid + " ");
+  if (a[mid] == 23) {
+    break;
+  } else if (a[mid] < 23) {
+    low = mid + 1;
+  } else {
+    high = mid - 1;
+  }
+}
+'''
+verify = "output"
+right = ['''`3 5`''', '''First `mid` is 7 / 2 = 3, holding 12. The range becomes 4 to 7, so `mid` is 4 + 1 = 5, which holds 23.''']
+wrong = [
+  ['''`4 6 5`''', '''This rounds the first middle up. Integer division gives 7 / 2 = 3.'''],
+  ['''`3 5 5`''', '''`break` leaves the loop as soon as 23 is found, so no index is printed twice.'''],
+  ['''`0 1 2 3 4 5`''', '''That is linear search. Binary search jumps to the middle of what is left.'''],
+]
+
+[[mcq]]
+id = "strict-condition"
+after = "Getting the bounds right"
+ask = '''With `while (low < high)` in place of `while (low <= high)`, what does this print?'''
+code = '''
+int find(int[] a, int t) {
+  int low = 0;
+  int high = a.length - 1;
+  while (low < high) {
+    int mid = low + (high - low) / 2;
+    if (a[mid] == t) { return mid; }
+    if (a[mid] < t) { low = mid + 1; } else { high = mid - 1; }
+  }
+  return -1;
+}
+int[] a = {10, 20, 30};
+System.out.println(find(a, 20) + " " + find(a, 30));
+'''
+verify = "output"
+right = ['''`1 -1`''', '''20 is at the first middle. For 30, `low` and `high` both become 2 and the loop ends without examining that element.''']
+wrong = [
+  ['''`1 2`''', '''That needs `<=`. With `<`, a range of one element is never looked at.'''],
+  ['''`-1 -1`''', '''The first middle is index 1, which holds 20, so that search succeeds at once.'''],
+  ['''`1 1`''', '''A search for 30 cannot return index 1, which holds 20.'''],
+]
+
+[[mcq]]
+id = "low-equals-mid"
+after = "Getting the bounds right"
+ask = '''Someone writes `low = mid;` instead of `low = mid + 1;`. Searching `{3, 7}` for 7, with `mid = low + (high - low) / 2`, what happens?'''
+right = ['''The loop never ends''', '''`low` is 0 and `high` is 1, so `mid` is 0. Setting `low = mid` changes nothing, and the same step repeats.''']
+wrong = [
+  ['''It returns 1 after two steps''', '''The second step never differs from the first, because integer division keeps choosing index 0.'''],
+  ['''It returns -1 by mistake''', '''To return -1 the loop would have to end, and `low <= high` stays true.'''],
+  ['''It throws an index exception''', '''`mid` stays at 0, which is a valid index. Nothing goes out of bounds.'''],
+]
+
+[[mcq]]
+id = "max-steps"
+after = "How fast it is"
+ask = '''About how many elements, at most, does binary search examine in a sorted array of one million values?'''
+right = ['''20''', '''Two to the power 20 is just over a million, so twenty halvings are enough to narrow it to nothing.''']
+wrong = [
+  ['''1,000''', '''This is the square root of a million. Halving shrinks much faster than that.'''],
+  ['''500,000''', '''This is the average for linear search. Binary search halves the range instead of walking it.'''],
+  ['''100''', '''Even a thousand billion billion values would need fewer than 100 halvings.'''],
+]
+
+[[mcq]]
+id = "doubling-steps"
+after = "How fast it is"
+ask = '''A sorted array grows from 5,000 to 40,000 values. How does the worst case for binary search change?'''
+right = ['''About 3 more steps''', '''40,000 is 8 times 5,000, which is three doublings. Each doubling adds one halving.''']
+wrong = [
+  ['''About 8 times as many steps''', '''That is linear growth. Binary search grows with the logarithm of the size.'''],
+  ['''About 1 more step''', '''One extra step covers one doubling, and this is three of them.'''],
+  ['''About 35,000 more steps''', '''This adds the new values one by one, which is how linear search behaves.'''],
+]
+
+[[mcq]]
+id = "missing-return"
+after = "The recursive version"
+ask = '''Which line completes this recursive search so that it compiles and prints 3?'''
+code = '''
+int search(int[] a, int t, int low, int high) {
+  if (low > high) { return -1; }
+  int mid = low + (high - low) / 2;
+  if (a[mid] == t) { return mid; }
+  if (a[mid] < t) { return search(a, t, mid + 1, high); }
+  ____
+}
+System.out.println(search(new int[] {1, 4, 6, 9, 11}, 9, 0, 4) + search(new int[] {1, 4, 6, 9, 11}, 1, 0, 4));
+'''
+verify = "fill"
+prints = "3"
+right = ['''`return search(a, t, low, mid - 1);`''', '''The target is smaller than `a[mid]`, so the search continues on the left, and the result is passed back to the caller.''']
+wrong = [
+  ['''`search(a, t, low, mid - 1);`''', '''The result of the call is thrown away, and a path without `return` does not compile.'''],
+  ['''`return search(a, t, low, mid + 1);`''', '''This keeps elements already ruled out. On a small range the bounds stop changing and the calls never end.'''],
+  ['''`return search(a, t, mid - 1, high);`''', '''This keeps the right side, although the target must be to the left.'''],
+]
+
+[[mcq]]
+id = "worth-sorting"
+after = "When sorting first pays off"
+ask = '''An unsorted array of a million values will be searched exactly once. What should you do?'''
+right = ['''Search it from front to back''', '''One linear search costs at most a million steps. Sorting alone costs about twenty million.''']
+wrong = [
+  ['''Sort it, then use binary search''', '''The 20 steps of the search are cheap, but the sort before them costs far more than one scan.'''],
+  ['''Use binary search on it as it is''', '''On unsorted data, halving throws away parts that may hold the target, so the answer can be wrong.'''],
+  ['''Copy it into halves and search each''', '''Copying costs `O(n)` and both halves would still need a full scan.'''],
+]
+
+[[type]]
+id = "keep-right"
+after = "Writing it with a loop"
+ask = '''In an ascending array, `a[mid]` is smaller than the target. Complete the update.'''
+code = '''
+int[] a = {1, 3, 5, 7, 9};
+int low = 0;
+int high = 4;
+int mid = 2;
+if (a[mid] < 9) {
+  ____
+}
+System.out.println(low + " " + high);
+'''
+verify = "fill"
+prints = "3 4"
+answers = ["low = mid + 1;", "low = mid+1;"]
+why = '''Everything up to and including `mid` is too small, so the range now starts one past it.'''
+
+[[code]]
+id = "count-steps"
+after = "How fast it is"
+title = "Count the looks"
+kind = "function"
+prompt = '''
+Write `looks`, which runs a binary search on an ascending array and returns how many elements it examined, whether or not the target is found. Each turn of the loop examines one element.
+'''
+starter = '''
+int looks(int[] a, int target) {
+  return 0;
+}
+'''
+solution = '''
+int looks(int[] a, int target) {
+  int low = 0;
+  int high = a.length - 1;
+  int count = 0;
+  while (low <= high) {
+    int mid = low + (high - low) / 2;
+    count++;
+    if (a[mid] == target) {
+      return count;
+    } else if (a[mid] < target) {
+      low = mid + 1;
+    } else {
+      high = mid - 1;
+    }
+  }
+  return count;
+}
+'''
+hint = '''It is the usual binary search with a counter increased once per turn.'''
+takeaway = '''The number of looks grows by one each time the array doubles.'''
+[[code.tests]]
+run = '''System.out.println(looks(new int[] {1, 2, 3, 4, 5, 6, 7}, 4));'''
+expect = "1"
+[[code.tests]]
+run = '''System.out.println(looks(new int[] {1, 2, 3, 4, 5, 6, 7}, 7));'''
+expect = "3"
+[[code.tests]]
+run = '''System.out.println(looks(new int[] {}, 7));'''
+expect = "0"
+
+[[code]]
+id = "fix-bounds"
+after = "Getting the bounds right"
+title = "Fix the bounds"
+kind = "function"
+prompt = '''
+This search misses some values and can crash on others. Fix the bounds so that it works for every input. `a` is in ascending order.
+'''
+starter = '''
+boolean contains(int[] a, int target) {
+  int low = 0;
+  int high = a.length;
+  while (low < high) {
+    int mid = low + (high - low) / 2;
+    if (a[mid] == target) {
+      return true;
+    } else if (a[mid] < target) {
+      low = mid + 1;
+    } else {
+      high = mid - 1;
+    }
+  }
+  return false;
+}
+'''
+solution = '''
+boolean contains(int[] a, int target) {
+  int low = 0;
+  int high = a.length - 1;
+  while (low <= high) {
+    int mid = low + (high - low) / 2;
+    if (a[mid] == target) {
+      return true;
+    } else if (a[mid] < target) {
+      low = mid + 1;
+    } else {
+      high = mid - 1;
+    }
+  }
+  return false;
+}
+'''
+hint = '''Decide that `high` is the last index still in the range, then make the start value and the condition agree with that.'''
+takeaway = '''Choose what `high` means, and keep every line consistent with it.'''
+[[code.tests]]
+run = '''System.out.println(contains(new int[] {2, 4, 6}, 4));'''
+expect = "true"
+[[code.tests]]
+run = '''System.out.println(contains(new int[] {2, 4, 6, 8}, 4));'''
+expect = "true"
+[[code.tests]]
+run = '''System.out.println(contains(new int[] {2, 4, 6}, 9));'''
+expect = "false"
+[[code.tests]]
+run = '''System.out.println(contains(new int[] {5}, 5));'''
+expect = "true"
+
+# ---- recall
+
+[[mcq]]
+id = "r-unsorted-result"
+recall = true
+ask = '''This runs a standard binary search on an array that is not sorted. What does it print?'''
+code = '''
+int[] a = {9, 2, 7, 4, 5};
+int low = 0;
+int high = 4;
+int found = -1;
+while (low <= high && found < 0) {
+  int mid = low + (high - low) / 2;
+  if (a[mid] == 9) { found = mid; }
+  else if (a[mid] < 9) { low = mid + 1; }
+  else { high = mid - 1; }
+}
+System.out.println(found);
+'''
+verify = "output"
+right = ['''`-1`''', '''At `a[2]`, which is 7, the search assumes 9 must be to the right and discards index 0, where it really is.''']
+wrong = [
+  ['''`0`''', '''9 is at index 0, but the search never looks there after discarding the left part.'''],
+  ['''`4`''', '''Index 4 holds 5. The search returns an index only when the value there equals 9.'''],
+  ['''`2`''', '''Index 2 holds 7, which is not the target, so the search moves on.'''],
+]
+
+[[mcq]]
+id = "r-overflow"
+recall = true
+ask = '''Why is `low + (high - low) / 2` preferred to `(low + high) / 2`?'''
+code = '''
+int low = 1_500_000_000;
+int high = 1_600_000_000;
+System.out.println((low + high) / 2 < 0);
+System.out.println(low + (high - low) / 2);
+'''
+verify = "output"
+prints = '''true
+1550000000'''
+right = ['''The sum can exceed the largest `int`''', '''Adding two large indices wraps around to a negative number. The difference `high - low` stays small enough.''']
+wrong = [
+  ['''It rounds the middle the other way''', '''For non-negative bounds both round down to the same index when nothing overflows.'''],
+  ['''It takes fewer steps to search''', '''Both choose the same middle, so the search visits the same elements.'''],
+  ['''It also works on unsorted arrays''', '''No formula for the middle removes the need for sorted data.'''],
+]
+
+[[mcq]]
+id = "r-library-result"
+recall = true
+ask = '''`java.util.Arrays.binarySearch(a, x)` is called on a sorted array. Which test correctly detects that `x` is absent?'''
+code = '''
+int[] a = {10, 20, 30};
+int result = java.util.Arrays.binarySearch(a, 25);
+System.out.println(result < 0);
+System.out.println(result == -1);
+'''
+verify = "output"
+prints = '''true
+false'''
+right = ['''`result < 0`''', '''A missing value gives some negative number that also encodes where it would go, not necessarily -1.''']
+wrong = [
+  ['''`result == -1`''', '''For 25 the method returns a different negative number, so this test misses it.'''],
+  ['''`result == 0`''', '''0 is a valid index: it means the target is the first element.'''],
+  ['''`result >= a.length`''', '''The method does not signal absence with an index past the end.'''],
+]
+
+[[mcq]]
+id = "r-duplicates"
+recall = true
+ask = '''What does this print?'''
+code = '''
+int[] a = {4, 6, 6, 6, 6, 6, 9};
+int low = 0;
+int high = a.length - 1;
+while (low <= high) {
+  int mid = low + (high - low) / 2;
+  if (a[mid] == 6) {
+    System.out.println(mid);
+    break;
+  } else if (a[mid] < 6) { low = mid + 1; } else { high = mid - 1; }
+}
+'''
+verify = "output"
+right = ['''`3`''', '''The first middle already holds 6, so the search stops there. It does not look for the earliest copy.''']
+wrong = [
+  ['''`1`''', '''1 is the first 6, but this search returns as soon as it meets any one of them.'''],
+  ['''`5`''', '''This would be the last 6. The loop never moves right after finding a match.'''],
+  ['''`6`''', '''6 is the value searched for. The program prints the index where it was found.'''],
+]
+
+[[mcq]]
+id = "r-recursion-empty"
+recall = true
+ask = '''This recursive method only counts its calls, always going right, as a search for a too large value would. What does it print for 16 elements?'''
+code = '''
+int calls(int low, int high) {
+  if (low > high) {
+    return 1;
+  }
+  int mid = low + (high - low) / 2;
+  return 1 + calls(mid + 1, high);
+}
+System.out.println(calls(0, 15));
+'''
+verify = "output"
+right = ['''`6`''', '''The ranges start at 0, 8, 12, 14 and 15, which is five looks, and one more call finds the range empty.''']
+wrong = [
+  ['''`4`''', '''16 halves four times to reach one element, but that last element is still examined, and the empty range is a call too.'''],
+  ['''`5`''', '''This counts the calls that examine an element. The final call with an empty range also adds 1.'''],
+  ['''`17`''', '''This is what a method that dropped one element per call would give. Each call here halves the range.'''],
+]

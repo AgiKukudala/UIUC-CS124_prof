@@ -1,0 +1,328 @@
+[[mcq]]
+id = "which-functional"
+after = "Functional interfaces"
+ask = '''Which interface can be implemented with a lambda?'''
+right = ['''`interface A { void go(); }`''', '''It has exactly one abstract method, so a lambda's parameters and body can only belong to `go`.''']
+wrong = [
+  ['''`interface B { void go(); void stop(); }`''', '''Two abstract methods leave no way to say which one the lambda supplies.'''],
+  ['''`interface C { }`''', '''With no method at all, there is nothing for a lambda body to implement.'''],
+  ['''`abstract class D { abstract void go(); }`''', '''Lambdas work with interfaces only, even when an abstract class has a single abstract method.'''],
+]
+
+[[mcq]]
+id = "lambda-target"
+after = "Functional interfaces"
+ask = '''`interface Grade { String letter(int score); }`. Which line calls the lambda stored in `g`?'''
+code = '''
+interface Grade {
+  String letter(int score);
+}
+Grade g = s -> s >= 50 ? "P" : "F";
+System.out.println(____);
+'''
+verify = "fill"
+prints = "P"
+right = ['''`g.letter(64)`''', '''The lambda implements `letter`, so you run it by calling that method on the variable.''']
+wrong = [
+  ['''`g(64)`''', '''A variable holding a lambda is still an object reference. It cannot be called like a method.'''],
+  ['''`g.apply(64)`''', '''`apply` belongs to interfaces such as `Function`. `Grade` names its method `letter`.'''],
+  ['''`g.s(64)`''', '''`s` is only the lambda's parameter name, and it is not a method.'''],
+]
+
+[[mcq]]
+id = "anon-to-lambda"
+after = "One task, three ways"
+ask = '''`Pick` declares `int choose(int a, int b);`. An anonymous class implements it with `return a - b;`. Which lambda is equivalent?'''
+right = ['''`(a, b) -> a - b`''', '''Both parameters go in parentheses, and the expression after the arrow is the return value.''']
+wrong = [
+  ['''`a, b -> a - b`''', '''Two parameters must be wrapped in parentheses.'''],
+  ['''`(a, b) -> return a - b`''', '''`return` may appear only inside a block body with braces.'''],
+  ['''`(a, b) => a - b`''', '''Java's arrow is `->`. `=>` belongs to other languages.'''],
+]
+
+[[mcq]]
+id = "block-needs-return"
+after = "Expression and block bodies"
+ask = '''Which lambda does **not** compile for `interface Sq { int of(int n); }`?'''
+right = ['''`n -> { n * n; }`''', '''Inside braces the body is made of statements. `n * n;` is not one, and nothing is returned.''']
+wrong = [
+  ['''`n -> n * n`''', '''This is an expression body: the product is returned.'''],
+  ['''`n -> { return n * n; }`''', '''A block body with an explicit `return` is correct.'''],
+  ['''`(int n) -> n * n`''', '''Writing the parameter type is allowed, with parentheses around it.'''],
+]
+
+[[mcq]]
+id = "block-result"
+after = "Expression and block bodies"
+ask = '''What does this print?'''
+code = '''
+interface Change {
+  int apply(int x);
+}
+Change c = x -> {
+  x = x + 1;
+  if (x > 5) {
+    return x * 10;
+  }
+  return x;
+};
+System.out.println(c.apply(5) + c.apply(2));
+'''
+verify = "output"
+right = ['''`63`''', '''For 5 the body makes `x` 6 and returns 60. For 2 it returns 3. The two `int` results are added.''']
+wrong = [
+  ['''`8`''', '''This tests the original 5 against `> 5`. `x` has already been increased to 6.'''],
+  ['''`603`''', '''Both results are `int`s with no string before them, so `+` adds rather than joins.'''],
+  ['''`90`''', '''This multiplies both results by 10. For 2, the `if` is skipped.'''],
+]
+
+[[mcq]]
+id = "when-runs"
+after = "Passing behavior to a method"
+ask = '''What does this print?'''
+code = '''
+interface Act {
+  void run();
+}
+void twice(Act act) {
+  System.out.print("-");
+  act.run();
+  act.run();
+}
+Act a = () -> System.out.print("x");
+System.out.print("o");
+twice(a);
+'''
+verify = "output"
+right = ['''`o-xx`''', '''Defining `a` prints nothing. Its body runs each time `run` is called, after the dash.''']
+wrong = [
+  ['''`xo-xx`''', '''This runs the body when the lambda is written. Writing it only creates an object.'''],
+  ['''`o-x`''', '''Each call to `run` executes the body again, so there are two.'''],
+  ['''`oxx-`''', '''Passing `a` to `twice` does not run it first. The dash is printed before the calls.'''],
+]
+
+[[mcq]]
+id = "capture-reassigned"
+after = "Passing behavior to a method"
+ask = '''Which change makes this compile?'''
+code = '''
+int base = 3;
+base++;
+Function<Integer, Integer> add = n -> n + base;
+System.out.println(add.apply(1));
+'''
+verify = "error"
+error_has = "effectively final"
+right = ['''Capture a fresh copy of `base`''', '''The copy is assigned once, so it is effectively final even though `base` was changed earlier.''']
+wrong = [
+  ['''Move `base++` below the lambda''', '''A variable that is reassigned anywhere cannot be captured, wherever the change is written.'''],
+  ['''Write `final int base = 3;`''', '''Then `base++` itself would be rejected.'''],
+  ['''Use a block body with `return`''', '''The form of the body does not change what may be captured.'''],
+]
+
+[[mcq]]
+id = "pick-standard"
+after = "The standard interfaces"
+ask = '''Which declaration does **not** compile?'''
+code = '''
+Predicate<Integer> a = n -> n > 0;
+Consumer<String> b = s -> System.out.println(s);
+Supplier<Integer> c = () -> 4;
+Function<String, Integer> d = s -> s + "!";
+'''
+verify = "error"
+error_line = 4
+right = ['''The one for `d`''', '''`Function<String, Integer>` must return an `Integer`, but joining text with `"!"` produces a `String`.''']
+wrong = [
+  ['''The one for `a`''', '''A predicate returns a `boolean`, and `n > 0` is one.'''],
+  ['''The one for `b`''', '''A consumer returns nothing, and a call to `println` fits that.'''],
+  ['''The one for `c`''', '''A supplier takes no parameters and gives a value. The `int` 4 is boxed.'''],
+]
+
+[[mcq]]
+id = "standard-chain"
+after = "The standard interfaces"
+ask = '''What does this print?'''
+code = '''
+Supplier<String> source = () -> "kayak";
+Function<String, Integer> size = s -> s.length();
+Predicate<Integer> even = n -> n % 2 == 0;
+System.out.println(even.test(size.apply(source.get())));
+'''
+verify = "output"
+right = ['''`false`''', '''The supplier gives `kayak`, the function turns it into 5, and 5 is not even.''']
+wrong = [
+  ['''`true`''', '''`kayak` has five letters, which leaves a remainder of 1.'''],
+  ['''`5`''', '''The outermost call is `test`, which returns a `boolean`.'''],
+  ['''`kayak`''', '''The string is passed on to other calls and is not what gets printed.'''],
+]
+
+[[mcq]]
+id = "weak-test"
+after = "Testing several implementations"
+ask = '''This test is meant to check a "larger of two" method, and a correct version passes it. Which broken version passes too?'''
+code = '''
+boolean ok(BiFunction<Integer, Integer, Integer> max) {
+  return max.apply(2, 7) == 7 && max.apply(1, 9) == 9;
+}
+System.out.println(ok((a, b) -> Math.max(a, b)));
+'''
+verify = "output"
+prints = "true"
+right = ['''`(a, b) -> b`''', '''Both test inputs have the larger number second, so always returning the second one passes. A case with the larger first is missing.''']
+wrong = [
+  ['''`(a, b) -> a`''', '''It returns 2 for the first input, so it is rejected.'''],
+  ['''`(a, b) -> a + b`''', '''2 + 7 is 9, not 7, so the first check fails.'''],
+  ['''`(a, b) -> Math.min(a, b)`''', '''The smaller value fails both checks.'''],
+]
+
+[[type]]
+id = "predicate-method"
+after = "The standard interfaces"
+ask = '''Complete the call so that it asks the predicate about `"fern"`: `rule.____("fern")`. Give only the method name.'''
+answers = ["test"]
+why = '''`Predicate` declares `test`. `Function` uses `apply`, `Consumer` uses `accept` and `Supplier` uses `get`.'''
+
+[[code]]
+id = "lambda-filter"
+after = "Passing behavior to a method"
+title = "Sum what passes"
+kind = "function"
+prompt = '''Write `int sumIf(int[] values, Check check)`, which adds up the values for which `check.passes` is `true`.'''
+given = '''
+interface Check {
+  boolean passes(int value);
+}
+'''
+starter = '''
+int sumIf(int[] values, Check check) {
+  return 0;
+}
+'''
+solution = '''
+int sumIf(int[] values, Check check) {
+  int total = 0;
+  for (int value : values) {
+    if (check.passes(value)) {
+      total = total + value;
+    }
+  }
+  return total;
+}
+'''
+hint = '''Ask the check about each value before adding it.'''
+takeaway = '''The method writes the loop; the lambda supplies the rule.'''
+[[code.tests]]
+run = '''System.out.println(sumIf(new int[] {1, 2, 3, 4}, v -> v % 2 == 0));'''
+expect = "6"
+[[code.tests]]
+run = '''System.out.println(sumIf(new int[] {-5, 8, -1}, v -> v < 0));'''
+expect = "-6"
+[[code.tests]]
+run = '''System.out.println(sumIf(new int[0], v -> true));'''
+expect = "0"
+
+[[code]]
+id = "return-lambda"
+after = "The standard interfaces"
+title = "Make a rule"
+kind = "function"
+prompt = '''Write `Predicate<String> endsWith(String ending)`, which returns a predicate that is `true` for strings ending with `ending`. Strings have a method `endsWith`.'''
+starter = '''
+Predicate<String> endsWith(String ending) {
+  return null;
+}
+'''
+solution = '''
+Predicate<String> endsWith(String ending) {
+  return word -> word.endsWith(ending);
+}
+'''
+hint = '''Return a lambda with one parameter. It can use `ending`.'''
+takeaway = '''A lambda returned from a method remembers what it captured.'''
+[[code.tests]]
+run = '''System.out.println(endsWith("ing").test("sing"));'''
+expect = "true"
+[[code.tests]]
+run = '''System.out.println(endsWith("ed").test("edit"));'''
+expect = "false"
+[[code.tests]]
+run = '''System.out.println(endsWith("").test("any"));'''
+expect = "true"
+
+# ---- recall
+
+[[mcq]]
+id = "r-zero-params"
+recall = true
+ask = '''Which line completes this so that it prints `7`?'''
+code = '''
+Supplier<Integer> lucky = ____;
+System.out.println(lucky.get());
+'''
+verify = "fill"
+prints = "7"
+right = ['''`() -> 7`''', '''`get` takes no arguments, so the parameter list is empty and the body is the value.''']
+wrong = [
+  ['''`-> 7`''', '''With no parameters you still have to write the empty parentheses.'''],
+  ['''`x -> 7`''', '''This declares a parameter, but `get` has none.'''],
+  ['''`() -> { 7; }`''', '''A block body needs `return 7;`.'''],
+]
+
+[[mcq]]
+id = "r-two-rules"
+recall = true
+ask = '''What does this print?'''
+code = '''
+Function<Integer, Integer> over(int limit) {
+  return n -> Math.max(n - limit, 0);
+}
+Function<Integer, Integer> a = over(10);
+Function<Integer, Integer> b = over(3);
+System.out.println(a.apply(b.apply(15)));
+'''
+verify = "output"
+right = ['''`2`''', '''`b` captured 3 and gives 12. `a` captured 10 and turns 12 into 2.''']
+wrong = [
+  ['''`8`''', '''This lets both lambdas use 3 for the second step. Each keeps the limit from its own call.'''],
+  ['''`5`''', '''This applies only `a` to 15. The inner call runs first.'''],
+  ['''`0`''', '''This uses 10 for both steps. `b` was created with 3.'''],
+]
+
+[[mcq]]
+id = "r-sort-lambda"
+recall = true
+ask = '''`Comparator<String>` has one abstract method, `compare(a, b)`. What does this print?'''
+code = '''
+List<String> names = new ArrayList<>(List.of("Bo", "Alexa", "Cyd"));
+names.sort((a, b) -> Integer.compare(b.length(), a.length()));
+System.out.println(names);
+'''
+verify = "output"
+right = ['''`[Alexa, Cyd, Bo]`''', '''The lengths are compared with `b` first, so longer names come first.''']
+wrong = [
+  ['''`[Bo, Cyd, Alexa]`''', '''This is shortest first. The arguments are swapped here.'''],
+  ['''`[Alexa, Bo, Cyd]`''', '''This is alphabetical order, but the lambda looks only at lengths.'''],
+  ['''`[Bo, Alexa, Cyd]`''', '''This is the original order. `sort` rearranges the list.'''],
+]
+
+[[mcq]]
+id = "r-consumer-changes"
+recall = true
+ask = '''What does this print?'''
+code = '''
+List<String> seen = new ArrayList<>();
+Consumer<String> note = s -> seen.add(s.toUpperCase());
+String word = "ab";
+note.accept(word);
+note.accept(word);
+System.out.println(seen + " " + word);
+'''
+verify = "output"
+right = ['''`[AB, AB] ab`''', '''The lambda may change the list it captured. `toUpperCase` makes a new string and leaves `word` as it was.''']
+wrong = [
+  ['''`[AB] ab`''', '''The body runs on every call to `accept`, and a list keeps duplicates.'''],
+  ['''It does not compile''', '''Calling `add` changes the list, not the variable `seen`, so capturing it is allowed.'''],
+  ['''`[] ab`''', '''The list is shared with the lambda, not copied, so the additions are visible here.'''],
+]
+

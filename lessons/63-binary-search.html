@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="cs124-token" content="__CS124_TOKEN__">
+<title>Binary Search: Java lesson and practice | CS 124 UIUC</title>
+<meta name="description" content="Binary search finds a value in a sorted array by halving the remaining range, in O(log n) time, provided the bounds are updated with care.">
+<link rel="canonical" href="https://agikukudala.github.io/UIUC-CS124_prof/lessons/63-binary-search.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Binary Search: Java lesson and practice | CS 124 UIUC">
+<meta property="og:url" content="https://agikukudala.github.io/UIUC-CS124_prof/lessons/63-binary-search.html">
+<meta property="og:image" content="https://agikukudala.github.io/UIUC-CS124_prof/docs/question.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="Binary search finds a value in a sorted array by halving the remaining range, in O(log n) time, provided the bounds are updated with care.">
+<script>try{var t=localStorage.getItem('cs124:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body class="lesson" data-lesson="63">
+<header class="topbar">
+  <a class="brand" href="../index.html"><strong>CS 124</strong><span>Study site</span></a>
+  <nav aria-label="Site">
+    <a href="../index.html">Lessons</a>
+    <a href="../review.html">Review<span class="badge" data-due hidden></span></a>
+    <a href="../playground.html">Playground</a>
+    <a href="../proficiency-exam.html">Prof exam</a>
+  </nav>
+  <div class="tools">
+    <span class="compiler" data-compiler><i></i><span>Compiler</span></span>
+    <button class="theme" type="button" data-theme-toggle aria-label="Switch between light and dark mode"><i aria-hidden="true"></i></button>
+  </div>
+</header>
+<div class="offline" data-offline hidden></div>
+
+<div class="layout">
+  <aside class="toc" aria-label="On this page">
+    <p class="tag">Reading</p><ol><li><a href="#searching-a-sorted-array" data-marks="q:63.needs-order"><span>Searching a sorted array</span></a></li><li><a href="#halving-the-range" data-marks="q:63.next-range"><span>Halving the range</span></a></li><li><a href="#writing-it-with-a-loop" data-marks="q:63.indices-visited q:63.keep-right"><span>Writing it with a loop</span></a></li><li><a href="#getting-the-bounds-right" data-marks="q:63.strict-condition q:63.low-equals-mid c:63.fix-bounds"><span>Getting the bounds right</span></a></li><li><a href="#how-fast-it-is" data-marks="q:63.max-steps q:63.doubling-steps c:63.count-steps"><span>How fast it is</span></a></li><li><a href="#the-recursive-version" data-marks="q:63.missing-return"><span>The recursive version</span></a></li><li><a href="#when-sorting-first-pays-off" data-marks="q:63.worth-sorting"><span>When sorting first pays off</span></a></li><li><a href="#recap" data-marks=""><span>Recap</span></a></li></ol>
+    <p class="tag">Then</p><ol><li><a href="#drill" data-marks="q:63.r-unsorted-result q:63.r-overflow q:63.r-library-result q:63.r-duplicates q:63.r-recursion-empty"><span>Drill</span></a></li></ol>
+    <p class="tag">In VS Code</p><ol><li><a href="#problem-1" data-pmark="63-1"><span>Parcel Shelf Finder</span></a></li><li><a href="#problem-2" data-pmark="63-2"><span>Seat In Line</span></a></li><li><a href="#problem-3" data-pmark="63-3"><span>Score Band Counter</span></a></li><li><a href="#problem-4" data-pmark="63-4"><span>Hill Summit</span></a></li></ol>
+  </aside>
+  <main>
+    <header class="lesson-head">
+      <p class="eyebrow">Week 13, lesson 63 of 70</p>
+      <h1>Binary Search</h1>
+      <p class="lede">Binary search finds a value in a sorted array by halving the remaining range, in O(log n) time, provided the bounds are updated with care.</p>
+    </header>
+    <section class="warmup" data-warmup hidden></section>
+    <article class="prose tutorial">
+<h2 id="searching-a-sorted-array">Searching a sorted array</h2>
+<p>To find a value in an array, you have been checking the elements one by one. That is <strong>linear search</strong>. For an array of a million values it may look at all million, which is <code>O(n)</code>, and there is no way to do better if the values are in no particular order: any element you skip might be the one you want.</p>
+<p>A sorted array is different. Think of looking for a word in a paper dictionary. You do not read from page one. You open somewhere in the middle, see whether your word comes earlier or later, and ignore the other part entirely. One look rules out a huge number of words.</p>
+<p><strong>Binary search</strong> is that idea made exact. It works on a sorted array, and every look at one element throws away about half of what is left.</p>
+<section class="deck" data-deck="63.needs-order" aria-label="Check yourself"></section>
+<h2 id="halving-the-range">Halving the range</h2>
+<p>Keep track of the part of the array where the target could still be. At the start that is all of it. Then repeat:</p>
+<ol>
+<li>Look at the element in the middle of the range.</li>
+<li>If it is the target, you are done.</li>
+<li>If it is <strong>smaller</strong> than the target, everything up to and including it is too small. Keep only what is to the right.</li>
+<li>If it is <strong>larger</strong>, keep only what is to the left.</li>
+</ol>
+<p>Here is a search for 31 in a sorted array of nine values.</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>index    0   1   2   3   4   5   6   7   8
+value    4   9  12  17  23  31  38  44  50
+
+low=0 high=8 mid=4   a[4]=23 &lt; 31, keep the right part
+low=5 high=8 mid=6   a[6]=38 &gt; 31, keep the left part
+low=5 high=5 mid=5   a[5]=31, found</code></pre></div>
+<p>Three looks instead of six. Notice that the last line has <code>low</code> equal to <code>high</code>: a range of one element is still a range, and it still has to be checked. Step 3 is only valid because the array is sorted: if <code>a[4]</code> is 23, then nothing at index 4 or earlier can be 31. On an unsorted array that reasoning is false, and binary search gives wrong answers without any error.</p>
+<section class="deck" data-deck="63.next-range" aria-label="Check yourself"></section>
+<h2 id="writing-it-with-a-loop">Writing it with a loop</h2>
+<p>The range is described by two indices, <code>low</code> and <code>high</code>, <strong>both included</strong>. The method returns the index of the target, or -1 when it is not there.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="nf">binarySearch</span><span class="p">(</span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">target</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">low</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">high</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">a</span><span class="p">.</span><span class="na">length</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">  </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="n">low</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">high</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">mid</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">low</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="p">(</span><span class="n">high</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">low</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">2</span><span class="p">;</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">a</span><span class="o">[</span><span class="n">mid</span><span class="o">]</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">target</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="n">mid</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">a</span><span class="o">[</span><span class="n">mid</span><span class="o">]</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">target</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">low</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">mid</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">high</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">mid</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">values</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">9</span><span class="p">,</span><span class="w"> </span><span class="mi">12</span><span class="p">,</span><span class="w"> </span><span class="mi">17</span><span class="p">,</span><span class="w"> </span><span class="mi">23</span><span class="p">,</span><span class="w"> </span><span class="mi">31</span><span class="p">,</span><span class="w"> </span><span class="mi">38</span><span class="p">,</span><span class="w"> </span><span class="mi">44</span><span class="p">,</span><span class="w"> </span><span class="mi">50</span><span class="p">};</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">binarySearch</span><span class="p">(</span><span class="n">values</span><span class="p">,</span><span class="w"> </span><span class="mi">31</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">binarySearch</span><span class="p">(</span><span class="n">values</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">binarySearch</span><span class="p">(</span><span class="n">values</span><span class="p">,</span><span class="w"> </span><span class="mi">20</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>5
+0
+-1</pre></div>
+<p>The search for 20 ends without finding it. The range shrinks until <code>low</code> passes <code>high</code>, which means there is nowhere left to look.</p>
+<p>The middle index is <code>low + (high - low) / 2</code>: start at <code>low</code> and go half the width of the range. When the range has an even number of elements there are two middles, and integer division picks the left one. You will often see <code>(low + high) / 2</code>. It means the same, except that for enormous arrays <code>low + high</code> can exceed the largest <code>int</code> and become negative.</p>
+<section class="deck" data-deck="63.indices-visited 63.keep-right" aria-label="Check yourself"></section>
+<h2 id="getting-the-bounds-right">Getting the bounds right</h2>
+<p>Binary search is short and famously easy to get slightly wrong. Three details matter.</p>
+<p><strong>The condition is <code>low &lt;= high</code>.</strong> When <code>low == high</code> the range still holds one element, and it has not been examined. Stopping at <code>low &lt; high</code> misses it.</p>
+<p><strong>Use <code>mid + 1</code> and <code>mid - 1</code>.</strong> You have just checked <code>a[mid]</code>, so leave it out. If you write <code>low = mid</code> instead, then on a range of two elements <code>mid</code> equals <code>low</code>, nothing changes, and the loop runs forever.</p>
+<p><strong>Start <code>high</code> at <code>a.length - 1</code>.</strong> It is an index that is part of the range. With <code>a.length</code>, a search for a large value can read past the end.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What goes wrong</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>while (low &lt; high)</code></td>
+<td>Sometimes reports -1 for a value that is there</td>
+</tr>
+<tr>
+<td><code>low = mid</code></td>
+<td>Can loop forever</td>
+</tr>
+<tr>
+<td><code>int high = a.length</code></td>
+<td>Can throw <code>ArrayIndexOutOfBoundsException</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>One rule prevents all three: decide what <code>low</code> and <code>high</code> mean, and keep every line true to that meaning. Here they mean "the target, if present, is somewhere from <code>low</code> to <code>high</code>, ends included". Some people write binary search with <code>high</code> just past the range. That works too, but then the condition and the updates all change together. Mixing the two styles is where bugs come from.</p>
+<p>When you test a binary search, try the first element, the last element, a value smaller than everything, a value larger than everything, a value that falls in a gap, an array of one element and an empty array. The empty array needs no special code: <code>high</code> starts at -1 and the loop never runs.</p>
+<div class="admonition warning">
+<p class="admonition-title">Common mistake: searching unsorted data</p>
+<p>Binary search does not check that the array is sorted, and checking would cost <code>O(n)</code>, which would waste the speed. Sorting is the caller's promise.</p>
+</div>
+<section class="deck" data-deck="63.strict-condition 63.low-equals-mid" aria-label="Check yourself"></section><section class="exercise" id="ex-fix-bounds" data-exercise="63.fix-bounds" aria-label="Exercise"></section>
+<h2 id="how-fast-it-is">How fast it is</h2>
+<p>Each step at least halves the number of candidates. The question is how many times you can halve <code>n</code> before nothing is left, and that is about <code>log2 n</code>. So binary search is <code>O(log n)</code>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Values</th>
+<th>Most elements examined by linear search</th>
+<th>By binary search</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>15</td>
+<td>15</td>
+<td>4</td>
+</tr>
+<tr>
+<td>1,000</td>
+<td>1,000</td>
+<td>10</td>
+</tr>
+<tr>
+<td>1,000,000</td>
+<td>1,000,000</td>
+<td>20</td>
+</tr>
+<tr>
+<td>1,000,000,000</td>
+<td>1,000,000,000</td>
+<td>30</td>
+</tr>
+</tbody>
+</table></div>
+<p>A million values take at most <strong>20</strong> looks, because 2 to the power 20 is just over a million. Doubling the array adds only one more step.</p>
+<p>The best case is <code>O(1)</code>: the target happens to be at the first middle. The worst case is a value that is not there, or is found only when one element remains.</p>
+<p>If the target occurs several times, this method returns one of them, whichever it meets first. That is not necessarily the first in the array.</p>
+<section class="deck" data-deck="63.max-steps 63.doubling-steps" aria-label="Check yourself"></section><section class="exercise" id="ex-count-steps" data-exercise="63.count-steps" aria-label="Exercise"></section>
+<h2 id="the-recursive-version">The recursive version</h2>
+<p>The same algorithm is naturally recursive: after one comparison, what remains is a smaller search of the same kind. The bounds become parameters.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="nf">search</span><span class="p">(</span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">target</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">low</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">high</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">low</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">high</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">mid</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">low</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="p">(</span><span class="n">high</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">low</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">2</span><span class="p">;</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">a</span><span class="o">[</span><span class="n">mid</span><span class="o">]</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">target</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">mid</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">a</span><span class="o">[</span><span class="n">mid</span><span class="o">]</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">target</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">search</span><span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">target</span><span class="p">,</span><span class="w"> </span><span class="n">mid</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">high</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">search</span><span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">target</span><span class="p">,</span><span class="w"> </span><span class="n">low</span><span class="p">,</span><span class="w"> </span><span class="n">mid</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">values</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">9</span><span class="p">,</span><span class="w"> </span><span class="mi">12</span><span class="p">,</span><span class="w"> </span><span class="mi">17</span><span class="p">,</span><span class="w"> </span><span class="mi">23</span><span class="p">,</span><span class="w"> </span><span class="mi">31</span><span class="p">,</span><span class="w"> </span><span class="mi">38</span><span class="p">};</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">search</span><span class="p">(</span><span class="n">values</span><span class="p">,</span><span class="w"> </span><span class="mi">9</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">values</span><span class="p">.</span><span class="na">length</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">search</span><span class="p">(</span><span class="n">values</span><span class="p">,</span><span class="w"> </span><span class="mi">40</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">values</span><span class="p">.</span><span class="na">length</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>1
+-1</pre></div>
+<p>There are two base cases: the range is empty, or the middle is the target. Each recursive call must have its <code>return</code>, so that the answer travels back to the first caller. The loop uses <code>O(1)</code> extra memory and the recursion <code>O(log n)</code> stack frames, which is so few that either is fine.</p>
+<p>Do not copy the array for each half. <code>Arrays.copyOfRange</code> would cost <code>O(n)</code> and throw away the whole advantage. Passing bounds costs nothing.</p>
+<section class="deck" data-deck="63.missing-return" aria-label="Check yourself"></section>
+<h2 id="when-sorting-first-pays-off">When sorting first pays off</h2>
+<p>Binary search needs sorted data, and sorting costs <code>O(n log n)</code>. That is more than a single linear search. So for <strong>one</strong> search of unsorted data, just search linearly.</p>
+<p>Sorting pays off when you search many times. With <code>k</code> searches, linear search costs about <code>k * n</code>. Sorting once and then binary searching costs about <code>n log n + k log n</code>. For a million values, <code>n log n</code> is about 20 million, so sorting first starts to win somewhere around a few dozen searches.</p>
+<p>A good habit is to ask two questions before reaching for binary search: is the data already sorted, and how many times will it be searched? If the answer to the first is yes, binary search is free speed. If not, the second decides whether sorting is worth paying for.</p>
+<p>It also matters whether the data changes. Keeping an array sorted while adding values means shifting elements, which is <code>O(n)</code> per addition.</p>
+<p>The library has <code>java.util.Arrays.binarySearch(array, target)</code>. It returns an index when the target is found and <strong>some negative number</strong> when it is not, not necessarily -1. Test for <code>&lt; 0</code>.</p>
+<section class="deck" data-deck="63.worth-sorting" aria-label="Check yourself"></section>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Binary search works only on sorted data, and halves the candidate range with each comparison.</li>
+<li>With inclusive bounds: start at <code>0</code> and <code>length - 1</code>, loop while <code>low &lt;= high</code>, move to <code>mid + 1</code> or <code>mid - 1</code>.</li>
+<li>It is <code>O(log n)</code>: about 20 steps for a million values.</li>
+<li>The recursive version passes bounds, never copies of the array.</li>
+<li>Sorting first is worth it when you will search many times.</li>
+</ul>
+    </article>
+    <section class="drill-section" id="drill">
+      <h2>Drill</h2>
+      <p>New questions on what you just read, plus anything you missed on the way and a few from earlier lessons. Misses come back at the end.</p>
+      <div data-drill="63.r-unsorted-result 63.r-overflow 63.r-library-result 63.r-duplicates 63.r-recursion-empty"></div>
+    </section>
+    <section class="problems" id="problems">
+      <h2>Four problems</h2>
+      <p>Do these in VS Code. <strong>Open in VS Code</strong> creates the file with the starting code and both examples, and <strong>Check my file</strong> compiles what you saved and compares the output.</p>
+      
+<article class="problem" id="problem-1" data-key="63-1">
+  <header><p class="eyebrow">Problem 1 <span class="pill easy">Easy</span></p>
+    <h3>Parcel Shelf Finder</h3>
+    <label class="solved"><input type="checkbox" data-solved="63-1"><span>Solved</span></label></header>
+  <div class="prose"><p>A depot stores parcels on shelves ordered by tracking number, <strong>largest first</strong>. Write <code>findShelf</code>, which returns the index of the parcel with the given number, or -1 if it is not on the shelves. Use binary search.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>numbers</code>: an array of distinct <code>int</code> in descending order, possibly empty.</li>
+<li><code>target</code>: the number to find.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>The index as an <code>int</code>, or -1.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(findShelf(new int[] {90, 71, 55, 40, 12}, 40));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>3</pre></div></div></div><div class="why"><p>40 is at index 3.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(findShelf(new int[] {90, 71, 55}, 60));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>-1</pre></div></div></div><div class="why"><p>60 would belong between 71 and 55, but it is not there.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Run in <code>O(log n)</code> time.</li>
+<li>Do not copy, sort or reverse the array.</li>
+</ul></div>
+  <div class="vs" data-vs="63-1"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Think about which side to keep when the middle value is smaller than the target. In this array, where are the larger values?</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="nf">findShelf</span><span class="p">(</span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">numbers</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">target</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">low</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">high</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">numbers</span><span class="p">.</span><span class="na">length</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">  </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="n">low</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">high</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">mid</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">low</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="p">(</span><span class="n">high</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">low</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">2</span><span class="p">;</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">numbers</span><span class="o">[</span><span class="n">mid</span><span class="o">]</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">target</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="n">mid</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">numbers</span><span class="o">[</span><span class="n">mid</span><span class="o">]</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">target</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">low</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">mid</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">high</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">mid</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p>Only the direction changes for descending order. When the middle value is larger than the target, the target is further right.</p></div></details>
+</article>
+<article class="problem" id="problem-2" data-key="63-2">
+  <header><p class="eyebrow">Problem 2 <span class="pill medium">Medium</span></p>
+    <h3>Seat In Line</h3>
+    <label class="solved"><input type="checkbox" data-solved="63-2"><span>Solved</span></label></header>
+  <div class="prose"><p>Runners' finishing times are kept in ascending order. Write <code>insertPosition</code>, which returns the index at which a new time should be inserted so the order is kept. If equal times are already present, the new time goes <strong>before</strong> all of them. Equivalently: return the number of values smaller than <code>time</code>.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>times</code>: an array of <code>int</code> in ascending order, possibly with repeats or empty.</li>
+<li><code>time</code>: the new value.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>An index from 0 to <code>times.length</code>.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(insertPosition(new int[] {10, 20, 20, 20, 35}, 20));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>1</pre></div></div></div><div class="why"><p>Only 10 is smaller, so the new time goes at index 1, before the other 20s.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(insertPosition(new int[] {10, 20}, 50));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>2</pre></div></div></div><div class="why"><p>Everything is smaller, so the position is one past the end.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Run in <code>O(log n)</code> time, even when many values are equal.</li>
+</ul></div>
+  <div class="vs" data-vs="63-2"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Do not stop when you meet an equal value: there may be more to its left. Let <code>high</code> start at <code>times.length</code>, meaning the answer is somewhere from <code>low</code> to <code>high</code>, and finish when they meet.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="nf">insertPosition</span><span class="p">(</span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">times</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">time</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">low</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">high</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">times</span><span class="p">.</span><span class="na">length</span><span class="p">;</span>
+<span class="w">  </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="n">low</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">high</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">mid</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">low</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="p">(</span><span class="n">high</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">low</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">2</span><span class="p">;</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">times</span><span class="o">[</span><span class="n">mid</span><span class="o">]</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">time</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">low</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">mid</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">high</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">mid</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">low</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p>Here <code>low</code> and <code>high</code> bound the <strong>answer</strong>, which may be <code>times.length</code>. So the loop runs while <code>low &lt; high</code>, and <code>high = mid</code> keeps <code>mid</code> as a possible answer. Because <code>mid</code> is always less than <code>high</code>, the range still shrinks every time. The condition and updates belong together and differ from the ordinary search for that reason.</p></div></details>
+</article>
+<article class="problem" id="problem-3" data-key="63-3">
+  <header><p class="eyebrow">Problem 3 <span class="pill medium">Medium</span></p>
+    <h3>Score Band Counter</h3>
+    <label class="solved"><input type="checkbox" data-solved="63-3"><span>Solved</span></label></header>
+  <div class="prose"><p>A teacher has all scores in ascending order and wants to know how many are exactly <code>score</code>. Write <code>countScore</code>. There may be hundreds of thousands of equal values, so finding one and walking outward is too slow.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>scores</code>: an array of <code>int</code> in ascending order, possibly empty.</li>
+<li><code>score</code>: the value to count, less than the largest <code>int</code>.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>The number of elements equal to <code>score</code>.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(countScore(new int[] {50, 70, 70, 70, 90}, 70));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>3</pre></div></div></div><div class="why"><p>The 70s occupy indices 1 to 3.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(countScore(new int[] {50, 90}, 60));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>0</pre></div></div></div><div class="why"><p>There is no 60.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Run in <code>O(log n)</code> time.</li>
+</ul></div>
+  <div class="vs" data-vs="63-3"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Where would <code>score</code> be inserted? Where would <code>score + 1</code> be inserted? A helper that returns the number of values smaller than something answers both.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="nf">countBelow</span><span class="p">(</span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">scores</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">limit</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">low</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">high</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">scores</span><span class="p">.</span><span class="na">length</span><span class="p">;</span>
+<span class="w">  </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="n">low</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">high</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">mid</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">low</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="p">(</span><span class="n">high</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">low</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">2</span><span class="p">;</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">scores</span><span class="o">[</span><span class="n">mid</span><span class="o">]</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">limit</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">low</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">mid</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">high</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">mid</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">low</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">countScore</span><span class="p">(</span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">scores</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">score</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">countBelow</span><span class="p">(</span><span class="n">scores</span><span class="p">,</span><span class="w"> </span><span class="n">score</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">countBelow</span><span class="p">(</span><span class="n">scores</span><span class="p">,</span><span class="w"> </span><span class="n">score</span><span class="p">);</span>
+<span class="p">}</span></code></pre></div>
+<p>The values below <code>score + 1</code> are those up to and including <code>score</code>. Subtracting those below <code>score</code> leaves exactly the equal ones, with two <code>O(log n)</code> searches.</p></div></details>
+</article>
+<article class="problem" id="problem-4" data-key="63-4">
+  <header><p class="eyebrow">Problem 4 <span class="pill hard">Hard</span></p>
+    <h3>Hill Summit</h3>
+    <label class="solved"><input type="checkbox" data-solved="63-4"><span>Solved</span></label></header>
+  <div class="prose"><p>A hiking trail's heights rise strictly to one summit and then fall strictly. Write <code>summitIndex</code>, which returns the index of the highest point. Reading every height is too slow.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>heights</code>: a non-empty array of <code>int</code> that increases up to one element and decreases after it. The summit may be the first or last element.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>The index of the summit.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(summitIndex(new int[] {2, 5, 9, 14, 11, 3}));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>3</pre></div></div></div><div class="why"><p>14 is the largest value.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(summitIndex(new int[] {1, 4, 8}));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>2</pre></div></div></div><div class="why"><p>The trail only climbs, so the summit is the last point.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Run in <code>O(log n)</code> time.</li>
+<li>Neighboring heights are never equal.</li>
+</ul></div>
+  <div class="vs" data-vs="63-4"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Compare the middle height with its right neighbor. That tells you whether you are on the way up or on the way down, and so which side holds the summit.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="nf">summitIndex</span><span class="p">(</span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">heights</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">low</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">high</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">heights</span><span class="p">.</span><span class="na">length</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">  </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="n">low</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">high</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">mid</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">low</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="p">(</span><span class="n">high</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">low</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">2</span><span class="p">;</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">heights</span><span class="o">[</span><span class="n">mid</span><span class="o">]</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">heights</span><span class="o">[</span><span class="n">mid</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="o">]</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">low</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">mid</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">high</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">mid</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">low</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p>The array is not sorted, yet halving still works, because one comparison tells which side the answer is on. If the trail climbs at <code>mid</code>, the summit is to the right; otherwise it is <code>mid</code> or to the left. <code>mid &lt; high</code> in the loop, so <code>mid + 1</code> is always a valid index.</p></div></details>
+</article>
+    </section>
+    <nav class="pager" aria-label="Previous and next lesson"><a class="prev" href="62-working-with-agents-find-the-right-level.html"><span>Previous</span><strong>Working With Agents: Find the Right Level</strong></a><a class="next" href="64-implementing-a-map.html"><span>Next lesson</span><strong>Implementing a Map</strong></a></nav>
+  </main>
+</div>
+<script src="../assets/manifest.js"></script>
+<script src="../assets/core.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/editor.js"></script>
+<script src="../assets/code.js"></script>
+<script src="../assets/bank/63.js"></script>
+<script src="../assets/lesson.js"></script>
+</body>
+</html>

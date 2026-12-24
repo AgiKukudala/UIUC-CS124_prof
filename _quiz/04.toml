@@ -1,0 +1,375 @@
+[[mcq]]
+id = "at-least"
+after = "Comparison operators"
+ask = '''What does this print?'''
+code = '''
+int limit = 120;
+System.out.println(limit >= 120);
+System.out.println(limit > 120);
+'''
+verify = "output"
+right = ['''
+true
+false''', '''120 is equal to 120, which satisfies "greater than or equal" but not "greater than".''']
+wrong = [
+  ['''
+true
+true''', '''`>` is strict. A value is never greater than itself.'''],
+  ['''
+false
+false''', '''`>=` is true when either part holds, and the two values are equal.'''],
+  ['''
+false
+true''', '''This swaps the two operators. `>=` is the one that accepts equality.'''],
+]
+
+[[mcq]]
+id = "compare-after-math"
+after = "Comparison operators"
+ask = '''What does this print?'''
+code = '''
+int cost = 8;
+System.out.println(cost + 2 != 10);
+'''
+verify = "output"
+right = ['''`false`''', '''The addition happens first, giving 10, and 10 is not different from 10.''']
+wrong = [
+  ['''`true`''', '''This compares 8 with 10 before adding. Arithmetic comes before comparison.'''],
+  ['''`10`''', '''The result of a comparison is a `boolean`, not the number computed along the way.'''],
+  ['''Nothing, it does not compile''', '''Java adds first and then compares, so the types work out.'''],
+]
+
+[[mcq]]
+id = "stored-check"
+after = "Storing a comparison"
+ask = '''What does this print?'''
+code = '''
+int seats = 0;
+boolean soldOut = seats == 0;
+seats = seats + 25;
+System.out.println(soldOut);
+System.out.println(seats == 0);
+'''
+verify = "output"
+right = ['''
+true
+false''', '''`soldOut` keeps the answer from before the change. The last line asks the question again with 25 seats.''']
+wrong = [
+  ['''
+false
+false''', '''This updates `soldOut` when `seats` changes. A variable changes only when it is assigned.'''],
+  ['''
+true
+true''', '''The last line compares afresh, using the current value of 25.'''],
+  ['''
+0
+false''', '''`soldOut` holds the `boolean` result of the comparison, not a number.'''],
+]
+
+[[mcq]]
+id = "assign-boolean"
+after = "`=` is not `==`"
+ask = '''What does this print?'''
+code = '''
+boolean empty = false;
+if (empty = true) {
+  System.out.println("refill");
+}
+System.out.println(empty);
+'''
+verify = "output"
+right = ['''
+refill
+true''', '''`=` stores `true` in `empty`, and the value of that assignment is `true`, so the block runs.''']
+wrong = [
+  ['''`false`''', '''This reads `=` as `==`. A single `=` assigns, so the condition is `true`.'''],
+  ['''
+refill
+false''', '''The assignment really changes the variable, not only the condition.'''],
+  ['''`true`''', '''The assigned value is `true`, so the block runs before the last line.'''],
+]
+
+[[type]]
+id = "equal-op"
+after = "`=` is not `==`"
+ask = '''Fill in the operator that asks whether the two values are the same.'''
+code = '''
+int answer = 7;
+int guess = 7;
+System.out.println(guess ____ answer);
+'''
+verify = "fill"
+prints = "true"
+answers = ["=="]
+why = '''`==` compares. A single `=` would instead copy `answer` into `guess`.'''
+
+[[mcq]]
+id = "skip-block"
+after = "The `if` statement"
+ask = '''What does this print?'''
+code = '''
+int stars = 3;
+if (stars > 3) {
+  System.out.print("great ");
+  System.out.print("film ");
+}
+System.out.println("done");
+'''
+verify = "output"
+right = ['''`done`''', '''3 is not greater than 3, so the whole block is skipped. The line after it always runs.''']
+wrong = [
+  ['''`great film done`''', '''This treats `>` as including equality. That would be `>=`.'''],
+  ['''`film done`''', '''The braces put both `print` statements under the condition.'''],
+  ['''`great film `''', '''The statement after the closing brace is not part of the `if`, so it is not skipped.'''],
+]
+
+[[mcq]]
+id = "stray-semicolon"
+after = "The `if` statement"
+ask = '''What does this print?'''
+code = '''
+int n = 2;
+if (n > 5); {
+  System.out.println("big");
+}
+'''
+verify = "output"
+right = ['''`big`''', '''The `;` ends the `if` with an empty body. The braces are then a separate block that always runs.''']
+wrong = [
+  ['''Nothing at all''', '''This ignores the semicolon after the condition, which cuts the block off from the `if`.'''],
+  ['''`2`''', '''Nothing prints `n`. The only statement prints the word.'''],
+  ['''A compile error''', '''An `if` followed by `;` is legal Java, which is why the mistake is easy to miss.'''],
+]
+
+[[mcq]]
+id = "no-braces"
+after = "Blocks and braces"
+ask = '''What does this print?'''
+code = '''
+int tickets = 0;
+int total = 0;
+if (tickets > 0)
+  total = total + 10;
+  total = total + 1;
+System.out.println(total);
+'''
+verify = "output"
+right = ['''`1`''', '''Without braces only the first assignment belongs to the `if`. The second one always runs.''']
+wrong = [
+  ['''`0`''', '''Indentation does not put a statement under the `if`. Only braces or being the next statement do.'''],
+  ['''`11`''', '''The condition is false, so adding 10 is skipped.'''],
+  ['''`10`''', '''This runs the first statement and skips the second, which is the wrong way round.'''],
+]
+
+[[mcq]]
+id = "else-runs"
+after = "`if` and `else`"
+ask = '''What does this print?'''
+code = '''
+int speed = 50;
+if (speed > 50) {
+  System.out.println("slow down");
+} else {
+  System.out.println("fine");
+}
+System.out.println(speed);
+'''
+verify = "output"
+right = ['''
+fine
+50''', '''50 is not greater than 50, so the `else` block runs. The last line is outside both blocks.''']
+wrong = [
+  ['''
+slow down
+50''', '''This counts equality as greater. `>` is false when the two values match.'''],
+  ['''`fine`''', '''The final `println` comes after the closing brace, so it runs in every case.'''],
+  ['''
+slow down
+fine
+50''', '''With `if` and `else`, exactly one of the two blocks runs.'''],
+]
+
+[[mcq]]
+id = "two-ifs"
+after = "`if` and `else`"
+ask = '''What does this print?'''
+code = '''
+int heat = 10;
+if (heat < 15) {
+  heat = heat + 10;
+}
+if (heat < 15) {
+  System.out.println("cold " + heat);
+} else {
+  System.out.println("warm " + heat);
+}
+'''
+verify = "output"
+right = ['''`warm 20`''', '''The first block changes `heat` to 20 before the second condition is checked.''']
+wrong = [
+  ['''`cold 20`''', '''The second condition is evaluated when it is reached, using 20, not the old 10.'''],
+  ['''`cold 10`''', '''This skips the first block, but 10 is less than 15.'''],
+  ['''`warm 10`''', '''The first block stores a new value in `heat`, and it stays after the block ends.'''],
+]
+
+[[mcq]]
+id = "adjust-inside"
+after = "Changing a variable inside a block"
+ask = '''What does this print?'''
+code = '''
+int bill = 40;
+int fee = 0;
+if (bill < 30) {
+  fee = 5;
+}
+bill = bill + fee;
+System.out.println(bill);
+'''
+verify = "output"
+right = ['''`40`''', '''40 is not less than 30, so `fee` stays 0 and adding it changes nothing.''']
+wrong = [
+  ['''`45`''', '''The assignment to `fee` happens only when the condition is true.'''],
+  ['''`5`''', '''`bill = bill + fee` adds to the old bill. It does not replace it with the fee.'''],
+  ['''`35`''', '''Nothing here subtracts. The only change to `bill` is adding `fee`.'''],
+]
+
+[[mcq]]
+id = "boundary-test"
+after = "Testing the boundaries"
+ask = '''A discount should start at 100 points, but the code says `points > 100`. Which single value of `points` shows the bug?'''
+right = ['''100''', '''Only at the boundary do `> 100` and `>= 100` give different answers.''']
+wrong = [
+  ['''101''', '''101 passes both `> 100` and `>= 100`, so the program looks correct.'''],
+  ['''99''', '''99 fails both conditions, so nothing seems wrong.'''],
+  ['''200''', '''A value far from the boundary behaves the same under either comparison.'''],
+]
+
+[[code]]
+id = "cap-charge"
+after = "`if` and `else`"
+title = "Cap the charge"
+kind = "snippet"
+prompt = '''
+`hours` is how long a bike was rented. The charge is 3 per hour, but never more than 20. Print the charge.
+'''
+starter = '''
+int charge = hours * 3;
+// limit the charge, then print it
+'''
+solution = '''
+int charge = hours * 3;
+if (charge > 20) {
+  charge = 20;
+}
+System.out.println(charge);
+'''
+hint = '''Compute the ordinary price first, then change it only in the case where it is too high.'''
+takeaway = '''Set the normal value, then let an `if` handle the exception.'''
+[[code.tests]]
+before = '''int hours = 2;'''
+expect = "6"
+[[code.tests]]
+before = '''int hours = 9;'''
+expect = "20"
+[[code.tests]]
+before = '''int hours = 7;'''
+expect = "20"
+
+[[code]]
+id = "fix-the-check"
+after = "Blocks and braces"
+title = "Fix the alarm"
+kind = "snippet"
+prompt = '''
+This should print `alarm` and then `call help` only when `smoke` is above 50, and print nothing otherwise. It prints `call help` even when there is no smoke. Fix it.
+'''
+starter = '''
+if (smoke > 50)
+  System.out.println("alarm");
+  System.out.println("call help");
+'''
+solution = '''
+if (smoke > 50) {
+  System.out.println("alarm");
+  System.out.println("call help");
+}
+'''
+hint = '''Indentation suggests two statements belong to the condition. Java does not look at indentation.'''
+takeaway = '''Braces, not indentation, decide what an `if` controls.'''
+[[code.tests]]
+before = '''int smoke = 10;'''
+expect = ""
+[[code.tests]]
+before = '''int smoke = 80;'''
+expect = '''alarm
+call help'''
+
+# ---- recall
+
+[[mcq]]
+id = "r-which-compiles"
+recall = true
+ask = '''`count` is an `int`. Which line compiles?'''
+right = ['''`boolean none = count == 0;`''', '''The comparison produces a `boolean`, which is then stored.''']
+wrong = [
+  ['''`boolean none = count = 0;`''', '''The assignment has an `int` value, which cannot be stored in a `boolean`.'''],
+  ['''`boolean none = count =< 0;`''', '''The operator is written `<=`. `=<` is not an operator.'''],
+  ['''`int none = count == 0;`''', '''A comparison gives a `boolean`, which does not fit in an `int`.'''],
+]
+
+[[mcq]]
+id = "r-else-condition"
+recall = true
+ask = '''What does this print?'''
+code = '''
+int x = 10;
+if (x < 10) {
+  System.out.print("under");
+} else {
+  System.out.print("over");
+}
+if (x != 10) {
+  System.out.print(" odd");
+}
+System.out.println(" end");
+'''
+verify = "output"
+right = ['''`over end`''', '''`x < 10` is false at 10, so `else` runs. `x != 10` is false, so nothing is added before `end`.''']
+wrong = [
+  ['''`under end`''', '''This treats `<` as including equality. 10 is not less than 10.'''],
+  ['''`over odd end`''', '''`!=` asks whether the values differ, and they are equal here.'''],
+  ['''` end`''', '''`else` takes every case where the condition is false, including the value 10 itself.'''],
+]
+
+[[mcq]]
+id = "r-swap-order"
+recall = true
+ask = '''What does this print?'''
+code = '''
+int low = 9;
+int high = 4;
+if (low > high) {
+  int spare = low;
+  low = high;
+  high = spare;
+}
+System.out.println(low + " " + high);
+'''
+verify = "output"
+right = ['''`4 9`''', '''The condition is true, so the block exchanges the two values using the spare.''']
+wrong = [
+  ['''`9 4`''', '''This skips the block, but 9 is greater than 4.'''],
+  ['''`4 4`''', '''The 9 is saved in `spare` before `low` is overwritten, so it is not lost.'''],
+  ['''`9 9`''', '''`low = high;` copies from right to left, so `low` receives 4.'''],
+]
+
+[[mcq]]
+id = "r-parity"
+recall = true
+ask = '''Which condition is `true` exactly when the `int` variable `n` is odd, even if `n` is negative?'''
+right = ['''`n % 2 != 0`''', '''An odd number leaves a remainder of 1 or -1, and both differ from 0.''']
+wrong = [
+  ['''`n % 2 == 1`''', '''For negative odd numbers the remainder is -1, so this is false for them.'''],
+  ['''`n / 2 != 0`''', '''This is true for every value at least 2 from zero, including even ones.'''],
+  ['''`n % 2 == 0`''', '''A remainder of 0 means the number is even.'''],
+]

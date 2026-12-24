@@ -1,0 +1,278 @@
+/* Shared by every page: theme, saved progress, the review schedule, and calls to the local server. */
+(function () {
+  "use strict";
+  var S = window.CS124 = window.CS124 || {lessons: []};
+  var DAY = 86400000;
+  var GAPS = [0, 1, 3, 7, 16, 35];            // days until a question returns, by how often it went well
+  var KEY = "cs124:state";
+  var root = document.documentElement;
+  var meta = document.querySelector('meta[name="cs124-token"]');
+  var token = meta ? meta.content : "";
+
+  S.base = document.body && document.body.classList.contains("lesson") ? "../" : "";
+  S.live = /^http/.test(location.protocol) && token.indexOf("__") !== 0;
+  S.web = /^http/.test(location.protocol) && !S.live;   // the copy on the web, which has no compiler
+  var SETUP = "https://github.com/AgiKukudala/UIUC-CS124_prof#get-started";
+  S.weekName = function (w) { return "Week " + w; };
+  S.byN = {};
+  S.lessons.forEach(function (l) { S.byN[l.n] = l; });
+
+  // ---- small helpers -------------------------------------------------------
+  S.el = function (tag, attrs) {
+    var e = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (k) {
+      if (k === "html") e.innerHTML = attrs[k];
+      else if (k === "text") e.textContent = attrs[k];
+      else if (k === "on") Object.keys(attrs.on).forEach(function (n) { e.addEventListener(n, attrs.on[n]); });
+      else if (attrs[k] !== null && attrs[k] !== undefined && attrs[k] !== false) e.setAttribute(k, attrs[k] === true ? "" : attrs[k]);
+    });
+    for (var i = 2; i < arguments.length; i++) {
+      [].concat(arguments[i]).forEach(function (c) {
+        if (c !== null && c !== undefined && c !== false) e.appendChild(typeof c === "string" ? document.createTextNode(c) : c);
+      });
+    }
+    return e;
+  };
+  S.shuffle = function (a) {
+    a = a.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1)), t = a[i];
+      a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  };
+  S.plural = function (n, one, many) { return n + " " + (n === 1 ? one : many || one + "s"); };
+  S.scrollTo = function (node, block) {
+    var calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    node.scrollIntoView({behavior: calm ? "auto" : "smooth", block: block || "start"});
+  };
+
+  // ---- theme ---------------------------------------------------------------
+  var toggle = document.querySelector("[data-theme-toggle]");
+  if (toggle) toggle.addEventListener("click", function () {
+    var now = root.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    root.dataset.theme = now === "dark" ? "light" : "dark";
+    try { localStorage.setItem("cs124:theme", root.dataset.theme); } catch (e) { /* not saved */ }
+  });
+
+  // ---- progress ------------------------------------------------------------
+  // q: questions {r: right, w: wrong, last, box, due, t}   c: exercises {done, tries, code, t}
+  // p: VS Code problems {done, t}                          ui: {last: {slug, t}}
+  var state = {q: {}, c: {}, p: {}, ui: {}};
+  function merge(other) {
+    var changed = false;
+    ["q", "c", "p", "ui"].forEach(function (g) {
+      Object.keys((other && other[g]) || {}).forEach(function (k) {
+        var mine = state[g][k];
+        if (!mine || (other[g][k].t || 0) > (mine.t || 0)) { state[g][k] = other[g][k]; changed = true; }
+      });
+    });
+    return changed;
+  }
+  try { merge(JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) { /* start empty */ }
+
+  var listeners = [], dirty = {}, timer = null;
+  S.onChange = function (fn) { listeners.push(fn); };
+  function changed() { listeners.forEach(function (fn) { fn(); }); }
+  function flush() {
+    clearTimeout(timer); timer = null;
+    var patch = dirty;
+    if (!S.live || !Object.keys(patch).length) return;
+    dirty = {};
+    S.api("/api/state", patch, true).catch(function () {
+      Object.keys(patch).forEach(function (g) {          // keep it for the next save
+        dirty[g] = Object.assign({}, patch[g], dirty[g]);
+      });
+    });
+  }
+  S.put = function (group, key, rec, quiet) {
+    rec.t = Date.now();
+    state[group][key] = rec;
+    (dirty[group] = dirty[group] || {})[key] = rec;
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* the server copy still saves */ }
+    clearTimeout(timer);
+    timer = setTimeout(flush, 400);
+    if (!quiet) changed();
+  };
+  S.get = function (group, key) { return state[group][key]; };
+  window.addEventListener("pagehide", flush);
+  document.addEventListener("visibilitychange", function () { if (document.hidden) flush(); });
+  window.addEventListener("storage", function (e) {
+    if (e.key !== KEY || !e.newValue) return;
+    try { if (merge(JSON.parse(e.newValue))) changed(); } catch (x) { /* ignore */ }
+  });
+
+  // One answer. Mastered = two right answers in total; a miss never takes one away.
+  // The review date only moves forward when the question was actually due.
+  S.answer = function (key, ok) {
+    var now = Date.now();
+    var q = Object.assign({r: 0, w: 0, box: 0, due: 0}, state.q[key]);
+    if (ok) {
+      q.r++;
+      if (!q.last || now >= q.due) q.box = Math.min(q.box + 1, GAPS.length - 1);
+    } else {
+      q.w++;
+      q.box = 0;
+    }
+    q.last = ok ? 1 : 0;
+    var due = new Date(now + GAPS[q.box] * DAY);
+    if (q.box) due.setHours(4, 0, 0, 0);                // "tomorrow" means the morning, not 24 hours
+    q.due = due.getTime();
+    S.put("q", key, q);
+  };
+  S.mastered = function (key) { return ((state.q[key] || {}).r || 0) >= 2; };
+  S.exists = function (key) {
+    var l = S.byN[key.slice(0, 2)];
+    return !!l && l.q.indexOf(key.slice(3)) !== -1;
+  };
+  S.seen = function (filter) {
+    return Object.keys(state.q).filter(function (k) { return S.exists(k) && (!filter || filter(k, state.q[k])); });
+  };
+  S.due = function (exceptLesson) {
+    var now = Date.now();
+    return S.seen(function (k, q) { return q.due <= now && k.slice(0, 2) !== exceptLesson; })
+      .sort(function (a, b) { return state.q[a].due - state.q[b].due; });
+  };
+  S.lessonStats = function (l) {
+    var right = 0, tried = 0, code = 0, probs = 0;
+    l.q.forEach(function (id) {
+      var q = state.q[l.n + "." + id];
+      if (q) { tried++; if (q.r) right++; }
+    });
+    l.c.forEach(function (id) { if ((state.c[l.n + "." + id] || {}).done) code++; });
+    for (var k = 1; k <= 4; k++) if ((state.p[l.n + "-" + k] || {}).done) probs++;
+    return {right: right, tried: tried, q: l.q.length, code: code, c: l.c.length, probs: probs,
+            started: tried + code + probs > 0,
+            finished: right === l.q.length && code === l.c.length && probs === 4};
+  };
+
+  // ---- question data -------------------------------------------------------
+  var banks = {}, waiting = {};
+  S.addBank = function (n, data) { banks[n] = data; };
+  S.bank = function (n) { return banks[n]; };
+  S.item = function (key) {
+    var b = banks[key.slice(0, 2)];
+    return b ? b.items[key.slice(3)] : null;
+  };
+  S.load = function (keys) {
+    var ns = keys.map(function (k) { return k.slice(0, 2); }).filter(function (n, i, a) { return a.indexOf(n) === i && !banks[n]; });
+    return Promise.all(ns.map(function (n) {
+      return waiting[n] = waiting[n] || new Promise(function (ok, no) {
+        document.head.appendChild(S.el("script", {src: S.base + "assets/bank/" + n + ".js", on: {load: ok, error: no}}));
+      });
+    }));
+  };
+
+  // ---- the local server ----------------------------------------------------
+  S.api = function (path, body, keepalive) {
+    if (!S.live) return Promise.reject(new Error(S.web ?
+      "The web version cannot compile code. Run the site on your own Mac to use the compiler: the setup takes three commands, on the project's GitHub page." :
+      "Start the site with “Start CS124 Site.command” to run code."));
+    function send() {
+      return fetch(path, {
+        method: body ? "POST" : "GET", keepalive: !!keepalive && JSON.stringify(body).length < 60000,
+        headers: {"Content-Type": "application/json", "X-CS124-Token": token},
+        body: body ? JSON.stringify(body) : undefined,
+      });
+    }
+    return send().catch(function () {                      // not running: wait a little for it to come back
+      var returned = back();
+      if (keepalive) throw new Error(DOWN);                // a save waits in "dirty" instead
+      return Promise.race([returned, new Promise(function (ok, no) {
+        setTimeout(function () { no(new Error(DOWN)); }, 12000);
+      })]).then(send).catch(function () { throw new Error(DOWN); });
+    }).then(function (r) {
+      return r.status === 403 ? renew().then(send) : r;    // it was restarted
+    }).then(function (r) {
+      return r.json().then(function (d) {
+        if (!r.ok) throw new Error(d.error || "The server could not do that.");
+        return d;
+      });
+    });
+  };
+  var DOWN = "The site's server is not running. Double-click “Start CS124 Site.command”, and this page will reconnect by itself.";
+  // A restarted server has a new token. This page's own HTML carries it.
+  function renew() {
+    return fetch(location.pathname, {cache: "no-store"}).then(function (r) { return r.text(); }).then(function (t) {
+      var m = /name="cs124-token" content="([^"]+)"/.exec(t);
+      if (m) token = m[1];
+    });
+  }
+  var returning = null;
+  function back() {                                        // resolves when the server answers again
+    if (!returning) {
+      compiler(false, "Reconnecting…", DOWN);
+      returning = new Promise(function (ok) {
+        (function knock() {
+          fetch("/api/ping").then(function (r) { if (!r.ok) throw r; return renew(); }).then(function () {
+            returning = null;
+            ok();
+            connect();
+          }, function () { setTimeout(knock, document.hidden ? 5000 : 1000); });
+        })();
+      });
+    }
+    return returning;
+  }
+  var chip = document.querySelector("[data-compiler]");
+  function compiler(on, text, title) {
+    if (!chip) return;
+    chip.classList.toggle("on", on);
+    chip.lastElementChild.textContent = text;
+    chip.title = title;
+  }
+  var off = document.querySelector("[data-offline]");
+  function connect() {
+    return S.api("/api/state").then(function (d) {
+      S.compiler = d.java ? d.compiler : "";
+      if (d.java) compiler(true, d.compiler.replace("javac", "Java"), d.compiler + ", with assertions on");
+      else compiler(false, "No Java", "Install a JDK, version 21 or newer, and start the site again: brew install openjdk");
+      var ahead = {};                                   // anything this browser has that the file does not
+      ["q", "c", "p", "ui"].forEach(function (g) {
+        Object.keys(state[g]).forEach(function (k) {
+          var theirs = (d.state[g] || {})[k];
+          if (!theirs || (theirs.t || 0) < (state[g][k].t || 0)) (ahead[g] = ahead[g] || {})[k] = state[g][k];
+        });
+      });
+      var fresh = merge(d.state);
+      if (Object.keys(ahead).length) { dirty = ahead; flush(); }
+      if (fresh) {
+        try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* fine */ }
+        changed();
+      }
+    }).catch(function (e) { compiler(false, "Compiler off", e.message); });
+  }
+  if (S.live) {
+    S.ready = connect();
+  } else {
+    S.ready = Promise.resolve();
+    compiler(false, "Compiler off", S.web ? "The web version cannot compile code" : "Opened as a file");
+    if (off) {
+      off.hidden = false;
+      off.innerHTML = S.web ? "This is the web version. The lessons and questions work, and your progress stays in this browser. " +
+        "To compile code too, <a href=\"" + SETUP + "\">run the site on your Mac</a>." : "You opened this page as a file, so code cannot run and progress stays in this browser. " +
+        "Double-click <strong>Start CS124 Site.command</strong> in the site folder instead.";
+    }
+  }
+
+  // ---- due count in the top bar ----------------------------------------------
+  function badge() {
+    var b = document.querySelector("[data-due]");
+    if (!b) return;
+    var n = S.due().length;
+    b.hidden = !n;
+    b.textContent = n;
+  }
+  S.onChange(badge);
+  badge();
+
+  // ---- copy buttons ----------------------------------------------------------
+  document.addEventListener("click", function (e) {
+    var btn = e.target.closest && e.target.closest(".copy");
+    if (!btn) return;
+    navigator.clipboard.writeText(btn.closest(".code").querySelector("pre").innerText).then(function () {
+      btn.textContent = "Copied";
+    }, function () { btn.textContent = "Press ⌘C"; });
+    setTimeout(function () { btn.textContent = "Copy"; }, 1400);
+  });
+})();

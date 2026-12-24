@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="cs124-token" content="__CS124_TOKEN__">
+<title>Merge Sort: Java lesson and practice | CS 124 UIUC</title>
+<meta name="description" content="Merge sort splits an array in half, sorts each half recursively and merges the results, giving O(n log n) time at the cost of extra memory.">
+<link rel="canonical" href="https://agikukudala.github.io/UIUC-CS124_prof/lessons/59-merge-sort.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Merge Sort: Java lesson and practice | CS 124 UIUC">
+<meta property="og:url" content="https://agikukudala.github.io/UIUC-CS124_prof/lessons/59-merge-sort.html">
+<meta property="og:image" content="https://agikukudala.github.io/UIUC-CS124_prof/docs/question.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="Merge sort splits an array in half, sorts each half recursively and merges the results, giving O(n log n) time at the cost of extra memory.">
+<script>try{var t=localStorage.getItem('cs124:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body class="lesson" data-lesson="59">
+<header class="topbar">
+  <a class="brand" href="../index.html"><strong>CS 124</strong><span>Study site</span></a>
+  <nav aria-label="Site">
+    <a href="../index.html">Lessons</a>
+    <a href="../review.html">Review<span class="badge" data-due hidden></span></a>
+    <a href="../playground.html">Playground</a>
+    <a href="../proficiency-exam.html">Prof exam</a>
+  </nav>
+  <div class="tools">
+    <span class="compiler" data-compiler><i></i><span>Compiler</span></span>
+    <button class="theme" type="button" data-theme-toggle aria-label="Switch between light and dark mode"><i aria-hidden="true"></i></button>
+  </div>
+</header>
+<div class="offline" data-offline hidden></div>
+
+<div class="layout">
+  <aside class="toc" aria-label="On this page">
+    <p class="tag">Reading</p><ol><li><a href="#a-faster-way-to-sort" data-marks="q:59.why-halving-helps"><span>A faster way to sort</span></a></li><li><a href="#merging-two-sorted-arrays" data-marks="q:59.merge-takes q:59.comparison-count"><span>Merging two sorted arrays</span></a></li><li><a href="#when-one-side-runs-out" data-marks="q:59.missing-leftovers q:59.leftover-take c:59.merge-tail"><span>When one side runs out</span></a></li><li><a href="#splitting-in-half" data-marks="q:59.split-sizes q:59.base-case-zero c:59.recursive-part"><span>Splitting in half</span></a></li><li><a href="#following-the-calls" data-marks="q:59.merge-order"><span>Following the calls</span></a></li><li><a href="#why-it-is-on-log-n" data-marks="q:59.layers q:59.sorted-input-merge"><span>Why it is O(n log n)</span></a></li><li><a href="#the-price-in-memory" data-marks="q:59.ignore-result"><span>The price in memory</span></a></li><li><a href="#recap" data-marks=""><span>Recap</span></a></li></ol>
+    <p class="tag">Then</p><ol><li><a href="#drill" data-marks="q:59.r-merge-condition q:59.r-second-half-pass q:59.r-merge-count q:59.r-doubling q:59.r-which-fill"><span>Drill</span></a></li></ol>
+    <p class="tag">In VS Code</p><ol><li><a href="#problem-1" data-pmark="59-1"><span>Leaderboard Join</span></a></li><li><a href="#problem-2" data-pmark="59-2"><span>Both Guest Lists</span></a></li><li><a href="#problem-3" data-pmark="59-3"><span>Repair The Shelf</span></a></li><li><a href="#problem-4" data-pmark="59-4"><span>Out Of Order Pairs</span></a></li></ol>
+  </aside>
+  <main>
+    <header class="lesson-head">
+      <p class="eyebrow">Week 12, lesson 59 of 70</p>
+      <h1>Merge Sort</h1>
+      <p class="lede">Merge sort splits an array in half, sorts each half recursively and merges the results, giving O(n log n) time at the cost of extra memory.</p>
+    </header>
+    <section class="warmup" data-warmup hidden></section>
+    <article class="prose tutorial">
+<h2 id="a-faster-way-to-sort">A faster way to sort</h2>
+<p>Bubble sort and insertion sort take <code>O(n^2)</code> time on typical input. That is fine for a hundred values and painful for a million, where <code>n^2</code> is a million million.</p>
+<p>The way to do better starts from an observation. If an algorithm takes <code>n^2</code> time, then half as much data takes a <strong>quarter</strong> of the time. Sorting two halves separately therefore costs about half as much as sorting everything at once. The catch is that you then have two sorted halves and need one sorted whole. If combining them is cheap, you win. And the same trick can be used again on each half.</p>
+<p>That is <strong>merge sort</strong>: split the array in two, sort each half, and combine the sorted halves. The combining step is called a <strong>merge</strong>, and it is where all the real work happens.</p>
+<section class="deck" data-deck="59.why-halving-helps" aria-label="Check yourself"></section>
+<h2 id="merging-two-sorted-arrays">Merging two sorted arrays</h2>
+<p>Suppose you have two piles of exam papers, each already in order by student number. To make one ordered pile, you look only at the top paper of each, take the smaller, and repeat. You never have to search, because the smallest remaining paper is always on top of one of the two piles.</p>
+<p>In code, "the top of a pile" is an index into that array. Here <code>i</code> marks the next unused value of <code>left</code>, <code>j</code> does the same for <code>right</code>, and <code>k</code> is the next empty slot of the result.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="nf">merge</span><span class="p">(</span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">left</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">right</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="kt">int</span><span class="o">[</span><span class="n">left</span><span class="p">.</span><span class="na">length</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">right</span><span class="p">.</span><span class="na">length</span><span class="o">]</span><span class="p">;</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">j</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">k</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">k</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">result</span><span class="p">.</span><span class="na">length</span><span class="p">;</span><span class="w"> </span><span class="n">k</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">j</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="n">right</span><span class="p">.</span><span class="na">length</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="p">(</span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">left</span><span class="p">.</span><span class="na">length</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">left</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">right</span><span class="o">[</span><span class="n">j</span><span class="o">]</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">result</span><span class="o">[</span><span class="n">k</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">left</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="p">;</span>
+<span class="w">      </span><span class="n">i</span><span class="o">++</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">result</span><span class="o">[</span><span class="n">k</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">right</span><span class="o">[</span><span class="n">j</span><span class="o">]</span><span class="p">;</span>
+<span class="w">      </span><span class="n">j</span><span class="o">++</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">result</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">joined</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">merge</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="p">{</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">7</span><span class="p">,</span><span class="w"> </span><span class="mi">9</span><span class="p">},</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="p">{</span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">11</span><span class="p">,</span><span class="w"> </span><span class="mi">15</span><span class="p">});</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">java</span><span class="p">.</span><span class="na">util</span><span class="p">.</span><span class="na">Arrays</span><span class="p">.</span><span class="na">toString</span><span class="p">(</span><span class="n">joined</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>[2, 3, 4, 7, 9, 11, 15]</pre></div>
+<p>The result has room for every value from both inputs, and each turn of the loop fills exactly one slot. Only the index of the array you took from moves forward.</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>step   taken   from     result so far
+k=0      2     left     [2]
+k=1      3     right    [2, 3]
+k=2      4     right    [2, 3, 4]
+k=3      7     left     [2, 3, 4, 7]
+k=4      9     left     [2, 3, 4, 7, 9]
+k=5     11     right    [2, 3, 4, 7, 9, 11]
+k=6     15     right    [2, 3, 4, 7, 9, 11, 15]</code></pre></div>
+<p>Merging <code>n</code> values in total takes <code>n</code> turns and fewer than <code>n</code> comparisons, so a merge is <code>O(n)</code>.</p>
+<section class="deck" data-deck="59.merge-takes 59.comparison-count" aria-label="Check yourself"></section>
+<h2 id="when-one-side-runs-out">When one side runs out</h2>
+<p>One of the two arrays is always used up first, while the other still has values waiting. Those <strong>leftovers</strong> must all be copied into the result. They are already in order, and none of them is smaller than anything already placed.</p>
+<p>The long condition handles this. Read it as "take from the left if the right side is empty, or if the left side has a value that is no larger than the right one".</p>
+<ul>
+<li><code>j &gt;= right.length</code>: the right array is used up, so take from the left. <code>||</code> short-circuits, and <code>right[j]</code> is never read.</li>
+<li><code>i &lt; left.length</code>: only look at <code>left[i]</code> if it exists.</li>
+<li><code>left[i] &lt;= right[j]</code>: both sides have a value, so compare them.</li>
+</ul>
+<p>Many people write the merge as three loops instead: one that compares while both sides have values, then one that copies the rest of <code>left</code>, then one that copies the rest of <code>right</code>. Only one of the last two ever does anything. Both styles are correct. Forgetting the leftovers is not:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">left</span><span class="p">.</span><span class="na">length</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">j</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">right</span><span class="p">.</span><span class="na">length</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="c1">// take the smaller one</span>
+<span class="p">}</span>
+<span class="c1">// stopping here leaves slots at the end of result still holding 0</span></code></pre></div>
+<div class="admonition note">
+<p class="admonition-title">Equal values</p>
+<p>With <code>&lt;=</code>, a tie is won by the left array. Equal values therefore keep the order they had, which matters when you sort objects. Lesson 61 returns to this.</p>
+</div>
+<section class="deck" data-deck="59.missing-leftovers 59.leftover-take" aria-label="Check yourself"></section><section class="exercise" id="ex-merge-tail" data-exercise="59.merge-tail" aria-label="Exercise"></section>
+<h2 id="splitting-in-half">Splitting in half</h2>
+<p>Merging needs sorted halves. Where do they come from? From merge sort itself. This is recursion: the same method solves two smaller versions of the problem.</p>
+<ul>
+<li><strong>Base case:</strong> an array with zero or one element is already sorted.</li>
+<li><strong>Recursive case:</strong> sort the left half, sort the right half, merge the two results.</li>
+</ul>
+<p><code>java.util.Arrays.copyOfRange(array, from, to)</code> makes a new array holding the elements from index <code>from</code> up to but not including <code>to</code>.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="nf">merge</span><span class="p">(</span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">left</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">right</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="kt">int</span><span class="o">[</span><span class="n">left</span><span class="p">.</span><span class="na">length</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">right</span><span class="p">.</span><span class="na">length</span><span class="o">]</span><span class="p">;</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">j</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">k</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">k</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">result</span><span class="p">.</span><span class="na">length</span><span class="p">;</span><span class="w"> </span><span class="n">k</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">j</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="n">right</span><span class="p">.</span><span class="na">length</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="p">(</span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">left</span><span class="p">.</span><span class="na">length</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">left</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">right</span><span class="o">[</span><span class="n">j</span><span class="o">]</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">result</span><span class="o">[</span><span class="n">k</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">left</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="p">;</span>
+<span class="w">      </span><span class="n">i</span><span class="o">++</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">result</span><span class="o">[</span><span class="n">k</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">right</span><span class="o">[</span><span class="n">j</span><span class="o">]</span><span class="p">;</span>
+<span class="w">      </span><span class="n">j</span><span class="o">++</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">result</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="nf">mergeSort</span><span class="p">(</span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">values</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">values</span><span class="p">.</span><span class="na">length</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">values</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">middle</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">values</span><span class="p">.</span><span class="na">length</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">2</span><span class="p">;</span>
+<span class="w">  </span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">left</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">mergeSort</span><span class="p">(</span><span class="n">java</span><span class="p">.</span><span class="na">util</span><span class="p">.</span><span class="na">Arrays</span><span class="p">.</span><span class="na">copyOfRange</span><span class="p">(</span><span class="n">values</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">middle</span><span class="p">));</span>
+<span class="w">  </span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">right</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">mergeSort</span><span class="p">(</span><span class="n">java</span><span class="p">.</span><span class="na">util</span><span class="p">.</span><span class="na">Arrays</span><span class="p">.</span><span class="na">copyOfRange</span><span class="p">(</span><span class="n">values</span><span class="p">,</span><span class="w"> </span><span class="n">middle</span><span class="p">,</span><span class="w"> </span><span class="n">values</span><span class="p">.</span><span class="na">length</span><span class="p">));</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">merge</span><span class="p">(</span><span class="n">left</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">data</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mi">38</span><span class="p">,</span><span class="w"> </span><span class="mi">27</span><span class="p">,</span><span class="w"> </span><span class="mi">43</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">9</span><span class="p">,</span><span class="w"> </span><span class="mi">82</span><span class="p">,</span><span class="w"> </span><span class="mi">10</span><span class="p">};</span>
+<span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">sorted</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">mergeSort</span><span class="p">(</span><span class="n">data</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">java</span><span class="p">.</span><span class="na">util</span><span class="p">.</span><span class="na">Arrays</span><span class="p">.</span><span class="na">toString</span><span class="p">(</span><span class="n">sorted</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">java</span><span class="p">.</span><span class="na">util</span><span class="p">.</span><span class="na">Arrays</span><span class="p">.</span><span class="na">toString</span><span class="p">(</span><span class="n">data</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>[3, 9, 10, 27, 38, 43, 82]
+[38, 27, 43, 3, 9, 82, 10]</pre></div>
+<p>This version <strong>returns the sorted result</strong> and leaves the original alone, as the second line of output shows. Calling <code>mergeSort(data);</code> and ignoring the result would achieve nothing.</p>
+<p>With seven elements, <code>middle</code> is 3, so the left half gets 3 values and the right half gets 4. When the length is odd, the two halves differ by one.</p>
+<p>The base case must use <code>&lt;= 1</code>. An array of one element cannot be split into two smaller arrays: one half would be empty and the other would be the same size as before, and the recursion would never end.</p>
+<section class="deck" data-deck="59.split-sizes 59.base-case-zero" aria-label="Check yourself"></section><section class="exercise" id="ex-recursive-part" data-exercise="59.recursive-part" aria-label="Exercise"></section>
+<h2 id="following-the-calls">Following the calls</h2>
+<p>Java finishes the whole left side before it starts on the right. The splitting goes all the way down to single values, and the merging happens on the way back up.</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>split    [38, 27, 43, 3, 9, 82, 10]
+         [38, 27, 43]          [3, 9, 82, 10]
+         [38]   [27, 43]       [3, 9]     [82, 10]
+                [27]  [43]     [3]  [9]   [82]  [10]
+
+merge           [27, 43]       [3, 9]     [10, 82]
+         [27, 38, 43]          [3, 9, 10, 82]
+         [3, 9, 10, 27, 38, 43, 82]</code></pre></div>
+<p>The very first merge to happen is <code>[27]</code> with <code>[43]</code>. The last one, which produces the answer, is between the two sorted halves of the whole array. No comparison between values is made while splitting: the split depends only on the length.</p>
+<p>It helps to trust the recursion rather than trace every call in your head. When you read <code>mergeSort(left half)</code>, assume it comes back with that half sorted. The only things left to check are that the base case is right, that each call is given a shorter array, and that the merge turns two sorted halves into one sorted whole. If those three hold, the method works for every length.</p>
+<section class="deck" data-deck="59.merge-order" aria-label="Check yourself"></section>
+<h2 id="why-it-is-on-log-n">Why it is <code>O(n log n)</code></h2>
+<p>Think of the recursion as layers, as in the picture.</p>
+<ul>
+<li><strong>How much work per layer?</strong> The arrays in one layer together hold at most all <code>n</code> values. Merging and copying them is <code>O(n)</code> for the whole layer.</li>
+<li><strong>How many layers?</strong> The length is halved at each step until it reaches 1. The number of times you can halve <code>n</code> is about <code>log2 n</code>.</li>
+</ul>
+<p>The total is <code>n</code> work, <code>log n</code> times: <code>O(n log n)</code>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th><code>n</code></th>
+<th>about <code>n * n</code></th>
+<th>about <code>n log2 n</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1,000</td>
+<td>1,000,000</td>
+<td>10,000</td>
+</tr>
+<tr>
+<td>1,000,000</td>
+<td>1,000,000,000,000</td>
+<td>20,000,000</td>
+</tr>
+</tbody>
+</table></div>
+<p>For a million values, that is the difference between waiting many minutes and barely noticing a wait.</p>
+<p>The splitting does not depend on the values, so merge sort is <code>O(n log n)</code> in the best case, the average case and the worst case. A sorted array is split and merged just like a shuffled one.</p>
+<p>That predictability is a real strength. No unlucky arrangement of values can make merge sort slow, so you know ahead of time roughly how long it will take for a given length.</p>
+<section class="deck" data-deck="59.layers 59.sorted-input-merge" aria-label="Check yourself"></section>
+<h2 id="the-price-in-memory">The price in memory</h2>
+<p>Insertion sort works inside the array and needs only a few variables. Merge sort cannot merge two halves in place this simply: writing a smaller value from the right half into the front would destroy a value from the left half that has not been used yet. So the merge writes into a separate array.</p>
+<p>The extra memory needed at any one time is <code>O(n)</code>. The method above allocates many short-lived arrays over the whole run, but Java reclaims the ones that are no longer used, and the ones alive together add up to a small multiple of <code>n</code>. The recursion also uses stack frames, only <code>O(log n)</code> of them, which is small beside the arrays.</p>
+<p>So merge sort trades space for speed. When memory is tight that can matter. Usually it is a very good deal.</p>
+<section class="deck" data-deck="59.ignore-result" aria-label="Check yourself"></section>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Merge sort splits the array in half, sorts each half recursively, and merges the sorted halves.</li>
+<li>A merge repeatedly takes the smaller of the two front values. It takes <code>O(n)</code> time.</li>
+<li>When one side runs out, the leftovers of the other side must be copied.</li>
+<li>The base case is a length of 0 or 1.</li>
+<li>There are about <code>log2 n</code> layers with <code>O(n)</code> work each, so the total is <code>O(n log n)</code> for every input.</li>
+<li>It needs <code>O(n)</code> extra memory, and this version returns its result instead of changing the original.</li>
+</ul>
+    </article>
+    <section class="drill-section" id="drill">
+      <h2>Drill</h2>
+      <p>New questions on what you just read, plus anything you missed on the way and a few from earlier lessons. Misses come back at the end.</p>
+      <div data-drill="59.r-merge-condition 59.r-second-half-pass 59.r-merge-count 59.r-doubling 59.r-which-fill"></div>
+    </section>
+    <section class="problems" id="problems">
+      <h2>Four problems</h2>
+      <p>Do these in VS Code. <strong>Open in VS Code</strong> creates the file with the starting code and both examples, and <strong>Check my file</strong> compiles what you saved and compares the output.</p>
+      
+<article class="problem" id="problem-1" data-key="59-1">
+  <header><p class="eyebrow">Problem 1 <span class="pill easy">Easy</span></p>
+    <h3>Leaderboard Join</h3>
+    <label class="solved"><input type="checkbox" data-solved="59-1"><span>Solved</span></label></header>
+  <div class="prose"><p>Two rooms at a games night each keep their scores from <strong>highest to lowest</strong>. Write <code>joinBoards</code>, which combines the two lists into one new array, also from highest to lowest.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>first</code>, <code>second</code>: arrays of <code>int</code> in descending order. Either may be empty.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>A new array containing every score from both, in descending order.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(java.util.Arrays.toString(joinBoards(new int[] {90, 70, 40}, new int[] {85, 70})));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>[90, 85, 70, 70, 40]</pre></div></div></div><div class="why"><p>Both 70s appear, because every score is kept.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(java.util.Arrays.toString(joinBoards(new int[] {}, new int[] {12, 3})));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>[12, 3]</pre></div></div></div><div class="why"><p>With one side empty, the other side is all leftovers.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Do not call <code>Arrays.sort</code>.</li>
+<li>Do not change the input arrays.</li>
+<li>Run in <code>O(n)</code> time, where <code>n</code> is the total number of scores.</li>
+</ul></div>
+  <div class="vs" data-vs="59-1"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>It is a merge. Which of the two front values goes first now?</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="nf">joinBoards</span><span class="p">(</span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">first</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">second</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="kt">int</span><span class="o">[</span><span class="n">first</span><span class="p">.</span><span class="na">length</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">second</span><span class="p">.</span><span class="na">length</span><span class="o">]</span><span class="p">;</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">j</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">k</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">k</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">result</span><span class="p">.</span><span class="na">length</span><span class="p">;</span><span class="w"> </span><span class="n">k</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">j</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="n">second</span><span class="p">.</span><span class="na">length</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="p">(</span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">first</span><span class="p">.</span><span class="na">length</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">first</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="n">second</span><span class="o">[</span><span class="n">j</span><span class="o">]</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">result</span><span class="o">[</span><span class="n">k</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">first</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="p">;</span>
+<span class="w">      </span><span class="n">i</span><span class="o">++</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">result</span><span class="o">[</span><span class="n">k</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">second</span><span class="o">[</span><span class="n">j</span><span class="o">]</span><span class="p">;</span>
+<span class="w">      </span><span class="n">j</span><span class="o">++</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">result</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p>Only the comparison changes for descending order. The checks on <code>i</code> and <code>j</code> stay the same, because they are about running out of values, not about their order.</p></div></details>
+</article>
+<article class="problem" id="problem-2" data-key="59-2">
+  <header><p class="eyebrow">Problem 2 <span class="pill medium">Medium</span></p>
+    <h3>Both Guest Lists</h3>
+    <label class="solved"><input type="checkbox" data-solved="59-2"><span>Solved</span></label></header>
+  <div class="prose"><p>Two events record the membership numbers of their guests in ascending order. No number appears twice within one list. Write <code>countShared</code>, which returns how many numbers appear in <strong>both</strong> lists.</p>
+<p>A loop inside a loop would work but is too slow. Walk through both arrays together, the way a merge does.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>friday</code>, <code>saturday</code>: arrays of <code>int</code> in ascending order with no repeats within each.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>The number of values present in both, as an <code>int</code>.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(countShared(new int[] {3, 8, 11, 20}, new int[] {1, 8, 20, 31}));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>2</pre></div></div></div><div class="why"><p>8 and 20 attended both events.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(countShared(new int[] {5, 6}, new int[] {7, 8, 9}));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>0</pre></div></div></div><div class="why"><p>Every Friday number is smaller than every Saturday number, so nothing matches.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Run in <code>O(n + m)</code> time, where <code>n</code> and <code>m</code> are the two lengths.</li>
+<li>Use <code>O(1)</code> extra memory: no new arrays or collections.</li>
+</ul></div>
+  <div class="vs" data-vs="59-2"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Compare the two front values. If they differ, one of them cannot possibly appear later in the other list. Which one? Once either list is used up, can there still be a match?</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="nf">countShared</span><span class="p">(</span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">friday</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">saturday</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">j</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">friday</span><span class="p">.</span><span class="na">length</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">j</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">saturday</span><span class="p">.</span><span class="na">length</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">friday</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">saturday</span><span class="o">[</span><span class="n">j</span><span class="o">]</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">i</span><span class="o">++</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">friday</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">saturday</span><span class="o">[</span><span class="n">j</span><span class="o">]</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">j</span><span class="o">++</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">count</span><span class="o">++</span><span class="p">;</span>
+<span class="w">      </span><span class="n">i</span><span class="o">++</span><span class="p">;</span>
+<span class="w">      </span><span class="n">j</span><span class="o">++</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">count</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p>The smaller front value is smaller than everything left in the other list, so it can be discarded. Unlike a merge, no leftovers need handling: a value left in only one list cannot be shared.</p></div></details>
+</article>
+<article class="problem" id="problem-3" data-key="59-3">
+  <header><p class="eyebrow">Problem 3 <span class="pill medium">Medium</span></p>
+    <h3>Repair The Shelf</h3>
+    <label class="solved"><input type="checkbox" data-solved="59-3"><span>Solved</span></label></header>
+  <div class="prose"><p>A library shelf is one array of call numbers. The books in positions <code>0</code> up to <code>middle - 1</code> are in ascending order, and so are the books from <code>middle</code> to the end, but the two runs are not in order with each other.</p>
+<p>Write <code>mergeRuns</code>, which makes the <strong>whole array</strong> sorted. The caller keeps the same array, so change its contents. You may use a second array as a workspace.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>shelf</code>: an array of <code>int</code>.</li>
+<li><code>middle</code>: the index where the second run starts, from 0 to <code>shelf.length</code>.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>Nothing is returned. <code>shelf</code> ends up in ascending order.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>int[] shelf = {10, 40, 60, 20, 30};
+mergeRuns(shelf, 3);
+System.out.println(java.util.Arrays.toString(shelf));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>[10, 20, 30, 40, 60]</pre></div></div></div><div class="why"><p>The runs are <code>10, 40, 60</code> and <code>20, 30</code>. When the second run is used up, 40 and 60 are the leftovers.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>int[] shelf = {7, 9};
+mergeRuns(shelf, 0);
+System.out.println(java.util.Arrays.toString(shelf));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>[7, 9]</pre></div></div></div><div class="why"><p>The first run is empty, so the array is already sorted.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Do not call <code>Arrays.sort</code>.</li>
+<li>Run in <code>O(n)</code> time.</li>
+</ul></div>
+  <div class="vs" data-vs="59-3"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>If you write straight into <code>shelf</code>, you overwrite values you still need. Take a copy first and read from the copy. What plays the role of "the left array has run out"?</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">void</span><span class="w"> </span><span class="nf">mergeRuns</span><span class="p">(</span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">shelf</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">middle</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">copy</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">java</span><span class="p">.</span><span class="na">util</span><span class="p">.</span><span class="na">Arrays</span><span class="p">.</span><span class="na">copyOf</span><span class="p">(</span><span class="n">shelf</span><span class="p">,</span><span class="w"> </span><span class="n">shelf</span><span class="p">.</span><span class="na">length</span><span class="p">);</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">j</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">middle</span><span class="p">;</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">k</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">k</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">shelf</span><span class="p">.</span><span class="na">length</span><span class="p">;</span><span class="w"> </span><span class="n">k</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">j</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="n">copy</span><span class="p">.</span><span class="na">length</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="p">(</span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">middle</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">copy</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">copy</span><span class="o">[</span><span class="n">j</span><span class="o">]</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">shelf</span><span class="o">[</span><span class="n">k</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">copy</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="p">;</span>
+<span class="w">      </span><span class="n">i</span><span class="o">++</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">shelf</span><span class="o">[</span><span class="n">k</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">copy</span><span class="o">[</span><span class="n">j</span><span class="o">]</span><span class="p">;</span>
+<span class="w">      </span><span class="n">j</span><span class="o">++</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span></code></pre></div>
+<p>Both runs live in one copy, so <code>i</code> runs from 0 to <code>middle</code> and <code>j</code> from <code>middle</code> to the end. Building a new array and assigning it to the parameter <code>shelf</code> would not change the caller's array.</p></div></details>
+</article>
+<article class="problem" id="problem-4" data-key="59-4">
+  <header><p class="eyebrow">Problem 4 <span class="pill hard">Hard</span></p>
+    <h3>Out Of Order Pairs</h3>
+    <label class="solved"><input type="checkbox" data-solved="59-4"><span>Solved</span></label></header>
+  <div class="prose"><p>To measure how jumbled a playlist is, count its <strong>out of order pairs</strong>: pairs of positions <code>i &lt; j</code> where the value at <code>i</code> is greater than the value at <code>j</code>. A sorted array has none.</p>
+<p>Write <code>countPairs</code>. The array can hold 200,000 values, so checking every pair is too slow. Count during a merge sort.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>values</code>: an array of <code>int</code>, possibly empty.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>The number of out of order pairs, as a <code>long</code>. The input array must not change.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(countPairs(new int[] {3, 1, 4, 2}));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>3</pre></div></div></div><div class="why"><p>The pairs are (3, 1), (3, 2) and (4, 2).</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(countPairs(new int[] {5, 5, 1}));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>2</pre></div></div></div><div class="why"><p>Each 5 is out of order with the 1. The two equal 5s are not out of order with each other.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Run in <code>O(n log n)</code> time.</li>
+<li>Do not call <code>Arrays.sort</code>.</li>
+</ul></div>
+  <div class="vs" data-vs="59-4"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>The pairs are either both in the left half, both in the right half, or split between them. Recursion counts the first two. During the merge, when you take a value from the right while the left still has values waiting, how many pairs have you just found? A helper that sorts its array and returns the count is convenient.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">long</span><span class="w"> </span><span class="nf">countAndSort</span><span class="p">(</span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">values</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">values</span><span class="p">.</span><span class="na">length</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">middle</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">values</span><span class="p">.</span><span class="na">length</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">2</span><span class="p">;</span>
+<span class="w">  </span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">left</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">java</span><span class="p">.</span><span class="na">util</span><span class="p">.</span><span class="na">Arrays</span><span class="p">.</span><span class="na">copyOfRange</span><span class="p">(</span><span class="n">values</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">middle</span><span class="p">);</span>
+<span class="w">  </span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">right</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">java</span><span class="p">.</span><span class="na">util</span><span class="p">.</span><span class="na">Arrays</span><span class="p">.</span><span class="na">copyOfRange</span><span class="p">(</span><span class="n">values</span><span class="p">,</span><span class="w"> </span><span class="n">middle</span><span class="p">,</span><span class="w"> </span><span class="n">values</span><span class="p">.</span><span class="na">length</span><span class="p">);</span>
+<span class="w">  </span><span class="kt">long</span><span class="w"> </span><span class="n">count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">countAndSort</span><span class="p">(</span><span class="n">left</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">countAndSort</span><span class="p">(</span><span class="n">right</span><span class="p">);</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">j</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">k</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">k</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">values</span><span class="p">.</span><span class="na">length</span><span class="p">;</span><span class="w"> </span><span class="n">k</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">j</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="n">right</span><span class="p">.</span><span class="na">length</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="p">(</span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">left</span><span class="p">.</span><span class="na">length</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">left</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">right</span><span class="o">[</span><span class="n">j</span><span class="o">]</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">values</span><span class="o">[</span><span class="n">k</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">left</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="p">;</span>
+<span class="w">      </span><span class="n">i</span><span class="o">++</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">values</span><span class="o">[</span><span class="n">k</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">right</span><span class="o">[</span><span class="n">j</span><span class="o">]</span><span class="p">;</span>
+<span class="w">      </span><span class="n">j</span><span class="o">++</span><span class="p">;</span>
+<span class="w">      </span><span class="n">count</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">left</span><span class="p">.</span><span class="na">length</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">i</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">count</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="kt">long</span><span class="w"> </span><span class="nf">countPairs</span><span class="p">(</span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">values</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">countAndSort</span><span class="p">(</span><span class="n">java</span><span class="p">.</span><span class="na">util</span><span class="p">.</span><span class="na">Arrays</span><span class="p">.</span><span class="na">copyOf</span><span class="p">(</span><span class="n">values</span><span class="p">,</span><span class="w"> </span><span class="n">values</span><span class="p">.</span><span class="na">length</span><span class="p">));</span>
+<span class="p">}</span></code></pre></div>
+<p>When <code>right[j]</code> is smaller than <code>left[i]</code>, it is also smaller than everything after <code>left[i]</code>, because the left half is sorted. That is <code>left.length - i</code> pairs counted at once. Using <code>&lt;=</code> keeps equal values from being counted. The helper sorts a copy, so the caller's array is untouched, and <code>long</code> is needed because the count can exceed the largest <code>int</code>.</p></div></details>
+</article>
+    </section>
+    <nav class="pager" aria-label="Previous and next lesson"><a class="prev" href="58-sorting-algorithms.html"><span>Previous</span><strong>Sorting Algorithms</strong></a><a class="next" href="60-partitioning-and-quicksort.html"><span>Next lesson</span><strong>Partitioning and Quicksort</strong></a></nav>
+  </main>
+</div>
+<script src="../assets/manifest.js"></script>
+<script src="../assets/core.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/editor.js"></script>
+<script src="../assets/code.js"></script>
+<script src="../assets/bank/59.js"></script>
+<script src="../assets/lesson.js"></script>
+</body>
+</html>

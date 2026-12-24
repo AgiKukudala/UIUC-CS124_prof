@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="cs124-token" content="__CS124_TOKEN__">
+<title>Maps and Sets: Java lesson and practice | CS 124 UIUC</title>
+<meta name="description" content="A map looks up a value by its key and a set holds each value once; learn HashMap and HashSet, count with a map, and choose the right collection.">
+<link rel="canonical" href="https://agikukudala.github.io/UIUC-CS124_prof/lessons/22-maps-and-sets.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Maps and Sets: Java lesson and practice | CS 124 UIUC">
+<meta property="og:url" content="https://agikukudala.github.io/UIUC-CS124_prof/lessons/22-maps-and-sets.html">
+<meta property="og:image" content="https://agikukudala.github.io/UIUC-CS124_prof/docs/question.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="A map looks up a value by its key and a set holds each value once; learn HashMap and HashSet, count with a map, and choose the right collection.">
+<script>try{var t=localStorage.getItem('cs124:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body class="lesson" data-lesson="22">
+<header class="topbar">
+  <a class="brand" href="../index.html"><strong>CS 124</strong><span>Study site</span></a>
+  <nav aria-label="Site">
+    <a href="../index.html">Lessons</a>
+    <a href="../review.html">Review<span class="badge" data-due hidden></span></a>
+    <a href="../playground.html">Playground</a>
+    <a href="../proficiency-exam.html">Prof exam</a>
+  </nav>
+  <div class="tools">
+    <span class="compiler" data-compiler><i></i><span>Compiler</span></span>
+    <button class="theme" type="button" data-theme-toggle aria-label="Switch between light and dark mode"><i aria-hidden="true"></i></button>
+  </div>
+</header>
+<div class="offline" data-offline hidden></div>
+
+<div class="layout">
+  <aside class="toc" aria-label="On this page">
+    <p class="tag">Reading</p><ol><li><a href="#looking-things-up-by-name" data-marks="q:22.map-shape"><span>Looking things up by name</span></a></li><li><a href="#putting-and-getting" data-marks="q:22.put-twice q:22.missing-unbox q:22.default-call"><span>Putting and getting</span></a></li><li><a href="#counting-with-a-map" data-marks="q:22.count-line"><span>Counting with a map</span></a></li><li><a href="#walking-through-a-map" data-marks="q:22.tree-order q:22.entry-loop c:22.invert-map"><span>Walking through a map</span></a></li><li><a href="#sets" data-marks="q:22.add-returns c:22.shared-items"><span>Sets</span></a></li><li><a href="#choosing-a-collection" data-marks="q:22.which-collection"><span>Choosing a collection</span></a></li><li><a href="#recap" data-marks=""><span>Recap</span></a></li></ol>
+    <p class="tag">Then</p><ol><li><a href="#drill" data-marks="q:22.r-default-no-insert q:22.r-dedupe q:22.r-no-index q:22.r-map-shared"><span>Drill</span></a></li></ol>
+    <p class="tag">In VS Code</p><ol><li><a href="#problem-1" data-pmark="22-1"><span>Phone Directory</span></a></li><li><a href="#problem-2" data-pmark="22-2"><span>First Repeat Visitor</span></a></li><li><a href="#problem-3" data-pmark="22-3"><span>Letter Tiles</span></a></li><li><a href="#problem-4" data-pmark="22-4"><span>Meeting Room Winners</span></a></li></ol>
+  </aside>
+  <main>
+    <header class="lesson-head">
+      <p class="eyebrow">Week 5, lesson 22 of 70</p>
+      <h1>Maps and Sets</h1>
+      <p class="lede">A map looks up a value by its key and a set holds each value once; learn HashMap and HashSet, count with a map, and choose the right collection.</p>
+    </header>
+    <section class="warmup" data-warmup hidden></section>
+    <article class="prose tutorial">
+<h2 id="looking-things-up-by-name">Looking things up by name</h2>
+<p>Imagine you keep the price of every item in a shop. With two lists, one of names and one of prices, finding the price of "soap" means searching the names until you find it and then reading the same position in the other list. You have to keep the two lists in step, and the search takes longer as the shop grows.</p>
+<p>What you want is to ask for a price by name. A <strong>map</strong> stores pairs: a <strong>key</strong> and the <strong>value</strong> that belongs to it. You give it a key and it hands you the value.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.HashMap</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.Map</span><span class="p">;</span>
+
+<span class="n">Map</span><span class="o">&lt;</span><span class="n">String</span><span class="p">,</span><span class="w"> </span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">prices</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">HashMap</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+<span class="n">prices</span><span class="p">.</span><span class="na">put</span><span class="p">(</span><span class="s">"soap"</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">);</span>
+<span class="n">prices</span><span class="p">.</span><span class="na">put</span><span class="p">(</span><span class="s">"rice"</span><span class="p">,</span><span class="w"> </span><span class="mi">7</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">prices</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="s">"rice"</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">prices</span><span class="p">.</span><span class="na">size</span><span class="p">());</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>7
+2</pre></div>
+<p>A map has two type parameters: the key type first, then the value type. Here the keys are strings and the values are <code>Integer</code>s. <code>Map</code> describes what a map can do, and <code>HashMap</code> is the usual kind. As with lists, both types must be classes.</p>
+<section class="deck" data-deck="22.map-shape" aria-label="Check yourself"></section>
+<h3 id="small-fixed-maps">Small fixed maps</h3>
+<p>When the pairs are known up front, <code>Map.of</code> builds a map in one expression, listing key and value in turn. Like <code>List.of</code>, it gives a map that cannot be changed: <code>put</code> on it throws an <code>UnsupportedOperationException</code>. Copy it with <code>new HashMap&lt;&gt;(...)</code> if you need to change it. <code>Set.of</code> works the same way for sets.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.HashMap</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.Map</span><span class="p">;</span>
+
+<span class="n">Map</span><span class="o">&lt;</span><span class="n">String</span><span class="p">,</span><span class="w"> </span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">fixed</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Map</span><span class="p">.</span><span class="na">of</span><span class="p">(</span><span class="s">"north"</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="s">"south"</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">);</span>
+<span class="n">Map</span><span class="o">&lt;</span><span class="n">String</span><span class="p">,</span><span class="w"> </span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">editable</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">HashMap</span><span class="o">&lt;&gt;</span><span class="p">(</span><span class="n">fixed</span><span class="p">);</span>
+<span class="n">editable</span><span class="p">.</span><span class="na">put</span><span class="p">(</span><span class="s">"east"</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">fixed</span><span class="p">.</span><span class="na">size</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">editable</span><span class="p">.</span><span class="na">size</span><span class="p">());</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>2 3</pre></div>
+<p>Printing <code>fixed</code> itself could list the pairs in different orders, which is why this example prints only the sizes.</p>
+<h2 id="putting-and-getting">Putting and getting</h2>
+<p><code>put</code> adds a pair. Each key appears at most once, so putting a key that is already there <strong>replaces</strong> its value and does not add a second entry. <code>put</code> returns the old value, or <code>null</code> if there was none.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.HashMap</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.Map</span><span class="p">;</span>
+
+<span class="n">Map</span><span class="o">&lt;</span><span class="n">String</span><span class="p">,</span><span class="w"> </span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">stock</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">HashMap</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+<span class="n">stock</span><span class="p">.</span><span class="na">put</span><span class="p">(</span><span class="s">"pen"</span><span class="p">,</span><span class="w"> </span><span class="mi">12</span><span class="p">);</span>
+<span class="n">stock</span><span class="p">.</span><span class="na">put</span><span class="p">(</span><span class="s">"pen"</span><span class="p">,</span><span class="w"> </span><span class="mi">9</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">stock</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="s">"pen"</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">stock</span><span class="p">.</span><span class="na">size</span><span class="p">());</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">stock</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="s">"ink"</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">stock</span><span class="p">.</span><span class="na">containsKey</span><span class="p">(</span><span class="s">"ink"</span><span class="p">));</span>
+<span class="n">stock</span><span class="p">.</span><span class="na">remove</span><span class="p">(</span><span class="s">"pen"</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">stock</span><span class="p">.</span><span class="na">isEmpty</span><span class="p">());</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>9
+1
+null
+false
+true</pre></div>
+<p>Look at the third line of output. Asking for a key that is not in the map does not crash. <code>get</code> returns <code>null</code>, which means "no value here".</p>
+<p>That <code>null</code> becomes a crash the moment you treat it as a number. Storing it in an <code>int</code> forces Java to unbox it:</p>
+<div class="code bad"><div class="code-bar"><span class="code-lang">Java</span><span class="code-flag">Throws an exception</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.HashMap</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.Map</span><span class="p">;</span>
+
+<span class="n">Map</span><span class="o">&lt;</span><span class="n">String</span><span class="p">,</span><span class="w"> </span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">stock</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">HashMap</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">stock</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="s">"ink"</span><span class="p">);</span><span class="w">   </span><span class="c1">// NullPointerException</span></code></pre></div>
+<p>Two safe ways exist. Check with <code>containsKey</code> first, or call <code>getOrDefault</code>, which returns the fallback you supply when the key is missing:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.HashMap</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.Map</span><span class="p">;</span>
+
+<span class="n">Map</span><span class="o">&lt;</span><span class="n">String</span><span class="p">,</span><span class="w"> </span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">stock</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">HashMap</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+<span class="n">stock</span><span class="p">.</span><span class="na">put</span><span class="p">(</span><span class="s">"pen"</span><span class="p">,</span><span class="w"> </span><span class="mi">12</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">stock</span><span class="p">.</span><span class="na">getOrDefault</span><span class="p">(</span><span class="s">"pen"</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">stock</span><span class="p">.</span><span class="na">getOrDefault</span><span class="p">(</span><span class="s">"ink"</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">stock</span><span class="p">.</span><span class="na">containsKey</span><span class="p">(</span><span class="s">"ink"</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>12
+0
+false</pre></div>
+<p>The last line shows that <code>getOrDefault</code> only reads. It does not add the missing key.</p>
+<p>Keys are matched with <code>equals</code>, so a new string with the same letters finds the same entry. <code>containsValue</code> exists too, but it has to look through every entry, while finding a key is fast.</p>
+<section class="deck" data-deck="22.put-twice 22.missing-unbox 22.default-call" aria-label="Check yourself"></section>
+<h2 id="counting-with-a-map">Counting with a map</h2>
+<p>One of the most useful patterns is counting how often each thing appears. The key is the thing, and the value is how many you have seen. For each item, take the current count, or 0 if there is none, add one, and put it back.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.Map</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.TreeMap</span><span class="p">;</span>
+
+<span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="n">votes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="s">"tea"</span><span class="p">,</span><span class="w"> </span><span class="s">"coffee"</span><span class="p">,</span><span class="w"> </span><span class="s">"tea"</span><span class="p">,</span><span class="w"> </span><span class="s">"juice"</span><span class="p">,</span><span class="w"> </span><span class="s">"tea"</span><span class="p">};</span>
+<span class="n">Map</span><span class="o">&lt;</span><span class="n">String</span><span class="p">,</span><span class="w"> </span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">tally</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">TreeMap</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">vote</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">votes</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">tally</span><span class="p">.</span><span class="na">put</span><span class="p">(</span><span class="n">vote</span><span class="p">,</span><span class="w"> </span><span class="n">tally</span><span class="p">.</span><span class="na">getOrDefault</span><span class="p">(</span><span class="n">vote</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span>
+<span class="p">}</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">tally</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>{coffee=1, juice=1, tea=3}</pre></div>
+<p>Trace the loop for the first three votes. The map is empty, so "tea" gets 0 plus 1. Then "coffee" is new and gets 1. When "tea" comes round again, <code>getOrDefault</code> finds 1, so the map now stores 2 for it. Nothing needed to be set up for any key in advance.</p>
+<p>The same pattern works for characters, numbers or anything else you want to count. Only the key type changes, and for characters that type is <code>Character</code>. A related pattern keeps a running total instead of a count: add the amount of each sale to the value stored for that product.</p>
+<p>This example used a <code>TreeMap</code> so that the printed order is predictable. A <code>TreeMap</code> keeps its keys sorted; a <code>HashMap</code> makes no promise about order at all, and you should never write code that relies on it.</p>
+<div class="admonition warning">
+<p class="admonition-title">Common mistake: forgetting to put it back</p>
+<p><code>tally.getOrDefault(vote, 0) + 1</code> computes a new number and changes nothing by itself. An <code>Integer</code> cannot be modified, so you must <code>put</code> the result.</p>
+</div>
+<section class="deck" data-deck="22.count-line" aria-label="Check yourself"></section>
+<h2 id="walking-through-a-map">Walking through a map</h2>
+<p>A map has no indices, so you cannot loop from 0 to <code>size()</code>. You ask for its keys with <code>keySet</code>, and then look each one up:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.Map</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.TreeMap</span><span class="p">;</span>
+
+<span class="n">Map</span><span class="o">&lt;</span><span class="n">String</span><span class="p">,</span><span class="w"> </span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">ages</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">TreeMap</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+<span class="n">ages</span><span class="p">.</span><span class="na">put</span><span class="p">(</span><span class="s">"Noor"</span><span class="p">,</span><span class="w"> </span><span class="mi">19</span><span class="p">);</span>
+<span class="n">ages</span><span class="p">.</span><span class="na">put</span><span class="p">(</span><span class="s">"Kai"</span><span class="p">,</span><span class="w"> </span><span class="mi">22</span><span class="p">);</span>
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">name</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">ages</span><span class="p">.</span><span class="na">keySet</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">name</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">ages</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="n">name</span><span class="p">));</span>
+<span class="p">}</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>Kai 22
+Noor 19</pre></div>
+<p>When you need both halves, <code>entrySet</code> gives you the pairs themselves. Each is a <code>Map.Entry</code> with <code>getKey</code> and <code>getValue</code>:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.Map</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.TreeMap</span><span class="p">;</span>
+
+<span class="n">Map</span><span class="o">&lt;</span><span class="n">String</span><span class="p">,</span><span class="w"> </span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">ages</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">TreeMap</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+<span class="n">ages</span><span class="p">.</span><span class="na">put</span><span class="p">(</span><span class="s">"Noor"</span><span class="p">,</span><span class="w"> </span><span class="mi">19</span><span class="p">);</span>
+<span class="n">ages</span><span class="p">.</span><span class="na">put</span><span class="p">(</span><span class="s">"Kai"</span><span class="p">,</span><span class="w"> </span><span class="mi">22</span><span class="p">);</span>
+<span class="n">String</span><span class="w"> </span><span class="n">oldest</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">""</span><span class="p">;</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">best</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">Map</span><span class="p">.</span><span class="na">Entry</span><span class="o">&lt;</span><span class="n">String</span><span class="p">,</span><span class="w"> </span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">entry</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">ages</span><span class="p">.</span><span class="na">entrySet</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">entry</span><span class="p">.</span><span class="na">getValue</span><span class="p">()</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">best</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">best</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">entry</span><span class="p">.</span><span class="na">getValue</span><span class="p">();</span>
+<span class="w">    </span><span class="n">oldest</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">entry</span><span class="p">.</span><span class="na">getKey</span><span class="p">();</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">oldest</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>Kai</pre></div>
+<p><code>values()</code> gives only the values, which is handy for a total. As with lists, do not add or remove entries while a for-each loop is walking the map.</p>
+<section class="deck" data-deck="22.tree-order 22.entry-loop" aria-label="Check yourself"></section><section class="exercise" id="ex-invert-map" data-exercise="22.invert-map" aria-label="Exercise"></section>
+<h2 id="sets">Sets</h2>
+<p>Sometimes you only care whether something has been seen, not how many times or in what order. A <strong>set</strong> holds values with no duplicates. <code>HashSet</code> is the usual kind.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.HashSet</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.Set</span><span class="p">;</span>
+
+<span class="n">Set</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">visited</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">HashSet</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">visited</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="s">"Lima"</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">visited</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="s">"Oslo"</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">visited</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="s">"Lima"</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">visited</span><span class="p">.</span><span class="na">size</span><span class="p">());</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">visited</span><span class="p">.</span><span class="na">contains</span><span class="p">(</span><span class="s">"Oslo"</span><span class="p">));</span>
+<span class="n">visited</span><span class="p">.</span><span class="na">remove</span><span class="p">(</span><span class="s">"Oslo"</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">visited</span><span class="p">.</span><span class="na">contains</span><span class="p">(</span><span class="s">"Oslo"</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>true
+true
+false
+2
+true
+false</pre></div>
+<p><code>add</code> returns <code>true</code> if the value was new and <code>false</code> if it was already there, in which case nothing changes. That return value makes duplicate detection easy.</p>
+<p>A set has no <code>get</code> method and no indices, because its elements have no position. You check membership with <code>contains</code> or walk it with a for-each loop. As with maps, a <code>HashSet</code> promises no order. Use a <code>TreeSet</code> when you want to see the elements sorted:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.List</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.Set</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.TreeSet</span><span class="p">;</span>
+
+<span class="n">List</span><span class="o">&lt;</span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">rolls</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">List</span><span class="p">.</span><span class="na">of</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">6</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">);</span>
+<span class="n">Set</span><span class="o">&lt;</span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">distinct</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">TreeSet</span><span class="o">&lt;&gt;</span><span class="p">(</span><span class="n">rolls</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">distinct</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>[2, 4, 6]</pre></div>
+<p>Passing a list to the constructor adds all of its values, which is the shortest way to remove duplicates.</p>
+<section class="deck" data-deck="22.add-returns" aria-label="Check yourself"></section><section class="exercise" id="ex-shared-items" data-exercise="22.shared-items" aria-label="Exercise"></section>
+<h3 id="when-to-sort">When to sort</h3>
+<p>A tree map or tree set keeps order as you add, so it costs a little more for each operation than the hash version. Use it when you need to show results in order or walk the keys from smallest to largest. If you never care about order, a hash map or hash set is the normal choice. Either way, the methods you call are the same, because both kinds are a <code>Map</code> or a <code>Set</code>. Only the line that creates the object differs.</p>
+<p>Strings sort by the codes of their characters, so every capital letter comes before every lowercase one: <code>"Zed"</code> sorts before <code>"amy"</code>.</p>
+<h2 id="choosing-a-collection">Choosing a collection</h2>
+<p>Start from the question your program needs to answer.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>You need to</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>keep values in order, with repeats</td>
+<td><code>List</code> (<code>ArrayList</code>)</td>
+</tr>
+<tr>
+<td>know whether something is present</td>
+<td><code>Set</code> (<code>HashSet</code>)</td>
+</tr>
+<tr>
+<td>keep each value once, in sorted order</td>
+<td><code>TreeSet</code></td>
+</tr>
+<tr>
+<td>look up a value by a key</td>
+<td><code>Map</code> (<code>HashMap</code>)</td>
+</tr>
+<tr>
+<td>the same, visiting keys in sorted order</td>
+<td><code>TreeMap</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Work through an example. A music player wants to remember which songs you have skipped: that is membership, so a set. It wants to play your queue in order, with the same song possibly twice: a list. It wants to show how many times each song was played: a value for each key, so a map. One program often uses all three.</p>
+<p>A list can answer "is it in here?" with <code>contains</code>, but it checks elements one after another. A hash set or hash map goes almost directly to the answer, however many values it holds. A common sign that you want a map is two lists that must stay in step. A common sign that you want a set is a loop that asks <code>contains</code> before every <code>add</code>.</p>
+<p>Changing your mind is cheap when your variables are declared as <code>Map</code>, <code>Set</code> or <code>List</code>. Start with the collection that matches the question, write the code, and switch the creating line if you later find that you need sorted order.</p>
+<section class="deck" data-deck="22.which-collection" aria-label="Check yourself"></section>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>A map pairs keys with values: <code>Map&lt;String, Integer&gt; m = new HashMap&lt;&gt;();</code>.</li>
+<li><code>put</code> adds or replaces. <code>get</code> returns <code>null</code> for a missing key, and unboxing that <code>null</code> throws.</li>
+<li><code>getOrDefault</code> and <code>containsKey</code> handle missing keys.</li>
+<li>Count with <code>m.put(x, m.getOrDefault(x, 0) + 1)</code>.</li>
+<li>Walk a map through <code>keySet</code> or <code>entrySet</code>.</li>
+<li>A set holds no duplicates; <code>add</code> reports whether the value was new. <code>contains</code> and <code>remove</code> work as you expect.</li>
+<li><code>HashMap</code> and <code>HashSet</code> have no guaranteed order. <code>TreeMap</code> and <code>TreeSet</code> are sorted.</li>
+</ul>
+    </article>
+    <section class="drill-section" id="drill">
+      <h2>Drill</h2>
+      <p>New questions on what you just read, plus anything you missed on the way and a few from earlier lessons. Misses come back at the end.</p>
+      <div data-drill="22.r-default-no-insert 22.r-dedupe 22.r-no-index 22.r-map-shared"></div>
+    </section>
+    <section class="problems" id="problems">
+      <h2>Four problems</h2>
+      <p>Do these in VS Code. <strong>Open in VS Code</strong> creates the file with the starting code and both examples, and <strong>Check my file</strong> compiles what you saved and compares the output.</p>
+      
+<article class="problem" id="problem-1" data-key="22-1">
+  <header><p class="eyebrow">Problem 1 <span class="pill easy">Easy</span></p>
+    <h3>Phone Directory</h3>
+    <label class="solved"><input type="checkbox" data-solved="22-1"><span>Solved</span></label></header>
+  <div class="prose"><p>An office keeps a directory from names to desk extension numbers. Write <code>extensionOf</code>, which returns the extension for a name, or -1 if the name is not in the directory.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>directory</code>: a <code>Map&lt;String, Integer&gt;</code> from names to extensions.</li>
+<li><code>name</code>: the name to look up.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>The extension as an <code>int</code>, or -1.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>import java.util.Map;
+
+Map&lt;String, Integer&gt; directory = Map.of(&quot;Ada&quot;, 101, &quot;Bo&quot;, 117);
+System.out.println(extensionOf(directory, &quot;Bo&quot;));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>117</pre></div></div></div><div class="why"><p>Bo is listed with extension 117.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(extensionOf(Map.of(&quot;Ada&quot;, 101), &quot;Cleo&quot;));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>-1</pre></div></div></div><div class="why"><p>Cleo has no entry. The method must report that without crashing.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>The directory may be empty, and it must not be changed. <code>Map.of</code> builds a map that cannot be changed.</li>
+<li>No extension is <code>null</code>.</li>
+</ul></div>
+  <div class="vs" data-vs="22-1"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>One method of <code>Map</code> does the lookup and the fallback in a single call.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.Map</span><span class="p">;</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">extensionOf</span><span class="p">(</span><span class="n">Map</span><span class="o">&lt;</span><span class="n">String</span><span class="p">,</span><span class="w"> </span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">directory</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">name</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">directory</span><span class="p">.</span><span class="na">getOrDefault</span><span class="p">(</span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span><span class="p">);</span>
+<span class="p">}</span></code></pre></div>
+<p><code>getOrDefault</code> returns the stored value when the key exists and -1 when it does not, so a missing name never turns into a <code>null</code> that has to be unboxed.</p></div></details>
+</article>
+<article class="problem" id="problem-2" data-key="22-2">
+  <header><p class="eyebrow">Problem 2 <span class="pill medium">Medium</span></p>
+    <h3>First Repeat Visitor</h3>
+    <label class="solved"><input type="checkbox" data-solved="22-2"><span>Solved</span></label></header>
+  <div class="prose"><p>A library records each card as it is scanned at the door. Write <code>firstReturn</code>, which returns the first card number that is scanned for a second time. If no card is scanned twice, return -1.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>scans</code>: an <code>int</code> array of card numbers in the order they were scanned.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>The card number whose second scan comes first, or -1.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(firstReturn(new int[] {8, 3, 5, 3, 8}));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>3</pre></div></div></div><div class="why"><p>Card 8 was scanned first, but card 3 is the first to be scanned again.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(firstReturn(new int[] {4, 9, 2}));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>-1</pre></div></div></div><div class="why"><p>Every card appears once.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Card numbers are positive.</li>
+<li>Go through the array only once. Do not use a loop inside a loop.</li>
+</ul></div>
+  <div class="vs" data-vs="22-2"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Remember the cards you have already seen. The method that adds to a set also tells you something.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.HashSet</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.Set</span><span class="p">;</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">firstReturn</span><span class="p">(</span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">scans</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">Set</span><span class="o">&lt;</span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">seen</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">HashSet</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">card</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">scans</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">seen</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="n">card</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="n">card</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p><code>add</code> returns <code>false</code> exactly when the card is already in the set, so the first <code>false</code> is the first second scan. The order of a <code>HashSet</code> never matters here, because the set is only asked about membership.</p></div></details>
+</article>
+<article class="problem" id="problem-3" data-key="22-3">
+  <header><p class="eyebrow">Problem 3 <span class="pill medium">Medium</span></p>
+    <h3>Letter Tiles</h3>
+    <label class="solved"><input type="checkbox" data-solved="22-3"><span>Solved</span></label></header>
+  <div class="prose"><p>In a word game you hold a bag of letter tiles. Write <code>canSpell</code>, which reports whether a word can be spelled with them. Each tile can be used only once.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>tiles</code>: a <code>String</code> with one character per tile.</li>
+<li><code>word</code>: the word you want to spell.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p><code>true</code> if the tiles include every letter of <code>word</code> often enough, otherwise <code>false</code>.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(canSpell(&quot;nnaabs&quot;, &quot;banana&quot;));
+System.out.println(canSpell(&quot;nnaabsa&quot;, &quot;banana&quot;));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>false
+true</pre></div></div></div><div class="why"><p><code>banana</code> needs three <code>a</code> tiles. The first bag has two, the second has three.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(canSpell(&quot;&quot;, &quot;&quot;));
+System.out.println(canSpell(&quot;xyz&quot;, &quot;q&quot;));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>true
+false</pre></div></div></div><div class="why"><p>An empty word needs no tiles. A letter with no tile at all makes the answer <code>false</code>.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Only lowercase letters appear.</li>
+<li>Count the tiles with a map.</li>
+</ul></div>
+  <div class="vs" data-vs="22-3"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Build a map from each tile letter to how many you have. Then go through the word, using up one tile at a time.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.HashMap</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.Map</span><span class="p">;</span>
+
+<span class="kt">boolean</span><span class="w"> </span><span class="nf">canSpell</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">tiles</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">word</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">Map</span><span class="o">&lt;</span><span class="n">Character</span><span class="p">,</span><span class="w"> </span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">left</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">HashMap</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">char</span><span class="w"> </span><span class="n">tile</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">tiles</span><span class="p">.</span><span class="na">toCharArray</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">left</span><span class="p">.</span><span class="na">put</span><span class="p">(</span><span class="n">tile</span><span class="p">,</span><span class="w"> </span><span class="n">left</span><span class="p">.</span><span class="na">getOrDefault</span><span class="p">(</span><span class="n">tile</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">char</span><span class="w"> </span><span class="n">letter</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">word</span><span class="p">.</span><span class="na">toCharArray</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">left</span><span class="p">.</span><span class="na">getOrDefault</span><span class="p">(</span><span class="n">letter</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">count</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="n">left</span><span class="p">.</span><span class="na">put</span><span class="p">(</span><span class="n">letter</span><span class="p">,</span><span class="w"> </span><span class="n">count</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p>The first loop counts the tiles; the second spends them. Using <code>getOrDefault</code> covers letters that were never in the bag. The keys are <code>Character</code>, the wrapper class for <code>char</code>.</p></div></details>
+</article>
+<article class="problem" id="problem-4" data-key="22-4">
+  <header><p class="eyebrow">Problem 4 <span class="pill hard">Hard</span></p>
+    <h3>Meeting Room Winners</h3>
+    <label class="solved"><input type="checkbox" data-solved="22-4"><span>Solved</span></label></header>
+  <div class="prose"><p>Staff vote on a name for a new meeting room. Write <code>winners</code>, which returns every name that received the most votes, in alphabetical order. A person may submit several ballots, but only their <strong>first</strong> one counts.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>ballots</code>: a <code>String</code> array. Each element is a voter's name, a space, and the room name they chose, such as <code>"jo Maple"</code>.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>A <code>List&lt;String&gt;</code> of the room names with the highest count. It is empty if there are no ballots.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>import java.util.List;
+
+System.out.println(winners(new String[] {&quot;jo Maple&quot;, &quot;al Cedar&quot;, &quot;jo Cedar&quot;, &quot;cy Maple&quot;}));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>[Maple]</pre></div></div></div><div class="why"><p><code>jo</code>'s second ballot is ignored, so Maple has two votes and Cedar one.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(winners(new String[] {&quot;al Pine&quot;, &quot;bo Birch&quot;}));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>[Birch, Pine]</pre></div></div></div><div class="why"><p>The two names are tied, and they are listed alphabetically.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Voter names and room names contain no spaces.</li>
+<li>The array may be empty.</li>
+</ul></div>
+  <div class="vs" data-vs="22-4"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>You need two collections: one to remember who has voted, and one to count. Choose the counting one so that its keys come out in the order the answer needs. Find the highest count before building the list.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.ArrayList</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.HashSet</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.List</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.Map</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.Set</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.TreeMap</span><span class="p">;</span>
+
+<span class="n">List</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">winners</span><span class="p">(</span><span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="n">ballots</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">Set</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">voted</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">HashSet</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+<span class="w">  </span><span class="n">Map</span><span class="o">&lt;</span><span class="n">String</span><span class="p">,</span><span class="w"> </span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">counts</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">TreeMap</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">ballot</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">ballots</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="n">parts</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ballot</span><span class="p">.</span><span class="na">split</span><span class="p">(</span><span class="s">" "</span><span class="p">);</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">voted</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="n">parts</span><span class="o">[</span><span class="mi">0</span><span class="o">]</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">counts</span><span class="p">.</span><span class="na">put</span><span class="p">(</span><span class="n">parts</span><span class="o">[</span><span class="mi">1</span><span class="o">]</span><span class="p">,</span><span class="w"> </span><span class="n">counts</span><span class="p">.</span><span class="na">getOrDefault</span><span class="p">(</span><span class="n">parts</span><span class="o">[</span><span class="mi">1</span><span class="o">]</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">most</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">count</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">counts</span><span class="p">.</span><span class="na">values</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">most</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Math</span><span class="p">.</span><span class="na">max</span><span class="p">(</span><span class="n">most</span><span class="p">,</span><span class="w"> </span><span class="n">count</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="n">List</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ArrayList</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">Map</span><span class="p">.</span><span class="na">Entry</span><span class="o">&lt;</span><span class="n">String</span><span class="p">,</span><span class="w"> </span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">entry</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">counts</span><span class="p">.</span><span class="na">entrySet</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">entry</span><span class="p">.</span><span class="na">getValue</span><span class="p">()</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">most</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">result</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="n">entry</span><span class="p">.</span><span class="na">getKey</span><span class="p">());</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">result</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p>The set accepts each voter once. The <code>TreeMap</code> visits room names alphabetically, so tied names need no separate sorting. <code>entry.getValue() == most</code> is safe because <code>most</code> is an <code>int</code>, which makes Java unbox the value and compare numbers.</p></div></details>
+</article>
+    </section>
+    <nav class="pager" aria-label="Previous and next lesson"><a class="prev" href="21-lists-and-type-parameters.html"><span>Previous</span><strong>Lists and Type Parameters</strong></a><a class="next" href="23-practice-with-collections.html"><span>Next lesson</span><strong>Practice with Collections</strong></a></nav>
+  </main>
+</div>
+<script src="../assets/manifest.js"></script>
+<script src="../assets/core.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/editor.js"></script>
+<script src="../assets/code.js"></script>
+<script src="../assets/bank/22.js"></script>
+<script src="../assets/lesson.js"></script>
+</body>
+</html>

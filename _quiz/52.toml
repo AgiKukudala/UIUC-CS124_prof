@@ -1,0 +1,399 @@
+[[mcq]]
+id = "first-recursive"
+after = "A method that calls itself"
+ask = '''What does this print?'''
+code = '''
+int stars(int n) {
+  if (n < 10) {
+    return 1;
+  }
+  return stars(n / 10) + 1;
+}
+System.out.println(stars(5308));
+'''
+verify = "output"
+right = ['''`4`''', '''There is one call for 5308, 530, 53 and 5, and each contributes 1. The method counts digits.''']
+wrong = [
+  ['''`3`''', '''Three calls add 1, but the base case also returns 1 for the last digit.'''],
+  ['''`16`''', '''That is the sum of the digits. Each call here adds 1, not `n % 10`.'''],
+  ['''`1`''', '''This is what only the deepest call returns. Each paused caller then adds 1 to it.'''],
+]
+
+[[mcq]]
+id = "which-base"
+after = "Base and recursive cases"
+ask = '''`power(b, e)` should compute `b` to the power `e`, for `e` of 0 or more. Which base case completes it?'''
+code = '''
+int power(int b, int e) {
+  ____
+  return b * power(b, e - 1);
+}
+System.out.println(power(2, 3) + " " + power(5, 0));
+'''
+verify = "fill"
+prints = "8 1"
+right = ['''`if (e == 0) { return 1; }`''', '''Anything to the power 0 is 1. From there each returning call multiplies by `b` once.''']
+wrong = [
+  ['''`if (e == 1) { return b; }`''', '''This works for positive exponents, but `e` equal to 0 skips past 1 into negative numbers and overflows the stack.'''],
+  ['''`if (e == 0) { return 0; }`''', '''Every result is built by multiplying the base case answer, so a 0 there makes everything 0.'''],
+  ['''`if (e == 0) { return b; }`''', '''This multiplies by `b` one time too many: `power(2, 3)` would be 16.'''],
+]
+
+[[mcq]]
+id = "skip-past-base"
+after = "Base and recursive cases"
+ask = '''For which argument does this method never reach its base case?'''
+code = '''
+int pairs(int n) {
+  if (n == 0) {
+    return 0;
+  }
+  return 1 + pairs(n - 2);
+}
+System.out.println(pairs(8));
+'''
+verify = "output"
+prints = "4"
+right = ['''`7`''', '''The values go 7, 5, 3, 1, -1 and on. An odd number steps over 0, so the calls never stop.''']
+wrong = [
+  ['''`0`''', '''This is the base case itself. The method returns at once.'''],
+  ['''`2`''', '''One step reaches 0 exactly, and the method returns 1.'''],
+  ['''`100`''', '''An even number counts down to 0 in 50 calls, which is far within the stack's limit.'''],
+]
+
+[[mcq]]
+id = "before-and-after"
+after = "Tracing the calls"
+ask = '''What does this print?'''
+code = '''
+void show(int n) {
+  if (n == 0) {
+    return;
+  }
+  System.out.print(n);
+  show(n - 1);
+  System.out.print(n);
+}
+show(3);
+'''
+verify = "output"
+right = ['''`321123`''', '''The first print of each call runs going down: 3, 2, 1. The second runs as the calls finish, newest first: 1, 2, 3.''']
+wrong = [
+  ['''`321321`''', '''The paused calls resume in reverse order. The call with 1 finishes first, not the call with 3.'''],
+  ['''`332211`''', '''The second print of a call cannot run until the whole recursive call before it has finished.'''],
+  ['''`321`''', '''The line after the recursive call still runs once that call returns.'''],
+]
+
+[[mcq]]
+id = "own-variables"
+after = "Tracing the calls"
+ask = '''What does this print?'''
+code = '''
+int mix(int n) {
+  if (n == 1) {
+    return 1;
+  }
+  int mine = n * 10;
+  int below = mix(n - 1);
+  return mine + below;
+}
+System.out.println(mix(3));
+'''
+verify = "output"
+right = ['''`51`''', '''Each call keeps its own `mine`. The result is 30 plus 20 plus the base value 1.''']
+wrong = [
+  ['''`41`''', '''This assumes the deeper call overwrites `mine` with 20 for both. Each call has a separate variable.'''],
+  ['''`61`''', '''This counts 30 twice. The call for 2 has its own `mine`, which is 20.'''],
+  ['''`60`''', '''The base case returns 1 and does not compute `n * 10`.'''],
+]
+
+[[code]]
+id = "count-evens-from"
+after = "Shrinking arrays and strings"
+title = "Count with an index"
+kind = "function"
+prompt = '''
+Write `evens(int[] values, int from)`, returning how many values from index `from` to the end are even. Use recursion, not a loop. The array may be empty.
+'''
+starter = '''
+int evens(int[] values, int from) {
+  return -1;
+}
+'''
+solution = '''
+int evens(int[] values, int from) {
+  if (from >= values.length) {
+    return 0;
+  }
+  int here = 0;
+  if (values[from] % 2 == 0) {
+    here = 1;
+  }
+  return here + evens(values, from + 1);
+}
+'''
+hint = '''The base case is an index with nothing left at or after it.'''
+takeaway = '''Recursion on an array passes along the index where the unhandled part starts.'''
+[[code.tests]]
+run = '''System.out.println(evens(new int[] {2, 3, 4, 6}, 0));'''
+expect = "3"
+[[code.tests]]
+run = '''System.out.println(evens(new int[] {2, 3, 4, 6}, 2));'''
+expect = "2"
+[[code.tests]]
+run = '''System.out.println(evens(new int[0], 0));'''
+expect = "0"
+
+[[mcq]]
+id = "string-order"
+after = "Shrinking arrays and strings"
+ask = '''What does this print?'''
+code = '''
+String turn(String s) {
+  if (s.isEmpty()) {
+    return "";
+  }
+  return turn(s.substring(1)) + s.charAt(0);
+}
+System.out.println(turn("cup"));
+'''
+verify = "output"
+right = ['''`puc`''', '''Each call puts its first character after the result for the rest, so the first character ends up last.''']
+wrong = [
+  ['''`cup`''', '''That would need the character before the recursive call: `s.charAt(0) + turn(...)`.'''],
+  ['''`pu`''', '''The call for `"c"` is not the base case. Its rest is empty, and it still adds `c`.'''],
+  ['''`c`''', '''Every level adds one character to what it receives. No result is thrown away.'''],
+]
+
+[[mcq]]
+id = "combine-any"
+after = "Combining smaller results"
+ask = '''Which line makes `anyNegative` return `true` when **at least one** value is negative?'''
+code = '''
+boolean anyNegative(int[] a, int i) {
+  if (i == a.length) {
+    return false;
+  }
+  ____
+}
+System.out.println(anyNegative(new int[] {4, -2, 7}, 0));
+'''
+verify = "fill"
+prints = "true"
+right = ['''`return a[i] < 0 || anyNegative(a, i + 1);`''', '''Either this element is negative or one later is. An empty remainder gives `false`, which suits `||`.''']
+wrong = [
+  ['''`return a[i] < 0 && anyNegative(a, i + 1);`''', '''This asks whether all are negative, and with a `false` base case it can never be `true`.'''],
+  ['''`return a[i] < 0;`''', '''This only ever looks at one element, since no recursive call is made.'''],
+  ['''`return anyNegative(a, i + 1);`''', '''No element is ever examined, so the `false` from the end is passed all the way back.'''],
+]
+
+[[type]]
+id = "missing-return-piece"
+after = "Combining smaller results"
+ask = '''Fill in the expression so that `sum` adds the whole array from index `i`.'''
+code = '''
+int sum(int[] a, int i) {
+  if (i == a.length) {
+    return 0;
+  }
+  return a[i] + ____;
+}
+System.out.println(sum(new int[] {1, 2, 3}, 0));
+'''
+verify = "fill"
+prints = "6"
+answers = ["sum(a, i + 1)"]
+why = '''The call on the next index returns the sum of everything after `a[i]`, and this call adds its own element.'''
+
+[[mcq]]
+id = "overflow-kind"
+after = "When it never stops"
+ask = '''What happens when this runs?'''
+code = '''
+int climb(int n) {
+  if (n == 100) {
+    return 0;
+  }
+  return 1 + climb(n - 1);
+}
+System.out.println(climb(5));
+'''
+verify = "throws"
+throws = "StackOverflowError"
+right = ['''A `StackOverflowError` ends it''', '''The calls move away from 100, so the base case is never reached. Paused calls pile up until the stack is full.''']
+wrong = [
+  ['''It prints `95`''', '''That needs the method to count upward with `n + 1`. It counts down from 5.'''],
+  ['''It runs forever, printing nothing''', '''Every paused call uses memory, so recursion cannot go on forever. The stack fills up quickly.'''],
+  ['''It does not compile''', '''The compiler does not check that a base case can be reached.'''],
+]
+
+[[mcq]]
+id = "loop-version"
+after = "Recursion or a loop"
+ask = '''Which loop returns the same result as `f(n)` for every `n` of 0 or more?'''
+code = '''
+int f(int n) {
+  if (n == 0) {
+    return 0;
+  }
+  return f(n - 1) + 2 * n;
+}
+int g(int n) {
+  int result = 0;
+  ____
+  return result;
+}
+System.out.println(f(4) + g(4) * 100);
+'''
+verify = "fill"
+prints = "2020"
+right = ['''`for (int k = 1; k <= n; k++) { result += 2 * k; }`''', '''The recursion adds `2 * k` once for each `k` from `n` down to 1, on top of a base value of 0.''']
+wrong = [
+  ['''`for (int k = 0; k < n; k++) { result += 2 * k; }`''', '''This adds the terms for 0 to `n - 1`, so it misses `2 * n`, which the first call adds.'''],
+  ['''`for (int k = 1; k <= n; k++) { result = 2 * k; }`''', '''Assigning replaces the total each pass. The recursion keeps what the smaller call returned and adds to it.'''],
+  ['''`for (int k = n; k > 1; k--) { result += 2 * k; }`''', '''The recursion still adds 2 when `n` is 1, because only 0 is the base case.'''],
+]
+
+[[mcq]]
+id = "call-count"
+after = "Repeating the same work"
+ask = '''How many calls of `f` happen in total, including the first, when `f(4)` runs?'''
+code = '''
+int f(int n) {
+  if (n <= 1) {
+    return 1;
+  }
+  return f(n - 1) + f(n - 2);
+}
+System.out.println(f(4));
+'''
+verify = "output"
+prints = "5"
+right = ['''9''', '''`f(4)` calls `f(3)` and `f(2)`. Those trees have 5 and 3 calls, so the total is 1 + 5 + 3.''']
+wrong = [
+  ['''5''', '''That is the value returned. It equals the number of base case calls, not all calls.'''],
+  ['''4''', '''This follows only one path down. Each call above the base makes two calls, not one.'''],
+  ['''15''', '''This assumes every branch goes four levels deep. The `n - 2` side is shorter.'''],
+]
+
+[[code]]
+id = "memo-steps"
+after = "Repeating the same work"
+title = "Remember the answers"
+kind = "function"
+prompt = '''
+`trib` is correct but far too slow: each value is the sum of the three before it, with 1 for every `n` below 3. Make it fast by storing answers in `memo`, where 0 means not yet computed.
+'''
+starter = '''
+long trib(int n, long[] memo) {
+  if (n < 3) {
+    return 1;
+  }
+  return trib(n - 1, memo) + trib(n - 2, memo) + trib(n - 3, memo);
+}
+'''
+solution = '''
+long trib(int n, long[] memo) {
+  if (n < 3) {
+    return 1;
+  }
+  if (memo[n] == 0) {
+    memo[n] = trib(n - 1, memo) + trib(n - 2, memo) + trib(n - 3, memo);
+  }
+  return memo[n];
+}
+'''
+hint = '''Compute only when `memo[n]` is still 0, store the result, and return what is stored.'''
+takeaway = '''Memoization turns repeated recursive work into one computation per input.'''
+[[code.tests]]
+run = '''System.out.println(trib(5, new long[6]));'''
+expect = "9"
+[[code.tests]]
+run = '''System.out.println(trib(2, new long[3]));'''
+expect = "1"
+[[code.tests]]
+run = '''System.out.println(trib(60, new long[61]));'''
+expect = "3296634657589821"
+
+# ---- recall
+
+[[mcq]]
+id = "r-dropped-result"
+recall = true
+ask = '''This should count the nodes of a chain. What does it print?'''
+code = '''
+class Node {
+  Node next;
+  Node(Node n) { next = n; }
+}
+int size(Node node) {
+  int count = 0;
+  if (node != null) {
+    count = 1;
+    size(node.next);
+  }
+  return count;
+}
+System.out.println(size(new Node(new Node(new Node(null)))));
+'''
+verify = "output"
+right = ['''`1`''', '''The recursive calls run, but their results are thrown away. The first call returns only its own `count`.''']
+wrong = [
+  ['''`3`''', '''That needs `count = 1 + size(node.next);`. Calls do not share or add up their variables by themselves.'''],
+  ['''`0`''', '''The first node is not `null`, so `count` becomes 1.'''],
+  ['''`2`''', '''Only one call's `count` is ever returned to the caller of the first call.'''],
+]
+
+[[mcq]]
+id = "r-mystery"
+recall = true
+ask = '''What does this print?'''
+code = '''
+String code(int n) {
+  if (n == 0) {
+    return "";
+  }
+  return code(n / 3) + (n % 3);
+}
+System.out.println(code(11));
+'''
+verify = "output"
+right = ['''`102`''', '''The calls use 11, 3, 1 and 0. Returning from the inside gives `1`, then `10`, then `102`.''']
+wrong = [
+  ['''`201`''', '''This is the order going down. Each remainder is appended **after** the smaller call returns.'''],
+  ['''`3`''', '''The `+` joins strings here, since `code` returns a `String`. The remainders are not added.'''],
+  ['''`02`''', '''This stops too early. `n` equal to 1 is not the base case and contributes a `1`.'''],
+]
+
+[[mcq]]
+id = "r-never-shrinks"
+recall = true
+ask = '''What happens when this runs?'''
+code = '''
+int letters(String s) {
+  if (s.isEmpty()) {
+    return 0;
+  }
+  return 1 + letters(s.substring(0));
+}
+System.out.println(letters("oak"));
+'''
+verify = "throws"
+throws = "StackOverflowError"
+right = ['''The stack overflows''', '''`substring(0)` is the whole string, so the problem never gets smaller and the base case is never reached.''']
+wrong = [
+  ['''The output is `3`''', '''That needs `substring(1)`, which drops the first character. Starting at 0 drops nothing.'''],
+  ['''The output is `1`''', '''The base case does not run after one call, because the string passed along is still `"oak"`.'''],
+  ['''The output is `0`''', '''`"oak"` is not empty, so the first call goes to the recursive case, and so do all the others.'''],
+]
+
+[[mcq]]
+id = "r-base-for-product"
+recall = true
+ask = '''A recursive method multiplies the elements of an array from index `i`. What should it return when `i == a.length`?'''
+right = ['''`1`''', '''Multiplying by 1 changes nothing, so it is the right answer for no elements.''']
+wrong = [
+  ['''`0`''', '''Zero suits a sum. In a product it would be multiplied into every result and make it 0.'''],
+  ['''`a[i]`''', '''Index `a.length` is outside the array, so this throws an exception.'''],
+  ['''`a[0]`''', '''The first element is already multiplied in by the first call, so it would count twice.'''],
+]

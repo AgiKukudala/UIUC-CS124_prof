@@ -1,0 +1,369 @@
+[[mcq]]
+id = "each-is-value"
+after = "The enhanced for loop"
+ask = '''What does this print?'''
+code = '''
+int[] a = {2, 0, 1};
+int sum = 0;
+for (int x : a) {
+  sum = sum + x * 10;
+  System.out.print(x + " ");
+}
+System.out.println(sum);
+'''
+verify = "output"
+right = ['''`2 0 1 30`''', '''`x` takes each element's value in order: 2, 0, 1. Their tens add to 30.''']
+wrong = [
+  ['''`0 1 2 30`''', '''This treats `x` as an index counting 0, 1, 2. In an enhanced loop the variable is the element itself.'''],
+  ['''`1 2 0 30`''', '''This looks up `a[x]` for each `x`. The loop has already fetched the element, so no lookup happens.'''],
+  ['''`2 0 1 0`''', '''`sum` is declared outside the loop, so it keeps growing across passes.'''],
+]
+
+[[mcq]]
+id = "loop-header"
+after = "The enhanced for loop"
+ask = '''Which header completes this loop so that it prints `6.0`?'''
+code = '''
+double[] prices = {1.5, 4.5};
+double total = 0;
+____ {
+  total = total + p;
+}
+System.out.println(total);
+'''
+verify = "fill"
+prints = "6.0"
+right = ['''`for (double p : prices)`''', '''The variable comes first, with the element type, then a colon and the array.''']
+wrong = [
+  ['''`for (int p : prices)`''', '''The elements are `double`, and Java will not squeeze one into an `int`.'''],
+  ['''`for (prices : double p)`''', '''The order is reversed. The new variable is on the left of the colon.'''],
+  ['''`for (double p : prices.length)`''', '''`prices.length` is a single number. The loop needs the array itself.'''],
+]
+
+[[mcq]]
+id = "no-write"
+after = "When it does not fit"
+ask = '''What does this print?'''
+code = '''
+void zeroOut(int[] a) {
+  for (int v : a) {
+    v = 0;
+  }
+}
+int[] a = {6, 7};
+zeroOut(a);
+System.out.println(a[0] + a[1]);
+'''
+verify = "output"
+right = ['''`13`''', '''`v` is a copy of each element, so assigning to it leaves the array alone. 6 plus 7 is 13.''']
+wrong = [
+  ['''`0`''', '''Writing `v = 0` does not write to the array. That would need `a[i] = 0`.'''],
+  ['''`67`''', '''Both operands are `int`, so `+` adds them. No text is involved.'''],
+  ['''`7`''', '''No element is changed, not even the first one.'''],
+]
+
+[[mcq]]
+id = "needs-index"
+after = "When it does not fit"
+ask = '''Which task can be done with `for (int v : a)` and no extra counter?'''
+right = ['''Counting how many elements are negative''', '''Only the values matter, so there is no need to know where each one is.''']
+wrong = [
+  ['''Finding the position of the smallest one''', '''The loop variable holds a value and gives no position. You would need an index.'''],
+  ['''Adding 1 to every element of the array''', '''Changing elements means writing to `a[i]`. Assigning to `v` changes only a copy.'''],
+  ['''Checking that no two neighbors are equal''', '''This compares `a[i]` with `a[i - 1]`, which the loop variable alone cannot reach.'''],
+]
+
+[[mcq]]
+id = "mirror-bound"
+after = "Comparing mirror positions"
+ask = '''This is meant to reverse the array in place. What does it print?'''
+code = '''
+int[] a = {1, 2, 3, 4};
+for (int i = 0; i < a.length; i++) {
+  int t = a[i];
+  a[i] = a[a.length - 1 - i];
+  a[a.length - 1 - i] = t;
+}
+System.out.println(a[0] + " " + a[1] + " " + a[2] + " " + a[3]);
+'''
+verify = "output"
+right = ['''`1 2 3 4`''', '''The first two turns reverse the array, and the last two swap the same pairs back. The loop should stop at `a.length / 2`.''']
+wrong = [
+  ['''`4 3 2 1`''', '''This is right only if the loop stopped halfway. Running over all indices swaps every pair twice.'''],
+  ['''`4 3 3 4`''', '''That would happen without the temporary variable `t`. Here each swap keeps both values.'''],
+  ['''`4 2 3 1`''', '''This assumes only the outer pair ends up exchanged. Both pairs are treated alike: each is swapped once early and once more later.'''],
+]
+
+[[mcq]]
+id = "mirror-turns"
+after = "Comparing mirror positions"
+ask = '''What does this print?'''
+code = '''
+int[] a = {8, 1, 5, 2, 5, 1, 8};
+int checks = 0;
+for (int i = 0; i < a.length / 2; i++) {
+  checks++;
+  System.out.print(a[a.length - 1 - i] + " ");
+}
+System.out.println(checks);
+'''
+verify = "output"
+right = ['''`8 1 5 3`''', '''`7 / 2` is 3, so `i` is 0, 1 and 2. The mirror positions are 6, 5 and 4, holding 8, 1 and 5. The middle element is skipped.''']
+wrong = [
+  ['''`8 1 5 2 4`''', '''This rounds `7 / 2` up to 4. Integer division drops the half, so the middle index 3 is never used.'''],
+  ['''`1 5 2 3`''', '''This takes the mirror of `i` as `a.length - 2 - i`. For `i` 0 the mirror is the last index, 6.'''],
+  ['''`8 1 5 2 5 1 8 7`''', '''The loop bound is half the length, not the whole length.'''],
+]
+
+[[mcq]]
+id = "plan-signature"
+after = "Writing a complete method"
+ask = '''"Given the daily sales, report **which day** sold the most." Which signature fits best?'''
+right = ['''`int bestDay(int[] sales)`''', '''The answer is a position in the array, which is an `int`, and only the sales are needed to find it.''']
+wrong = [
+  ['''`void bestDay(int[] sales)`''', '''A `void` method hands nothing back, so the caller could not use the answer.'''],
+  ['''`int[] bestDay(int sales)`''', '''This takes a single number and returns many, the reverse of the task.'''],
+  ['''`boolean bestDay(int[] sales)`''', '''A yes-or-no result cannot say which of several days it was.'''],
+]
+
+[[mcq]]
+id = "zero-start"
+after = "Writing a complete method"
+ask = '''What does this return for `{-4, -9, -2}`?'''
+code = '''
+int highest(int[] a) {
+  int best = 0;
+  for (int v : a) {
+    if (v > best) {
+      best = v;
+    }
+  }
+  return best;
+}
+int[] a = {-4, -9, -2};
+System.out.println(highest(a));
+'''
+verify = "output"
+right = ['''`0`''', '''No element beats the starting value, so it comes straight back, although 0 is not in the array. Start from `a[0]` instead.''']
+wrong = [
+  ['''`-2`''', '''This is what the method ought to return. But `-2 > 0` is false.'''],
+  ['''`-9`''', '''The comparison keeps larger values, and none is ever stored.'''],
+  ['''`-4`''', '''This picks the first element. `best` starts at 0, not at `a[0]`, and no element is large enough to replace it.'''],
+]
+
+[[code]]
+id = "sum-positive"
+after = "The enhanced for loop"
+title = "Add only the gains"
+kind = "function"
+prompt = '''
+Write `gains(int[] changes)`: return the sum of the elements that are greater than 0. Use an enhanced `for` loop.
+'''
+starter = '''
+int gains(int[] changes) {
+  return -1;
+}
+'''
+solution = '''
+int gains(int[] changes) {
+  int total = 0;
+  for (int c : changes) {
+    if (c > 0) {
+      total = total + c;
+    }
+  }
+  return total;
+}
+'''
+hint = '''Keep a total that starts at 0, and add to it only inside an `if`.'''
+takeaway = '''When only the values matter, `for (int v : array)` is all you need.'''
+[[code.tests]]
+run = '''int[] c = {5, -3, 7};
+System.out.println(gains(c));'''
+expect = "12"
+[[code.tests]]
+run = '''int[] c = {-1, -2};
+System.out.println(gains(c));'''
+expect = "0"
+[[code.tests]]
+run = '''System.out.println(gains(new int[0]));'''
+expect = "0"
+
+[[code]]
+id = "has-rise"
+after = "When it does not fit"
+title = "Did it ever go up?"
+kind = "function"
+prompt = '''
+Write `hasRise(int[] a)`: return `true` if some element is larger than the one just before it, and `false` otherwise.
+'''
+starter = '''
+boolean hasRise(int[] a) {
+  return false;
+}
+'''
+solution = '''
+boolean hasRise(int[] a) {
+  for (int i = 1; i < a.length; i++) {
+    if (a[i] > a[i - 1]) {
+      return true;
+    }
+  }
+  return false;
+}
+'''
+hint = '''You need two neighbors at once, so use an index. Which index is the first to have a neighbor before it?'''
+takeaway = '''Looking back at `a[i - 1]` means the loop starts at 1.'''
+[[code.tests]]
+run = '''int[] a = {5, 3, 4};
+System.out.println(hasRise(a));'''
+expect = "true"
+[[code.tests]]
+run = '''int[] a = {9, 9, 2};
+System.out.println(hasRise(a));'''
+expect = "false"
+[[code.tests]]
+run = '''int[] a = {7};
+System.out.println(hasRise(a));'''
+expect = "false"
+
+[[mcq]]
+id = "guard-fall"
+after = "Returning early"
+ask = '''What does this print?'''
+code = '''
+int score(int hits) {
+  if (hits == 0) {
+    return -5;
+  }
+  if (hits > 3) {
+    return 100;
+  }
+  return hits * 10;
+}
+System.out.println(score(0) + " " + score(3) + " " + score(4));
+'''
+verify = "output"
+right = ['''`-5 30 100`''', '''Each call leaves at the first `return` it reaches. 3 is not greater than 3, so it gets to the last line.''']
+wrong = [
+  ['''`0 30 100`''', '''A guard returns before the final line, so `score(0)` never computes `0 * 10`.'''],
+  ['''`-5 100 100`''', '''`3 > 3` is false, so the second guard does not apply to 3.'''],
+  ['''`-5 30 40`''', '''For 4 the second condition is true and the method returns at once. The last line is not reached.'''],
+]
+
+[[type]]
+id = "stop-early"
+after = "Returning early"
+ask = '''Fill in the keyword line so that the method stops at the first zero.'''
+code = '''
+int firstZero(int[] a) {
+  for (int i = 0; i < a.length; i++) {
+    if (a[i] == 0) {
+      ____;
+    }
+  }
+  return -1;
+}
+int[] a = {4, 0, 0};
+System.out.println(firstZero(a));
+'''
+verify = "fill"
+prints = "1"
+answers = ["return i"]
+why = '''`return i` ends the method immediately with the position of the first match. A `break` would leave the loop and then return -1.'''
+
+# ---- recall
+
+[[mcq]]
+id = "r-else-false"
+recall = true
+ask = '''This should report whether `t` appears anywhere. For which call is the answer wrong?'''
+code = '''
+boolean has(int[] a, int t) {
+  for (int v : a) {
+    if (v == t) {
+      return true;
+    } else {
+      return false;
+    }
+  }
+  return false;
+}
+'''
+verify = "compiles"
+right = ['''`has(new int[] {4, 8}, 8)`''', '''The first element does not match, so the `else` returns `false` before 8 is ever examined.''']
+wrong = [
+  ['''`has(new int[] {4, 8}, 4)`''', '''The first element matches, so `true` is returned, which is correct.'''],
+  ['''`has(new int[] {4, 8}, 5)`''', '''It returns `false` after one look, and `false` happens to be the right answer.'''],
+  ['''`has(new int[0], 4)`''', '''The loop does not run and `false` is returned, which is correct.'''],
+]
+
+[[mcq]]
+id = "r-count-pairs"
+recall = true
+ask = '''What does this print?'''
+code = '''
+int same(int[] a) {
+  int n = 0;
+  for (int i = 1; i < a.length; i++) {
+    if (a[i] == a[i - 1]) {
+      n++;
+    }
+  }
+  return n;
+}
+int[] a = {4, 4, 4, 1, 4};
+System.out.println(same(a));
+'''
+verify = "output"
+right = ['''`2`''', '''It counts neighboring pairs that match: indices 0 and 1, then 1 and 2. The final 4 sits next to a 1.''']
+wrong = [
+  ['''`3`''', '''This counts the run of three 4s as three. Three elements in a row form two neighbor pairs.'''],
+  ['''`4`''', '''This counts all the 4s. The method compares neighbors only.'''],
+  ['''`1`''', '''Each neighboring pair is counted, even when pairs overlap, so the run gives two.'''],
+]
+
+[[mcq]]
+id = "r-break-enhanced"
+recall = true
+ask = '''What does this print?'''
+code = '''
+int[] deltas = {4, 6, -1, 9};
+int total = 0;
+for (int d : deltas) {
+  if (d < 0) {
+    break;
+  }
+  total = total + d;
+}
+System.out.println(total);
+'''
+verify = "output"
+right = ['''`10`''', '''4 and 6 are added, then the negative value ends the loop. The 9 is never visited.''']
+wrong = [
+  ['''`19`''', '''This skips only the negative value, which is what `continue` would do.'''],
+  ['''`9`''', '''This adds the -1 before stopping. The `break` comes before the addition in that pass.'''],
+  ['''`18`''', '''This ignores the `if` and adds all four values. `break` works in an enhanced loop too.'''],
+]
+
+[[mcq]]
+id = "r-fall-off"
+recall = true
+ask = '''Why does this method not compile?'''
+code = '''
+int firstBig(int[] a) {
+  for (int v : a) {
+    if (v > 100) {
+      return v;
+    }
+  }
+}
+'''
+verify = "error"
+error_has = '''missing return statement'''
+right = ['''The loop can finish without a `return`''', '''If nothing exceeds 100, or the array is empty, the method reaches its end with no value to give back.''']
+wrong = [
+  ['''A `return` is not allowed inside this loop''', '''Returning from an enhanced loop is legal and common.'''],
+  ['''The method returns `v` instead of an index''', '''Returning a value is fine for an `int` method. The compiler cannot know which you meant.'''],
+  ['''The loop variable `v` needs to be an index''', '''The enhanced loop gives values, and comparing one with 100 is ordinary code.'''],
+]

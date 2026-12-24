@@ -1,0 +1,416 @@
+[[mcq]]
+id = "this-fix"
+after = "Naming the current object"
+ask = '''Which line completes the constructor so that this prints `30`?'''
+code = '''
+class Desk {
+  private int width;
+
+  Desk(int width) {
+    ____
+  }
+
+  int getWidth() {
+    return width;
+  }
+}
+System.out.println(new Desk(30).getWidth());
+'''
+verify = "fill"
+prints = "30"
+right = ['''`this.width = width;`''', '''`this.width` names the field of the object being built, and plain `width` is the parameter.''']
+wrong = [
+  ['''`width = this.width;`''', '''This copies the field into the parameter. The field stays 0.'''],
+  ['''`width = width;`''', '''Both names mean the parameter, which hides the field.'''],
+  ['''`Desk.width = width;`''', '''`width` is an instance field, so it cannot be reached through the class name.'''],
+]
+
+[[mcq]]
+id = "return-this"
+after = "Passing the object itself"
+ask = '''What does this print?'''
+code = '''
+class Tower {
+  int blocks;
+
+  Tower add() {
+    blocks++;
+    return this;
+  }
+}
+Tower t = new Tower();
+Tower u = t.add().add();
+u.add();
+System.out.println(t.blocks + " " + u.blocks);
+'''
+verify = "output"
+right = ['''`3 3`''', '''Each `add` returns the object it was called on, so `u` refers to the same tower as `t`, and all three calls change it.''']
+wrong = [
+  ['''`2 3`''', '''This treats `u` as a copy taken after two calls. Returning `this` returns a reference, not a copy.'''],
+  ['''`1 1`''', '''The second `add` runs on the object the first one returned, which is the same tower.'''],
+  ['''`0 3`''', '''The first call is made on `t`, so `t`'s own field changes.'''],
+]
+
+[[mcq]]
+id = "pass-self"
+after = "Passing the object itself"
+ask = '''Inside `Coach`, which line stores the current coach in the field of the team that was passed in?'''
+code = '''
+class Team {
+  Coach coach;
+}
+class Coach {
+  String name = "Ray";
+
+  void join(Team team) {
+    ____
+  }
+}
+Team owls = new Team();
+new Coach().join(owls);
+System.out.println(owls.coach.name);
+'''
+verify = "fill"
+prints = "Ray"
+right = ['''`team.coach = this;`''', '''`this` is the coach that `join` was called on. Its reference is stored in the team.''']
+wrong = [
+  ['''`this.coach = team;`''', '''This looks for a `coach` field on the coach, and there is none. The field belongs to the team.'''],
+  ['''`team.coach = Coach;`''', '''`Coach` is the name of the class, not a reference to any coach.'''],
+  ['''`team.coach = new Coach;`''', '''Creating an object needs parentheses, and a new coach would not be the current one anyway.'''],
+]
+
+[[mcq]]
+id = "call-static"
+after = "Static methods"
+ask = '''What does this print?'''
+code = '''
+class Steps {
+  static int next(int n) {
+    return n + 3;
+  }
+
+  static int twice(int n) {
+    return next(next(n));
+  }
+}
+System.out.println(Steps.twice(Steps.next(1)));
+'''
+verify = "output"
+right = ['''`10`''', '''`Steps.next(1)` gives 4. `twice` then applies `next` two times, giving 7 and then 10. Inside the class no class name is needed.''']
+wrong = [
+  ['''`7`''', '''This forgets the call made outside, which turns 1 into 4 before `twice` starts.'''],
+  ['''`8`''', '''This doubles the result of one call. `twice` applies `next` twice, adding 3 each time.'''],
+  ['''`4`''', '''The result of `next(1)` is passed on to `twice`, which adds more.'''],
+]
+
+[[mcq]]
+id = "static-context"
+after = "Static code has no `this`"
+ask = '''Which line does **not** compile?'''
+code = '''
+class Kite {
+  int height;
+
+  void rise() {
+    height++;
+  }
+
+  static void launch(Kite k) {
+    k.rise();
+    rise();
+  }
+}
+'''
+verify = "error"
+error_line = 10
+right = ['''`rise();`''', '''`launch` is static and has no `this`, so there is no object for this instance method to work on.''']
+wrong = [
+  ['''`k.rise();`''', '''A static method may call instance methods through a reference it has, such as `k`.'''],
+  ['''`height++;`''', '''This is inside the instance method `rise`, where `height` means `this.height`.'''],
+  ['''`static void launch(Kite k) {`''', '''A static method can take objects of its own class as parameters.'''],
+]
+
+[[mcq]]
+id = "static-to-silence"
+after = "Static fields"
+ask = '''What does this print?'''
+code = '''
+class Pet {
+  private static String name;
+
+  Pet(String n) {
+    name = n;
+  }
+
+  String getName() {
+    return name;
+  }
+}
+Pet a = new Pet("Milo");
+Pet b = new Pet("Juno");
+System.out.println(a.getName() + " " + b.getName());
+'''
+verify = "output"
+right = ['''`Juno Juno`''', '''A static field has one copy for the whole class. The second constructor overwrote the name that both pets read.''']
+wrong = [
+  ['''`Milo Juno`''', '''This would be so for an instance field. `static` leaves only one `name`.'''],
+  ['''`Milo Milo`''', '''Each constructor call assigns the shared field, so the last one wins, not the first.'''],
+  ['''`null null`''', '''The constructors do assign the static field. Instance code is allowed to write it.'''],
+]
+
+[[mcq]]
+id = "shared-count"
+after = "Static fields"
+ask = '''What does this print?'''
+code = '''
+class Drop {
+  static int total;
+  int mine;
+
+  void fall() {
+    total++;
+    mine++;
+  }
+}
+Drop x = new Drop();
+Drop y = new Drop();
+x.fall();
+x.fall();
+y.fall();
+System.out.println(Drop.total + " " + x.mine + " " + y.mine);
+'''
+verify = "output"
+right = ['''`3 2 1`''', '''Every call adds to the one `total`, while `mine` counts only the calls on that particular drop.''']
+wrong = [
+  ['''`2 2 1`''', '''`total` is not kept per object. The call on `y` adds to it as well.'''],
+  ['''`3 3 3`''', '''Only `total` is shared. `mine` is an instance field, one in each object.'''],
+  ['''`1 2 1`''', '''A static field is not reset for each object or call. It keeps counting.'''],
+]
+
+[[type]]
+id = "constant-line"
+after = "Constants"
+ask = '''Fill in the two keywords that make `SEATS` a single unchangeable value belonging to the class.'''
+code = '''
+class Van {
+  public ____ int SEATS = 8;
+}
+System.out.println(Van.SEATS);
+'''
+verify = "fill"
+prints = "8"
+answers = ["static final", "final static"]
+why = '''`static` gives one copy that is reached through the class name, and `final` forbids assigning it again. The usual order is `static final`.'''
+
+[[mcq]]
+id = "final-array"
+after = "Constants"
+ask = '''What happens with this code?'''
+code = '''
+class Menu {
+  static final int[] PRICES = {3, 5};
+}
+Menu.PRICES[0] = 9;
+System.out.println(Menu.PRICES[0]);
+'''
+verify = "output"
+prints = "9"
+right = ['''It prints `9`''', '''`final` stops `PRICES` from referring to another array. The elements of the array can still be assigned.''']
+wrong = [
+  ['''It prints `3`''', '''The assignment is not silently ignored. It really changes the element.'''],
+  ['''It does not compile''', '''Only `Menu.PRICES = ...` would be rejected. This assigns to an element.'''],
+  ['''It throws an exception''', '''Java does not mark the array itself as read-only, so nothing fails when it runs.'''],
+]
+
+[[code]]
+id = "shared-ids"
+after = "Constants"
+title = "Number the lockers"
+kind = "function"
+prompt = '''
+Each `Locker` should get its own number. The first one created gets `FIRST`, the next one `FIRST + 1`, and so on. Fix the fields and the constructor.
+'''
+starter = '''
+class Locker {
+  static final int FIRST = 100;
+  int number;
+
+  Locker() {
+    number = FIRST;
+  }
+}
+'''
+solution = '''
+class Locker {
+  static final int FIRST = 100;
+  static int next = FIRST;
+  int number;
+
+  Locker() {
+    number = next;
+    next++;
+  }
+}
+'''
+hint = '''Something has to remember the next free number between constructor calls, and it cannot live in any one locker.'''
+takeaway = '''A value that all instances share, such as the next free number, belongs in a static field.'''
+[[code.tests]]
+run = '''System.out.println(new Locker().number);'''
+expect = "100"
+[[code.tests]]
+run = '''Locker a = new Locker();
+Locker b = new Locker();
+Locker c = new Locker();
+System.out.println(a.number + " " + b.number + " " + c.number);'''
+expect = "100 101 102"
+
+[[mcq]]
+id = "which-static"
+after = "Static or instance"
+ask = '''In a class `Song`, which member should be static?'''
+right = ['''The count of all songs created''', '''It describes the class as a whole. No single song has its own value of it.''']
+wrong = [
+  ['''The length of a song in seconds''', '''Each song has its own length, so it must be an instance field.'''],
+  ['''The method that returns its title''', '''The answer depends on which song is asked, so the method needs `this`.'''],
+  ['''The number of times it was played''', '''Plays are counted separately for each song. A static field would add them all together.'''],
+]
+
+[[code]]
+id = "static-compare"
+after = "Static or instance"
+title = "Which one is longer?"
+kind = "function"
+prompt = '''
+Write the static method `longer` in `Rope`. It returns whichever of the two ropes has the greater `cm`, or `a` if they are equal.
+'''
+starter = '''
+class Rope {
+  int cm;
+
+  Rope(int cm) {
+    this.cm = cm;
+  }
+
+  static Rope longer(Rope a, Rope b) {
+    return null;
+  }
+}
+'''
+solution = '''
+class Rope {
+  int cm;
+
+  Rope(int cm) {
+    this.cm = cm;
+  }
+
+  static Rope longer(Rope a, Rope b) {
+    if (b.cm > a.cm) {
+      return b;
+    }
+    return a;
+  }
+}
+'''
+hint = '''There is no `this` here, so read both lengths through the parameters.'''
+takeaway = '''A static method reaches instance fields through the references it is given.'''
+[[code.tests]]
+run = '''System.out.println(Rope.longer(new Rope(3), new Rope(8)).cm);'''
+expect = "8"
+[[code.tests]]
+run = '''System.out.println(Rope.longer(new Rope(9), new Rope(2)).cm);'''
+expect = "9"
+[[code.tests]]
+run = '''Rope a = new Rope(5);
+System.out.println(Rope.longer(a, new Rope(5)) == a);'''
+expect = "true"
+
+# ---- recall
+
+[[mcq]]
+id = "r-local-vs-fields"
+recall = true
+ask = '''What does this print?'''
+code = '''
+class Gauge {
+  static int shared = 1;
+  int own = 1;
+
+  void bump(int own) {
+    own++;
+    shared += own;
+    this.own++;
+  }
+}
+Gauge g = new Gauge();
+g.bump(4);
+System.out.println(g.own + " " + Gauge.shared);
+'''
+verify = "output"
+right = ['''`2 6`''', '''Plain `own` is the parameter, which becomes 5 and is added to `shared`. `this.own` is the field and goes from 1 to 2.''']
+wrong = [
+  ['''`3 4`''', '''This applies `own++` to the field. The parameter hides it, so plain `own` is the argument.'''],
+  ['''`2 5`''', '''`shared` started at 1, and 5 is added to it.'''],
+  ['''`5 6`''', '''The field is not overwritten by the parameter. Only `this.own++` changes it.'''],
+]
+
+[[mcq]]
+id = "r-this-in-static"
+recall = true
+ask = '''Which line in the blank makes this print `5`?'''
+code = '''
+class Battery {
+  private int level = 5;
+
+  static int read(Battery b) {
+    ____
+  }
+}
+System.out.println(Battery.read(new Battery()));
+'''
+verify = "fill"
+prints = "5"
+right = ['''`return b.level;`''', '''A static method has no current object, but it can read the field through the reference it was given.''']
+wrong = [
+  ['''`return this.level;`''', '''There is no `this` in a static method.'''],
+  ['''`return level;`''', '''Plain `level` would mean `this.level`, so this static method cannot use it.'''],
+  ['''`return Battery.level;`''', '''`level` is an instance field. It cannot be reached through the class name.'''],
+]
+
+[[mcq]]
+id = "r-two-static-fields"
+recall = true
+ask = '''What does this print?'''
+code = '''
+class Coin {
+  static int made;
+  int id;
+
+  Coin() {
+    made++;
+    id = made;
+  }
+}
+Coin a = new Coin();
+Coin b = a;
+Coin c = new Coin();
+System.out.println(b.id + " " + c.id + " " + Coin.made);
+'''
+verify = "output"
+right = ['''`1 2 2`''', '''Two `new` calls run the constructor twice. `b` is the first coin again, so it has id 1.''']
+wrong = [
+  ['''`2 3 3`''', '''`Coin b = a;` does not run the constructor, so nothing is counted for it.'''],
+  ['''`2 2 2`''', '''`id` is an instance field. Each coin keeps the value copied in when it was made.'''],
+  ['''`1 1 2`''', '''The counter is shared, so the second coin sees 1 already there and gets 2.'''],
+]
+
+[[mcq]]
+id = "r-design-limit"
+recall = true
+ask = '''Every `Account` must reject balances below -50, and the limit never changes. Which declaration fits?'''
+right = ['''`static final int LIMIT = -50;`''', '''One named, unchangeable value shared by all accounts is exactly a constant.''']
+wrong = [
+  ['''`static int limit = -50;`''', '''This is shared, but any code with access could assign a new limit.'''],
+  ['''`final int limit = -50;`''', '''This cannot change, but every account would carry its own copy of the same number.'''],
+  ['''`int limit = -50;`''', '''Each account would have its own limit, and each could be changed.'''],
+]

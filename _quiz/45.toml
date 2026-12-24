@@ -1,0 +1,271 @@
+[[mcq]]
+id = "behavior-or-steps"
+after = "Two ways to ask"
+ask = '''You want your study timer to remember today's total after the program is closed. Which request describes behavior and not implementation?'''
+right = ['''`Today's total should still be there when I reopen the timer.`''', '''It names something you can observe by using the program. How the total is kept between runs is left open.''']
+wrong = [
+  ['''`Write the total to total.txt inside the method named stop().`''', '''This names a file and a method. It is one way of getting the result, and it misses closing the program without stopping.'''],
+  ['''`Make the total a static field so that it is not lost on exit.`''', '''This dictates a step, and the step does not work: a static field disappears when the program ends.'''],
+  ['''`Add a save method and a load method to the StudyTimer class.`''', '''Two method names say what the code should contain, but not what you should see when you use it.'''],
+]
+
+[[mcq]]
+id = "dictation-outcome"
+after = "Two ways to ask"
+ask = '''You dictate: "In `isMember`, return `true` if `name == member` for some member." The agent does exactly that. What is the most likely result?'''
+right = ['''Typed names that match can still be missed''', '''`==` compares references, so two strings with the same characters can differ. Dictating the steps passed your mistake straight into the code.''']
+wrong = [
+  ['''The code fails to compile until it is fixed''', '''`==` between two `String` values is legal Java. Nothing warns you, which is why the mistake survives.'''],
+  ['''Matching works, since the logic was spelled out''', '''Precise instructions are not the same as correct ones. These say to compare references, not characters.'''],
+  ['''Capital letters are ignored by the comparison''', '''`==` ignores nothing. It asks whether both sides are the very same object.'''],
+]
+
+[[mcq]]
+id = "step-to-behavior"
+after = "Say what should happen"
+ask = '''You were about to write "call `trim()` on the name before adding it". Which sentence says what you really want?'''
+right = ['''`Spaces around a name should not make it a different name.`''', '''This is the result the step was aiming for. It also covers looking a name up and removing it, not only adding.''']
+wrong = [
+  ['''`Use the trim method on every name before it is compared.`''', '''It is the same step applied in more places. The goal is still left for the agent to guess.'''],
+  ['''`Names should be cleaned up properly before they are stored.`''', '''The method call is gone, but "properly" does not say what cleaning changes.'''],
+  ['''`Remove all of the space characters from inside each name.`''', '''This changes the meaning: "Mary Ann" would become "MaryAnn", which is not what trimming was for.'''],
+]
+
+[[mcq]]
+id = "purpose-decides"
+after = "Say why you want it"
+ask = '''You want your recipe scaler to show amounts "in a sensible way". Which added sentence helps the agent most?'''
+right = ['''`I read them while cooking, with only cups and spoons to measure.`''', '''The purpose settles many choices at once: amounts should match what a cup or spoon can measure.''']
+wrong = [
+  ['''`Please think carefully, because the formatting matters a lot to me.`''', '''Stressing importance gives no information about what would count as sensible.'''],
+  ['''`Use String.format with two decimal places for each of the amounts.`''', '''This dictates a format, and `0.33 cups` is exactly the kind of output that is hard to measure.'''],
+  ['''`Make sure the output looks clean, readable and professional to users.`''', '''These words fit almost any design, so the agent is still guessing what you need.'''],
+]
+
+[[mcq]]
+id = "done-line"
+after = "Say what done looks like"
+ask = '''You are asking for a club waiting list. Which line works best in the "done means" part?'''
+right = ['''`With 2 spots and 3 sign-ups, the third person is listed as waiting.`''', '''It has real values and one result that is plainly true or false after trying it.''']
+wrong = [
+  ['''`The waiting list should behave the way a waiting list normally does.`''', '''People disagree about what is normal, for instance whether someone is moved up automatically.'''],
+  ['''`All of the code for the waiting list is clean and has been tested.`''', '''It gives no result to try. The agent decides for itself what was tested.'''],
+  ['''`There is a class called WaitingList with a method called addPerson.`''', '''This can be true while the list does entirely the wrong thing.'''],
+]
+
+[[mcq]]
+id = "missing-case"
+after = "Say what done looks like"
+ask = '''Your done description for a study timer's pause button is: "Pause at 20:00, wait a minute, resume, and it still shows 20:00." What is most worth adding?'''
+right = ['''What pressing pause twice should do''', '''It is an awkward case where two reasonable designs differ: stay paused, or resume.''']
+wrong = [
+  ['''The same check again, starting at 15:00''', '''Another ordinary case with a different number settles nothing new.'''],
+  ['''The data type to use for the seconds left''', '''That is a step inside the code. Nobody using the timer can see it.'''],
+  ['''A line saying pause must work correctly''', '''It restates the request and cannot be tried.'''],
+]
+
+[[type]]
+id = "scale-check"
+after = "Say what done looks like"
+ask = '''Your done line is "3 cups for 4 people becomes 4.5 cups for 6 people". What does this first attempt at it print?'''
+code = '''
+int cups = 3;
+int from = 4;
+int to = 6;
+double result = cups * (to / from);
+System.out.println(result);
+'''
+verify = "output"
+answers = ["3.0"]
+why = '''`6 / 4` is integer division and gives 1, so the result is `3.0` and not `4.5`. A done line with real values catches this at once.'''
+
+[[code]]
+id = "done-as-checks"
+after = "Say what done looks like"
+title = "Turn done into checks"
+kind = "function"
+prompt = '''
+You asked an agent for `double scale(double amount, int from, int to)`, with this done description:
+
+- 2 cups for 4 servings becomes 3 cups for 6 servings.
+- Scaling from 4 servings to 4 changes nothing.
+- 6 spoons for 4 servings becomes 3 spoons for 2 servings.
+
+Write `void testScale()` with an `assert` for each line. Do not write `scale`: each test supplies its own version, and some are wrong.
+'''
+starter = '''
+void testScale() {
+  // one assert for each done line
+}
+'''
+solution = '''
+void testScale() {
+  assert scale(2, 4, 6) == 3;
+  assert scale(5, 4, 4) == 5;
+  assert scale(6, 4, 2) == 3;
+}
+'''
+hint = '''Each line gives three numbers to pass in and one result to compare with.'''
+takeaway = '''A done description with real values can be turned into checks almost word for word.'''
+[[code.tests]]
+with = '''double scale(double amount, int from, int to) { return amount * to / from; }'''
+run = '''try { testScale(); System.out.println("passed"); } catch (AssertionError e) { System.out.println("failed"); }'''
+expect = "passed"
+[[code.tests]]
+with = '''double scale(double amount, int from, int to) { return amount * (to / from); }'''
+run = '''try { testScale(); System.out.println("missed"); } catch (AssertionError e) { System.out.println("caught"); }'''
+expect = "caught"
+[[code.tests]]
+with = '''double scale(double amount, int from, int to) { return amount * from / to; }'''
+run = '''try { testScale(); System.out.println("missed"); } catch (AssertionError e) { System.out.println("caught"); }'''
+expect = "caught"
+
+[[mcq]]
+id = "leave-which"
+after = "Leave the steps to it"
+ask = '''Your request for a club sign-up list already says what should happen, why, and what done looks like. You would have used a `HashSet`. What now?'''
+right = ['''Send it as it is, then read what it built''', '''Any structure that meets the description will do. Reading the result tells you whether its choice makes sense.''']
+wrong = [
+  ['''Add that it has to use a `HashSet` for this''', '''Nothing outside the code depends on that. You would be ruling out designs for no reason.'''],
+  ['''Add the loop you would write around the set''', '''Dictating the steps limits the agent to your solution, including any slip in it.'''],
+  ['''Send it, and skip reading code you did not plan''', '''Leaving the steps open is about the request. You still need to look at what came back.'''],
+]
+
+[[code]]
+id = "two-routes"
+after = "Leave the steps to it"
+title = "Meet the description"
+kind = "function"
+prompt = '''
+Here you are the one who gets the idea and chooses the steps. The request:
+
+`A name may join the club list once. Capital letters and spaces around the name do not make it a different person. A blank name is refused.`
+
+Write `signUp`, which adds the name to `names` and returns `true`, or returns `false` and changes nothing. Store the name without its surrounding spaces.
+'''
+starter = '''
+boolean signUp(List<String> names, String name) {
+  names.add(name);
+  return true;
+}
+'''
+solution = '''
+boolean signUp(List<String> names, String name) {
+  String clean = name.trim();
+  if (clean.isEmpty()) {
+    return false;
+  }
+  for (String other : names) {
+    if (other.equalsIgnoreCase(clean)) {
+      return false;
+    }
+  }
+  names.add(clean);
+  return true;
+}
+'''
+hint = '''Trim first, then refuse a blank result, then compare with each stored name ignoring case.'''
+takeaway = '''The request fixed every result and none of the steps, so many different solutions would pass.'''
+[[code.tests]]
+run = '''List<String> names = new ArrayList<>();
+System.out.println(signUp(names, " Ana "));
+System.out.println(names);'''
+expect = '''true
+[Ana]'''
+[[code.tests]]
+run = '''List<String> names = new ArrayList<>(List.of("Ben"));
+System.out.println(signUp(names, "BEN "));
+System.out.println(names);'''
+expect = '''false
+[Ben]'''
+[[code.tests]]
+run = '''List<String> names = new ArrayList<>();
+System.out.println(signUp(names, "   "));
+System.out.println(names.size());'''
+expect = '''false
+0'''
+
+[[mcq]]
+id = "real-constraint"
+after = "Facts it cannot guess"
+ask = '''Which sentence belongs in a request to change your budget tracker?'''
+right = ['''`My bank sheet imports the file, so keep its columns in this order.`''', '''Something outside the code would break, and the agent cannot learn that by reading the code.''']
+wrong = [
+  ['''`Read the file with a Scanner and a while loop, not with a for loop.`''', '''Nothing outside the code can tell the difference, so this is only a preferred step.'''],
+  ['''`Declare the running total on the first line inside of that method.`''', '''Where a variable is declared is a choice about the insides of the code.'''],
+  ['''`Name the loop variable index, since short names are confusing to me.`''', '''This is a style taste about one local variable. No result depends on it.'''],
+]
+
+[[mcq]]
+id = "labeled-hunch"
+after = "Facts it cannot guess"
+ask = '''You think a map would suit a "total per category" feature, but you are not certain. What is the best thing to write after describing the behavior?'''
+right = ['''`A map might fit here, but use whatever suits the code.`''', '''The idea is passed on as information, and the agent is free to weigh it against what it finds.''']
+wrong = [
+  ['''`Use a HashMap from category to total for this feature.`''', '''A guess written as an order will be followed even if something else fits better.'''],
+  ['''`Do not suggest or use any data structure I did not name.`''', '''This blocks the agent from using what it knows about your code.'''],
+  ['''`Write it with two parallel lists first and we will see.`''', '''This asks for a design you do not believe in, which you would then have to replace.'''],
+]
+
+[[mcq]]
+id = "what-is-missing"
+after = "A request you can reuse"
+ask = '''What is the biggest gap in this request?'''
+lang = "text"
+code = '''
+Add a break reminder to my study timer. I keep studying for hours
+without a pause and get headaches. Keep the program in one file,
+because I hand it to friends that way.
+'''
+right = ['''It does not say what done looks like''', '''The agent does not know when the reminder should appear, how long a break is, or what counts as finished.''']
+wrong = [
+  ['''It does not say why the feature is wanted''', '''The reason is there: long sessions without a pause cause headaches.'''],
+  ['''It does not say which method to change''', '''Choosing where the code goes is the agent's work, and it can read the file.'''],
+  ['''It does not mention any limit on the code''', '''There is one: the program must stay in a single file.'''],
+]
+
+# ---- recall
+
+[[mcq]]
+id = "r-rewrite"
+recall = true
+ask = '''A classmate wrote: "Use a `for` loop to add up the `spent` array and print it in `main`." Which rewrite is best?'''
+right = ['''`At the end of the week, show my total so I can compare it with my limit.`''', '''It gives the behavior and the reason, and leaves the loop and its place to the agent.''']
+wrong = [
+  ['''`Use an enhanced for loop to add up the spent array and print it in main.`''', '''Only the kind of loop changed. The request still dictates steps.'''],
+  ['''`Please write good code that handles the spent array in the best way.`''', '''The steps are gone, but so is any statement of what you want.'''],
+  ['''`Add a total method that loops over spent, and then call it from main.`''', '''This still describes the code to write, not what you want to see or why.'''],
+]
+
+[[mcq]]
+id = "r-passes-but-useless"
+recall = true
+ask = '''Your scaler passes every done line. But you asked for it to write shopping lists, and it prints `0.4 kg` of an item sold only in 1 kg bags. What should you do?'''
+right = ['''Add a done line about bag sizes and say so''', '''A result that passes and still misses the purpose shows that a line was missing. State it with a real value.''']
+wrong = [
+  ['''Accept it, since every done line has passed''', '''The done lines are your stand-in for the purpose. When they disagree, the purpose wins.'''],
+  ['''Dictate the rounding code that it should add''', '''The agent can write the rounding. What it lacks is the fact about how the item is sold.'''],
+  ['''Remove the purpose from the next request''', '''The purpose is what lets you and the agent notice this kind of gap.'''],
+]
+
+[[mcq]]
+id = "r-two-designs"
+recall = true
+ask = '''Two agents built your waiting list, one with an array and one with an `ArrayList`. Both meet your done description and limits. What follows?'''
+right = ['''Either one is an acceptable answer''', '''You asked for behavior, and both show it. Prefer one only for a reason you can state, such as size.''']
+wrong = [
+  ['''The `ArrayList` one is right by default''', '''Meeting the description is the test. A library class is not automatically the better answer.'''],
+  ['''The request must be too vague to use''', '''Different insides are expected. Vagueness would show as different behavior.'''],
+  ['''One of the two has a bug you have missed''', '''Two programs can be written differently and both be correct. A difference inside is not evidence of a bug.'''],
+]
+
+[[mcq]]
+id = "r-best-request"
+recall = true
+ask = '''Members of your club often sign up with a typo and cannot fix it. Which request should you send?'''
+right = ['''`Members mistype names. Let them correct one and keep their place in line.`''', '''It states the problem and the result you care about, including something easy to lose: the place in line.''']
+wrong = [
+  ['''`Add a rename method that calls names.set with the index and the new name.`''', '''This dictates the call to make. It never says why, or what should happen if the name is unknown.'''],
+  ['''`Members mistype names. Fix the sign-up code however you think is best.`''', '''The problem is there, but nothing says what a fix must do, so removing and re-adding would pass.'''],
+  ['''`Improve how the list handles the names so that it is easier for members.`''', '''Easier in what way? The agent cannot tell that typos are the trouble.'''],
+]

@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="cs124-token" content="__CS124_TOKEN__">
+<title>Operations on Variables: Java lesson and practice | CS 124 UIUC</title>
+<meta name="description" content="Calculate with variables: comments, assignment, arithmetic, integer division and remainders, mixing int and double, precedence, shortcuts, and printing…">
+<link rel="canonical" href="https://agikukudala.github.io/UIUC-CS124_prof/lessons/03-operations-on-variables.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Operations on Variables: Java lesson and practice | CS 124 UIUC">
+<meta property="og:url" content="https://agikukudala.github.io/UIUC-CS124_prof/lessons/03-operations-on-variables.html">
+<meta property="og:image" content="https://agikukudala.github.io/UIUC-CS124_prof/docs/question.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="Calculate with variables: comments, assignment, arithmetic, integer division and remainders, mixing int and double, precedence, shortcuts, and printing…">
+<script>try{var t=localStorage.getItem('cs124:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body class="lesson" data-lesson="03">
+<header class="topbar">
+  <a class="brand" href="../index.html"><strong>CS 124</strong><span>Study site</span></a>
+  <nav aria-label="Site">
+    <a href="../index.html">Lessons</a>
+    <a href="../review.html">Review<span class="badge" data-due hidden></span></a>
+    <a href="../playground.html">Playground</a>
+    <a href="../proficiency-exam.html">Prof exam</a>
+  </nav>
+  <div class="tools">
+    <span class="compiler" data-compiler><i></i><span>Compiler</span></span>
+    <button class="theme" type="button" data-theme-toggle aria-label="Switch between light and dark mode"><i aria-hidden="true"></i></button>
+  </div>
+</header>
+<div class="offline" data-offline hidden></div>
+
+<div class="layout">
+  <aside class="toc" aria-label="On this page">
+    <p class="tag">Reading</p><ol><li><a href="#making-values-do-something" data-marks=""><span>Making values do something</span></a></li><li><a href="#comments" data-marks="q:03.comment-off"><span>Comments</span></a></li><li><a href="#assignment-runs-right-to-left" data-marks="q:03.old-value-used"><span>Assignment runs right to left</span></a></li><li><a href="#arithmetic-operators" data-marks="q:03.int-division q:03.digit-peel q:03.small-mod"><span>Arithmetic operators</span></a></li><li><a href="#mixing-int-and-double" data-marks="q:03.too-late-double q:03.keep-fraction c:03.fix-average"><span>Mixing int and double</span></a></li><li><a href="#precedence" data-marks="q:03.precedence-mix"><span>Precedence</span></a></li><li><a href="#shortcuts-and-the-operator" data-marks="q:03.compound-chain q:03.double-not c:03.last-two-digits"><span>Shortcuts and the ! operator</span></a></li><li><a href="#printing-labeled-results" data-marks="q:03.label-order"><span>Printing labeled results</span></a></li><li><a href="#working-through-a-calculation" data-marks="q:03.steps-trace"><span>Working through a calculation</span></a></li><li><a href="#recap" data-marks=""><span>Recap</span></a></li></ol>
+    <p class="tag">Then</p><ol><li><a href="#drill" data-marks="q:03.r-pages q:03.r-wont-compile q:03.r-even-test q:03.r-average-parens"><span>Drill</span></a></li></ol>
+    <p class="tag">In VS Code</p><ol><li><a href="#problem-1" data-pmark="03-1"><span>Song Length</span></a></li><li><a href="#problem-2" data-pmark="03-2"><span>Review Average</span></a></li><li><a href="#problem-3" data-pmark="03-3"><span>Coin Return</span></a></li><li><a href="#problem-4" data-pmark="03-4"><span>Night Shift Clock</span></a></li></ol>
+  </aside>
+  <main>
+    <header class="lesson-head">
+      <p class="eyebrow">Week 1, lesson 3 of 70</p>
+      <h1>Operations on Variables</h1>
+      <p class="lede">Calculate with variables: comments, assignment, arithmetic, integer division and remainders, mixing int and double, precedence, shortcuts, and printing labeled results.</p>
+    </header>
+    <section class="warmup" data-warmup hidden></section>
+    <article class="prose tutorial">
+<h2 id="making-values-do-something">Making values do something</h2>
+<p>Storing numbers is only useful if the program can work with them: add up a bill, find how many minutes are left over, decide how much each person owes. Java does this with <strong>operators</strong>, symbols that compute a new value from one or two others. In <code>3 + 4</code>, the <code>+</code> is the operator and 3 and 4 are its <strong>operands</strong>.</p>
+<p>A piece of code that produces a value, such as <code>3 + 4</code> or <code>price * 2</code>, is called an <strong>expression</strong>.</p>
+<p>Operators work on variables as well as on numbers you type. Where a variable appears in an expression, Java looks up its current value and uses that. The expression <code>price * 2</code> reads <code>price</code> but does not change it. A variable changes only when an assignment stores something in it.</p>
+<h2 id="comments">Comments</h2>
+<p>Before the arithmetic, one tool for explaining it. A <strong>comment</strong> is text in your code that Java ignores. It is for people.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="c1">// The rest of this line is a comment.</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">width</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">6</span><span class="p">;</span><span class="w"> </span><span class="c1">// a comment can follow a statement</span>
+<span class="cm">/* This form can</span>
+<span class="cm">   run over several lines. */</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">width</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>6</pre></div>
+<p>Use comments to say <strong>why</strong> something is done, or to note a unit such as minutes or cents. A comment that only repeats the code, such as <code>// set width to 6</code>, adds nothing. Comments are also handy for switching a line off for a moment while you test.</p>
+<section class="deck" data-deck="03.comment-off" aria-label="Check yourself"></section>
+<h2 id="assignment-runs-right-to-left">Assignment runs right to left</h2>
+<p>In <code>total = price + tip;</code>, Java first works out the whole right side, then stores the result in the variable on the left. That order makes this legal, even though it looks odd as mathematics:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="n">count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">5</span><span class="p">;</span>
+<span class="n">count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">count</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">count</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>6</pre></div>
+<p>Read it as "count gets the old count plus one". Java reads <code>count</code>, finds 5, adds 1 to get 6, and only then stores 6 back into <code>count</code>.</p>
+<p>The result is computed once, at that moment. It does not stay connected to the variables that went into it:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="n">apples</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">3</span><span class="p">;</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">fruit</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">apples</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">2</span><span class="p">;</span>
+<span class="n">apples</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">10</span><span class="p">;</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">fruit</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>5</pre></div>
+<p>To trace code like this, write down each variable's value and cross it out when a new one is stored. Do the right side using the values at that moment, then update the left side. Most mistakes in tracing come from using a new value too early or an old one too late.</p>
+<section class="deck" data-deck="03.old-value-used" aria-label="Check yourself"></section>
+<h2 id="arithmetic-operators">Arithmetic operators</h2>
+<p>The four familiar operations are <code>+</code>, <code>-</code>, <code>*</code> for multiplication and <code>/</code> for division.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">20</span><span class="p">;</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">6</span><span class="p">;</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">a</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">b</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">a</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">b</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">a</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">b</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">a</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">b</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>26
+14
+120
+3</pre></div>
+<p>The last line is not a misprint.</p>
+<h3 id="integer-division">Integer division</h3>
+<p>When both operands are <code>int</code>, the result of <code>/</code> is also an <code>int</code>. Anything after the decimal point is <strong>thrown away</strong>, not rounded. 20 divided by 6 is 3.33, so you get 3. <code>29 / 10</code> is 2, not 3, and <code>1 / 2</code> is 0. For negative results the fraction is dropped the same way, so <code>-7 / 2</code> is -3.</p>
+<p>This is useful when you want to know how many whole groups fit: 200 minutes hold <code>200 / 60</code>, or 3, whole hours.</p>
+<p>Integer division is not a flaw to work around. It answers a different question from ordinary division: not "how much does each get, fractions included?" but "how many whole ones?". Decide which question you are asking, then choose the types to match.</p>
+<section class="deck" data-deck="03.int-division" aria-label="Check yourself"></section>
+<h3 id="the-remainder-operator">The remainder operator</h3>
+<p>The <code>%</code> symbol is the <strong>remainder</strong> operator, often read "mod". It has nothing to do with percentages. <code>a % b</code> is what is left over after taking out as many whole copies of <code>b</code> as fit.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="n">minutes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">200</span><span class="p">;</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">minutes</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">60</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">minutes</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">60</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="mi">4</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">9</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>3
+20
+4</pre></div>
+<p>200 minutes are 3 hours and 20 minutes. The last line shows that when the right number does not fit even once, the whole left number is left over.</p>
+<p>Two uses come up constantly. <code>n % 2</code> is 0 exactly when <code>n</code> is even, and <code>n % 10</code> gives the last digit of a positive whole number, while <code>n / 10</code> removes it. With a negative left operand the remainder is negative or zero: <code>-7 % 2</code> is -1.</p>
+<div class="admonition danger">
+<p class="admonition-title">Dividing by zero</p>
+<p>With <code>int</code> values, <code>x / 0</code> and <code>x % 0</code> compile, but the program stops when that line runs, with an error named <code>ArithmeticException</code>.</p>
+</div>
+<section class="deck" data-deck="03.digit-peel 03.small-mod" aria-label="Check yourself"></section>
+<h2 id="mixing-int-and-double">Mixing <code>int</code> and <code>double</code></h2>
+<p>If either operand is a <code>double</code>, the other one is converted to <code>double</code>, and the result is a <code>double</code> with its fraction kept.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="mi">7</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">2</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="mi">7</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mf">2.0</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="mf">7.0</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">2</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="mi">3</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mf">0.5</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>3
+3.5
+3.5
+3.5</pre></div>
+<p>The type of each operation depends on <strong>its own</strong> operands, not on where the result is going. This catches many people:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="n">total</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">9</span><span class="p">;</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">people</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span><span class="p">;</span>
+<span class="kt">double</span><span class="w"> </span><span class="n">share</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">total</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">people</span><span class="p">;</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">share</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>4.0</pre></div>
+<p><code>total / people</code> divides two <code>int</code> values and gives 4. Only afterwards is that 4 converted to 4.0 for <code>share</code>. To keep the fraction, make one operand a <code>double</code> before dividing, for instance <code>total * 1.0 / people</code>.</p>
+<p>A <code>double</code> result cannot be stored in an <code>int</code> variable at all. <code>int x = 7 / 2.0;</code> does not compile. Also, <code>double</code> values are stored approximately, so <code>0.1 + 0.2</code> prints <code>0.30000000000000004</code>.</p>
+<p>A good habit when a result looks wrong is to check the types of the two values on each side of every <code>/</code>. A variable's name tells you nothing about that, only its declaration does.</p>
+<section class="deck" data-deck="03.too-late-double 03.keep-fraction" aria-label="Check yourself"></section><section class="exercise" id="ex-fix-average" data-exercise="03.fix-average" aria-label="Exercise"></section>
+<h2 id="precedence">Precedence</h2>
+<p>When an expression has several operators, <strong>precedence</strong> decides which go first. <code>*</code>, <code>/</code> and <code>%</code> happen before <code>+</code> and <code>-</code>. Operators of the same level are applied from left to right. Parentheses come first of all.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="mi">2</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">3</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">4</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">((</span><span class="mi">2</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">3</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">4</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="mi">20</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">5</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="mi">10</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">4</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">3</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>14
+20
+50
+3</pre></div>
+<p><code>20 / 2 * 5</code> is <code>10 * 5</code>, because the two operators share a level and go left to right. When you are unsure, add parentheses. They cost nothing and tell the reader what you meant.</p>
+<section class="deck" data-deck="03.precedence-mix" aria-label="Check yourself"></section>
+<h2 id="shortcuts-and-the-operator">Shortcuts and the <code>!</code> operator</h2>
+<p>Changing a variable based on its own value is so common that Java has short forms.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Short form</th>
+<th>Same effect as</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>x += 5;</code></td>
+<td><code>x = x + 5;</code></td>
+</tr>
+<tr>
+<td><code>x -= 5;</code></td>
+<td><code>x = x - 5;</code></td>
+</tr>
+<tr>
+<td><code>x *= 5;</code></td>
+<td><code>x = x * 5;</code></td>
+</tr>
+<tr>
+<td><code>x /= 5;</code></td>
+<td><code>x = x / 5;</code></td>
+</tr>
+<tr>
+<td><code>x %= 5;</code></td>
+<td><code>x = x % 5;</code></td>
+</tr>
+<tr>
+<td><code>x++;</code></td>
+<td><code>x = x + 1;</code></td>
+</tr>
+<tr>
+<td><code>x--;</code></td>
+<td><code>x = x - 1;</code></td>
+</tr>
+</tbody>
+</table></div>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="n">points</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">10</span><span class="p">;</span>
+<span class="n">points</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">5</span><span class="p">;</span>
+<span class="n">points</span><span class="w"> </span><span class="o">*=</span><span class="w"> </span><span class="mi">2</span><span class="p">;</span>
+<span class="n">points</span><span class="o">--</span><span class="p">;</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">points</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>29</pre></div>
+<p>Write <code>x++;</code> as a statement on its own line. Using it inside a larger expression is legal but confusing.</p>
+<p>For <code>boolean</code> values there is the <code>!</code> operator, read "not". It gives the opposite value: <code>!true</code> is <code>false</code> and <code>!false</code> is <code>true</code>.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">boolean</span><span class="w"> </span><span class="n">lit</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+<span class="n">lit</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">!</span><span class="n">lit</span><span class="p">;</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">lit</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>true</pre></div>
+<section class="deck" data-deck="03.compound-chain 03.double-not" aria-label="Check yourself"></section><section class="exercise" id="ex-last-two-digits" data-exercise="03.last-two-digits" aria-label="Exercise"></section>
+<h2 id="printing-labeled-results">Printing labeled results</h2>
+<p>A bare number in the output does not say what it is. You can join a string and a value with <code>+</code>:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="n">hours</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">3</span><span class="p">;</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"Hours: "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">hours</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>Hours: 3</pre></div>
+<p>When one side of <code>+</code> is a string, <code>+</code> joins instead of adding. Java works from left to right, so the position of the string matters:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="mi">1</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" cats"</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"cats: "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">2</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"cats: "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="p">(</span><span class="mi">1</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">2</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>3 cats
+cats: 12
+cats: 3</pre></div>
+<p>In the second line, <code>"cats: " + 1</code> makes the string <code>cats: 1</code>, and adding 2 to a string tacks on the character 2. Use parentheses when you mean arithmetic. For now, use string <code>+</code> only for printing labels.</p>
+<section class="deck" data-deck="03.label-order" aria-label="Check yourself"></section>
+<h2 id="working-through-a-calculation">Working through a calculation</h2>
+<p>Longer calculations are easier to write and to check as a series of small steps, each stored under a clear name. Suppose 17 books are packed into boxes that hold 5, and each full box weighs 3.5 kilograms.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="n">books</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">17</span><span class="p">;</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">perBox</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">5</span><span class="p">;</span>
+<span class="kt">double</span><span class="w"> </span><span class="n">boxWeight</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">3.5</span><span class="p">;</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="n">fullBoxes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">books</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">perBox</span><span class="p">;</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">loose</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">books</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="n">perBox</span><span class="p">;</span>
+<span class="kt">double</span><span class="w"> </span><span class="n">shipped</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">fullBoxes</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">boxWeight</span><span class="p">;</span>
+
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"Full boxes: "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">fullBoxes</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"Loose books: "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">loose</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"Weight: "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">shipped</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>Full boxes: 3
+Loose books: 2
+Weight: 10.5</pre></div>
+<p>Follow it line by line. <code>17 / 5</code> is 3, because both are <code>int</code> and the fraction is dropped. <code>17 % 5</code> is 2, the books that did not fit. Then <code>3 * 3.5</code> mixes an <code>int</code> with a <code>double</code>, so the answer is the <code>double</code> 10.5.</p>
+<p>Notice that the three results agree with each other: 3 boxes of 5 plus 2 loose books is 17. Checks like this are worth doing whenever you use <code>/</code> and <code>%</code> together, since <code>(a / b) * b + a % b</code> always equals <code>a</code>.</p>
+<p>The names do some of the explaining. If you had written the whole thing as one long expression inside <code>println</code>, a mistake would be much harder to find. With separate variables you can print any step on its own and see where the numbers stop making sense.</p>
+<section class="deck" data-deck="03.steps-trace" aria-label="Check yourself"></section>
+<h2 id="recap">Recap</h2>
+<ul>
+<li><code>//</code> and <code>/* */</code> mark comments, which Java ignores.</li>
+<li>The right side of <code>=</code> is computed first, then stored.</li>
+<li><code>int / int</code> drops the fraction. <code>%</code> gives the remainder.</li>
+<li>If one operand is a <code>double</code>, the result is a <code>double</code>.</li>
+<li><code>*</code>, <code>/</code>, <code>%</code> go before <code>+</code>, <code>-</code>; equal levels go left to right.</li>
+<li><code>+=</code>, <code>-=</code>, <code>*=</code>, <code>/=</code>, <code>%=</code>, <code>++</code> and <code>--</code> update a variable. <code>!</code> flips a <code>boolean</code>.</li>
+<li>With a string on one side, <code>+</code> joins text.</li>
+</ul>
+    </article>
+    <section class="drill-section" id="drill">
+      <h2>Drill</h2>
+      <p>New questions on what you just read, plus anything you missed on the way and a few from earlier lessons. Misses come back at the end.</p>
+      <div data-drill="03.r-pages 03.r-wont-compile 03.r-even-test 03.r-average-parens"></div>
+    </section>
+    <section class="problems" id="problems">
+      <h2>Four problems</h2>
+      <p>Do these in VS Code. <strong>Open in VS Code</strong> creates the file with the starting code and both examples, and <strong>Check my file</strong> compiles what you saved and compares the output.</p>
+      
+<article class="problem" id="problem-1" data-key="03-1">
+  <header><p class="eyebrow">Problem 1 <span class="pill easy">Easy</span></p>
+    <h3>Song Length</h3>
+    <label class="solved"><input type="checkbox" data-solved="03-1"><span>Solved</span></label></header>
+  <div class="prose"><p>A music player knows a song's length in seconds and wants to show it as whole minutes and leftover seconds. Print two labeled lines.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>length</code>: an <code>int</code>, the song's length in seconds.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p><code>Minutes:</code> followed by the number of whole minutes, then <code>Seconds:</code> followed by the seconds left over.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>int length = 215;</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>Minutes: 3
+Seconds: 35</pre></div></div></div><div class="why"><p>Three whole minutes are 180 seconds, which leaves 35.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>int length = 48;</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>Minutes: 0
+Seconds: 48</pre></div></div></div><div class="why"><p>A song shorter than a minute has no whole minutes, so all of it is left over.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li><code>length</code> is 0 or more.</li>
+</ul></div>
+  <div class="vs" data-vs="03-1"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>One operator tells you how many times 60 fits, and another tells you what is left.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"Minutes: "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="p">(</span><span class="n">length</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">60</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"Seconds: "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="p">(</span><span class="n">length</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">60</span><span class="p">));</span></code></pre></div>
+<p><code>/</code> between two <code>int</code> values counts the whole minutes, and <code>%</code> gives the seconds that did not fill one.</p></div></details>
+</article>
+<article class="problem" id="problem-2" data-key="03-2">
+  <header><p class="eyebrow">Problem 2 <span class="pill medium">Medium</span></p>
+    <h3>Review Average</h3>
+    <label class="solved"><input type="checkbox" data-solved="03-2"><span>Solved</span></label></header>
+  <div class="prose"><p>Four friends each rate a film with a whole number of stars. Compute the average rating as a <code>double</code>, keeping any fraction, and print it after the label <code>Average:</code>.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>first</code>, <code>second</code>, <code>third</code>, <code>fourth</code>: <code>int</code> ratings.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>One line: <code>Average:</code> and then the average.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>int first = 4;
+int second = 5;
+int third = 3;
+int fourth = 5;</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>Average: 4.25</pre></div></div></div><div class="why"><p>The total is 17, and 17 divided among 4 is 4.25.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>int first = 2;
+int second = 2;
+int third = 2;
+int fourth = 2;</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>Average: 2.0</pre></div></div></div><div class="why"><p>The average is a whole number, but it is a <code>double</code>, so it prints with <code>.0</code>.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Each rating is from 1 to 5.</li>
+<li>The result must keep its fraction.</li>
+</ul></div>
+  <div class="vs" data-vs="03-2"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Add first, then divide. Ask what types the two sides of your <code>/</code> have.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">double</span><span class="w"> </span><span class="n">average</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">first</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">second</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">third</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">fourth</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mf">4.0</span><span class="p">;</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"Average: "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">average</span><span class="p">);</span></code></pre></div>
+<p>The parentheses make the addition happen before the division. Dividing by <code>4.0</code> rather than <code>4</code> makes this a <code>double</code> division, so the fraction survives.</p></div></details>
+</article>
+<article class="problem" id="problem-3" data-key="03-3">
+  <header><p class="eyebrow">Problem 3 <span class="pill medium">Medium</span></p>
+    <h3>Coin Return</h3>
+    <label class="solved"><input type="checkbox" data-solved="03-3"><span>Solved</span></label></header>
+  <div class="prose"><p>A vending machine has to give back <code>cents</code> cents using quarters (25), dimes (10), nickels (5) and pennies (1). It uses as many quarters as possible first, then as many dimes, then nickels, then pennies.</p>
+<p>Print the four counts on separate lines, in that order.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>cents</code>: an <code>int</code>, the amount to return.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>Four lines: the number of quarters, dimes, nickels and pennies.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>int cents = 68;</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>2
+1
+1
+3</pre></div></div></div><div class="why"><p>Two quarters leave 18. One dime leaves 8, one nickel leaves 3, and three pennies finish it.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>int cents = 30;</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>1
+0
+1
+0</pre></div></div></div><div class="why"><p>After one quarter only 5 cents remain, too little for a dime.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li><code>cents</code> is from 0 to 999.</li>
+</ul></div>
+  <div class="vs" data-vs="03-3"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>After counting one kind of coin, keep track of how many cents are still owed.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="n">left</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">cents</span><span class="p">;</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">left</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">25</span><span class="p">);</span>
+<span class="n">left</span><span class="w"> </span><span class="o">%=</span><span class="w"> </span><span class="mi">25</span><span class="p">;</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">left</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">10</span><span class="p">);</span>
+<span class="n">left</span><span class="w"> </span><span class="o">%=</span><span class="w"> </span><span class="mi">10</span><span class="p">;</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">left</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">5</span><span class="p">);</span>
+<span class="n">left</span><span class="w"> </span><span class="o">%=</span><span class="w"> </span><span class="mi">5</span><span class="p">;</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">left</span><span class="p">);</span></code></pre></div>
+<p>For each coin, <code>/</code> counts how many fit and <code>%=</code> keeps only what is still owed. The order matters, because each step works on the remainder of the one before.</p></div></details>
+</article>
+<article class="problem" id="problem-4" data-key="03-4">
+  <header><p class="eyebrow">Problem 4 <span class="pill hard">Hard</span></p>
+    <h3>Night Shift Clock</h3>
+    <label class="solved"><input type="checkbox" data-solved="03-4"><span>Solved</span></label></header>
+  <div class="prose"><p>A baker starts a job at a certain time on a 24-hour clock and it takes a number of minutes, possibly running past midnight or even several days. Work out when it finishes.</p>
+<p>Print the finishing hour (0 to 23), the finishing minute (0 to 59) and how many times midnight was passed, each on its own labeled line.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>hour</code>: an <code>int</code> from 0 to 23, the starting hour.</li>
+<li><code>minute</code>: an <code>int</code> from 0 to 59, the starting minute.</li>
+<li><code>duration</code>: an <code>int</code>, the job's length in minutes.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>Three lines, labeled <code>Hour:</code>, <code>Minute:</code> and <code>Midnights:</code>.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>int hour = 22;
+int minute = 50;
+int duration = 135;</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>Hour: 1
+Minute: 5
+Midnights: 1</pre></div></div></div><div class="why"><p>Two hours and 15 minutes after 22:50 is 01:05 the next day.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>int hour = 8;
+int minute = 15;
+int duration = 45;</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>Hour: 9
+Minute: 0
+Midnights: 0</pre></div></div></div><div class="why"><p>The minutes add up to exactly 60, which becomes a full hour.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li><code>duration</code> is from 0 to 100000.</li>
+</ul></div>
+  <div class="vs" data-vs="03-4"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Turn the starting time into minutes since midnight. After adding the duration, peel off whole days, then whole hours.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="n">total</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hour</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">60</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">minute</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">duration</span><span class="p">;</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">midnights</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">total</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="p">(</span><span class="mi">24</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">60</span><span class="p">);</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">today</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">total</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="p">(</span><span class="mi">24</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">60</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"Hour: "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="p">(</span><span class="n">today</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">60</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"Minute: "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="p">(</span><span class="n">today</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">60</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"Midnights: "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">midnights</span><span class="p">);</span></code></pre></div>
+<p>Using one unit, minutes, means there is no carrying to manage by hand. Dividing by the 1440 minutes in a day counts the midnights, and the remainder is the time on the final day, which splits into hours and minutes in the same way.</p></div></details>
+</article>
+    </section>
+    <nav class="pager" aria-label="Previous and next lesson"><a class="prev" href="02-variables-and-types.html"><span>Previous</span><strong>Variables and Types</strong></a><a class="next" href="04-conditional-expressions-and-statements.html"><span>Next lesson</span><strong>Conditional Expressions and Statements</strong></a></nav>
+  </main>
+</div>
+<script src="../assets/manifest.js"></script>
+<script src="../assets/core.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/editor.js"></script>
+<script src="../assets/code.js"></script>
+<script src="../assets/bank/03.js"></script>
+<script src="../assets/lesson.js"></script>
+</body>
+</html>

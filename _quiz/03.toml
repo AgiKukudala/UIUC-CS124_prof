@@ -1,0 +1,347 @@
+[[mcq]]
+id = "comment-off"
+after = "Comments"
+ask = '''What does this print?'''
+code = '''
+int size = 4;
+/* size = 9;
+size = 12; */
+System.out.println("// " + size); // done
+'''
+verify = "output"
+right = ['''`// 4`''', '''Both assignments sit inside `/* */`. The `//` inside the quotes is part of a string, so it is printed.''']
+wrong = [
+  ['''`// 12`''', '''The comment opened on the second line runs until `*/`, so the third line is part of it.'''],
+  ['''Nothing, the line is a comment''', '''Inside quotes, `//` is ordinary text. It does not start a comment.'''],
+  ['''`4`''', '''The two slashes are inside the string, so they appear in the output.'''],
+]
+
+[[mcq]]
+id = "old-value-used"
+after = "Assignment runs right to left"
+ask = '''What does this print?'''
+code = '''
+int base = 4;
+int next = base + 3;
+base = base + next;
+System.out.println(base);
+System.out.println(next);
+'''
+verify = "output"
+right = ['''
+11
+7''', '''`next` is computed once as 7. Then `base` gets the old 4 plus 7, and `next` is not recalculated.''']
+wrong = [
+  ['''
+11
+14''', '''This recalculates `next` after `base` changes. A variable keeps its value until it is assigned again.'''],
+  ['''
+7
+7''', '''This drops the old value of `base` from the sum. The right side uses the 4 that `base` still holds.'''],
+  ['''
+4
+7''', '''This treats the third line as a statement about equality. It stores a new value in `base`.'''],
+]
+
+[[mcq]]
+id = "int-division"
+after = "Integer division"
+ask = '''What does this print?'''
+code = '''
+int slices = 23;
+int friends = 6;
+System.out.println(slices / friends);
+'''
+verify = "output"
+right = ['''`3`''', '''Both operands are `int`, so the fraction of 3.83 is dropped, not rounded.''']
+wrong = [
+  ['''`4`''', '''This rounds 3.83 to the nearest whole number. Integer division always cuts the fraction off.'''],
+  ['''`3.8333333333333335`''', '''A fraction is kept only when at least one operand is a `double`. Here both are `int`.'''],
+  ['''`5`''', '''5 is what is left over, which is the job of `%`. `/` counts the whole groups.'''],
+]
+
+[[mcq]]
+id = "digit-peel"
+after = "The remainder operator"
+ask = '''What does this print?'''
+code = '''
+int code = 5274;
+System.out.println(code / 10 % 10);
+'''
+verify = "output"
+right = ['''`7`''', '''`code / 10` drops the last digit, giving 527, and `% 10` then takes the last digit of that.''']
+wrong = [
+  ['''`4`''', '''4 is the result of `code % 10` alone. The division runs first and removes that digit.'''],
+  ['''`527`''', '''This stops after the division. `% 10` still has to be applied.'''],
+  ['''`2`''', '''2 is the third digit from the end, which would need a division by 100.'''],
+]
+
+[[mcq]]
+id = "small-mod"
+after = "The remainder operator"
+ask = '''What does this print?'''
+code = '''
+System.out.println(3 % 8);
+'''
+verify = "output"
+right = ['''`3`''', '''8 fits into 3 zero times, so all of 3 is left over.''']
+wrong = [
+  ['''`0`''', '''0 is the result of `3 / 8`. The remainder is what was not used, which is all of 3.'''],
+  ['''`5`''', '''This subtracts 3 from 8. `%` asks what is left of the left operand.'''],
+  ['''`2`''', '''This computes `8 % 3`. The order of the operands matters.'''],
+]
+
+[[mcq]]
+id = "too-late-double"
+after = "Mixing `int` and `double`"
+ask = '''What does this print?'''
+code = '''
+int points = 7;
+double half = points / 2;
+System.out.println(half);
+'''
+verify = "output"
+right = ['''`3.0`''', '''The division of two `int` values gives 3 first. Converting to `double` afterwards cannot bring the fraction back.''']
+wrong = [
+  ['''`3.5`''', '''The type of `half` does not affect how the right side is divided.'''],
+  ['''`3`''', '''The value is stored in a `double`, so it prints with a decimal point.'''],
+  ['''`4.0`''', '''Integer division cuts the fraction off. It never rounds up.'''],
+]
+
+[[type]]
+id = "keep-fraction"
+after = "Mixing `int` and `double`"
+ask = '''`km` and `hours` are `int` variables. Replace the blank with a divisor, made from `hours`, so that the result keeps its fraction.'''
+code = '''
+int km = 9;
+int hours = 4;
+System.out.println(km / ____);
+'''
+verify = "fill"
+prints = "2.25"
+answers = ["(hours * 1.0)", "(1.0 * hours)", "(double) hours"]
+why = '''Multiplying `hours` by `1.0` inside parentheses gives a `double` divisor, so the whole division is done with fractions.'''
+
+[[mcq]]
+id = "precedence-mix"
+after = "Precedence"
+ask = '''What does this print?'''
+code = '''
+System.out.println(4 + 18 / 3 * 2);
+'''
+verify = "output"
+right = ['''`16`''', '''Division and multiplication go left to right first: 18 / 3 is 6, times 2 is 12. Then add 4.''']
+wrong = [
+  ['''`7`''', '''This does `3 * 2` before the division. `/` and `*` share a level and go left to right.'''],
+  ['''`14`''', '''This works from left to right ignoring precedence: 22 / 3 is 7, times 2 is 14.'''],
+  ['''`10`''', '''This does the division and adds 4, but never multiplies by 2.'''],
+]
+
+[[mcq]]
+id = "compound-chain"
+after = "Shortcuts and the `!` operator"
+ask = '''What does this print?'''
+code = '''
+int stock = 20;
+stock -= 4;
+stock /= 3;
+stock++;
+System.out.println(stock);
+'''
+verify = "output"
+right = ['''`6`''', '''20 - 4 is 16, then 16 / 3 is 5 with the fraction dropped, and `++` adds one.''']
+wrong = [
+  ['''`7`''', '''This rounds 16 / 3 up to 6 before adding. `int` division drops the fraction.'''],
+  ['''`5`''', '''`stock++` does change the variable, by adding 1.'''],
+  ['''`0`''', '''This reads `stock -= 4` as storing -4. It subtracts 4 from the value `stock` already has.'''],
+]
+
+[[mcq]]
+id = "double-not"
+after = "Shortcuts and the `!` operator"
+ask = '''What does this print?'''
+code = '''
+boolean muted = true;
+boolean silent = !muted;
+muted = !muted;
+muted = !muted;
+System.out.println(muted + " " + silent);
+'''
+verify = "output"
+right = ['''`true false`''', '''Flipping twice brings `muted` back to `true`. `silent` stored `false` once and was never changed.''']
+wrong = [
+  ['''`false true`''', '''This applies only one flip to `muted`. It is flipped two times.'''],
+  ['''`true true`''', '''`silent` holds the opposite of the starting value, which is `false`.'''],
+  ['''`false false`''', '''Two flips undo each other, so `muted` ends where it began.'''],
+]
+
+[[mcq]]
+id = "label-order"
+after = "Printing labeled results"
+ask = '''What does this print?'''
+code = '''
+int x = 2;
+int y = 5;
+System.out.println(x + y + "=" + x + y);
+'''
+verify = "output"
+right = ['''`7=25`''', '''Before the string, `+` adds the two numbers. After it, the running result is text, so each value is tacked on.''']
+wrong = [
+  ['''`7=7`''', '''The second `x + y` is not added: by then the left side is a string.'''],
+  ['''`25=25`''', '''The first `x + y` is evaluated before any string appears, so it adds.'''],
+  ['''`x+y=x+y`''', '''Only the text in quotes is printed literally. `x` and `y` are variables.'''],
+]
+
+[[mcq]]
+id = "steps-trace"
+after = "Working through a calculation"
+ask = '''What does this print?'''
+code = '''
+int eggs = 40;
+int cartons = eggs / 12;
+int spare = eggs - cartons * 12;
+double cost = cartons * 2.5;
+System.out.println(spare + " " + cost);
+'''
+verify = "output"
+right = ['''`4 7.5`''', '''`40 / 12` is 3. That leaves 40 - 36, or 4 eggs, and 3 * 2.5 is 7.5.''']
+wrong = [
+  ['''`4 6`''', '''Multiplying an `int` by the `double` 2.5 keeps the fraction, giving 7.5.'''],
+  ['''`0 7.5`''', '''`cartons` is 3, not 3.33, so `cartons * 12` is 36 and not 40.'''],
+  ['''`3 7.5`''', '''3 is the number of full cartons. `spare` counts the eggs outside them.'''],
+]
+
+[[code]]
+id = "fix-average"
+after = "Mixing `int` and `double`"
+title = "Rescue the fraction"
+kind = "snippet"
+prompt = '''
+`distance` is in kilometers and `trips` is how many equal trips covered it. Both are `int`. This should set `each` to the length of one trip, but it loses the fraction. Fix it.
+'''
+starter = '''
+double each = distance / trips;
+'''
+solution = '''
+double each = distance * 1.0 / trips;
+'''
+hint = '''The type of `each` does not change how the division is done. One operand has to be a `double` before dividing.'''
+takeaway = '''`int / int` throws the fraction away before the result is stored anywhere.'''
+[[code.tests]]
+before = '''int distance = 10;
+int trips = 4;'''
+after = '''System.out.println(each);'''
+expect = "2.5"
+[[code.tests]]
+before = '''int distance = 3;
+int trips = 2;'''
+after = '''System.out.println(each);'''
+expect = "1.5"
+
+[[code]]
+id = "last-two-digits"
+after = "Shortcuts and the `!` operator"
+title = "Update a turnstile"
+kind = "snippet"
+prompt = '''
+A turnstile has an `int count` and a `boolean locked`. In this order:
+
+1. Add 3 to `count`.
+2. Double `count`.
+3. Make `locked` the opposite of what it was.
+'''
+starter = '''
+// update count and locked
+'''
+solution = '''
+count += 3;
+count *= 2;
+locked = !locked;
+'''
+hint = '''Each step is one short statement. The third uses the `not` operator on the variable itself.'''
+takeaway = '''`+=`, `*=` and `!` update a variable from its own old value.'''
+[[code.tests]]
+before = '''int count = 2;
+boolean locked = true;'''
+after = '''System.out.println(count + " " + locked);'''
+expect = "10 false"
+[[code.tests]]
+before = '''int count = 0;
+boolean locked = false;'''
+after = '''System.out.println(count + " " + locked);'''
+expect = "6 true"
+
+# ---- recall
+
+[[mcq]]
+id = "r-pages"
+recall = true
+ask = '''`int photos = 50;` and each album page holds 8. Which expression gives the number of photos on the last, partly filled page?'''
+code = '''
+int photos = 50;
+System.out.println(____);
+'''
+verify = "fill"
+prints = "2"
+right = ['''`photos % 8`''', '''Six full pages hold 48 photos, and the remainder, 2, goes on the last page.''']
+wrong = [
+  ['''`photos / 8`''', '''This counts the full pages, which is 6, not the photos left over.'''],
+  ['''`8 % photos`''', '''With the operands reversed, the result is 8, since 50 does not fit into 8.'''],
+  ['''`8 - photos % 8`''', '''This gives the number of empty spots on the last page, which is 6.'''],
+]
+
+[[mcq]]
+id = "r-wont-compile"
+recall = true
+ask = '''Which line does **not** compile?'''
+code = '''
+int n = 9;
+double d = n / 2;
+int m = n % 4;
+int k = n / 2.0;
+'''
+verify = "error"
+error_line = 4
+right = ['''`int k = n / 2.0;`''', '''Dividing by a `double` gives a `double`, which cannot be stored in an `int`.''']
+wrong = [
+  ['''`double d = n / 2;`''', '''An `int` result can be stored in a `double`. It becomes 4.0.'''],
+  ['''`int m = n % 4;`''', '''The remainder of two `int` values is an `int`.'''],
+  ['''`int n = 9;`''', '''This is an ordinary declaration with a matching literal.'''],
+]
+
+[[mcq]]
+id = "r-even-test"
+recall = true
+ask = '''What does this print?'''
+code = '''
+int n = 47;
+int tens = n / 10;
+n %= 10;
+n = n * 10 + tens;
+System.out.println(n);
+'''
+verify = "output"
+right = ['''`74`''', '''`tens` is 4 and `n` becomes the remainder 7. Then 7 * 10 + 4 rebuilds the digits the other way round.''']
+wrong = [
+  ['''`11`''', '''This adds the two digits. The 7 is multiplied by 10 first, so it moves to the tens place.'''],
+  ['''`474`''', '''This keeps `n` as 47 when multiplying. `n %= 10` has already changed it to 7.'''],
+  ['''`44`''', '''This treats `n %= 10` as a division, leaving 4. `%` keeps the remainder, 7.'''],
+]
+
+[[mcq]]
+id = "r-average-parens"
+recall = true
+ask = '''`a` is 8 and `b` is 5. Which expression gives their average, 6.5?'''
+code = '''
+int a = 8;
+int b = 5;
+System.out.println(____);
+'''
+verify = "fill"
+prints = "6.5"
+right = ['''`(a + b) / 2.0`''', '''The parentheses add first, and `2.0` makes the division keep its fraction.''']
+wrong = [
+  ['''`(a + b) / 2`''', '''Two `int` values are divided, so the result is 6.'''],
+  ['''`a + b / 2.0`''', '''Without parentheses only `b` is halved, giving 10.5.'''],
+  ['''`1.0 * ((a + b) / 2)`''', '''The integer division happens inside the parentheses first, so the result is 6.0.'''],
+]

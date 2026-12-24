@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="cs124-token" content="__CS124_TOKEN__">
+<title>Working With Agents: Take Responsibility: Java lesson and practice | CS 124 UIUC</title>
+<meta name="description" content="Your agent works with your files, accounts and permissions, so whatever it builds or does is yours to answer for.">
+<link rel="canonical" href="https://agikukudala.github.io/UIUC-CS124_prof/lessons/67-working-with-agents-take-responsibility.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Working With Agents: Take Responsibility: Java lesson and practice | CS 124 UIUC">
+<meta property="og:url" content="https://agikukudala.github.io/UIUC-CS124_prof/lessons/67-working-with-agents-take-responsibility.html">
+<meta property="og:image" content="https://agikukudala.github.io/UIUC-CS124_prof/docs/question.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="Your agent works with your files, accounts and permissions, so whatever it builds or does is yours to answer for.">
+<script>try{var t=localStorage.getItem('cs124:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body class="lesson" data-lesson="67">
+<header class="topbar">
+  <a class="brand" href="../index.html"><strong>CS 124</strong><span>Study site</span></a>
+  <nav aria-label="Site">
+    <a href="../index.html">Lessons</a>
+    <a href="../review.html">Review<span class="badge" data-due hidden></span></a>
+    <a href="../playground.html">Playground</a>
+    <a href="../proficiency-exam.html">Prof exam</a>
+  </nav>
+  <div class="tools">
+    <span class="compiler" data-compiler><i></i><span>Compiler</span></span>
+    <button class="theme" type="button" data-theme-toggle aria-label="Switch between light and dark mode"><i aria-hidden="true"></i></button>
+  </div>
+</header>
+<div class="offline" data-offline hidden></div>
+
+<div class="layout">
+  <aside class="toc" aria-label="On this page">
+    <p class="tag">Reading</p><ol><li><a href="#your-name-is-on-it" data-marks=""><span>Your name is on it</span></a></li><li><a href="#know-what-it-can-reach" data-marks="q:67.whose-message q:67.which-approval q:67.least-access"><span>Know what it can reach</span></a></li><li><a href="#make-risky-actions-ask-first" data-marks="q:67.preview-output q:67.preview-purpose c:67.confirm-clear"><span>Make risky actions ask first</span></a></li><li><a href="#know-what-you-release" data-marks="q:67.ready-to-share q:67.borrowed-code q:67.license-word"><span>Know what you release</span></a></li><li><a href="#rules-belong-in-the-code" data-marks="q:67.constructor-guard q:67.where-rule c:67.reject-empty"><span>Rules belong in the code</span></a></li><li><a href="#when-it-goes-wrong" data-marks="q:67.own-it"><span>When it goes wrong</span></a></li><li><a href="#recap" data-marks=""><span>Recap</span></a></li></ol>
+    <p class="tag">Then</p><ol><li><a href="#drill" data-marks="q:67.r-explain q:67.r-order q:67.r-null-answer q:67.r-release-check"><span>Drill</span></a></li></ol>
+    <p class="tag">In VS Code</p><ol><li><a href="#problem-1" data-pmark="67-1"><span>Whose Call</span></a></li><li><a href="#problem-2" data-pmark="67-2"><span>Preview Before Delete</span></a></li><li><a href="#problem-3" data-pmark="67-3"><span>After The Mistake</span></a></li><li><a href="#problem-4" data-pmark="67-4"><span>One Reminder A Day</span></a></li></ol>
+  </aside>
+  <main>
+    <header class="lesson-head">
+      <p class="eyebrow">Week 15, lesson 67 of 70</p>
+      <h1>Working With Agents: Take Responsibility</h1>
+      <p class="lede">Your agent works with your files, accounts and permissions, so whatever it builds or does is yours to answer for.</p>
+    </header>
+    <section class="warmup" data-warmup hidden></section>
+    <article class="prose tutorial">
+<h2 id="your-name-is-on-it">Your name is on it</h2>
+<p>You have asked your agent to add a "remind everyone" button to the grocery list you share with two flatmates. It builds the button, you press it to try it, and it sends a message to both of them nine times. They do not receive the messages from "the agent". They receive them from you.</p>
+<p>The same is true of everything else. When your agent edits files, they are your files. When it signs in somewhere you have given it access, it is your account that signs in, with whatever <strong>permissions</strong> you have: the things that account is allowed to do. When you hand in, publish or share what it wrote, you are the one putting it forward.</p>
+<p>This is not a reason to avoid the help. It is a reason to treat the work as yours from the start, which mostly comes down to a few habits: know what it can do, know what you are releasing, and deal with mistakes as your own.</p>
+<h2 id="know-what-it-can-reach">Know what it can reach</h2>
+<p>Before your agent works, think about what it is able to touch. A project folder is a small space. A terminal signed in to your email, your shared drive and a server is a much larger one.</p>
+<p>Sort actions by whether you can take them back.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Action</th>
+<th>Can it be undone?</th>
+<th>How to handle it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Editing code in a project with saved versions</td>
+<td>Yes</td>
+<td>Let it work, review after</td>
+</tr>
+<tr>
+<td>Deleting files or records</td>
+<td>Often not</td>
+<td>Ask to see the list first</td>
+</tr>
+<tr>
+<td>Sending messages or publishing a page</td>
+<td>No</td>
+<td>You approve the exact content</td>
+</tr>
+<tr>
+<td>Spending money or changing an account</td>
+<td>Hard</td>
+<td>You do it yourself or watch closely</td>
+</tr>
+</tbody>
+</table></div>
+<p>Say where the limits are, in plain words:</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>Work only inside the workout-log folder. Before you delete anything or
+send anything to another person, show me exactly what it would be and
+wait for my yes.</code></pre></div>
+<p>Give only the access that the task needs. If you are fixing how dates are shown, there is no reason for your agent to hold the password to the server.</p>
+<p>Permissions also explain a kind of surprise. You ask for one small fix, and along the way the agent runs a command that updates a shared setting, because that made the error go away. From its side the job is done. From yours, something changed that you never asked about, and other people may meet it first. Ask for a short report of everything it changed or ran outside the files you expected, and read that report before you move on.</p>
+<section class="deck" data-deck="67.whose-message 67.which-approval 67.least-access" aria-label="Check yourself"></section>
+<h2 id="make-risky-actions-ask-first">Make risky actions ask first</h2>
+<p>Your software can carry the same habit. A step that destroys something should be able to say what it <strong>would</strong> do before it does it. In the workout log, one method lists the old entries and another removes them:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.ArrayList</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.List</span><span class="p">;</span>
+
+<span class="n">List</span><span class="o">&lt;</span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">entryAges</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ArrayList</span><span class="o">&lt;&gt;</span><span class="p">(</span><span class="n">List</span><span class="p">.</span><span class="na">of</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">400</span><span class="p">,</span><span class="w"> </span><span class="mi">12</span><span class="p">,</span><span class="w"> </span><span class="mi">500</span><span class="p">));</span>
+
+<span class="n">List</span><span class="o">&lt;</span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">findOld</span><span class="p">(</span><span class="n">List</span><span class="o">&lt;</span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">ages</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">limit</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">List</span><span class="o">&lt;</span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">old</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ArrayList</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">age</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">ages</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">age</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">limit</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">old</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="n">age</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">old</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"Would delete: "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">findOld</span><span class="p">(</span><span class="n">entryAges</span><span class="p">,</span><span class="w"> </span><span class="mi">365</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"Still stored: "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">entryAges</span><span class="p">.</span><span class="na">size</span><span class="p">());</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>Would delete: [400, 500]
+Still stored: 4</pre></div>
+<p>Nothing has been removed yet. You can read the list, notice that 400 days ago was your first marathon, and change your mind. A separate step does the deleting, and only after a yes:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.ArrayList</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.List</span><span class="p">;</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">removeOld</span><span class="p">(</span><span class="n">List</span><span class="o">&lt;</span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">ages</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">limit</span><span class="p">,</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="n">confirmed</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">confirmed</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">before</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ages</span><span class="p">.</span><span class="na">size</span><span class="p">();</span>
+<span class="w">  </span><span class="n">ages</span><span class="p">.</span><span class="na">removeIf</span><span class="p">(</span><span class="n">age</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">age</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">limit</span><span class="p">);</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">before</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">ages</span><span class="p">.</span><span class="na">size</span><span class="p">();</span>
+<span class="p">}</span>
+
+<span class="n">List</span><span class="o">&lt;</span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">entryAges</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ArrayList</span><span class="o">&lt;&gt;</span><span class="p">(</span><span class="n">List</span><span class="p">.</span><span class="na">of</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">400</span><span class="p">,</span><span class="w"> </span><span class="mi">12</span><span class="p">,</span><span class="w"> </span><span class="mi">500</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">removeOld</span><span class="p">(</span><span class="n">entryAges</span><span class="p">,</span><span class="w"> </span><span class="mi">365</span><span class="p">,</span><span class="w"> </span><span class="kc">false</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">removeOld</span><span class="p">(</span><span class="n">entryAges</span><span class="p">,</span><span class="w"> </span><span class="mi">365</span><span class="p">,</span><span class="w"> </span><span class="kc">true</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">entryAges</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>0
+2
+[3, 12]</pre></div>
+<p><code>removeIf</code> takes a lambda and removes every element for which it returns <code>true</code>. The <code>confirmed</code> parameter is a small thing, but it means no accidental call can wipe the data.</p>
+<section class="deck" data-deck="67.preview-output 67.preview-purpose" aria-label="Check yourself"></section><section class="exercise" id="ex-confirm-clear" data-exercise="67.confirm-clear" aria-label="Exercise"></section>
+<h2 id="know-what-you-release">Know what you release</h2>
+<p>Before something leaves your hands, you should be able to answer a few questions about it. What does it do? What does it store, and about whom? What can it send or delete? How do you know it works?</p>
+<p>Think about the people on the other end. If your bus page records where each visitor is standing, you have collected that information, whether or not you asked for it to be built that way. If your flash card app shows one friend another friend's scores, you did that. Ask your agent directly:</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>What could this do to someone who uses it? List what it stores, what it
+sends elsewhere, and what it can delete.</code></pre></div>
+<p>Picture the worst ordinary day as well. A user loses their phone, types something strange, or trusts a number your page shows without checking it. A study app that marks a right answer as wrong teaches the wrong fact to everyone who practises with it. A bus page that keeps showing yesterday's times looks exactly like one that works. You do not have to prevent every possible problem, but you should know which ones would hurt someone, and say plainly what your program does not do: "Times are typed in by hand and may be out of date."</p>
+<p>Also know what came from elsewhere. Your agent may copy in code, pictures, sounds or a library that other people made. Each comes with a <strong>license</strong>, the terms under which you may use it. "It was available online" is not a license. Ask what was added, where it came from and what its terms are, and leave out anything you cannot answer for.</p>
+<div class="admonition warning">
+<p class="admonition-title">Common mistake: code you cannot explain</p>
+<p>If someone asks why your program deletes entries older than a year and your only answer is that the agent wrote it, you are not ready to share it. Ask until you can explain it, or remove it. The rules of your class or team may also say what help you may use; follow them and be open about it.</p>
+</div>
+<section class="deck" data-deck="67.ready-to-share 67.borrowed-code 67.license-word" aria-label="Check yourself"></section>
+<h2 id="rules-belong-in-the-code">Rules belong in the code</h2>
+<p>Good intentions in a chat do not protect anyone later. A rule that matters should be enforced by the program. A shared list should not accept an empty name or a negative quantity just because your own screen never sends one:</p>
+<div class="code bad"><div class="code-bar"><span class="code-lang">Java</span><span class="code-flag">Throws an exception</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">class</span> <span class="nc">Item</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">name</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">quantity</span><span class="p">;</span>
+
+<span class="w">  </span><span class="n">Item</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">setName</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">setQuantity</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">setName</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">null</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">setName</span><span class="p">.</span><span class="na">isEmpty</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">throw</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">IllegalArgumentException</span><span class="p">(</span><span class="s">"name is required"</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">setQuantity</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">throw</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">IllegalArgumentException</span><span class="p">(</span><span class="s">"quantity must be at least 1"</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setName</span><span class="p">;</span>
+<span class="w">    </span><span class="n">quantity</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setQuantity</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">Item</span><span class="w"> </span><span class="n">good</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Item</span><span class="p">(</span><span class="s">"eggs"</span><span class="p">,</span><span class="w"> </span><span class="mi">6</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"added"</span><span class="p">);</span>
+<span class="n">Item</span><span class="w"> </span><span class="n">bad</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Item</span><span class="p">(</span><span class="s">"milk"</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="mi">2</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>added</pre></div>
+<p>The second item is refused with a clear message. Whoever writes the next screen, you, a flatmate or your agent, cannot put nonsense into the list without finding out.</p>
+<p>Decide which rules matter before you need them. Good candidates are the ones whose failure would reach another person: how often someone can be messaged, who may delete an item, and what may be shown to whom. Ask your agent where each rule is checked, then try to break it yourself. If the only thing stopping a second reminder is that the button turns gray, the rule lives on the screen and not in the program.</p>
+<section class="deck" data-deck="67.constructor-guard 67.where-rule" aria-label="Check yourself"></section><section class="exercise" id="ex-reject-empty" data-exercise="67.reject-empty" aria-label="Exercise"></section>
+<h2 id="when-it-goes-wrong">When it goes wrong</h2>
+<p>Something will eventually go wrong. Then the question is what you do next, and "the agent did it" does not help the person who was affected.</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>Weak:    Sorry, my agent sent those, not me.
+Better:  I sent you nine reminders while testing my new button. I have
+         turned it off. It will ask before it sends from now on.</code></pre></div>
+<p>The better message says what happened, what you stopped and what will change. In order: stop the harm, tell the people affected, repair what you can, then fix the cause so it cannot recur. That last step is a good job to do with your agent:</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>The reminder button sent nine messages. Find out why, make it send at
+most one per person per day, and show me a test that proves it.</code></pre></div>
+<p>You can ask the agent to find the cause. You cannot hand it the responsibility.</p>
+<section class="deck" data-deck="67.own-it" aria-label="Check yourself"></section>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Your agent acts with your files, accounts and permissions, so its actions are yours.</li>
+<li>Give it only the access the task needs, and require approval for anything you cannot undo.</li>
+<li>Let destructive steps in your software show what they would do before doing it.</li>
+<li>Before releasing, know what it does, stores, sends and deletes, and where borrowed parts came from.</li>
+<li>Do not put your name on code you cannot explain.</li>
+<li>Enforce important rules in the program itself.</li>
+<li>When something goes wrong, stop it, tell people, repair it and fix the cause.</li>
+</ul>
+    </article>
+    <section class="drill-section" id="drill">
+      <h2>Drill</h2>
+      <p>New questions on what you just read, plus anything you missed on the way and a few from earlier lessons. Misses come back at the end.</p>
+      <div data-drill="67.r-explain 67.r-order 67.r-null-answer 67.r-release-check"></div>
+    </section>
+    <section class="problems" id="problems">
+      <h2>Four problems</h2>
+      <p>Do these in VS Code. <strong>Open in VS Code</strong> creates the file with the starting code and both examples, and <strong>Check my file</strong> compiles what you saved and compares the output.</p>
+      
+<article class="problem" id="problem-1" data-key="67-1">
+  <header><p class="eyebrow">Problem 1 <span class="pill easy">Easy</span></p>
+    <h3>Whose Call</h3>
+    <label class="solved"><input type="checkbox" data-solved="67-1"><span>Solved</span></label></header>
+  <div class="prose"><p>Your agent can work in your project, send messages from your account and delete files. For each thing it is about to do, decide between <strong>go ahead</strong> (you can review afterwards) and <strong>ask first</strong> (you approve before it happens), and say why. Two are answered below. Decide this third one:</p>
+<p><strong>Action C:</strong> publish your updated bus-time page so that your flatmates' bookmarks show the new version.</p>
+<p>The project folder keeps saved versions of your code, but the published page is what people see right away.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><p>An action your agent proposes.</p></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p><code>go ahead</code> or <code>ask first</code>, followed by a reason about what could be undone and who is affected.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Rename a helper method inside the project.</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>go ahead</pre></div></div></div><div class="why"><p>Saved versions let you undo it, and nobody outside the project can tell.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Delete all workout entries that have a length of zero.</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>ask first</pre></div></div></div><div class="why"><p>Deleted records may not come back, and some zero entries could be rest days you meant to keep. Ask to see the list.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Answer with <code>go ahead</code> or <code>ask first</code>.</li>
+<li>Give a reason that fits this action.</li>
+</ul></div>
+  <p class="muted">Work this one out by hand, then compare with the solution.</p>
+  <details><summary>Hint</summary><div class="prose"><p>Saving versions of code protects the code. Think about who would already have seen the result.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><p><strong>ask first.</strong></p>
+<p>The code can be restored from a saved version, but your flatmates see the published page at once. If it shows wrong times, someone may miss a bus before you undo it, and putting the old page back does not give them that bus. Before saying yes, try the new version yourself and ask what changes for someone using the old bookmark.</p></div></details>
+</article>
+<article class="problem" id="problem-2" data-key="67-2">
+  <header><p class="eyebrow">Problem 2 <span class="pill medium">Medium</span></p>
+    <h3>Preview Before Delete</h3>
+    <label class="solved"><input type="checkbox" data-solved="67-2"><span>Solved</span></label></header>
+  <div class="prose"><p>Your flash card app is about to get a "clean up" button that removes mastered cards. You want to see what would go before anything goes.</p>
+<p>Write two methods. <code>preview(List&lt;String&gt; names, List&lt;Integer&gt; streaks, int needed)</code> returns the names of the cards whose streak is <strong>at least</strong> <code>needed</code>. <code>cleanUp(List&lt;String&gt; names, List&lt;Integer&gt; streaks, int needed, String answer)</code> removes those cards from <strong>both</strong> lists, but only if <code>answer</code> is exactly <code>"yes"</code>. It returns the number of cards removed.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>names</code> and <code>streaks</code>: two lists of the same length. The streak at position <code>i</code> belongs to the name at position <code>i</code>.</li>
+<li><code>needed</code>: at least 1.</li>
+<li><code>answer</code>: any string, possibly <code>null</code>.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p><code>preview</code> returns names in their order and changes nothing. <code>cleanUp</code> returns how many cards it removed.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>List&lt;String&gt; names = new ArrayList&lt;&gt;(List.of(&quot;oak&quot;, &quot;elm&quot;, &quot;fir&quot;));
+List&lt;Integer&gt; streaks = new ArrayList&lt;&gt;(List.of(5, 1, 3));
+System.out.println(preview(names, streaks, 3));
+System.out.println(cleanUp(names, streaks, 3, &quot;no&quot;));
+System.out.println(names);</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>[oak, fir]
+0
+[oak, elm, fir]</pre></div></div></div><div class="why"><p>Two cards qualify, but the answer was not <code>yes</code>, so all three stay.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>List&lt;String&gt; names = new ArrayList&lt;&gt;(List.of(&quot;oak&quot;, &quot;elm&quot;, &quot;fir&quot;));
+List&lt;Integer&gt; streaks = new ArrayList&lt;&gt;(List.of(5, 4, 0));
+System.out.println(cleanUp(names, streaks, 3, &quot;yes&quot;));
+System.out.println(names + &quot; &quot; + streaks);</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>2
+[fir] [0]</pre></div></div></div><div class="why"><p>The first two cards are removed, and each streak goes with its name.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li><code>preview</code> must not change either list.</li>
+<li>A <code>null</code> answer counts as not <code>yes</code>.</li>
+<li>Keep the two lists matched.</li>
+</ul></div>
+  <div class="vs" data-vs="67-2"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Removing while walking forward shifts the later positions. Walk from the last index to the first. For the answer, call <code>equals</code> on the string you know is not <code>null</code>.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.ArrayList</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.List</span><span class="p">;</span>
+
+<span class="n">List</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">preview</span><span class="p">(</span><span class="n">List</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">names</span><span class="p">,</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">streaks</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">needed</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">List</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ArrayList</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">names</span><span class="p">.</span><span class="na">size</span><span class="p">();</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">streaks</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="n">i</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="n">needed</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">result</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="n">names</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="n">i</span><span class="p">));</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">result</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">cleanUp</span><span class="p">(</span><span class="n">List</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">names</span><span class="p">,</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">streaks</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">needed</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">answer</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="s">"yes"</span><span class="p">.</span><span class="na">equals</span><span class="p">(</span><span class="n">answer</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">removed</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">names</span><span class="p">.</span><span class="na">size</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">--</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">streaks</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="n">i</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="n">needed</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">names</span><span class="p">.</span><span class="na">remove</span><span class="p">(</span><span class="n">i</span><span class="p">);</span>
+<span class="w">      </span><span class="n">streaks</span><span class="p">.</span><span class="na">remove</span><span class="p">(</span><span class="n">i</span><span class="p">);</span>
+<span class="w">      </span><span class="n">removed</span><span class="o">++</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">removed</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p>Anything other than a clear <code>yes</code> leaves the data alone, including <code>null</code>, because <code>"yes".equals(answer)</code> is simply <code>false</code> then. Going backwards means that removing position <code>i</code> never moves a position you still have to visit.</p></div></details>
+</article>
+<article class="problem" id="problem-3" data-key="67-3">
+  <header><p class="eyebrow">Problem 3 <span class="pill medium">Medium</span></p>
+    <h3>After The Mistake</h3>
+    <label class="solved"><input type="checkbox" data-solved="67-3"><span>Solved</span></label></header>
+  <div class="prose"><p>Something your agent built under your direction has gone wrong. Write the first thing you would tell the people affected. Two cases are answered below. Write one for this case:</p>
+<p><strong>Case C:</strong> You published a new bus-time page. It showed weekday times on Saturday, and your flatmate waited half an hour in the rain. You have now put the old page back.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><p>What went wrong and what you have done so far.</p></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>A short message that says what happened, what you have done and what will change, in your own name.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>A test run left 40 made-up entries in your shared workout log. You have deleted them.</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>My test added 40 made-up entries to our log. I have deleted them, and I
+will test on a copy from now on.</pre></div></div></div><div class="why"><p>It owns the act, says what has been repaired and says what changes.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>A clean-up removed your flatmate&#x27;s items from the shared list. You restored them.</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>My clean-up removed your items. They are back, so please check them. It
+will now show what it would remove and wait for a yes.</pre></div></div></div><div class="why"><p>It asks the affected person to verify, since they know what was there.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Speak as the person responsible.</li>
+<li>Include what happened, what is done and what comes next.</li>
+</ul></div>
+  <p class="muted">Work this one out by hand, then compare with the solution.</p>
+  <details><summary>Hint</summary><div class="prose"><p>Your flatmate cares about buses, not about how the page was built.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><p>"My new page showed weekday times on Saturday, and that is why you waited in the rain. I am sorry. The old page is back now. Before I publish again, I will check Saturday, Sunday and a weekday."</p>
+<p>It names the effect on the person, not only the fault in the code. "The agent got the days wrong" may be true, but you chose to publish without trying a weekend, and your flatmate relied on your page.</p></div></details>
+</article>
+<article class="problem" id="problem-4" data-key="67-4">
+  <header><p class="eyebrow">Problem 4 <span class="pill hard">Hard</span></p>
+    <h3>One Reminder A Day</h3>
+    <label class="solved"><input type="checkbox" data-solved="67-4"><span>Solved</span></label></header>
+  <div class="prose"><p>The reminder button on your shared grocery list once sent nine messages. Now the rule lives in the program: each person gets at most one reminder per day, and nobody who has opted out gets any.</p>
+<p>Write a class <code>Reminders</code> with:</p>
+<ul>
+<li><code>optOut(String person)</code>: that person gets no more reminders.</li>
+<li><code>send(String person, int day)</code>: returns <code>true</code> and records the reminder if it is allowed, and <code>false</code> if the person has opted out or already had one on that day.</li>
+<li><code>total()</code>: how many reminders have been sent.</li>
+</ul>
+<p>A <code>person</code> that is <code>null</code> or empty is a programming mistake: <code>send</code> and <code>optOut</code> throw an <code>IllegalArgumentException</code>.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>person</code>: a name, compared exactly.</li>
+<li><code>day</code>: a day number. Days can arrive in any order.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>As described above. A refused reminder is not counted.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Reminders r = new Reminders();
+System.out.println(r.send(&quot;Ana&quot;, 1));
+System.out.println(r.send(&quot;Ana&quot;, 1));
+System.out.println(r.send(&quot;Ben&quot;, 1));
+System.out.println(r.send(&quot;Ana&quot;, 2));
+System.out.println(r.total());</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>true
+false
+true
+true
+3</pre></div></div></div><div class="why"><p>The second message to Ana on day 1 is refused. Ben is a different person, and day 2 is a new day.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Reminders r = new Reminders();
+r.optOut(&quot;Cy&quot;);
+System.out.println(r.send(&quot;Cy&quot;, 5));
+try {
+  r.send(&quot;&quot;, 5);
+} catch (IllegalArgumentException e) {
+  System.out.println(&quot;refused&quot;);
+}
+System.out.println(r.total());</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>false
+refused
+0</pre></div></div></div><div class="why"><p>Cy opted out, and an empty name is rejected with an exception. Nothing was sent.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>All fields are private.</li>
+<li>There is no way to reset what has been sent.</li>
+</ul></div>
+  <div class="vs" data-vs="67-4"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>You need to remember who opted out, and for each person which days they were reminded. A set of strings and a map from a name to a set of days will do.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.HashMap</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.HashSet</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.Map</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.Set</span><span class="p">;</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Reminders</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="n">Set</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">optedOut</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">HashSet</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="n">Map</span><span class="o">&lt;</span><span class="n">String</span><span class="p">,</span><span class="w"> </span><span class="n">Set</span><span class="o">&lt;</span><span class="n">Integer</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="n">sentDays</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">HashMap</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">total</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">require</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">person</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">person</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">null</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">person</span><span class="p">.</span><span class="na">isEmpty</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">throw</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">IllegalArgumentException</span><span class="p">(</span><span class="s">"a person is required"</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">optOut</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">person</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">require</span><span class="p">(</span><span class="n">person</span><span class="p">);</span>
+<span class="w">    </span><span class="n">optedOut</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="n">person</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">send</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">person</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">day</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">require</span><span class="p">(</span><span class="n">person</span><span class="p">);</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">optedOut</span><span class="p">.</span><span class="na">contains</span><span class="p">(</span><span class="n">person</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">sentDays</span><span class="p">.</span><span class="na">containsKey</span><span class="p">(</span><span class="n">person</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">sentDays</span><span class="p">.</span><span class="na">put</span><span class="p">(</span><span class="n">person</span><span class="p">,</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">HashSet</span><span class="o">&lt;&gt;</span><span class="p">());</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="kt">boolean</span><span class="w"> </span><span class="n">isNewDay</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">sentDays</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="n">person</span><span class="p">).</span><span class="na">add</span><span class="p">(</span><span class="n">day</span><span class="p">);</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">isNewDay</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">total</span><span class="o">++</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">isNewDay</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">total</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">total</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span></code></pre></div>
+<p>Storing only the latest day per person would be wrong, because days can arrive out of order. A set keeps every day, and <code>add</code> tells you whether the day was new. The limit is inside <code>send</code>, so no button and no later change to the screen can get around it by calling <code>send</code> again.</p></div></details>
+</article>
+    </section>
+    <nav class="pager" aria-label="Previous and next lesson"><a class="prev" href="66-using-generics.html"><span>Previous</span><strong>Using Generics</strong></a><a class="next" href="68-more-generics.html"><span>Next lesson</span><strong>More Generics</strong></a></nav>
+  </main>
+</div>
+<script src="../assets/manifest.js"></script>
+<script src="../assets/core.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/editor.js"></script>
+<script src="../assets/code.js"></script>
+<script src="../assets/bank/67.js"></script>
+<script src="../assets/lesson.js"></script>
+</body>
+</html>

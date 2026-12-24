@@ -1,0 +1,375 @@
+[[mcq]]
+id = "call-order"
+after = "Tracing calls"
+ask = '''What does this print?'''
+code = '''
+int first(int n) {
+  System.out.print("A ");
+  int result = second(n + 1);
+  System.out.print("B ");
+  return result;
+}
+int second(int n) {
+  System.out.print("C ");
+  return n * 2;
+}
+System.out.println(first(4));
+'''
+verify = "output"
+right = ['''`A C B 10`''', '''`first` prints `A`, pauses while `second` prints `C`, then resumes and prints `B`. The returned 10 is printed last, after `first` has finished.''']
+wrong = [
+  ['''`A B C 10`''', '''This assumes `first` finishes before `second` starts. The call in the middle runs immediately, and `first` waits.'''],
+  ['''`10 A C B`''', '''`println` cannot print anything until `first(4)` has returned, so all the output from inside comes before the number.'''],
+  ['''`A C B 9`''', '''`second` receives `n + 1`, which is 5, and doubles that. It does not double 4 and add 1.'''],
+]
+
+[[mcq]]
+id = "primitive-copy"
+after = "Parameters are copies"
+ask = '''What does this print?'''
+code = '''
+int spend(int coins) {
+  coins = coins - 3;
+  return coins;
+}
+int coins = 10;
+int left = spend(coins);
+spend(left);
+System.out.println(coins + " " + left);
+'''
+verify = "output"
+right = ['''`10 7`''', '''`spend` only ever changes its own copy. `left` receives the first returned value, and the second result is thrown away.''']
+wrong = [
+  ['''`7 7`''', '''Assigning to the parameter does not change the caller's `coins`, even though the names match.'''],
+  ['''`10 4`''', '''The second call returns 4, but nothing stores it, so `left` stays 7.'''],
+  ['''`4 4`''', '''This treats both variables as being updated by each call. A primitive argument is copied.'''],
+]
+
+[[mcq]]
+id = "array-both"
+after = "Passing arrays"
+ask = '''What does this print?'''
+code = '''
+void change(int[] a) {
+  a[0] = 7;
+  a = new int[2];
+  a[1] = 8;
+}
+int[] nums = {1, 2};
+change(nums);
+System.out.println(nums[0] + " " + nums[1]);
+'''
+verify = "output"
+right = ['''`7 2`''', '''`a[0] = 7` changes the shared array. `a = new int[2]` then points the parameter elsewhere, so the 8 goes into an array the caller never sees.''']
+wrong = [
+  ['''`7 8`''', '''After `a` is reassigned it no longer points at `nums`, so writing `a[1]` does not reach the caller.'''],
+  ['''`1 2`''', '''Arrays are not copied element by element when passed. The first assignment changes the caller's array.'''],
+  ['''`0 8`''', '''Assigning to the parameter does not move the caller's variable to the new array.'''],
+]
+
+[[mcq]]
+id = "swap-works"
+after = "Passing arrays"
+ask = '''Which method really exchanges two values that the caller can see?'''
+right = ['''`void s(int[] a) { int t = a[0]; a[0] = a[1]; a[1] = t; }`''', '''It writes into the elements of the shared array, so the caller sees both changes.''']
+wrong = [
+  ['''`void s(int x, int y) { int t = x; x = y; y = t; }`''', '''Only the method's copies of the two numbers trade places. The caller's variables keep their values.'''],
+  ['''`void s(int[] a) { int[] b = {a[1], a[0]}; a = b; }`''', '''This builds a swapped array and then only redirects the local variable. The caller's array is unchanged.'''],
+  ['''`void s(int[] a) { int x = a[0]; int y = a[1]; x = y; }`''', '''`x` and `y` are copies of the elements. Assigning to them does not touch the array.'''],
+]
+
+[[mcq]]
+id = "bare-return"
+after = "Methods that return nothing"
+ask = '''What does this print?'''
+code = '''
+void report(int stock) {
+  if (stock == 0) {
+    System.out.println("empty");
+    return;
+  }
+  System.out.println("stock " + stock);
+}
+report(0);
+report(2);
+System.out.println("end");
+'''
+verify = "output"
+right = ['''
+empty
+stock 2
+end''', '''`return;` leaves only the current call of `report`. The caller carries on, and the next call starts from the top.''']
+wrong = [
+  ['''
+empty''', '''`return` ends the method it is in, not the whole program.'''],
+  ['''
+empty
+stock 0
+stock 2
+end''', '''After `return;` nothing else in that call runs, so the line below the `if` is skipped for 0.'''],
+  ['''
+empty
+end''', '''The early return applies to the first call only. The second call has its own run through the method.'''],
+]
+
+[[code]]
+id = "cap-all"
+after = "Methods that return nothing"
+title = "Cap every reading"
+kind = "function"
+prompt = '''
+Write `cap(int[] values, int max)`. It changes the caller's array so that no element is larger than `max`. It returns nothing.
+'''
+starter = '''
+void cap(int[] values, int max) {
+
+}
+'''
+solution = '''
+void cap(int[] values, int max) {
+  for (int i = 0; i < values.length; i++) {
+    if (values[i] > max) {
+      values[i] = max;
+    }
+  }
+}
+'''
+hint = '''Loop over the indices, because you need to assign into the array.'''
+takeaway = '''A `void` method can hand results back by changing the elements of an array it was given.'''
+[[code.tests]]
+run = '''int[] v = {3, 12, 8};
+cap(v, 10);
+System.out.println(v[0] + " " + v[1] + " " + v[2]);'''
+expect = "3 10 8"
+[[code.tests]]
+run = '''int[] v = {-1, 5};
+cap(v, 0);
+System.out.println(v[0] + " " + v[1]);'''
+expect = "-1 0"
+
+[[mcq]]
+id = "early-minus-one"
+after = "Searching"
+ask = '''This search is wrong. What does it print?'''
+code = '''
+int find(int[] a, int target) {
+  for (int i = 0; i < a.length; i++) {
+    if (a[i] == target) {
+      return i;
+    }
+    return -1;
+  }
+  return -1;
+}
+int[] a = {5, 9, 2};
+System.out.println(find(a, 9));
+'''
+verify = "output"
+right = ['''`-1`''', '''The `return -1` is inside the loop, so the method gives up after looking only at index 0.''']
+wrong = [
+  ['''`1`''', '''This is what a correct search returns. Here the method returns before `i` ever reaches 1.'''],
+  ['''`0`''', '''0 would mean the target was found first. `a[0]` is 5, not 9.'''],
+  ['''`9`''', '''The method returns an index or -1, never the value that was searched for.'''],
+]
+
+[[code]]
+id = "last-index"
+after = "Searching"
+title = "Find the last one"
+kind = "function"
+prompt = '''
+Write `lastIndexOf(int[] values, int target)`. It returns the **highest** index that holds `target`, or -1 if there is none.
+'''
+starter = '''
+int lastIndexOf(int[] values, int target) {
+  return -1;
+}
+'''
+solution = '''
+int lastIndexOf(int[] values, int target) {
+  for (int i = values.length - 1; i >= 0; i--) {
+    if (values[i] == target) {
+      return i;
+    }
+  }
+  return -1;
+}
+'''
+hint = '''Which end should the search start from so that the first match it meets is the one you want?'''
+takeaway = '''A search returns the first match it meets, so the direction of the loop decides which one that is.'''
+[[code.tests]]
+run = '''int[] v = {4, 7, 4, 1};
+System.out.println(lastIndexOf(v, 4));'''
+expect = "2"
+[[code.tests]]
+run = '''int[] v = {8, 3};
+System.out.println(lastIndexOf(v, 8));'''
+expect = "0"
+[[code.tests]]
+run = '''int[] v = new int[0];
+System.out.println(lastIndexOf(v, 2));'''
+expect = "-1"
+
+[[mcq]]
+id = "match-positions"
+after = "Comparing position by position"
+ask = '''What does this print?'''
+code = '''
+int agree(int[] a, int[] b) {
+  int n = 0;
+  for (int i = 0; i < a.length; i++) {
+    if (a[i] == b[i]) {
+      n++;
+    }
+  }
+  return n;
+}
+int[] a = {2, 5, 5, 8};
+int[] b = {5, 5, 2, 8};
+System.out.println(agree(a, b));
+'''
+verify = "output"
+right = ['''`2`''', '''Only indices 1 and 3 hold equal values. The same value at different positions is not counted.''']
+wrong = [
+  ['''`4`''', '''Both arrays contain the same values, but the method compares index by index, not the contents as a group.'''],
+  ['''`6`''', '''This counts every equal pair across the two arrays, which would take a loop inside a loop.'''],
+  ['''`3`''', '''This counts the different values that appear in both arrays: 2, 5 and 8. Only same-index pairs are tested.'''],
+]
+
+[[mcq]]
+id = "array-equals-equals"
+after = "Comparing position by position"
+ask = '''What does this print?'''
+code = '''
+int[] a = {1, 2};
+int[] b = {1, 2};
+int[] c = a;
+System.out.println((a == b) + " " + (a == c));
+'''
+verify = "output"
+right = ['''`false true`''', '''`a` and `b` are two separate arrays with equal contents. `c` holds the same reference as `a`. `==` compares references.''']
+wrong = [
+  ['''`true true`''', '''`==` does not look at the elements. `a` and `b` were created separately, so they are different arrays.'''],
+  ['''`true false`''', '''This has it backwards: `c = a` copies the reference, not the array.'''],
+  ['''`false false`''', '''`c = a` makes no new array. Both variables point to the same one.'''],
+]
+
+[[mcq]]
+id = "which-overload"
+after = "Overloading"
+ask = '''What does this print?'''
+code = '''
+int kind(int n) {
+  return 1;
+}
+int kind(double d) {
+  return 2;
+}
+System.out.println(kind(8 / 2) + " " + kind(8 / 2.0));
+'''
+verify = "output"
+right = ['''`1 2`''', '''The type of the argument decides. `8 / 2` is an `int`, while `8 / 2.0` is a `double`, even though both equal four.''']
+wrong = [
+  ['''`1 1`''', '''`8 / 2.0` has the value 4.0, which is a `double`. Java chooses by type, not by whether the value is whole.'''],
+  ['''`2 2`''', '''`8 / 2` divides two `int` values and stays an `int`, so the exact `int` version is used.'''],
+  ['''`2 1`''', '''This has the two arguments the wrong way round. Only the second has a `double` operand.'''],
+]
+
+[[type]]
+id = "leave-void-early"
+after = "Methods that return nothing"
+ask = '''Fill in the statement that ends this `void` method early, so that nothing is printed for a negative number.'''
+code = '''
+void show(int n) {
+  if (n < 0) {
+    ____
+  }
+  System.out.println(n);
+}
+show(-1);
+show(5);
+'''
+verify = "fill"
+prints = "5"
+answers = ["return;"]
+why = '''A bare `return;` leaves the current call at once. It has no value, because a `void` method hands nothing back.'''
+
+# ---- recall
+
+[[mcq]]
+id = "r-array-and-int"
+recall = true
+ask = '''What does this print?'''
+code = '''
+void bump(int[] a, int i) {
+  a[i] = a[i] + 1;
+  i = i + 1;
+}
+int[] a = {3, 8};
+int i = 0;
+bump(a, i);
+bump(a, i);
+System.out.println(a[0] + " " + a[1] + " " + i);
+'''
+verify = "output"
+right = ['''`5 8 0`''', '''The element changes are shared, but `i` is copied. Both calls therefore add 1 at index 0.''']
+wrong = [
+  ['''`4 9 2`''', '''This assumes `i = i + 1` changes the caller's `i`, so the second call moves to index 1. It does not.'''],
+  ['''`3 8 0`''', '''The method writes through the reference into the caller's array, so the elements do change.'''],
+  ['''`4 8 0`''', '''Both calls change the same shared array, so the second builds on what the first left.'''],
+]
+
+[[mcq]]
+id = "r-nested-calls"
+recall = true
+ask = '''What does this print?'''
+code = '''
+int add(int a, int b) {
+  return a + b;
+}
+int square(int n) {
+  return n * n;
+}
+System.out.println(add(square(2), square(add(1, 2))));
+'''
+verify = "output"
+right = ['''`13`''', '''Work from the inside: `square(2)` is 4, `add(1, 2)` is 3 and `square(3)` is 9. Then 4 plus 9.''']
+wrong = [
+  ['''`49`''', '''This squares the whole sum. The outer method is `add`, and each `square` applies to its own argument.'''],
+  ['''`9`''', '''This stops after the second argument. `add` still has to combine it with `square(2)`.'''],
+  ['''`10`''', '''This treats `square(3)` as 3 doubled. `square` multiplies its argument by itself, giving 9.'''],
+]
+
+[[mcq]]
+id = "r-distinct-signatures"
+recall = true
+ask = '''`int pay(int hours)` already exists. Which second method can be added beside it?'''
+right = ['''`int pay(int hours, int rate)`''', '''It has a different number of parameters, so Java can always tell which one a call means.''']
+wrong = [
+  ['''`double pay(int hours)`''', '''Only the return type differs, and a call such as `pay(8)` would not say which to use.'''],
+  ['''`int pay(int minutes)`''', '''Parameter names do not count. To Java this has the same parameter list as the first.'''],
+  ['''`void pay(int total)`''', '''The parameter list is still one `int`. Changing the return type and the parameter's name is not enough.'''],
+]
+
+[[mcq]]
+id = "r-method-mutates"
+recall = true
+ask = '''What does this print?'''
+code = '''
+int drain(int[] tank) {
+  int got = tank[0];
+  tank[0] = 0;
+  return got;
+}
+int[] tank = {6};
+int a = drain(tank);
+int b = drain(tank);
+System.out.println(a + " " + b + " " + tank[0]);
+'''
+verify = "output"
+right = ['''`6 0 0`''', '''The first call empties the shared array, so the second call finds 0 there.''']
+wrong = [
+  ['''`6 6 6`''', '''This would be true if the method got a copy of the array. It changes the caller's element.'''],
+  ['''`6 6 0`''', '''The second call reads the array as it is now, after the first call set it to 0.'''],
+  ['''`0 0 0`''', '''`got` saved the 6 before the element was overwritten, and `int` variables do not change afterwards.'''],
+]

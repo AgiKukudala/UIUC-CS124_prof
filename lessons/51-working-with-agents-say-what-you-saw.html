@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="cs124-token" content="__CS124_TOKEN__">
+<title>Working With Agents: Say What You Saw: Java lesson and practice | CS 124 UIUC</title>
+<meta name="description" content="When something goes wrong, report what you did, what you saw and what you expected, and let the agent look for the cause.">
+<link rel="canonical" href="https://agikukudala.github.io/UIUC-CS124_prof/lessons/51-working-with-agents-say-what-you-saw.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Working With Agents: Say What You Saw: Java lesson and practice | CS 124 UIUC">
+<meta property="og:url" content="https://agikukudala.github.io/UIUC-CS124_prof/lessons/51-working-with-agents-say-what-you-saw.html">
+<meta property="og:image" content="https://agikukudala.github.io/UIUC-CS124_prof/docs/question.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="When something goes wrong, report what you did, what you saw and what you expected, and let the agent look for the cause.">
+<script>try{var t=localStorage.getItem('cs124:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body class="lesson" data-lesson="51">
+<header class="topbar">
+  <a class="brand" href="../index.html"><strong>CS 124</strong><span>Study site</span></a>
+  <nav aria-label="Site">
+    <a href="../index.html">Lessons</a>
+    <a href="../review.html">Review<span class="badge" data-due hidden></span></a>
+    <a href="../playground.html">Playground</a>
+    <a href="../proficiency-exam.html">Prof exam</a>
+  </nav>
+  <div class="tools">
+    <span class="compiler" data-compiler><i></i><span>Compiler</span></span>
+    <button class="theme" type="button" data-theme-toggle aria-label="Switch between light and dark mode"><i aria-hidden="true"></i></button>
+  </div>
+</header>
+<div class="offline" data-offline hidden></div>
+
+<div class="layout">
+  <aside class="toc" aria-label="On this page">
+    <p class="tag">Reading</p><ol><li><a href="#it-doesnt-work" data-marks="q:51.before-retrying"><span>"It doesn't work"</span></a></li><li><a href="#guesses-send-it-astray" data-marks="q:51.observation-pick q:51.wrong-guess-cost"><span>Guesses send it astray</span></a></li><li><a href="#did-saw-expected" data-marks="q:51.missing-part"><span>Did, saw, expected</span></a></li><li><a href="#copy-dont-retype" data-marks="q:51.paste-exact"><span>Copy, don't retype</span></a></li><li><a href="#narrow-it-down" data-marks="q:51.most-useful-case q:51.brackets c:51.first-failing"><span>Narrow it down</span></a></li><li><a href="#share-a-hunch-labeled" data-marks="q:51.hunch"><span>Share a hunch, labeled</span></a></li><li><a href="#rewrite-a-vague-report" data-marks="q:51.next-question"><span>Rewrite a vague report</span></a></li><li><a href="#ask-for-the-cause-first" data-marks="q:51.cause-first c:51.smallest-bad"><span>Ask for the cause first</span></a></li><li><a href="#recap" data-marks=""><span>Recap</span></a></li></ol>
+    <p class="tag">Then</p><ol><li><a href="#drill" data-marks="q:51.r-rewrite-vague q:51.r-trace-value q:51.r-after-fix q:51.r-sometimes"><span>Drill</span></a></li></ol>
+    <p class="tag">In VS Code</p><ol><li><a href="#problem-1" data-pmark="51-1"><span>Pick The Report</span></a></li><li><a href="#problem-2" data-pmark="51-2"><span>Saw Or Guessed</span></a></li><li><a href="#problem-3" data-pmark="51-3"><span>First Line That Differs</span></a></li><li><a href="#problem-4" data-pmark="51-4"><span>Smallest Failing List</span></a></li></ol>
+  </aside>
+  <main>
+    <header class="lesson-head">
+      <p class="eyebrow">Week 11, lesson 51 of 70</p>
+      <h1>Working With Agents: Say What You Saw</h1>
+      <p class="lede">When something goes wrong, report what you did, what you saw and what you expected, and let the agent look for the cause.</p>
+    </header>
+    <section class="warmup" data-warmup hidden></section>
+    <article class="prose tutorial">
+<h2 id="it-doesnt-work">"It doesn't work"</h2>
+<p>You try the recipe scaler your agent built, something is off, and you type:</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>The scaler doesn't work. Fix it.</code></pre></div>
+<p>The agent now has to guess what you did, which part misbehaved and what "work" means to you. It may try the case it tried before, find that it is fine, and say so. Or it may change something that was never broken.</p>
+<p>You have information it lacks: you were there. You know what you typed, what appeared on the screen and what you thought would appear. That is the most useful thing you can send, and it costs a minute.</p>
+<p>It helps to notice the moment a problem appears, while the details are fresh. Before you close the program or try again, note what is on the screen and the last few things you did. Ten minutes later you may remember that something went wrong and not what it was, and a fault that you cannot make happen again is far harder for anyone to find.</p>
+<section class="deck" data-deck="51.before-retrying" aria-label="Check yourself"></section>
+<h2 id="guesses-send-it-astray">Guesses send it astray</h2>
+<p>The next temptation is to explain the problem.</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>The scaler is broken, I think your division is wrong. Use double.</code></pre></div>
+<p>This sounds helpful and is often harmful. It states a <strong>cause</strong> that you have not checked, and it replaces what you observed with what you concluded. The agent may take your word for it, change the division, and report that it is fixed. If the real trouble was that the servings box is read as text and only its first character is used, the fault is still there, and now the code has a change it did not need.</p>
+<p>An <strong>observation</strong> is something you saw or did. A <strong>conclusion</strong> is what you worked out from it. "The total shows 0" is an observation. "The loop is not running" is a conclusion. Report observations. The agent can draw conclusions from them, and it can read all of the code while doing so.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Conclusion</th>
+<th>Observation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The saving is broken</td>
+<td>I added a name, closed the program, reopened it, and the name was gone</td>
+</tr>
+<tr>
+<td>The timer lags</td>
+<td>A 1 minute timer took 1 minute 20 seconds by my phone</td>
+</tr>
+<tr>
+<td>It can't handle big lists</td>
+<td>With 3 names it is fine; with 12 it shows only 10</td>
+</tr>
+<tr>
+<td>Your rounding is off</td>
+<td>1 egg doubled shows 1, and I expected 2</td>
+</tr>
+</tbody>
+</table></div>
+<section class="deck" data-deck="51.observation-pick 51.wrong-guess-cost" aria-label="Check yourself"></section>
+<h2 id="did-saw-expected">Did, saw, expected</h2>
+<p>A good report has three parts:</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>I did:       set servings to 12 on the pancake recipe (written for 4)
+             and pressed Scale.
+I saw:       eggs: 2
+I expected:  eggs: 6, since the recipe has 2 eggs for 4.</code></pre></div>
+<p><strong>What you did</strong> lets the agent repeat it. Include the steps before the failure, even ones that seem unimportant: which file you opened, whether you had already scaled once, whether you restarted.</p>
+<p>Give the steps in the order you took them, starting with the first thing you did. A step you consider background, such as removing a name a moment earlier, is often the one that sets the failure up.</p>
+<p><strong>What you saw</strong> is the fact to be explained.</p>
+<p><strong>What you expected</strong> shows why that is a problem. Without it, "eggs: 2" looks like a perfectly good line of output. Sometimes writing the expected value is where you discover that the program is right and you were wrong, which is worth finding out early too.</p>
+<section class="deck" data-deck="51.missing-part" aria-label="Check yourself"></section>
+<h2 id="copy-dont-retype">Copy, don't retype</h2>
+<p>Where there is text, paste it exactly. A summary drops the details that matter.</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>Retyped:   it crashed with some number error
+
+Pasted:    Exception in thread "main" java.lang.NumberFormatException:
+           For input string: "4 "</code></pre></div>
+<p>The pasted version says which exception it was and shows the string that could not be parsed, including a space at the end. That space is very likely the whole story, and no summary from memory would have kept it. Paste the full message and stack trace, not only the first words. The same goes for output: copy the lines themselves.</p>
+<section class="deck" data-deck="51.paste-exact" aria-label="Check yourself"></section>
+<h2 id="narrow-it-down">Narrow it down</h2>
+<p>A report gets much stronger when you can say exactly which input fails. Try a few things and note what changes.</p>
+<p>Say a method that totals your expense lines crashes on a long file. You do not have to send all of it. You can find the line:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="nf">amountOf</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">line</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">Integer</span><span class="p">.</span><span class="na">parseInt</span><span class="p">(</span><span class="n">line</span><span class="p">.</span><span class="na">split</span><span class="p">(</span><span class="s">":"</span><span class="p">)</span><span class="o">[</span><span class="mi">1</span><span class="o">]</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="n">lines</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="s">"food:12"</span><span class="p">,</span><span class="w"> </span><span class="s">"bus:3"</span><span class="p">,</span><span class="w"> </span><span class="s">"books: 30"</span><span class="p">,</span><span class="w"> </span><span class="s">"fun:8"</span><span class="p">};</span>
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">line</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">lines</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">try</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">amountOf</span><span class="p">(</span><span class="n">line</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="n">NumberFormatException</span><span class="w"> </span><span class="n">e</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"fails on ["</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">line</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">"]"</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>fails on [books: 30]</pre></div>
+<p>Now the report is one line long: the total crashes on <code>books: 30</code>, with a space after the colon, while <code>food:12</code> is fine. A failing case next to a working case that is almost the same points straight at the difference.</p>
+<p>The brackets in the output are a useful habit. They make spaces at the ends of a string visible.</p>
+<p>To narrow down, remove half the input and see whether it still fails, then repeat with the half that does. Narrowing is worth doing even when you do not know any more Java than you did an hour ago, since it only needs you to try things and watch. Also note whether it happens every time, only the first time, or only after some other action. You can ask the agent to do this narrowing for you: give it the big failing case and ask for the smallest one.</p>
+<div class="admonition warning">
+<p class="admonition-title">Common mistake: fixing the case away</p>
+<p>If you delete the awkward line so the program runs, the fault is still there for the next person who types a space. Keep the failing input and report it.</p>
+</div>
+<section class="deck" data-deck="51.most-useful-case 51.brackets" aria-label="Check yourself"></section><section class="exercise" id="ex-first-failing" data-exercise="51.first-failing" aria-label="Exercise"></section>
+<h2 id="share-a-hunch-labeled">Share a hunch, labeled</h2>
+<p>You may well have an idea about the cause, and it can help. Keep it apart from what you saw and call it what it is.</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>I did:       typed "4 " as the number of servings and pressed Scale.
+I saw:       NumberFormatException: For input string: "4 "
+I expected:  the recipe scaled for 4.
+A guess:     the space at the end might matter. I have not tested it.</code></pre></div>
+<p>The agent can now check your idea first and still knows what to fall back on if it is wrong.</p>
+<section class="deck" data-deck="51.hunch" aria-label="Check yourself"></section>
+<h2 id="rewrite-a-vague-report">Rewrite a vague report</h2>
+<p>Most first drafts are vague, and that is fine as long as you do not send them. Improve one by asking yourself a question at a time. Start here:</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>The sign-up thing is acting weird.</code></pre></div>
+<p><strong>What did I do?</strong> I added some names and removed one.</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>I removed a name and the sign-up thing acted weird.</code></pre></div>
+<p><strong>Which names, and what did I see?</strong> Run it again and write it down.</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>The event has 3 places. I added Ana, Ben and Cy, then Dee, who went on
+the waiting list. I removed Ben. The list shows Ana, Cy and 1 free
+place, and Dee is still waiting.</code></pre></div>
+<p><strong>What did I expect?</strong></p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>I expected Dee to move into Ben's place.</code></pre></div>
+<p>The last two blocks together are a complete report. It has no technical words and no idea about the cause, and it needs neither. Anyone could follow it and watch the same thing happen.</p>
+<p>Writing it this way sometimes changes what you think the problem is. You may have started out believing that removing was broken, and find that removing works perfectly and only the waiting list is forgotten. Had you sent the first draft, or your first conclusion, the agent would have gone looking in the wrong place.</p>
+<section class="deck" data-deck="51.next-question" aria-label="Check yourself"></section>
+<h2 id="ask-for-the-cause-first">Ask for the cause first</h2>
+<p>With a good report sent, let the agent investigate. Ask it to explain what is happening before it changes anything:</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>Reproduce this and tell me the cause before you fix it.</code></pre></div>
+<p><strong>Reproducing</strong> means making the failure happen again on purpose. An agent that has seen the failure can show that its change removes it. One that only imagined the failure can only hope. After the fix, repeat your own steps and compare with what you expected. If you still see the problem, report what you see now, in the same three parts. If it is gone, ask for the failing case to be kept as a test, so that the same fault cannot return without anyone noticing.</p>
+<p>It is fine to say how urgent or annoying the problem is, but that is no substitute for the three parts. A calm report with real values gets further than a frustrated one without them.</p>
+<section class="deck" data-deck="51.cause-first" aria-label="Check yourself"></section><section class="exercise" id="ex-smallest-bad" data-exercise="51.smallest-bad" aria-label="Exercise"></section>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Say what you did, what you saw and what you expected.</li>
+<li>Report observations, not conclusions about the code.</li>
+<li>Paste error messages and output exactly.</li>
+<li>Narrow the failure to the smallest input you can, next to one that works.</li>
+<li>Offer a hunch if you have one, clearly marked as a guess.</li>
+<li>Rewrite a vague report by asking what you did, what appeared and what you wanted.</li>
+<li>Ask for the cause before the fix, then repeat your steps to confirm it.</li>
+</ul>
+    </article>
+    <section class="drill-section" id="drill">
+      <h2>Drill</h2>
+      <p>New questions on what you just read, plus anything you missed on the way and a few from earlier lessons. Misses come back at the end.</p>
+      <div data-drill="51.r-rewrite-vague 51.r-trace-value 51.r-after-fix 51.r-sometimes"></div>
+    </section>
+    <section class="problems" id="problems">
+      <h2>Four problems</h2>
+      <p>Do these in VS Code. <strong>Open in VS Code</strong> creates the file with the starting code and both examples, and <strong>Check my file</strong> compiles what you saved and compares the output.</p>
+      
+<article class="problem" id="problem-1" data-key="51-1">
+  <header><p class="eyebrow">Problem 1 <span class="pill easy">Easy</span></p>
+    <h3>Pick The Report</h3>
+    <label class="solved"><input type="checkbox" data-solved="51-1"><span>Solved</span></label></header>
+  <div class="prose"><p>Your club sign-up program shows the wrong number of places left. Which message should you send your agent?</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>A. The counting is broken again. Please look at the whole program
+   carefully and fix whatever is wrong with it.
+
+B. Your places-left calculation has an off-by-one error. Change the
+   loop to use &lt;= instead of &lt;.
+
+C. I started with 10 places, added Ana and Ben, then removed Ben. It
+   shows 8 places left and I expected 9.
+
+D. The number at the bottom looks strange sometimes, especially when
+   people leave. Can you do something about it?</code></pre></div>
+<p>Answer with one letter.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li>The four messages.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>The letter of the best message.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Which message states a cause that nobody has checked?</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>B</pre></div></div></div><div class="why"><p>It names an off-by-one error and prescribes a fix, without saying what was seen.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Which message should you send?</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>C</pre></div></div></div><div class="why"><p>It can be repeated step for step, and it gives both the result and the expected result.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Exactly one message is the best.</li>
+</ul></div>
+  <p class="muted">Work this one out by hand, then compare with the solution.</p>
+  <details><summary>Hint</summary><div class="prose"><p>Which message would let a stranger see the same thing on their own screen?</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><p><strong>C.</strong> It says what was done, what appeared and what should have appeared. From it the agent can guess that removing a name does not give the place back, and then confirm that by trying it.</p>
+<p>A and D give nothing to repeat: "broken" and "strange" could mean anything. B sounds expert, but the number is wrong after a removal, and a loop bound may have nothing to do with it.</p></div></details>
+</article>
+<article class="problem" id="problem-2" data-key="51-2">
+  <header><p class="eyebrow">Problem 2 <span class="pill medium">Medium</span></p>
+    <h3>Saw Or Guessed</h3>
+    <label class="solved"><input type="checkbox" data-solved="51-2"><span>Solved</span></label></header>
+  <div class="prose"><p>Here is a message about a study timer. Which sentences report something the writer did or saw, and not something the writer concluded?</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>1. I started a 25 minute session and pressed Pause at 24:10.
+2. The pause button does not stop the thread.
+3. About a minute later I pressed Resume.
+4. The screen then showed 23:09.
+5. You must be using the computer clock the wrong way.</code></pre></div></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li>The five numbered sentences.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>The numbers of the observations, separated by commas, smallest first.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Is sentence 2 an observation?</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>no</pre></div></div></div><div class="why"><p>Nobody can see a thread. It is an explanation of why the time might have changed.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Which sentences are observations?</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>1, 3, 4</pre></div></div></div><div class="why"><p>Each is an action taken or a reading from the screen.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>An observation could be checked by someone watching the screen and keyboard.</li>
+</ul></div>
+  <p class="muted">Work this one out by hand, then compare with the solution.</p>
+  <details><summary>Hint</summary><div class="prose"><p>Ask of each sentence whether a video of the session would show it.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><p><strong>1, 3, 4.</strong></p>
+<p>A video would show the two button presses and the number on the screen. It would not show what a thread is doing or how the clock is used, so sentences 2 and 5 are conclusions.</p>
+<p>Together, 1, 3 and 4 already say something strong: about a minute passed while paused, and about a minute disappeared. Adding "I expected 24:10" would complete the report, and the agent can find the reason.</p></div></details>
+</article>
+<article class="problem" id="problem-3" data-key="51-3">
+  <header><p class="eyebrow">Problem 3 <span class="pill medium">Medium</span></p>
+    <h3>First Line That Differs</h3>
+    <label class="solved"><input type="checkbox" data-solved="51-3"><span>Solved</span></label></header>
+  <div class="prose"><p>Saying "the output is wrong" does not tell anyone where. Write <code>firstDifference</code>, which compares the output you expected with the output you saw, line by line, and describes the first place they differ.</p>
+<ul>
+<li>If some line differs, return <code>line N: expected [X], saw [Y]</code>, where lines are counted from 1.</li>
+<li>If one list runs out first, use <code>nothing</code> in place of the brackets and their text on that side, for example <code>line 3: expected [done], saw nothing</code>.</li>
+<li>If both lists are the same, return <code>same</code>.</li>
+</ul></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>expected</code> and <code>seen</code>: lists of lines. Either may be empty.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>One <code>String</code> as described.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>List&lt;String&gt; expected = List.of(&quot;flour: 3.0&quot;, &quot;eggs: 6&quot;, &quot;milk: 2.0&quot;);
+List&lt;String&gt; seen = List.of(&quot;flour: 3.0&quot;, &quot;eggs: 2&quot;, &quot;milk: 1.0&quot;);
+System.out.println(firstDifference(expected, seen));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>line 2: expected [eggs: 6], saw [eggs: 2]</pre></div></div></div><div class="why"><p>Line 3 differs as well, but only the first difference is reported.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(firstDifference(List.of(&quot;Ana&quot;, &quot;Ben&quot;), List.of(&quot;Ana&quot;)));
+System.out.println(firstDifference(List.of(&quot;Ana &quot;), List.of(&quot;Ana&quot;)));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>line 2: expected [Ben], saw nothing
+line 1: expected [Ana ], saw [Ana]</pre></div></div></div><div class="why"><p>The second call shows why the brackets are there: the only difference is a space.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Lines are equal only if all their characters are equal.</li>
+<li>No line is <code>null</code>.</li>
+</ul></div>
+  <div class="vs" data-vs="51-3"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Loop up to the longer of the two sizes. For each position, first work out the text for each side, which depends on whether that list has a line there.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.List</span><span class="p">;</span>
+
+<span class="n">String</span><span class="w"> </span><span class="nf">firstDifference</span><span class="p">(</span><span class="n">List</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">expected</span><span class="p">,</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">seen</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">longest</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Math</span><span class="p">.</span><span class="na">max</span><span class="p">(</span><span class="n">expected</span><span class="p">.</span><span class="na">size</span><span class="p">(),</span><span class="w"> </span><span class="n">seen</span><span class="p">.</span><span class="na">size</span><span class="p">());</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">longest</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">String</span><span class="w"> </span><span class="n">want</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"nothing"</span><span class="p">;</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">expected</span><span class="p">.</span><span class="na">size</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">want</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"["</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">expected</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="n">i</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">"]"</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="n">String</span><span class="w"> </span><span class="n">got</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"nothing"</span><span class="p">;</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">seen</span><span class="p">.</span><span class="na">size</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">got</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"["</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">seen</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="n">i</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">"]"</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">want</span><span class="p">.</span><span class="na">equals</span><span class="p">(</span><span class="n">got</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="s">"line "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="p">(</span><span class="n">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">": expected "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">want</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">", saw "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">got</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="s">"same"</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p>Looping to the longer size handles missing and extra lines in the same way as changed ones. Putting the brackets on before comparing also means that a real line reading <code>nothing</code> is shown as <code>[nothing]</code>, so it cannot be mistaken for a missing line.</p></div></details>
+</article>
+<article class="problem" id="problem-4" data-key="51-4">
+  <header><p class="eyebrow">Problem 4 <span class="pill hard">Hard</span></p>
+    <h3>Smallest Failing List</h3>
+    <label class="solved"><input type="checkbox" data-solved="51-4"><span>Solved</span></label></header>
+  <div class="prose"><p>Your budget tracker misbehaves on a long list of amounts, and you want to report the smallest list that still shows the fault. Write <code>shrink</code>, which removes amounts that are not needed to make it fail.</p>
+<p>Work in passes. In each pass, go from left to right: try the list without the current element. If that shorter list still fails, keep it shorter and look at the element now at the same position. Otherwise keep the element and move on. Repeat whole passes until one removes nothing.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>amounts</code>: a list for which <code>fails</code> returns <code>true</code>.</li>
+<li><code>fails</code>: a <code>Predicate&lt;List&lt;Integer&gt;&gt;</code> that says whether a list shows the fault.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>A new <code>List&lt;Integer&gt;</code> that still fails and from which no single element can be removed without it passing.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>List&lt;Integer&gt; amounts = List.of(5, 8, -2, 9, 4);
+System.out.println(shrink(amounts, list -&gt; {
+  for (int a : list) {
+    if (a &lt; 0) {
+      return true;
+    }
+  }
+  return false;
+}));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>[-2]</pre></div></div></div><div class="why"><p>Any list with the negative amount fails, so everything else can go.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>List&lt;Integer&gt; amounts = List.of(40, 10, 35, 50, 5);
+System.out.println(shrink(amounts, list -&gt; {
+  int total = 0;
+  for (int a : list) {
+    total += a;
+  }
+  return total &gt; 100;
+}));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>[40, 35, 50]</pre></div></div></div><div class="why"><p>The 10 and the 5 can go and the total is still over 100. Removing any of the three that remain brings it to 100 or less.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Do not change <code>amounts</code>.</li>
+<li>Keep the elements in their original order.</li>
+</ul></div>
+  <div class="vs" data-vs="51-4"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Use a copy you can change. An outer loop runs while the last pass removed something; inside it, a position that only advances when nothing was removed.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.ArrayList</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.List</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.function.Predicate</span><span class="p">;</span>
+
+<span class="n">List</span><span class="o">&lt;</span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">shrink</span><span class="p">(</span><span class="n">List</span><span class="o">&lt;</span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">amounts</span><span class="p">,</span><span class="w"> </span><span class="n">Predicate</span><span class="o">&lt;</span><span class="n">List</span><span class="o">&lt;</span><span class="n">Integer</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="n">fails</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">List</span><span class="o">&lt;</span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">current</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ArrayList</span><span class="o">&lt;&gt;</span><span class="p">(</span><span class="n">amounts</span><span class="p">);</span>
+<span class="w">  </span><span class="kt">boolean</span><span class="w"> </span><span class="n">removed</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
+<span class="w">  </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="n">removed</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">removed</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">    </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">current</span><span class="p">.</span><span class="na">size</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">List</span><span class="o">&lt;</span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">shorter</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ArrayList</span><span class="o">&lt;&gt;</span><span class="p">(</span><span class="n">current</span><span class="p">);</span>
+<span class="w">      </span><span class="n">shorter</span><span class="p">.</span><span class="na">remove</span><span class="p">(</span><span class="n">i</span><span class="p">);</span>
+<span class="w">      </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">fails</span><span class="p">.</span><span class="na">test</span><span class="p">(</span><span class="n">shorter</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">current</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">shorter</span><span class="p">;</span>
+<span class="w">        </span><span class="n">removed</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
+<span class="w">      </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">i</span><span class="o">++</span><span class="p">;</span>
+<span class="w">      </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">current</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p>The method needs no idea why the list fails. It only asks whether a shorter one still does. Note that <code>shorter.remove(i)</code> with an <code>int</code> removes the element at that position. A second pass matters because removing one element can make an earlier one unnecessary.</p></div></details>
+</article>
+    </section>
+    <nav class="pager" aria-label="Previous and next lesson"><a class="prev" href="50-working-with-agents-validate-what-it-built.html"><span>Previous</span><strong>Working With Agents: Validate What It Built</strong></a><a class="next" href="52-recursion.html"><span>Next lesson</span><strong>Recursion</strong></a></nav>
+  </main>
+</div>
+<script src="../assets/manifest.js"></script>
+<script src="../assets/core.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/editor.js"></script>
+<script src="../assets/code.js"></script>
+<script src="../assets/bank/51.js"></script>
+<script src="../assets/lesson.js"></script>
+</body>
+</html>

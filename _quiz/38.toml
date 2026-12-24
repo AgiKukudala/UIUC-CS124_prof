@@ -1,0 +1,472 @@
+[[mcq]]
+id = "sentinel-ignored"
+after = "Refusing to continue"
+ask = '''`price` reports an unknown code by returning -1. What does this print?'''
+code = '''
+int price(String code) {
+  if (code.equals("A1")) {
+    return 40;
+  }
+  return -1;
+}
+int bill = price("A1") + price("a1") + price("A1");
+System.out.println(bill);
+'''
+verify = "output"
+right = ['''`79`''', '''The lowercase code is unknown, so -1 is added like any other price. Nothing forces the caller to look, and a slightly wrong bill goes out.''']
+wrong = [
+  ['''`80`''', '''This leaves the unknown code out. The caller never tests for -1, so it goes into the sum.'''],
+  ['''`120`''', '''`equals` on strings is case sensitive, so `a1` does not count as `A1`.'''],
+  ['''`-1`''', '''Returning -1 ends only that call. The other calls and the addition carry on as usual.'''],
+]
+
+[[mcq]]
+id = "throw-skips"
+after = "The `throw` statement"
+ask = '''What does this print?'''
+code = '''
+void ride(int height) {
+  System.out.print("a");
+  if (height < 120) {
+    throw new IllegalArgumentException("short");
+  }
+  System.out.print("b");
+}
+try {
+  ride(130);
+  ride(100);
+  ride(150);
+} catch (IllegalArgumentException e) {
+  System.out.print(e.getMessage());
+}
+'''
+verify = "output"
+right = ['''`abashort`''', '''The first call prints `a` and `b`. The second prints `a` and throws, which leaves the method and the `try` block, and the `catch` prints the message.''']
+wrong = [
+  ['''`abashortab`''', '''The third call is in the same `try` block, after the one that failed, so it is skipped.'''],
+  ['''`ababshort`''', '''`throw` ends the method immediately. The `b` of the second call is never printed.'''],
+  ['''`abshort`''', '''The second call does print its `a`, which happens before the check.'''],
+]
+
+[[mcq]]
+id = "forgot-throw"
+after = "The `throw` statement"
+ask = '''What does this print?'''
+code = '''
+int half(int n) {
+  if (n % 2 != 0) {
+    new IllegalArgumentException("odd number");
+  }
+  return n / 2;
+}
+System.out.println(half(7));
+'''
+verify = "output"
+right = ['''`3`''', '''The statement creates an exception object and discards it. Without the word `throw` nothing is raised, so the method goes on to return 7 / 2.''']
+wrong = [
+  ['''`odd number`''', '''A message is printed only if code prints it or an uncaught exception is reported. This object is never thrown.'''],
+  ['''An exception stops it''', '''Creating an exception does nothing by itself. It takes `throw` to interrupt the method.'''],
+  ['''`3.5`''', '''Both values are `int`, so the division drops the fraction.'''],
+]
+
+[[type]]
+id = "throws-keyword"
+after = "The `throw` statement"
+ask = '''Complete the line so that the method refuses a blank label. Type the single missing word.'''
+code = '''
+void rename(String label) {
+  if (label.isEmpty()) {
+    ____ new IllegalArgumentException("empty label");
+  }
+}
+try {
+  rename("");
+} catch (IllegalArgumentException e) {
+  System.out.println("refused");
+}
+'''
+verify = "fill"
+prints = "refused"
+answers = ["throw"]
+why = '''`throw` is the statement that raises the exception. `throws`, with an s, belongs in a method header.'''
+
+[[mcq]]
+id = "wrong-kind-caught"
+after = "Two standard choices"
+ask = '''What happens when this runs?'''
+code = '''
+class Gate {
+  private boolean open = true;
+
+  void open() {
+    if (open) {
+      throw new IllegalStateException("already open");
+    }
+    open = true;
+  }
+}
+try {
+  new Gate().open();
+} catch (IllegalArgumentException e) {
+  System.out.println("handled");
+}
+'''
+verify = "throws"
+throws = "IllegalStateException"
+right = ['''It ends with an exception''', '''The two classes are siblings under `RuntimeException`. A `catch` for one does not match the other, so nothing handles it.''']
+wrong = [
+  ['''It prints `handled`''', '''`IllegalStateException` is not a subclass of `IllegalArgumentException`, however alike the names look.'''],
+  ['''It runs and prints nothing''', '''`open` starts as `true`, so the guard throws on the very first call.'''],
+  ['''It does not compile''', '''Both exceptions are unchecked, and a `catch` for one that the code never throws is still legal.'''],
+]
+
+[[mcq]]
+id = "guard-order"
+after = "Two standard choices"
+ask = '''What does this print?'''
+code = '''
+class Tank {
+  private int liters = 10;
+
+  void drain(int n) {
+    liters = liters - n;
+    if (liters < 0) {
+      throw new IllegalStateException();
+    }
+  }
+
+  int getLiters() {
+    return liters;
+  }
+}
+Tank t = new Tank();
+try {
+  t.drain(25);
+} catch (IllegalStateException e) {
+}
+System.out.println(t.getLiters());
+'''
+verify = "output"
+right = ['''`-15`''', '''The field is changed before the check. Throwing does not undo the subtraction, so the object is left in the very state the check was meant to prevent.''']
+wrong = [
+  ['''`10`''', '''This would be true if the check came first. An exception does not roll back earlier assignments.'''],
+  ['''`0`''', '''Nothing sets the field to 0. It keeps whatever the subtraction stored.'''],
+  ['''It ends with an exception''', '''The exception is caught by the empty block, so execution goes on to the last line.'''],
+]
+
+[[mcq]]
+id = "which-is-checked"
+after = "Checked and unchecked"
+ask = '''Which of these must be caught or declared by a method that lets it escape?'''
+code = '''
+class JamException extends Exception {
+}
+class SlipException extends RuntimeException {
+}
+class CrackException extends IllegalStateException {
+}
+'''
+verify = "compiles"
+right = ['''Only `JamException`''', '''It extends `Exception` without going through `RuntimeException`, so it is checked. The other two are subclasses of `RuntimeException`.''']
+wrong = [
+  ['''All three of them''', '''Being a subclass of `Exception` somewhere up the chain is not enough. Anything under `RuntimeException` is unchecked.'''],
+  ['''`JamException` and `CrackException`''', '''`IllegalStateException` extends `RuntimeException`, so its subclasses are unchecked too.'''],
+  ['''Only `SlipException`''', '''This has the rule reversed. Runtime exceptions are the ones the compiler does not check.'''],
+]
+
+[[mcq]]
+id = "unreported"
+after = "Declaring with `throws`"
+ask = '''Which line stops this code from compiling?'''
+code = '''
+void save(int slot) throws Exception {
+  if (slot < 0) {
+    throw new Exception("bad slot");
+  }
+}
+void autosave() {
+  save(1);
+}
+'''
+verify = "error"
+error_line = 7
+right = ['''`save(1);`''', '''`save` declares a checked exception, so `autosave` must catch it or declare it too. The compiler reads the header and does not consider that 1 is a safe value.''']
+wrong = [
+  ['''`throw new Exception("bad slot");`''', '''Its method declares `throws Exception`, so this throw is properly announced.'''],
+  ['''`void save(int slot) throws Exception {`''', '''Declaring a checked exception is exactly what a method that lets one escape should do.'''],
+  ['''`void autosave() {`''', '''A header without `throws` is fine on its own. The error is reported at the call that brings in the checked exception.'''],
+]
+
+[[mcq]]
+id = "fix-header"
+after = "Declaring with `throws`"
+ask = '''Which header in the blank makes this compile and print `no`?'''
+code = '''
+void check(String key) ____ {
+  if (!key.equals("open")) {
+    throw new Exception("no");
+  }
+}
+try {
+  check("shut");
+} catch (Exception e) {
+  System.out.println(e.getMessage());
+}
+'''
+verify = "fill"
+prints = "no"
+right = ['''`throws Exception`''', '''This declares that the checked exception can leave `check`, which hands the duty to the caller. The caller already catches it.''']
+wrong = [
+  ['''`throw Exception`''', '''`throw` is the statement used inside a body. A header uses `throws`.'''],
+  ['''`throws RuntimeException`''', '''This announces a different, narrower kind. The thrown `Exception` is still unreported.'''],
+  ['''`catch (Exception e)`''', '''`catch` follows a `try` block. It is not part of a method header.'''],
+]
+
+[[code]]
+id = "guard-volume"
+after = "Declaring with `throws`"
+title = "Refuse bad input"
+kind = "function"
+prompt = '''
+Write `int ticketsLeft(int left, int wanted)`, which returns `left - wanted`. Throw an `IllegalArgumentException` if `wanted` is less than 1, and an `IllegalStateException` if `wanted` is more than `left`.
+'''
+starter = '''
+int ticketsLeft(int left, int wanted) {
+  return left - wanted;
+}
+'''
+solution = '''
+int ticketsLeft(int left, int wanted) {
+  if (wanted < 1) {
+    throw new IllegalArgumentException("wanted must be positive");
+  }
+  if (wanted > left) {
+    throw new IllegalStateException("not enough tickets");
+  }
+  return left - wanted;
+}
+'''
+hint = '''Two guards before the `return`. One blames the request itself, the other the number of tickets remaining.'''
+takeaway = '''Guard first, and choose the exception by what is at fault.'''
+[[code.tests]]
+run = '''System.out.println(ticketsLeft(5, 5));'''
+expect = "0"
+[[code.tests]]
+run = '''try {
+  System.out.println(ticketsLeft(5, 0));
+} catch (IllegalArgumentException e) {
+  System.out.println("argument");
+}'''
+expect = "argument"
+[[code.tests]]
+run = '''try {
+  System.out.println(ticketsLeft(2, 3));
+} catch (IllegalStateException e) {
+  System.out.println("state");
+}'''
+expect = "state"
+
+[[mcq]]
+id = "missing-super"
+after = "Your own exception classes"
+ask = '''What does this print?'''
+code = '''
+class FlatTireException extends Exception {
+  FlatTireException(String wheel) {
+  }
+}
+try {
+  throw new FlatTireException("left");
+} catch (FlatTireException e) {
+  System.out.println(e.getMessage());
+}
+'''
+verify = "output"
+right = ['''`null`''', '''The constructor never passes anything to `Exception`, so no message is stored. It needs `super(wheel);` for `getMessage()` to return the text.''']
+wrong = [
+  ['''`left`''', '''A constructor parameter is not remembered automatically. It has to be handed on with `super`.'''],
+  ['''`FlatTireException`''', '''`getMessage()` returns only the message, not the name of the class.'''],
+  ['''An empty line''', '''With no message set, the value is `null` rather than an empty string, and printing it shows `null`.'''],
+]
+
+[[code]]
+id = "make-exception"
+after = "Your own exception classes"
+title = "Name the failure"
+kind = "function"
+prompt = '''
+Write a checked exception class `LowBatteryException`. Its constructor takes the percentage as an `int`. `getMessage()` must return `"battery at "` followed by the number and `"%"`.
+'''
+starter = '''
+class LowBatteryException {
+  LowBatteryException(int percent) {
+  }
+}
+'''
+solution = '''
+class LowBatteryException extends Exception {
+  LowBatteryException(int percent) {
+    super("battery at " + percent + "%");
+  }
+}
+'''
+starter_broken = true
+hint = '''Which class do checked exceptions extend, and how does a subclass give its parent a message?'''
+takeaway = '''A custom exception is a class that extends an exception type and calls `super` with a message.'''
+[[code.tests]]
+run = '''try {
+  throw new LowBatteryException(4);
+} catch (LowBatteryException e) {
+  System.out.println(e.getMessage());
+}'''
+expect = "battery at 4%"
+[[code.tests]]
+run = '''Exception e = new LowBatteryException(15);
+System.out.println(e.getMessage() + " " + (e instanceof RuntimeException));'''
+expect = "battery at 15% false"
+
+[[mcq]]
+id = "propagate-loop"
+after = "Following a throw outward"
+ask = '''What does this print?'''
+code = '''
+void stamp(String s) {
+  if (s.isEmpty()) {
+    throw new IllegalArgumentException();
+  }
+  System.out.print(s);
+}
+void all(String[] items) {
+  for (String s : items) {
+    stamp(s);
+  }
+  System.out.print(".");
+}
+try {
+  all(new String[] {"a", "", "c"});
+} catch (IllegalArgumentException e) {
+  System.out.print("!");
+}
+'''
+verify = "output"
+right = ['''`a!`''', '''The empty string makes `stamp` throw. Neither `stamp` nor `all` catches it, so the loop and the rest of `all` are abandoned.''']
+wrong = [
+  ['''`a!c.`''', '''This returns to the loop after the `catch`. The method that was left cannot be resumed.'''],
+  ['''`ac.!`''', '''This skips only the bad element and reports it later. The exception takes effect immediately.'''],
+  ['''`a.!`''', '''The line that prints the dot is in `all`, which the exception leaves before reaching it.'''],
+]
+
+# ---- recall
+
+[[mcq]]
+id = "r-state-or-argument"
+recall = true
+ask = '''Which throw uses the wrong exception type?'''
+code = '''
+class Deck {
+  private int cards = 3;
+
+  void deal(int n) {
+    if (n <= 0) {
+      throw new IllegalStateException("bad count"); // A
+    }
+    if (n > cards) {
+      throw new IllegalStateException("too few"); // B
+    }
+    cards = cards - n;
+  }
+}
+'''
+verify = "compiles"
+right = ['''A, since the argument is at fault''', '''A count of 0 or less is wrong however many cards the deck holds, so it calls for `IllegalArgumentException`.''']
+wrong = [
+  ['''B, since `n` is an argument''', '''A request for 3 cards is fine for a full deck and fails for a thin one. The deck's condition decides, so the state type fits.'''],
+  ['''Both, since both mention `n`''', '''Mentioning a parameter is not the test. Ask whether that value could ever be accepted.'''],
+  ['''Neither, since both are unchecked''', '''Both compile, but the type also tells the caller what went wrong, and A says the wrong thing.'''],
+]
+
+[[mcq]]
+id = "r-assert-not-caught"
+recall = true
+ask = '''Assertions are on. What happens?'''
+code = '''
+int age = -1;
+try {
+  assert age >= 0;
+  System.out.println("fine");
+} catch (Exception e) {
+  System.out.println("caught");
+}
+System.out.println("end");
+'''
+verify = "throws"
+throws = "AssertionError"
+right = ['''The program stops with an error''', '''A failed `assert` throws an `AssertionError`, which is an `Error` and not an `Exception`, so the `catch` does not match it.''']
+wrong = [
+  ['''It prints `caught`, then `end`''', '''`catch (Exception e)` covers exceptions only. `Error` is a separate branch under `Throwable`.'''],
+  ['''It prints `fine`, then `end`''', '''The condition is false and assertions are on, so the statement after the `assert` is not reached.'''],
+  ['''It does not compile''', '''Putting an `assert` inside `try` is legal.'''],
+]
+
+[[mcq]]
+id = "r-custom-catch-order"
+recall = true
+ask = '''What does this print?'''
+code = '''
+class DoorException extends RuntimeException {
+}
+class JammedException extends DoorException {
+}
+void open(int code) {
+  if (code == 1) {
+    throw new JammedException();
+  }
+  throw new DoorException();
+}
+for (int i = 0; i < 2; i++) {
+  try {
+    open(i);
+  } catch (JammedException e) {
+    System.out.print("J");
+  } catch (DoorException e) {
+    System.out.print("D");
+  }
+}
+'''
+verify = "output"
+right = ['''`DJ`''', '''`open(0)` throws the parent type, which only the second block matches. `open(1)` throws the child, which the first block takes.''']
+wrong = [
+  ['''`JD`''', '''The loop starts at 0, and the `JammedException` is thrown only for 1.'''],
+  ['''`DD`''', '''The blocks are tried from the top, so a `JammedException` reaches its own block before the parent's.'''],
+  ['''`DJD`''', '''Only one `catch` runs for each exception, even though a `JammedException` is also a `DoorException`.'''],
+]
+
+[[mcq]]
+id = "r-constructor-throws"
+recall = true
+ask = '''What does this print?'''
+code = '''
+class Ticket {
+  static int made = 0;
+
+  Ticket(int row) {
+    if (row < 1) {
+      throw new IllegalArgumentException();
+    }
+    made++;
+  }
+}
+Ticket t = null;
+try {
+  t = new Ticket(0);
+} catch (IllegalArgumentException e) {
+}
+System.out.println((t == null) + " " + Ticket.made);
+'''
+verify = "output"
+right = ['''`true 0`''', '''The constructor throws, so `new` never hands back an object and `t` keeps `null`. The line that counts is after the guard and does not run.''']
+wrong = [
+  ['''`false 0`''', '''This expects a half-built object to be assigned. When a constructor throws, the assignment never happens.'''],
+  ['''`false 1`''', '''This treats the guard as ignoring the bad value. `throw` leaves the constructor at once.'''],
+  ['''`true 1`''', '''`made++` comes after the `throw` in the flow of the constructor, so it is skipped.'''],
+]

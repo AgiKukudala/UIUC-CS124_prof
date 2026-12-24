@@ -1,0 +1,391 @@
+[[mcq]]
+id = "early-true"
+after = "Checking whether it is sorted"
+ask = '''This version of the check has a bug. What does it print?'''
+code = '''
+boolean isSorted(int[] a) {
+  for (int i = 0; i < a.length - 1; i++) {
+    if (a[i] > a[i + 1]) {
+      return false;
+    } else {
+      return true;
+    }
+  }
+  return true;
+}
+System.out.println(isSorted(new int[] {1, 5, 3}) + " " + isSorted(new int[] {5, 1, 3}));
+'''
+verify = "output"
+right = ['''`true false`''', '''Both branches return during the first turn, so only the first pair is ever examined. 1 and 5 are in order, 5 and 1 are not.''']
+wrong = [
+  ['''`false false`''', '''This is what a correct check would print. Here the `else` returns `true` before the pair 5 and 3 is looked at.'''],
+  ['''`true true`''', '''The `if` still runs for the first pair. For `{5, 1, 3}` that pair is out of order, so the method returns `false`.'''],
+  ['''`false true`''', '''The first array begins with 1 and 5, which are in order, so the first call cannot return `false`.'''],
+]
+
+[[mcq]]
+id = "duplicates-check"
+after = "Checking whether it is sorted"
+ask = '''The comparison in this check was written as `>=`. What does it print?'''
+code = '''
+boolean check(int[] a) {
+  for (int i = 0; i < a.length - 1; i++) {
+    if (a[i] >= a[i + 1]) {
+      return false;
+    }
+  }
+  return true;
+}
+System.out.println(check(new int[] {1, 3, 3}) + " " + check(new int[] {4}));
+'''
+verify = "output"
+right = ['''`false true`''', '''`3 >= 3` rejects a pair of equal values that is in order. A one-element array has no pairs, so the loop never runs.''']
+wrong = [
+  ['''`true true`''', '''This is what `>` would give. With `>=`, the two equal values count as a bad pair.'''],
+  ['''`false false`''', '''For one element the loop condition is `0 < 0`, so the method goes straight to `return true`.'''],
+  ['''`true false`''', '''An array with nothing to compare cannot be out of order, and the pair of 3s is what trips this check.'''],
+]
+
+[[mcq]]
+id = "swap-without-temp"
+after = "Sorting in place"
+ask = '''What does this print?'''
+code = '''
+void swap(int[] a, int i, int j) {
+  a[i] = a[j];
+  a[j] = a[i];
+}
+int[] a = {7, 2, 9};
+swap(a, 0, 2);
+System.out.println(java.util.Arrays.toString(a));
+'''
+verify = "output"
+right = ['''`[9, 2, 9]`''', '''The first assignment overwrites the 7 with 9. The second copies that 9 back, so the 7 is lost. A temporary variable has to save it first.''']
+wrong = [
+  ['''`[9, 2, 7]`''', '''This is the intended swap, but no copy of 7 survives the first assignment.'''],
+  ['''`[7, 2, 7]`''', '''The first line stores into `a[i]`, so it is the value at index 0 that gets replaced, not the one at index 2.'''],
+  ['''`[7, 2, 9]`''', '''A method receives a reference to the caller's array, so its assignments do change that array.'''],
+]
+
+[[mcq]]
+id = "one-pass"
+after = "Bubble sort"
+ask = '''What does this single pass leave in the array?'''
+code = '''
+int[] a = {6, 3, 8, 2, 5};
+for (int i = 0; i < a.length - 1; i++) {
+  if (a[i] > a[i + 1]) {
+    int temp = a[i];
+    a[i] = a[i + 1];
+    a[i + 1] = temp;
+  }
+}
+System.out.println(java.util.Arrays.toString(a));
+'''
+verify = "output"
+right = ['''`[3, 6, 2, 5, 8]`''', '''Each comparison uses the array as it is now. 6 passes 3, stops at 8, and then 8 is carried to the end past 2 and 5.''']
+wrong = [
+  ['''`[2, 3, 5, 6, 8]`''', '''That is the fully sorted array. One pass only guarantees that the largest value reaches the end.'''],
+  ['''`[2, 6, 3, 8, 5]`''', '''This brings the smallest value to the front. These comparisons run left to right and carry large values right.'''],
+  ['''`[3, 6, 8, 2, 5]`''', '''This stops after the first swap. The loop goes on comparing every neighboring pair to the end.'''],
+]
+
+[[mcq]]
+id = "slow-small-value"
+after = "Bubble sort"
+ask = '''Bubble sort with an early exit sorts `{2, 3, 4, 5, 1}` into ascending order. How many passes make at least one swap?'''
+right = ['''4''', '''The 1 starts four positions from home and moves left only one step in each pass, so four passes have swaps.''']
+wrong = [
+  ['''1''', '''One pass moves a large value all the way right, but a small value only one step left. After pass 1 the array is `{2, 3, 4, 1, 5}`.'''],
+  ['''5''', '''The array has five elements, but only four steps separate the 1 from index 0.'''],
+  ['''2''', '''The array looks nearly sorted, yet the 1 needs one pass for each of its four steps.'''],
+]
+
+[[code]]
+id = "one-bubble-pass"
+after = "Bubble sort"
+title = "Carry the largest to the end"
+kind = "function"
+prompt = '''
+Write `bubblePass`, which makes **one** pass over the array, swapping neighbors that are out of order, and returns `true` if it swapped anything.
+'''
+starter = '''
+boolean bubblePass(int[] a) {
+  return false;
+}
+'''
+solution = '''
+boolean bubblePass(int[] a) {
+  boolean swapped = false;
+  for (int i = 0; i < a.length - 1; i++) {
+    if (a[i] > a[i + 1]) {
+      int temp = a[i];
+      a[i] = a[i + 1];
+      a[i + 1] = temp;
+      swapped = true;
+    }
+  }
+  return swapped;
+}
+'''
+hint = '''Keep a `boolean` that starts `false`. Do not return from inside the loop, or the pass stops early.'''
+takeaway = '''A pass with no swaps proves that every neighboring pair is in order.'''
+[[code.tests]]
+run = '''int[] a = {3, 9, 1, 4};
+System.out.println(bubblePass(a) + " " + java.util.Arrays.toString(a));'''
+expect = "true [3, 1, 4, 9]"
+[[code.tests]]
+run = '''int[] a = {1, 2, 2};
+System.out.println(bubblePass(a) + " " + java.util.Arrays.toString(a));'''
+expect = "false [1, 2, 2]"
+[[code.tests]]
+run = '''int[] a = {5, 4, 3};
+System.out.println(bubblePass(a) + " " + java.util.Arrays.toString(a));'''
+expect = "true [4, 3, 5]"
+
+[[mcq]]
+id = "insertion-snapshot"
+after = "Insertion sort"
+ask = '''What does the array hold when this stops?'''
+code = '''
+int[] a = {7, 4, 9, 1, 3};
+for (int i = 1; i <= 2; i++) {
+  int value = a[i];
+  int j = i - 1;
+  while (j >= 0 && a[j] > value) {
+    a[j + 1] = a[j];
+    j--;
+  }
+  a[j + 1] = value;
+}
+System.out.println(java.util.Arrays.toString(a));
+'''
+verify = "output"
+right = ['''`[4, 7, 9, 1, 3]`''', '''Turn 1 inserts 4 before 7. Turn 2 finds that 9 is already in place. Values at index 3 and beyond have not been looked at.''']
+wrong = [
+  ['''`[1, 3, 9, 7, 4]`''', '''Insertion sort does not fetch the smallest values from the right. It only orders the left part, one new element at a time.'''],
+  ['''`[1, 4, 7, 9, 3]`''', '''This also inserts the 1, which is turn 3. The condition `i <= 2` allows turns 1 and 2 only.'''],
+  ['''`[4, 7, 1, 3, 9]`''', '''This carries the 9 to the end, as a bubble sort pass would. Insertion sort leaves values to the right untouched.'''],
+]
+
+[[mcq]]
+id = "guard-order"
+after = "Insertion sort"
+ask = '''The inner condition is rewritten as `a[j] > value && j >= 0`. When does this cause a failure?'''
+right = ['''When a value is smaller than all before it''', '''Then `j` reaches -1 and `a[-1]` is read before `j >= 0` is tested. In the original order, `&&` stops first.''']
+wrong = [
+  ['''Never, since `&&` checks both sides''', '''`&&` evaluates left to right and skips the right side only after a `false`. The left side runs first and can throw.'''],
+  ['''When the array is already sorted''', '''On sorted input the first comparison is `false` at once, and `j` never gets near -1.'''],
+  ['''When two equal values are neighbors''', '''For equal values `a[j] > value` is `false`, so the loop stops with a valid `j`.'''],
+]
+
+[[mcq]]
+id = "shift-count"
+after = "Best and worst cases"
+ask = '''How many times does `a[j + 1] = a[j];` run in total when insertion sort sorts `{4, 3, 2, 1}`?'''
+right = ['''6''', '''The values inserted at turns 1, 2 and 3 are each smaller than everything before them, so they shift 1 + 2 + 3 values.''']
+wrong = [
+  ['''3''', '''This counts one shift per turn of the outer loop. Later turns have to move more values.'''],
+  ['''16''', '''This is `n * n`. The inner loop only looks to the left of the current value, so it does about half of that.'''],
+  ['''10''', '''This adds 1 + 2 + 3 + 4. The outer loop starts at index 1, so there are only three turns.'''],
+]
+
+[[mcq]]
+id = "best-input"
+after = "Best and worst cases"
+ask = '''Which input lets both insertion sort and bubble sort with early exit finish in `O(n)`?'''
+right = ['''Values already in ascending order''', '''Bubble sort sees a pass with no swaps and stops. Insertion sort never enters its inner loop.''']
+wrong = [
+  ['''Values already in descending order''', '''This is the worst case for both: every pair is out of order, so each comparison moves something.'''],
+  ['''Values in random order, few of them''', '''Big-O describes how the work grows as `n` grows, so a small array is not a best case.'''],
+  ['''Sorted, but with the smallest moved last''', '''Insertion sort handles this in `O(n)`, but bubble sort moves that value one step per pass and needs about `n` passes.'''],
+]
+
+[[mcq]]
+id = "compare-result"
+after = "Sorting `Comparable` values"
+ask = '''Which condition makes this loop part of an ascending insertion sort that works for any `Comparable`?'''
+code = '''
+Comparable[] a = {"pig", "cow", "ant"};
+for (int i = 1; i < a.length; i++) {
+  Comparable value = a[i];
+  int j = i - 1;
+  while (j >= 0 && ____) {
+    a[j + 1] = a[j];
+    j--;
+  }
+  a[j + 1] = value;
+}
+System.out.println(java.util.Arrays.toString(a));
+'''
+verify = "fill"
+prints = "[ant, cow, pig]"
+right = ['''`a[j].compareTo(value) > 0`''', '''A positive result means the element on the left is larger, so it has to shift right.''']
+wrong = [
+  ['''`a[j].compareTo(value) == 1`''', '''`compareTo` promises only a sign. For `"pig"` and `"cow"` it returns 13, so nothing would shift.'''],
+  ['''`a[j].compareTo(value) < 0`''', '''This shifts the smaller values, which sorts in descending order.'''],
+  ['''`a[j] > value`''', '''The `>` operator works on primitive numbers. It cannot compare two `Comparable` references.'''],
+]
+
+[[type]]
+id = "temp-swap"
+after = "Sorting in place"
+ask = '''Fill in the last line so that the two elements trade places.'''
+code = '''
+int[] a = {11, 22};
+int temp = a[0];
+a[0] = a[1];
+____
+System.out.println(a[0] + " " + a[1]);
+'''
+verify = "fill"
+prints = "22 11"
+answers = ["a[1] = temp;"]
+why = '''`temp` still holds the value that was at index 0 before it was overwritten, so it goes into index 1.'''
+
+[[code]]
+id = "fix-insertion"
+after = "Insertion sort"
+title = "Repair the insertion sort"
+kind = "function"
+prompt = '''
+This insertion sort leaves some arrays unsorted: it never moves a value into index 0. Fix it.
+'''
+starter = '''
+void insertionSort(int[] a) {
+  for (int i = 1; i < a.length; i++) {
+    int value = a[i];
+    int j = i - 1;
+    while (j > 0 && a[j] > value) {
+      a[j + 1] = a[j];
+      j--;
+    }
+    a[j + 1] = value;
+  }
+}
+'''
+solution = '''
+void insertionSort(int[] a) {
+  for (int i = 1; i < a.length; i++) {
+    int value = a[i];
+    int j = i - 1;
+    while (j >= 0 && a[j] > value) {
+      a[j + 1] = a[j];
+      j--;
+    }
+    a[j + 1] = value;
+  }
+}
+'''
+hint = '''Which indices is the inner loop allowed to compare with `value`?'''
+takeaway = '''The inner loop must be able to reach index 0, so its guard is `j >= 0`.'''
+[[code.tests]]
+run = '''int[] a = {5, 2, 4};
+insertionSort(a);
+System.out.println(java.util.Arrays.toString(a));'''
+expect = "[2, 4, 5]"
+[[code.tests]]
+run = '''int[] a = {9, 8, 7, 1};
+insertionSort(a);
+System.out.println(java.util.Arrays.toString(a));'''
+expect = "[1, 7, 8, 9]"
+[[code.tests]]
+run = '''int[] a = {3};
+insertionSort(a);
+System.out.println(java.util.Arrays.toString(a));'''
+expect = "[3]"
+
+# ---- recall
+
+[[mcq]]
+id = "r-which-sort"
+recall = true
+ask = '''An array was `{5, 1, 4, 2, 8, 3}`. After two passes of one of the two sorts it is `{1, 2, 4, 3, 5, 8}`. Which description fits?'''
+right = ['''Bubble sort: the two largest are in place''', '''5 and 8 sit at the end in their final positions, while the front is not yet fully ordered. That is the mark of bubble sort's passes.''']
+wrong = [
+  ['''Insertion sort: the left part grew by two''', '''After two turns insertion sort would have ordered only the first three values, giving `{1, 4, 5, 2, 8, 3}`.'''],
+  ['''Bubble sort: the two smallest were placed''', '''1 and 2 happen to be in front, but this bubble sort guarantees places only at the right end.'''],
+  ['''Insertion sort: the last two were inserted''', '''Insertion sort takes values from left to right, so the last elements are the final ones it handles.'''],
+]
+
+[[mcq]]
+id = "r-not-a-sort"
+recall = true
+ask = '''What does this print?'''
+code = '''
+int[] a = {3, 1, 2};
+for (int i = 1; i < a.length; i++) {
+  if (a[i] < a[i - 1]) {
+    a[i] = a[i - 1];
+  }
+}
+System.out.println(java.util.Arrays.toString(a));
+'''
+verify = "output"
+right = ['''`[3, 3, 3]`''', '''Each smaller value is overwritten by its neighbor. The result passes a sortedness check but has lost the 1 and the 2, so it is not a sort.''']
+wrong = [
+  ['''`[1, 2, 3]`''', '''Nothing here moves a value to a new place. Assigning without saving the old value destroys it.'''],
+  ['''`[1, 3, 2]`''', '''This would need a swap. The body only copies the left value onto the right one.'''],
+  ['''`[3, 3, 2]`''', '''At `i = 2` the value 2 is compared with the new `a[1]`, which is 3, so it is overwritten too.'''],
+]
+
+[[mcq]]
+id = "r-growth"
+recall = true
+ask = '''Insertion sort takes about 2 seconds on 50,000 values in random order. About how long should 200,000 random values take?'''
+right = ['''32 seconds''', '''The average work grows with `n * n`. Four times as many values means about 16 times the work.''']
+wrong = [
+  ['''8 seconds''', '''This assumes linear growth. Insertion sort is linear only when the input is already sorted or nearly so.'''],
+  ['''4 seconds''', '''Doubling the time does not follow from four times the data for any of these costs.'''],
+  ['''128 seconds''', '''This is 64 times longer, which is cubic growth. A loop inside a loop here gives `O(n^2)`.'''],
+]
+
+[[mcq]]
+id = "r-comparisons"
+recall = true
+ask = '''What does this print?'''
+code = '''
+int[] a = {1, 2, 3, 4, 5};
+int count = 0;
+for (int i = 1; i < a.length; i++) {
+  int value = a[i];
+  int j = i - 1;
+  while (j >= 0) {
+    count++;
+    if (a[j] <= value) {
+      break;
+    }
+    a[j + 1] = a[j];
+    j--;
+  }
+  a[j + 1] = value;
+}
+System.out.println(count);
+'''
+verify = "output"
+right = ['''`4`''', '''On sorted input each of the four turns compares once, finds nothing to shift and stops. That is why the best case is `O(n)`.''']
+wrong = [
+  ['''`0`''', '''The sort cannot know a value is in place without comparing it with its left neighbor once.'''],
+  ['''`10`''', '''This compares every value with all the ones before it. The loop stops at the first value that is not larger.'''],
+  ['''`5`''', '''The outer loop starts at index 1, so the first element never takes a turn of its own.'''],
+]
+
+[[mcq]]
+id = "r-int-array"
+recall = true
+ask = '''A method is declared `void sort(Comparable[] a)`. Which call does **not** compile?'''
+code = '''
+void sort(Comparable[] a) { }
+sort(new String[] {"b", "a"});
+sort(new Integer[] {2, 1});
+sort(new int[] {2, 1});
+sort(new Comparable[0]);
+'''
+verify = "error"
+error_line = 4
+right = ['''`sort(new int[] {2, 1});`''', '''`int` is a primitive and implements no interface, and Java does not box a whole array into an `Integer[]`.''']
+wrong = [
+  ['''`sort(new Integer[] {2, 1});`''', '''`Integer` is a class that implements `Comparable`, so an `Integer[]` is accepted.'''],
+  ['''`sort(new String[] {"b", "a"});`''', '''`String` implements `Comparable`, so a `String[]` can be used as a `Comparable[]`.'''],
+  ['''`sort(new Comparable[0]);`''', '''An empty array of the exact parameter type is fine. There is simply nothing to sort.'''],
+]

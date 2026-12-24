@@ -1,0 +1,469 @@
+[[mcq]]
+id = "rethrow-trace"
+after = "Rethrowing"
+ask = '''What does this print?'''
+code = '''
+void half(int n) {
+  try {
+    System.out.print(10 / n);
+  } catch (ArithmeticException e) {
+    System.out.print("x");
+    throw e;
+  }
+  System.out.print("y");
+}
+try {
+  half(5);
+  half(0);
+  System.out.print("z");
+} catch (ArithmeticException e) {
+  System.out.print("w");
+}
+'''
+verify = "output"
+right = ['''`2yxw`''', '''The first call prints 2 and `y`. The second prints `x`, then rethrows, which skips the rest of the method and of the outer `try`, and the outer `catch` prints `w`.''']
+wrong = [
+  ['''`2yxyw`''', '''After `throw e` the method is over. The `y` below the `try`-`catch` is not reached on the second call.'''],
+  ['''`2yxwz`''', '''`z` is in the `try` block that the rethrown exception leaves, so it is skipped.'''],
+  ['''`2yxyz`''', '''This treats the first `catch` as finishing the matter. It throws the exception again.'''],
+]
+
+[[mcq]]
+id = "sibling-catch"
+after = "Rethrowing"
+ask = '''What happens when this runs?'''
+code = '''
+try {
+  Integer.parseInt("q");
+} catch (NumberFormatException e) {
+  System.out.println("first");
+  throw new IllegalStateException("second");
+} catch (IllegalStateException e) {
+  System.out.println("handled");
+}
+'''
+verify = "throws"
+throws = "IllegalStateException"
+prints = "first"
+right = ['''`first`, then it crashes''', '''A `catch` covers only the `try` block. The exception thrown from the first `catch` cannot be taken by its neighbor, and nothing further out handles it.''']
+wrong = [
+  ['''`first`, then `handled`''', '''The second block guards the `try` block only, not the other `catch` blocks.'''],
+  ['''`handled` and nothing else''', '''The parse fails with a `NumberFormatException`, so the first block runs and prints before anything else happens.'''],
+  ['''It does not compile''', '''Throwing from inside a `catch` is ordinary Java, and listing these two types is legal.'''],
+]
+
+[[mcq]]
+id = "keep-cause"
+after = "Wrapping with a cause"
+ask = '''Which line in the blank keeps the original failure available through `getCause()`?'''
+code = '''
+try {
+  try {
+    Integer.parseInt("ten");
+  } catch (NumberFormatException e) {
+    ____
+  }
+} catch (RuntimeException outer) {
+  System.out.println(outer.getCause() != null);
+}
+'''
+verify = "fill"
+prints = "true"
+right = ['''`throw new RuntimeException("bad row", e);`''', '''Passing `e` to the constructor stores it as the cause of the new exception.''']
+wrong = [
+  ['''`throw new RuntimeException("bad row");`''', '''Only a message is given. The new exception has no link to `e`, so the cause is `null`.'''],
+  ['''`throw new RuntimeException(e.getMessage());`''', '''This copies the text and drops the object, along with its type and stack trace.'''],
+  ['''`throw e;`''', '''This rethrows the original, which was not wrapped around anything, so its cause is `null`.'''],
+]
+
+[[mcq]]
+id = "finally-paths"
+after = "`finally`"
+ask = '''What does this print?'''
+code = '''
+void run(String s) {
+  try {
+    System.out.print(s.length());
+  } finally {
+    System.out.print("f");
+  }
+  System.out.print("e");
+}
+try {
+  run("ab");
+  run(null);
+} catch (NullPointerException ex) {
+  System.out.print("c");
+}
+'''
+verify = "output"
+right = ['''`2fefc`''', '''The first call prints 2, `f` and `e`. In the second, `finally` still runs, then the exception leaves the method without reaching `e`, and the caller catches it.''']
+wrong = [
+  ['''`2fec`''', '''`finally` runs even when the `try` block fails and there is no `catch` beside it.'''],
+  ['''`2fefec`''', '''`finally` does not catch the exception. The statement after it is not reached.'''],
+  ['''`2fecf`''', '''The `finally` block runs on the way out of the method, before the caller's `catch`.'''],
+]
+
+[[mcq]]
+id = "return-value-fixed"
+after = "`finally` and `return`"
+ask = '''What does this print?'''
+code = '''
+int[] pick() {
+  int[] box = {1};
+  int n = 5;
+  try {
+    return new int[] {n, box[0]};
+  } finally {
+    n = 9;
+    box[0] = 7;
+  }
+}
+int[] r = pick();
+System.out.println(r[0] + " " + r[1]);
+'''
+verify = "output"
+right = ['''`5 1`''', '''The new array is built from the values at the moment of `return`, before `finally` runs. Changing `n` and `box` afterwards does not reach into it.''']
+wrong = [
+  ['''`9 7`''', '''This runs `finally` before the returned value is worked out. The order is the other way round.'''],
+  ['''`5 7`''', '''The returned array holds its own copy of the number from `box[0]`, not a link to `box`.'''],
+  ['''`9 1`''', '''`n` was copied into the new array before `finally` assigned to it.'''],
+]
+
+[[mcq]]
+id = "return-in-finally"
+after = "`finally` and `return`"
+ask = '''What does this print?'''
+code = '''
+int risky() {
+  try {
+    return Integer.parseInt("zero");
+  } finally {
+    return 3;
+  }
+}
+System.out.println(risky());
+'''
+verify = "output"
+right = ['''`3`''', '''The parse throws, `finally` runs, and its `return` ends the method normally. The pending exception is thrown away without any report.''']
+wrong = [
+  ['''A `NumberFormatException`''', '''This is what would happen if `finally` did not return. A `return` there discards the exception.'''],
+  ['''`0`''', '''Nothing turns the text into 0. `parseInt` throws instead of returning.'''],
+  ['''It does not compile''', '''The compiler may warn about a `return` in `finally`, but it accepts the code.'''],
+]
+
+[[mcq]]
+id = "validate-first"
+after = "Check first, then change"
+ask = '''Each request takes 4 seats from a row. What does this print?'''
+code = '''
+void take(int[] seats, int[] rows) {
+  for (int r : rows) {
+    if (seats[r] == 0) {
+      throw new IllegalStateException();
+    }
+    seats[r] -= 4;
+  }
+}
+int[] seats = {4, 4, 4};
+try {
+  take(seats, new int[] {0, 1, 0});
+} catch (IllegalStateException e) {
+}
+System.out.println(seats[0] + seats[1] + seats[2]);
+'''
+verify = "output"
+right = ['''`4`''', '''Rows 0 and 1 are emptied before the third request finds row 0 empty. The exception does not restore them, so only row 2 still has 4 seats.''']
+wrong = [
+  ['''`12`''', '''This would need all the checks to come before any change. Here each row is changed as soon as it passes.'''],
+  ['''`0`''', '''Row 2 is never requested, so its 4 seats remain.'''],
+  ['''`8`''', '''This stops after one row. The first two requests both succeed.'''],
+]
+
+[[type]]
+id = "finally-keyword"
+after = "`finally`"
+ask = '''Fill in the keyword so that `closed` is printed even though the division fails.'''
+code = '''
+try {
+  try {
+    System.out.println(1 / 0);
+  } ____ {
+    System.out.println("closed");
+  }
+} catch (ArithmeticException e) {
+  System.out.println("done");
+}
+'''
+verify = "fill"
+prints = '''
+closed
+done
+'''
+answers = ["finally"]
+why = '''A `finally` block runs while the exception is on its way to the outer `catch`, without catching it.'''
+
+[[code]]
+id = "always-release"
+after = "`finally` and `return`"
+title = "Release it every time"
+kind = "function"
+prompt = '''
+`int measure(Scale s, String text)` should call `s.start()`, return `Integer.parseInt(text)`, and always call `s.stop()`, also when parsing fails. A parsing failure must still reach the caller.
+'''
+given = '''
+class Scale {
+  boolean on = false;
+
+  void start() {
+    on = true;
+  }
+
+  void stop() {
+    on = false;
+  }
+}
+'''
+starter = '''
+int measure(Scale s, String text) {
+  s.start();
+  int grams = Integer.parseInt(text);
+  s.stop();
+  return grams;
+}
+'''
+solution = '''
+int measure(Scale s, String text) {
+  s.start();
+  try {
+    return Integer.parseInt(text);
+  } finally {
+    s.stop();
+  }
+}
+'''
+hint = '''As written, an exception jumps straight past `s.stop()`. Which block cannot be skipped?'''
+takeaway = '''Start, then `try` the work, then undo the start in `finally`.'''
+[[code.tests]]
+run = '''Scale s = new Scale();
+System.out.println(measure(s, "250") + " " + s.on);'''
+expect = "250 false"
+[[code.tests]]
+run = '''Scale s = new Scale();
+try {
+  measure(s, "heavy");
+} catch (NumberFormatException e) {
+  System.out.println("failed " + s.on);
+}'''
+expect = "failed false"
+
+[[code]]
+id = "wrap-it"
+after = "Wrapping with a cause"
+title = "Wrap and keep the cause"
+kind = "function"
+prompt = '''
+Write `int floorNumber(String text)`. Return the parsed number. If parsing fails, throw an `IllegalArgumentException` with the message `"bad floor: "` followed by the text, keeping the parsing exception as its cause.
+'''
+starter = '''
+int floorNumber(String text) {
+  return Integer.parseInt(text);
+}
+'''
+solution = '''
+int floorNumber(String text) {
+  try {
+    return Integer.parseInt(text);
+  } catch (NumberFormatException e) {
+    throw new IllegalArgumentException("bad floor: " + text, e);
+  }
+}
+'''
+hint = '''Catch the parsing exception and throw a new one. `IllegalArgumentException` has a constructor that takes a message and a cause.'''
+takeaway = '''Wrap with a clearer message, and pass the original along as the cause.'''
+[[code.tests]]
+run = '''System.out.println(floorNumber("7"));'''
+expect = "7"
+[[code.tests]]
+run = '''try {
+  floorNumber("G");
+} catch (IllegalArgumentException e) {
+  System.out.println(e.getMessage() + " " + (e.getCause() instanceof NumberFormatException));
+}'''
+expect = "bad floor: G true"
+
+[[mcq]]
+id = "collect-overwrite"
+after = "Collecting failures"
+ask = '''This should report every position that is not a number. What does it print?'''
+code = '''
+String[] ids = {"k", "8", "m", "2"};
+String bad = "";
+for (int i = 0; i < ids.length; i++) {
+  try {
+    Integer.parseInt(ids[i]);
+  } catch (NumberFormatException e) {
+    bad = " " + i;
+  }
+}
+System.out.println("bad:" + bad);
+'''
+verify = "output"
+right = ['''`bad: 2`''', '''Each failure assigns a new value to `bad`, replacing the earlier one. Collecting needs `bad = bad + " " + i;`.''']
+wrong = [
+  ['''`bad: 0 2`''', '''This is the intended report. `=` without `bad +` on the right keeps only the latest position.'''],
+  ['''`bad: 0`''', '''The first failure does not end the loop, because the `try` is inside it. Position 2 overwrites position 0.'''],
+  ['''`bad: 3`''', '''The last element parses, so the `catch` does not run for position 3.'''],
+]
+
+[[mcq]]
+id = "cause-constructor"
+after = "Designing exception types"
+ask = '''Which line completes the constructor so that the program prints `disk true`?'''
+code = '''
+class SaveException extends Exception {
+  SaveException(String message, Throwable cause) {
+    ____
+  }
+}
+Exception low = new RuntimeException("full");
+Exception high = new SaveException("disk", low);
+System.out.println(high.getMessage() + " " + (high.getCause() == low));
+'''
+verify = "fill"
+prints = "disk true"
+right = ['''`super(message, cause);`''', '''`Exception` stores both, which is what makes `getMessage()` and `getCause()` work.''']
+wrong = [
+  ['''`super(message);`''', '''Only the message is passed up, so `getCause()` returns `null`. Taking a parameter does not store it.'''],
+  ['''`super(cause);`''', '''This stores the cause, but the message is then built from the cause instead of being `disk`.'''],
+  ['''`super(cause, message);`''', '''The parent has no constructor that takes the two in this order, so it does not compile.'''],
+]
+
+[[mcq]]
+id = "family-catch"
+after = "Designing exception types"
+ask = '''Which single type in the blank handles both failures?'''
+code = '''
+class BankException extends Exception {
+}
+class FrozenException extends BankException {
+}
+class LimitException extends BankException {
+}
+void pay(int n) throws FrozenException, LimitException {
+  if (n == 0) {
+    throw new FrozenException();
+  }
+  throw new LimitException();
+}
+for (int i = 0; i < 2; i++) {
+  try {
+    pay(i);
+  } catch (____ e) {
+    System.out.print("x");
+  }
+}
+'''
+verify = "fill"
+prints = "xx"
+right = ['''`BankException`''', '''It is the common parent, so a `catch` for it matches either child.''']
+wrong = [
+  ['''`FrozenException`''', '''This matches only one of the two children, so a `LimitException` is not handled by it.'''],
+  ['''`LimitException`''', '''The sibling `FrozenException` is not a subclass of it, so it would not be handled.'''],
+  ['''`RuntimeException`''', '''These classes extend `Exception` directly, so they are not runtime exceptions.'''],
+]
+
+# ---- recall
+
+[[mcq]]
+id = "r-order-nested"
+recall = true
+ask = '''What does this print?'''
+code = '''
+try {
+  try {
+    System.out.print("a");
+    Object o = "s";
+    Integer n = (Integer) o;
+  } catch (ClassCastException e) {
+    System.out.print("b");
+    throw new IllegalStateException();
+  } finally {
+    System.out.print("c");
+  }
+} catch (IllegalStateException e) {
+  System.out.print("d");
+}
+'''
+verify = "output"
+right = ['''`abcd`''', '''The cast fails, the inner `catch` prints `b` and throws, its `finally` prints `c` on the way out, and the outer `catch` then prints `d`.''']
+wrong = [
+  ['''`abdc`''', '''The inner `finally` runs before the new exception reaches the outer `catch`.'''],
+  ['''`abd`''', '''A `throw` inside `catch` does not get past `finally`.'''],
+  ['''`abc`''', '''The new exception leaves the inner statement, and the outer `catch` matches its type.'''],
+]
+
+[[mcq]]
+id = "r-assert-off"
+recall = true
+ask = '''A public method guards against negative amounts with `assert amount >= 0;`. The program is started with plain `java`. What happens when it is called with -5?'''
+right = ['''The method runs on with -5''', '''Assertions are off by default, so the line does nothing. An argument check that must hold needs an `if` and a `throw`.''']
+wrong = [
+  ['''An `AssertionError` is thrown''', '''That happens only when assertions are switched on, for example with `-ea`.'''],
+  ['''The call is skipped entirely''', '''A disabled `assert` skips only itself. The rest of the method still runs.'''],
+  ['''The program fails to compile''', '''`assert` compiles either way. Whether it is checked is decided when the program is started.'''],
+]
+
+[[mcq]]
+id = "r-finally-local"
+recall = true
+ask = '''What does this print?'''
+code = '''
+String tag() {
+  String s = "a";
+  try {
+    s += "b";
+    return s;
+  } finally {
+    s += "c";
+    System.out.print(s + " ");
+  }
+}
+System.out.println(tag());
+'''
+verify = "output"
+right = ['''`abc ab`''', '''The return value `ab` is fixed first. `finally` then builds `abc` and prints it, and the caller prints the value that was saved.''']
+wrong = [
+  ['''`abc abc`''', '''Assigning a new string to `s` in `finally` does not change the value already chosen for return.'''],
+  ['''`ab abc`''', '''`finally` runs before the method finishes, so its print comes before the caller's.'''],
+  ['''`ab ab`''', '''The `+=` in `finally` happens before its print, so the print shows `abc`.'''],
+]
+
+[[mcq]]
+id = "r-partial-update"
+recall = true
+ask = '''`move` should leave the array unchanged when it fails. What does this print?'''
+code = '''
+class Shelf {
+  int[] books = {6, 1};
+
+  void move(int to, int n) {
+    books[0] -= n;
+    books[to] += n;
+  }
+}
+Shelf s = new Shelf();
+try {
+  s.move(2, 4);
+} catch (ArrayIndexOutOfBoundsException e) {
+  System.out.print("failed ");
+}
+System.out.println(s.books[0] + " " + s.books[1]);
+'''
+verify = "output"
+right = ['''`failed 2 1`''', '''The first change succeeds before the second line fails, so four books vanish. Checking `to` before changing anything prevents this.''']
+wrong = [
+  ['''`failed 6 1`''', '''This is what the method should do. Java does not undo the subtraction when a later line throws.'''],
+  ['''`failed 2 5`''', '''Index 2 does not exist, so nothing is added to any element.'''],
+  ['''`6 1`''', '''The call does fail, so `failed` is printed, and the first element has already changed.'''],
+]

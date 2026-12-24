@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="cs124-token" content="__CS124_TOKEN__">
+<title>Sorting Algorithms: Java lesson and practice | CS 124 UIUC</title>
+<meta name="description" content="Put values in order yourself: check whether an array is sorted, then sort it in place with bubble sort and insertion sort, and compare their costs.">
+<link rel="canonical" href="https://agikukudala.github.io/UIUC-CS124_prof/lessons/58-sorting-algorithms.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Sorting Algorithms: Java lesson and practice | CS 124 UIUC">
+<meta property="og:url" content="https://agikukudala.github.io/UIUC-CS124_prof/lessons/58-sorting-algorithms.html">
+<meta property="og:image" content="https://agikukudala.github.io/UIUC-CS124_prof/docs/question.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="Put values in order yourself: check whether an array is sorted, then sort it in place with bubble sort and insertion sort, and compare their costs.">
+<script>try{var t=localStorage.getItem('cs124:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body class="lesson" data-lesson="58">
+<header class="topbar">
+  <a class="brand" href="../index.html"><strong>CS 124</strong><span>Study site</span></a>
+  <nav aria-label="Site">
+    <a href="../index.html">Lessons</a>
+    <a href="../review.html">Review<span class="badge" data-due hidden></span></a>
+    <a href="../playground.html">Playground</a>
+    <a href="../proficiency-exam.html">Prof exam</a>
+  </nav>
+  <div class="tools">
+    <span class="compiler" data-compiler><i></i><span>Compiler</span></span>
+    <button class="theme" type="button" data-theme-toggle aria-label="Switch between light and dark mode"><i aria-hidden="true"></i></button>
+  </div>
+</header>
+<div class="offline" data-offline hidden></div>
+
+<div class="layout">
+  <aside class="toc" aria-label="On this page">
+    <p class="tag">Reading</p><ol><li><a href="#the-sorting-problem" data-marks=""><span>The sorting problem</span></a></li><li><a href="#checking-whether-it-is-sorted" data-marks="q:58.early-true q:58.duplicates-check"><span>Checking whether it is sorted</span></a></li><li><a href="#sorting-in-place" data-marks="q:58.swap-without-temp q:58.temp-swap"><span>Sorting in place</span></a></li><li><a href="#bubble-sort" data-marks="q:58.one-pass q:58.slow-small-value c:58.one-bubble-pass"><span>Bubble sort</span></a></li><li><a href="#insertion-sort" data-marks="q:58.insertion-snapshot q:58.guard-order c:58.fix-insertion"><span>Insertion sort</span></a></li><li><a href="#best-and-worst-cases" data-marks="q:58.shift-count q:58.best-input"><span>Best and worst cases</span></a></li><li><a href="#sorting-comparable-values" data-marks="q:58.compare-result"><span>Sorting Comparable values</span></a></li><li><a href="#recap" data-marks=""><span>Recap</span></a></li></ol>
+    <p class="tag">Then</p><ol><li><a href="#drill" data-marks="q:58.r-which-sort q:58.r-not-a-sort q:58.r-growth q:58.r-comparisons q:58.r-int-array"><span>Drill</span></a></li></ol>
+    <p class="tag">In VS Code</p><ol><li><a href="#problem-1" data-pmark="58-1"><span>Falling Water Levels</span></a></li><li><a href="#problem-2" data-pmark="58-2"><span>Late Arrival</span></a></li><li><a href="#problem-3" data-pmark="58-3"><span>Conveyor Passes</span></a></li><li><a href="#problem-4" data-pmark="58-4"><span>Ranking Board</span></a></li></ol>
+  </aside>
+  <main>
+    <header class="lesson-head">
+      <p class="eyebrow">Week 12, lesson 58 of 70</p>
+      <h1>Sorting Algorithms</h1>
+      <p class="lede">Put values in order yourself: check whether an array is sorted, then sort it in place with bubble sort and insertion sort, and compare their costs.</p>
+    </header>
+    <section class="warmup" data-warmup hidden></section>
+    <article class="prose tutorial">
+<h2 id="the-sorting-problem">The sorting problem</h2>
+<p>A list of race times is much more useful when the fastest is first. A list of names is easier to scan in alphabetical order. You have already let Java do this with <code>Arrays.sort</code>, but someone had to write that method, and the ways of writing it are some of the best examples of how two correct programs can have very different speeds.</p>
+<p>The <strong>sorting problem</strong> is this: given an array, rearrange its elements so that each one is less than or equal to the one after it. Two parts of that sentence matter.</p>
+<ul>
+<li><strong>Rearrange</strong> means the result holds exactly the same values as the input, the same number of times. Overwriting everything with zeros would give a tidy array, but it would not be a sort.</li>
+<li><strong>Less than or equal</strong> means equal values are allowed to sit next to each other. <code>[2, 4, 4, 9]</code> is sorted.</li>
+</ul>
+<p>Order from smallest to largest is called <strong>ascending</strong> order. Unless something says otherwise, "sorted" means ascending.</p>
+<h2 id="checking-whether-it-is-sorted">Checking whether it is sorted</h2>
+<p>Before sorting anything, write the method that tells you whether you succeeded. An array is sorted when <strong>every neighboring pair</strong> is in order. So the method walks along the array and looks for one pair that is not:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">boolean</span><span class="w"> </span><span class="nf">isSorted</span><span class="p">(</span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">values</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">values</span><span class="p">.</span><span class="na">length</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">values</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">values</span><span class="o">[</span><span class="n">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="o">]</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">isSorted</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="p">{</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">9</span><span class="p">}));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">isSorted</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="p">{</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">9</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">}));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">isSorted</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="p">{</span><span class="mi">7</span><span class="p">}));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>true
+false
+true</pre></div>
+<p>Three details are worth a look. The loop stops at <code>values.length - 1</code>, because the body reads <code>values[i + 1]</code>. The method returns <code>false</code> as soon as it finds one bad pair, but it can only return <code>true</code> after the loop has seen them all. And an array with zero or one element has no pairs, so it is already sorted.</p>
+<p>Checking takes one pass, so it is <code>O(n)</code>. Sorting is more work than checking.</p>
+<section class="deck" data-deck="58.early-true 58.duplicates-check" aria-label="Check yourself"></section>
+<h2 id="sorting-in-place">Sorting in place</h2>
+<p>A sort can build a new array, or it can rearrange the one it was given. The second is called sorting <strong>in place</strong>: it needs only a few extra variables, however long the array is. That is <code>O(1)</code> extra memory.</p>
+<p>Because a method receives a reference to the caller's array, changes made in the method are visible to the caller. An in-place sort therefore does not need to return anything.</p>
+<p>The basic move is a <strong>swap</strong> of two elements, which needs a temporary variable:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">void</span><span class="w"> </span><span class="nf">swap</span><span class="p">(</span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">values</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">j</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">temp</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">values</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="p">;</span>
+<span class="w">  </span><span class="n">values</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">values</span><span class="o">[</span><span class="n">j</span><span class="o">]</span><span class="p">;</span>
+<span class="w">  </span><span class="n">values</span><span class="o">[</span><span class="n">j</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">temp</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">scores</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mi">30</span><span class="p">,</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="mi">20</span><span class="p">};</span>
+<span class="n">swap</span><span class="p">(</span><span class="n">scores</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">java</span><span class="p">.</span><span class="na">util</span><span class="p">.</span><span class="na">Arrays</span><span class="p">.</span><span class="na">toString</span><span class="p">(</span><span class="n">scores</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>[10, 30, 20]</pre></div>
+<p>Without <code>temp</code>, the first assignment would destroy a value and you would end up with two copies of the other one. A swap never loses or invents values, so a sort built from swaps always keeps the same contents.</p>
+<section class="deck" data-deck="58.swap-without-temp 58.temp-swap" aria-label="Check yourself"></section>
+<h2 id="bubble-sort">Bubble sort</h2>
+<p><strong>Bubble sort</strong> compares neighbors, and swaps them when the left one is larger. One walk along the array doing this is called a <strong>pass</strong>.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">void</span><span class="w"> </span><span class="nf">bubbleSort</span><span class="p">(</span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">values</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">end</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">values</span><span class="p">.</span><span class="na">length</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="n">end</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">end</span><span class="o">--</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">boolean</span><span class="w"> </span><span class="n">swapped</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">end</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">values</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">values</span><span class="o">[</span><span class="n">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="o">]</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="kt">int</span><span class="w"> </span><span class="n">temp</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">values</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="p">;</span>
+<span class="w">        </span><span class="n">values</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">values</span><span class="o">[</span><span class="n">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="o">]</span><span class="p">;</span>
+<span class="w">        </span><span class="n">values</span><span class="o">[</span><span class="n">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">temp</span><span class="p">;</span>
+<span class="w">        </span><span class="n">swapped</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
+<span class="w">      </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">swapped</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">data</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">8</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">};</span>
+<span class="n">bubbleSort</span><span class="p">(</span><span class="n">data</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">java</span><span class="p">.</span><span class="na">util</span><span class="p">.</span><span class="na">Arrays</span><span class="p">.</span><span class="na">toString</span><span class="p">(</span><span class="n">data</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>[1, 2, 4, 5, 8]</pre></div>
+<p>Here is the array after each pass:</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>start    [5, 2, 8, 1, 4]
+pass 1   [2, 5, 1, 4, 8]
+pass 2   [2, 1, 4, 5, 8]
+pass 3   [1, 2, 4, 5, 8]
+pass 4   [1, 2, 4, 5, 8]    no swaps, stop</code></pre></div>
+<p>In pass 1, the 8 is carried all the way to the right: once the pass meets the largest value, every later comparison moves it one step further. That is the "bubbling". After the first pass the largest value is in its final place, after the second the two largest are, and so on. This is why <code>end</code> shrinks by one each time: there is no point in looking at the part that is finished.</p>
+<p>Notice what moves slowly. The 1 had to travel left, and it moved only <strong>one position per pass</strong>.</p>
+<p>The <code>swapped</code> flag is an early exit. A pass with no swaps has just checked every remaining neighbor pair and found them all in order, so there is nothing left to do.</p>
+<section class="deck" data-deck="58.one-pass 58.slow-small-value" aria-label="Check yourself"></section><section class="exercise" id="ex-one-bubble-pass" data-exercise="58.one-bubble-pass" aria-label="Exercise"></section>
+<h2 id="insertion-sort">Insertion sort</h2>
+<p><strong>Insertion sort</strong> works the way many people sort cards in their hand. The left part of the array is kept sorted. You take the next value and insert it where it belongs in that part.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">void</span><span class="w"> </span><span class="nf">insertionSort</span><span class="p">(</span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">values</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">values</span><span class="p">.</span><span class="na">length</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">values</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">j</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">    </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="n">j</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">values</span><span class="o">[</span><span class="n">j</span><span class="o">]</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">value</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">values</span><span class="o">[</span><span class="n">j</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">values</span><span class="o">[</span><span class="n">j</span><span class="o">]</span><span class="p">;</span>
+<span class="w">      </span><span class="n">j</span><span class="o">--</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="n">values</span><span class="o">[</span><span class="n">j</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">value</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">data</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">8</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">};</span>
+<span class="n">insertionSort</span><span class="p">(</span><span class="n">data</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">java</span><span class="p">.</span><span class="na">util</span><span class="p">.</span><span class="na">Arrays</span><span class="p">.</span><span class="na">toString</span><span class="p">(</span><span class="n">data</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>[1, 2, 4, 5, 8]</pre></div>
+<p>The same input, after each turn of the outer loop:</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>start    [5, 2, 8, 1, 4]
+i = 1    [2, 5, 8, 1, 4]    inserted 2, shifted 1 value
+i = 2    [2, 5, 8, 1, 4]    inserted 8, shifted nothing
+i = 3    [1, 2, 5, 8, 4]    inserted 1, shifted 3 values
+i = 4    [1, 2, 4, 5, 8]    inserted 4, shifted 2 values</code></pre></div>
+<p>Read the inner loop carefully. The value being inserted is saved in <code>value</code>, which frees its slot. Every larger value to its left is copied one step right, and the loop stops at the first value that is not larger, or when <code>j</code> falls off the front. The saved value goes just after that, at <code>j + 1</code>.</p>
+<p>The condition <code>j &gt;= 0</code> has to come first. When <code>value</code> is smaller than everything before it, <code>j</code> reaches -1, and <code>&amp;&amp;</code> short-circuits before <code>values[-1]</code> is read.</p>
+<div class="admonition note">
+<p class="admonition-title">Sorted so far is not finished</p>
+<p>After turn <code>i</code>, the first <code>i + 1</code> elements are in order among themselves. They are not necessarily in their final places, because a smaller value may still be waiting further right. Bubble sort is different: what it has finished never moves again.</p>
+</div>
+<section class="deck" data-deck="58.insertion-snapshot 58.guard-order" aria-label="Check yourself"></section><section class="exercise" id="ex-fix-insertion" data-exercise="58.fix-insertion" aria-label="Exercise"></section>
+<h2 id="best-and-worst-cases">Best and worst cases</h2>
+<p>Both sorts have a loop inside a loop, but how much work they do depends on the input.</p>
+<p>The <strong>worst case</strong> for both is an array in descending order. Every pair of values is out of order, so every comparison leads to a swap or a shift. The amount of work is 1 + 2 + ... + (n - 1), which is <code>n(n - 1) / 2</code>, and that is <code>O(n^2)</code>.</p>
+<p>The <strong>best case</strong> is an array that is already sorted. Bubble sort makes one pass, sees no swaps and returns. Insertion sort runs its outer loop <code>n - 1</code> times, and each time the inner condition is false immediately. Both are <code>O(n)</code>.</p>
+<p>In a typical shuffled array, about half of all pairs are out of order. That is about half the shifting or swapping of the worst case, which still grows with <code>n * n</code>, so both sorts average <code>O(n^2)</code>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>Best case</th>
+<th>Average</th>
+<th>Worst case</th>
+<th>Extra memory</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bubble sort with early exit</td>
+<td><code>O(n)</code></td>
+<td><code>O(n^2)</code></td>
+<td><code>O(n^2)</code></td>
+<td><code>O(1)</code></td>
+</tr>
+<tr>
+<td>Insertion sort</td>
+<td><code>O(n)</code></td>
+<td><code>O(n^2)</code></td>
+<td><code>O(n^2)</code></td>
+<td><code>O(1)</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Without the <code>swapped</code> flag, bubble sort would do all its passes even on sorted input, and its best case would be <code>O(n^2)</code> too.</p>
+<p>In practice insertion sort is usually the faster of the two, because it moves a value with a single assignment where bubble sort needs a whole swap. It is very good on <strong>nearly sorted</strong> arrays, where each value only has to move a short way.</p>
+<section class="deck" data-deck="58.shift-count 58.best-input" aria-label="Check yourself"></section>
+<h2 id="sorting-comparable-values">Sorting <code>Comparable</code> values</h2>
+<p>Nothing about these algorithms is special to numbers. They only need to ask one question: does this value come after that one? You have seen the interface that answers it. <code>first.compareTo(second)</code> returns a positive number when <code>first</code> is larger, a negative number when it is smaller, and zero when they are equal. <code>String</code> and <code>Integer</code> both implement <code>Comparable</code>.</p>
+<p>So to sort objects, replace <code>values[j] &gt; value</code> with <code>values[j].compareTo(value) &gt; 0</code>:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">void</span><span class="w"> </span><span class="nf">insertionSort</span><span class="p">(</span><span class="n">Comparable</span><span class="o">[]</span><span class="w"> </span><span class="n">values</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">values</span><span class="p">.</span><span class="na">length</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">Comparable</span><span class="w"> </span><span class="n">value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">values</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">j</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">    </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="n">j</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">values</span><span class="o">[</span><span class="n">j</span><span class="o">]</span><span class="p">.</span><span class="na">compareTo</span><span class="p">(</span><span class="n">value</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">values</span><span class="o">[</span><span class="n">j</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">values</span><span class="o">[</span><span class="n">j</span><span class="o">]</span><span class="p">;</span>
+<span class="w">      </span><span class="n">j</span><span class="o">--</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="n">values</span><span class="o">[</span><span class="n">j</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">value</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="n">fruit</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="s">"plum"</span><span class="p">,</span><span class="w"> </span><span class="s">"apple"</span><span class="p">,</span><span class="w"> </span><span class="s">"fig"</span><span class="p">};</span>
+<span class="n">insertionSort</span><span class="p">(</span><span class="n">fruit</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">java</span><span class="p">.</span><span class="na">util</span><span class="p">.</span><span class="na">Arrays</span><span class="p">.</span><span class="na">toString</span><span class="p">(</span><span class="n">fruit</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>[apple, fig, plum]</pre></div>
+<p>Test for <code>&gt; 0</code>, not <code>== 1</code>. The contract promises only the sign, and <code>String</code> often returns other numbers. A <code>String[]</code> can be passed where a <code>Comparable[]</code> is expected, because every <code>String</code> is a <code>Comparable</code>. An <code>int[]</code> cannot: <code>int</code> is a primitive type and implements nothing.</p>
+<div class="admonition warning">
+<p class="admonition-title">Common mistake: comparing with <code>&gt;=</code></p>
+<p>With <code>&gt;= 0</code> instead of <code>&gt; 0</code>, insertion sort would shift equal values past each other. The result would still be sorted, but the sort would do extra work and equal items would come out in a different order from the one they arrived in. Keep the comparison strict.</p>
+</div>
+<section class="deck" data-deck="58.compare-result" aria-label="Check yourself"></section>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>A sorted array has every neighboring pair in order, and holds the same values as before.</li>
+<li><code>isSorted</code> returns <code>false</code> at the first bad pair, and <code>true</code> only after checking them all.</li>
+<li>Sorting in place rearranges the original array using <code>O(1)</code> extra memory.</li>
+<li>Bubble sort swaps out-of-order neighbors. Each pass puts the largest remaining value at the end.</li>
+<li>Insertion sort grows a sorted left part, shifting larger values right to make room.</li>
+<li>Both are <code>O(n)</code> on sorted input and <code>O(n^2)</code> on reversed or shuffled input. Bubble sort needs the early exit for that best case.</li>
+<li>To sort objects, use <code>compareTo</code> and check the sign of the result.</li>
+</ul>
+    </article>
+    <section class="drill-section" id="drill">
+      <h2>Drill</h2>
+      <p>New questions on what you just read, plus anything you missed on the way and a few from earlier lessons. Misses come back at the end.</p>
+      <div data-drill="58.r-which-sort 58.r-not-a-sort 58.r-growth 58.r-comparisons 58.r-int-array"></div>
+    </section>
+    <section class="problems" id="problems">
+      <h2>Four problems</h2>
+      <p>Do these in VS Code. <strong>Open in VS Code</strong> creates the file with the starting code and both examples, and <strong>Check my file</strong> compiles what you saved and compares the output.</p>
+      
+<article class="problem" id="problem-1" data-key="58-1">
+  <header><p class="eyebrow">Problem 1 <span class="pill easy">Easy</span></p>
+    <h3>Falling Water Levels</h3>
+    <label class="solved"><input type="checkbox" data-solved="58-1"><span>Solved</span></label></header>
+  <div class="prose"><p>A reservoir records its water level once a day during a dry spell. The readings should never go up. Write a method <code>neverRises</code> that returns <code>true</code> if each reading is less than or equal to the one before it, and <code>false</code> otherwise.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>levels</code>: an array of <code>int</code> readings, oldest first. It may be empty.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>A <code>boolean</code>.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(neverRises(new int[] {90, 84, 84, 70}));
+System.out.println(neverRises(new int[] {50, 47, 52}));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>true
+false</pre></div></div></div><div class="why"><p>Staying level at 84 is allowed. The jump from 47 to 52 is not.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(neverRises(new int[] {}));
+System.out.println(neverRises(new int[] {33}));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>true
+true</pre></div></div></div><div class="why"><p>With fewer than two readings there is no pair that could break the rule.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Do not sort or copy the array.</li>
+<li>Visit the readings at most once.</li>
+</ul></div>
+  <div class="vs" data-vs="58-1"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>You are looking for a single neighboring pair that goes the wrong way. Decide what you can conclude when you find one, and what you can conclude only after the loop.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">boolean</span><span class="w"> </span><span class="nf">neverRises</span><span class="p">(</span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">levels</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">levels</span><span class="p">.</span><span class="na">length</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">levels</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">levels</span><span class="o">[</span><span class="n">i</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="o">]</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p>This is <code>isSorted</code> for descending order. Starting at index 1 and looking backward keeps every index valid, and an empty array never enters the loop.</p></div></details>
+</article>
+<article class="problem" id="problem-2" data-key="58-2">
+  <header><p class="eyebrow">Problem 2 <span class="pill medium">Medium</span></p>
+    <h3>Late Arrival</h3>
+    <label class="solved"><input type="checkbox" data-solved="58-2"><span>Solved</span></label></header>
+  <div class="prose"><p>A help desk keeps ticket numbers in ascending order. A new ticket has just been appended at the end of the array, so everything except the last element is sorted. Write <code>placeLast</code>, which moves that last value left to where it belongs, <strong>in place</strong>, and returns how many values had to shift one step to the right.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>tickets</code>: an array of <code>int</code> with at least one element. All elements except the last are in ascending order.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>The method returns the number of shifted values, and leaves <code>tickets</code> sorted.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>int[] tickets = {11, 14, 20, 25, 13};
+System.out.println(placeLast(tickets));
+System.out.println(java.util.Arrays.toString(tickets));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>3
+[11, 13, 14, 20, 25]</pre></div></div></div><div class="why"><p>14, 20 and 25 each move one step right, and 13 goes into the gap.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>int[] tickets = {8, 5};
+System.out.println(placeLast(tickets));
+System.out.println(java.util.Arrays.toString(tickets));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>1
+[5, 8]</pre></div></div></div><div class="why"><p>The new value is smaller than everything, so it ends up at index 0.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Do not call <code>Arrays.sort</code>.</li>
+<li>Do the job in one pass over the array.</li>
+<li>A value equal to the new one does not need to shift.</li>
+</ul></div>
+  <div class="vs" data-vs="58-2"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>This is one turn of insertion sort's outer loop. Save the last value before you write over its slot.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="nf">placeLast</span><span class="p">(</span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">tickets</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">tickets</span><span class="o">[</span><span class="n">tickets</span><span class="p">.</span><span class="na">length</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="o">]</span><span class="p">;</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">j</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">tickets</span><span class="p">.</span><span class="na">length</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">2</span><span class="p">;</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">shifted</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="n">j</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">tickets</span><span class="o">[</span><span class="n">j</span><span class="o">]</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">value</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">tickets</span><span class="o">[</span><span class="n">j</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">tickets</span><span class="o">[</span><span class="n">j</span><span class="o">]</span><span class="p">;</span>
+<span class="w">    </span><span class="n">j</span><span class="o">--</span><span class="p">;</span>
+<span class="w">    </span><span class="n">shifted</span><span class="o">++</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="n">tickets</span><span class="o">[</span><span class="n">j</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">value</span><span class="p">;</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">shifted</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p>Because the rest of the array is already sorted, the first value that is not larger than <code>value</code> marks the spot. The work is <code>O(n)</code> at most, far cheaper than sorting everything again.</p></div></details>
+</article>
+<article class="problem" id="problem-3" data-key="58-3">
+  <header><p class="eyebrow">Problem 3 <span class="pill medium">Medium</span></p>
+    <h3>Conveyor Passes</h3>
+    <label class="solved"><input type="checkbox" data-solved="58-3"><span>Solved</span></label></header>
+  <div class="prose"><p>A sorting machine orders parcels by weight with bubble sort, and its owner wants to know how long a load takes. Write <code>countPasses</code>, which bubble sorts the array in place, using the early exit, and returns the number of passes it made. The final pass that finds nothing to swap counts.</p>
+<p>Each pass compares neighbors from index 0 up to the end of the unfinished part. The unfinished part shrinks by one after every pass.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>weights</code>: an array of <code>int</code>, possibly empty.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>The number of passes, as an <code>int</code>. An array with fewer than two elements needs 0 passes.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>int[] weights = {4, 1, 2, 3};
+System.out.println(countPasses(weights));
+System.out.println(java.util.Arrays.toString(weights));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>2
+[1, 2, 3, 4]</pre></div></div></div><div class="why"><p>The first pass carries the 4 to the end. The second makes no swaps, so the machine stops.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>int[] weights = {2, 3, 4, 1};
+System.out.println(countPasses(weights));
+System.out.println(java.util.Arrays.toString(weights));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>3
+[1, 2, 3, 4]</pre></div></div></div><div class="why"><p>The 1 moves only one step left per pass, so it needs three passes. After the third there is no unfinished pair left to check.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Do not call <code>Arrays.sort</code>.</li>
+<li>Compare with <code>&gt;</code>, so equal weights are never swapped.</li>
+</ul></div>
+  <div class="vs" data-vs="58-3"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Start from bubble sort and add a counter. Think about where to increase it so that the pass without swaps is included.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="nf">countPasses</span><span class="p">(</span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">weights</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">passes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">end</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">weights</span><span class="p">.</span><span class="na">length</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="n">end</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">end</span><span class="o">--</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">passes</span><span class="o">++</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">boolean</span><span class="w"> </span><span class="n">swapped</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">end</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">weights</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">weights</span><span class="o">[</span><span class="n">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="o">]</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="kt">int</span><span class="w"> </span><span class="n">temp</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">weights</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="p">;</span>
+<span class="w">        </span><span class="n">weights</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">weights</span><span class="o">[</span><span class="n">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="o">]</span><span class="p">;</span>
+<span class="w">        </span><span class="n">weights</span><span class="o">[</span><span class="n">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">temp</span><span class="p">;</span>
+<span class="w">        </span><span class="n">swapped</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
+<span class="w">      </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">swapped</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="n">passes</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">passes</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p>The counter goes at the top of the outer loop, so every pass that starts is counted. Compare the two examples: both are nearly sorted, yet a small value at the far right is much worse for bubble sort than a large value at the far left.</p></div></details>
+</article>
+<article class="problem" id="problem-4" data-key="58-4">
+  <header><p class="eyebrow">Problem 4 <span class="pill hard">Hard</span></p>
+    <h3>Ranking Board</h3>
+    <label class="solved"><input type="checkbox" data-solved="58-4"><span>Solved</span></label></header>
+  <div class="prose"><p>A ranking board shows the largest entry at the top. Write <code>rank</code>, which sorts an array of <code>Comparable</code> values in place into <strong>descending</strong> order. Values that compare as equal must stay in the order in which they arrived.</p>
+<p>The driver uses a <code>Game</code> class, given in the starter, whose <code>compareTo</code> looks only at the score.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>entries</code>: an array of <code>Comparable</code> values that can all be compared with each other. None are <code>null</code>.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>Nothing is returned. The array is rearranged, largest first.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Game[] games = {new Game(&quot;Ana&quot;, 40), new Game(&quot;Bo&quot;, 75), new Game(&quot;Cy&quot;, 40), new Game(&quot;Dee&quot;, 90)};
+rank(games);
+for (Game game : games) {
+  System.out.println(game);
+}</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>Dee 90
+Bo 75
+Ana 40
+Cy 40</pre></div></div></div><div class="why"><p>Ana and Cy are tied at 40. Ana came first in the input, so Ana stays ahead.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>String[] words = {&quot;kiwi&quot;, &quot;pear&quot;, &quot;date&quot;};
+rank(words);
+System.out.println(java.util.Arrays.toString(words));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>[pear, kiwi, date]</pre></div></div></div><div class="why"><p>The same method works for strings, giving reverse alphabetical order.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Do not call <code>Arrays.sort</code>, and do not reverse the array afterward.</li>
+<li>Use only the sign of <code>compareTo</code>.</li>
+</ul></div>
+  <div class="vs" data-vs="58-4"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Adapt insertion sort. Which values now have to make way for the one being inserted? Check what your condition does when two values are equal.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">class</span> <span class="nc">Game</span><span class="w"> </span><span class="kd">implements</span><span class="w"> </span><span class="n">Comparable</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">name</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">score</span><span class="p">;</span>
+
+<span class="w">  </span><span class="n">Game</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">setName</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">setScore</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setName</span><span class="p">;</span>
+<span class="w">    </span><span class="n">score</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setScore</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">compareTo</span><span class="p">(</span><span class="n">Object</span><span class="w"> </span><span class="n">other</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">Game</span><span class="w"> </span><span class="n">game</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">Game</span><span class="p">)</span><span class="w"> </span><span class="n">other</span><span class="p">;</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">score</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">game</span><span class="p">.</span><span class="na">score</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">toString</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">name</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">score</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kt">void</span><span class="w"> </span><span class="nf">rank</span><span class="p">(</span><span class="n">Comparable</span><span class="o">[]</span><span class="w"> </span><span class="n">entries</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">entries</span><span class="p">.</span><span class="na">length</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">Comparable</span><span class="w"> </span><span class="n">value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">entries</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">j</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">    </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="n">j</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">entries</span><span class="o">[</span><span class="n">j</span><span class="o">]</span><span class="p">.</span><span class="na">compareTo</span><span class="p">(</span><span class="n">value</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">entries</span><span class="o">[</span><span class="n">j</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">entries</span><span class="o">[</span><span class="n">j</span><span class="o">]</span><span class="p">;</span>
+<span class="w">      </span><span class="n">j</span><span class="o">--</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="n">entries</span><span class="o">[</span><span class="n">j</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">value</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span></code></pre></div>
+<p>The only change for descending order is that <strong>smaller</strong> values shift right. The comparison is strictly <code>&lt; 0</code>, so the loop stops at an equal value and the later arrival stays behind it. Sorting ascending and then reversing would also reverse the ties.</p></div></details>
+</article>
+    </section>
+    <nav class="pager" aria-label="Previous and next lesson"><a class="prev" href="57-working-with-agents-ask-what-would-change.html"><span>Previous</span><strong>Working With Agents: Ask What Would Change</strong></a><a class="next" href="59-merge-sort.html"><span>Next lesson</span><strong>Merge Sort</strong></a></nav>
+  </main>
+</div>
+<script src="../assets/manifest.js"></script>
+<script src="../assets/core.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/editor.js"></script>
+<script src="../assets/code.js"></script>
+<script src="../assets/bank/58.js"></script>
+<script src="../assets/lesson.js"></script>
+</body>
+</html>

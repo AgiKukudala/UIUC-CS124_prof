@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="cs124-token" content="__CS124_TOKEN__">
+<title>Strings: Java lesson and practice | CS 124 UIUC</title>
+<meta name="description" content="A String holds text of any length; learn to join, measure, slice, search, split and compare strings, and to turn text into numbers.">
+<link rel="canonical" href="https://agikukudala.github.io/UIUC-CS124_prof/lessons/15-strings.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Strings: Java lesson and practice | CS 124 UIUC">
+<meta property="og:url" content="https://agikukudala.github.io/UIUC-CS124_prof/lessons/15-strings.html">
+<meta property="og:image" content="https://agikukudala.github.io/UIUC-CS124_prof/docs/question.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="A String holds text of any length; learn to join, measure, slice, search, split and compare strings, and to turn text into numbers.">
+<script>try{var t=localStorage.getItem('cs124:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body class="lesson" data-lesson="15">
+<header class="topbar">
+  <a class="brand" href="../index.html"><strong>CS 124</strong><span>Study site</span></a>
+  <nav aria-label="Site">
+    <a href="../index.html">Lessons</a>
+    <a href="../review.html">Review<span class="badge" data-due hidden></span></a>
+    <a href="../playground.html">Playground</a>
+    <a href="../proficiency-exam.html">Prof exam</a>
+  </nav>
+  <div class="tools">
+    <span class="compiler" data-compiler><i></i><span>Compiler</span></span>
+    <button class="theme" type="button" data-theme-toggle aria-label="Switch between light and dark mode"><i aria-hidden="true"></i></button>
+  </div>
+</header>
+<div class="offline" data-offline hidden></div>
+
+<div class="layout">
+  <aside class="toc" aria-label="On this page">
+    <p class="tag">Reading</p><ol><li><a href="#text-in-your-programs" data-marks="q:15.plus-order"><span>Text in your programs</span></a></li><li><a href="#methods-and-dot-notation" data-marks="q:15.char-or-string"><span>Methods and dot notation</span></a></li><li><a href="#cutting-out-pieces" data-marks="q:15.substring-middle q:15.substring-bounds q:15.substring-answer"><span>Cutting out pieces</span></a></li><li><a href="#searching-inside-a-string" data-marks="q:15.indexof-cut q:15.missing-separator c:15.get-domain"><span>Searching inside a string</span></a></li><li><a href="#changed-copies-of-a-string" data-marks="q:15.discarded-result"><span>Changed copies of a string</span></a></li><li><a href="#splitting-into-words" data-marks="q:15.split-double-space"><span>Splitting into words</span></a></li><li><a href="#comparing-strings" data-marks="q:15.built-equals q:15.equals-call"><span>Comparing strings</span></a></li><li><a href="#numbers-from-text" data-marks="q:15.parse-or-join q:15.format-pattern c:15.sum-list"><span>Numbers from text</span></a></li><li><a href="#recap" data-marks=""><span>Recap</span></a></li></ol>
+    <p class="tag">Then</p><ol><li><a href="#drill" data-marks="q:15.r-length-loop q:15.r-reassign q:15.r-first-half q:15.r-parse-fails"><span>Drill</span></a></li></ol>
+    <p class="tag">In VS Code</p><ol><li><a href="#problem-1" data-pmark="15-1"><span>Badge Initials</span></a></li><li><a href="#problem-2" data-pmark="15-2"><span>Grocery Line</span></a></li><li><a href="#problem-3" data-pmark="15-3"><span>Hashtag Count</span></a></li><li><a href="#problem-4" data-pmark="15-4"><span>Winning Bid</span></a></li></ol>
+  </aside>
+  <main>
+    <header class="lesson-head">
+      <p class="eyebrow">Week 4, lesson 15 of 70</p>
+      <h1>Strings</h1>
+      <p class="lede">A String holds text of any length; learn to join, measure, slice, search, split and compare strings, and to turn text into numbers.</p>
+    </header>
+    <section class="warmup" data-warmup hidden></section>
+    <article class="prose tutorial">
+<h2 id="text-in-your-programs">Text in your programs</h2>
+<p>A <code>char</code> holds exactly one character. Names, messages, addresses and lines typed by a user are many characters long, and you do not know in advance how many. Java's type for text is <code>String</code>.</p>
+<p>You have been printing strings since your first program. A <strong>string literal</strong> is text written between double quotes, and you can store it in a variable:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="n">String</span><span class="w"> </span><span class="n">city</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Urbana"</span><span class="p">;</span>
+<span class="n">String</span><span class="w"> </span><span class="n">empty</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">""</span><span class="p">;</span>
+<span class="n">String</span><span class="w"> </span><span class="n">one</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"x"</span><span class="p">;</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">city</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>Urbana</pre></div>
+<p>The quotes are not part of the text. <code>""</code> is the <strong>empty string</strong>, a perfectly good string with no characters in it. <code>"x"</code> is a <code>String</code> that happens to be one character long, which is a different thing from the <code>char</code> written <code>'x'</code> with single quotes.</p>
+<p>The <code>+</code> operator joins strings end to end, which is called <strong>concatenation</strong>. If one side of <code>+</code> is a string, the other side is turned into text first:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="n">String</span><span class="w"> </span><span class="n">first</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Ada"</span><span class="p">;</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">age</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">19</span><span class="p">;</span>
+<span class="n">String</span><span class="w"> </span><span class="n">line</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">first</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" is "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">age</span><span class="p">;</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">line</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="mi">1</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">"a"</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"a"</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">2</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>Ada is 19
+3a
+a12</pre></div>
+<p><code>+</code> works from left to right. In the second print, <code>1 + 2</code> is ordinary addition because neither side is text yet. In the third, <code>"a" + 1</code> produces <code>"a1"</code>, and joining 2 onto that gives <code>"a12"</code>. Java never adds spaces for you, so put them inside the quotes.</p>
+<p>A few characters need a backslash inside a literal: <code>\"</code> is a double quote, <code>\\</code> is one backslash, and <code>\n</code> starts a new line.</p>
+<section class="deck" data-deck="15.plus-order" aria-label="Check yourself"></section>
+<h2 id="methods-and-dot-notation">Methods and dot notation</h2>
+<p>A <code>String</code> is not one of the primitive types. It is an <strong>object</strong>: a value that carries data together with operations on that data. You ask a string to do something by writing the string, a dot, and the name of a <strong>method</strong>, followed by parentheses. It is a function call, except that the value before the dot is what the method works on.</p>
+<p>The method <code>length</code> tells you how many characters a string has. The method <code>charAt</code> gives you the character at one index:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="n">String</span><span class="w"> </span><span class="n">word</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"planet"</span><span class="p">;</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">word</span><span class="p">.</span><span class="na">length</span><span class="p">());</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">word</span><span class="p">.</span><span class="na">charAt</span><span class="p">(</span><span class="mi">0</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">word</span><span class="p">.</span><span class="na">charAt</span><span class="p">(</span><span class="n">word</span><span class="p">.</span><span class="na">length</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>6
+p
+t</pre></div>
+<p>Indices work as they do for arrays. They start at 0, so the last one is <code>length() - 1</code>, and an index outside that range stops the program:</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>  "planet", length() is 6
+
+  index    0    1    2    3    4    5
+         +----+----+----+----+----+----+
+         | p  | l  | a  | n  | e  | t  |
+         +----+----+----+----+----+----+</code></pre></div>
+<p>Spaces, digits and punctuation are characters too, so <code>"a b!".length()</code> is 4.</p>
+<div class="admonition warning">
+<p class="admonition-title">Common mistake: two kinds of length</p>
+<p>An array's size is <code>values.length</code>, with no parentheses. A string's size is <code>word.length()</code>, with them. Writing either one the other way does not compile. Also, <code>word[0]</code> does not work on a string. Use <code>word.charAt(0)</code>.</p>
+</div>
+<section class="deck" data-deck="15.char-or-string" aria-label="Check yourself"></section>
+<h2 id="cutting-out-pieces">Cutting out pieces</h2>
+<p>The method <code>substring</code> copies a stretch of a string into a new string. With two arguments, <code>substring(begin, end)</code> starts at index <code>begin</code> and stops <strong>just before</strong> index <code>end</code>. With one argument, it runs from there to the end.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="n">String</span><span class="w"> </span><span class="n">word</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"planet"</span><span class="p">;</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">word</span><span class="p">.</span><span class="na">substring</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">word</span><span class="p">.</span><span class="na">substring</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">word</span><span class="p">.</span><span class="na">substring</span><span class="p">(</span><span class="mi">4</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>plan
+ane
+et</pre></div>
+<p>The character at <code>end</code> is left out. This looks odd at first, but it has two useful results. The length of the piece is always <code>end - begin</code>, and <code>substring(0, k)</code> together with <code>substring(k)</code> splits a string into two parts with nothing lost or repeated.</p>
+<p>It also means that <code>end</code> may equal the length of the string: <code>word.substring(2, 6)</code> is allowed and gives <code>"anet"</code>. If <code>begin</code> equals <code>end</code>, you get the empty string. Anything further out, or an <code>end</code> smaller than <code>begin</code>, stops the program with an exception.</p>
+<p>Notice that <code>charAt(2)</code> gives a <code>char</code>, while <code>substring(2, 3)</code> gives a <code>String</code> of length one.</p>
+<section class="deck" data-deck="15.substring-middle 15.substring-bounds 15.substring-answer" aria-label="Check yourself"></section>
+<h2 id="searching-inside-a-string">Searching inside a string</h2>
+<p>Often you do not know where the piece you want begins. <code>indexOf</code> looks for some text and returns the index where its <strong>first</strong> occurrence starts. If the text is not there at all, it returns <strong>-1</strong>. When you only need a yes or no, <code>contains</code> returns a <code>boolean</code>.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="n">String</span><span class="w"> </span><span class="n">address</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"sam@example.org"</span><span class="p">;</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">address</span><span class="p">.</span><span class="na">indexOf</span><span class="p">(</span><span class="s">"@"</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">address</span><span class="p">.</span><span class="na">indexOf</span><span class="p">(</span><span class="s">"example"</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">address</span><span class="p">.</span><span class="na">indexOf</span><span class="p">(</span><span class="s">"e"</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">address</span><span class="p">.</span><span class="na">indexOf</span><span class="p">(</span><span class="s">"z"</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">address</span><span class="p">.</span><span class="na">contains</span><span class="p">(</span><span class="s">".org"</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>3
+4
+4
+-1
+true</pre></div>
+<p>The letter <code>e</code> appears more than once, and only the first position is reported. Searching is case sensitive: <code>address.indexOf("Sam")</code> is -1.</p>
+<p><code>indexOf</code> and <code>substring</code> are usually used together. Find the separator, then cut on either side of it:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="n">String</span><span class="w"> </span><span class="n">address</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"sam@example.org"</span><span class="p">;</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">at</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">address</span><span class="p">.</span><span class="na">indexOf</span><span class="p">(</span><span class="s">"@"</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">address</span><span class="p">.</span><span class="na">substring</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">at</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">address</span><span class="p">.</span><span class="na">substring</span><span class="p">(</span><span class="n">at</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>sam
+example.org</pre></div>
+<p>The first piece ends just before the <code>@</code>, and the second starts one past it. If there were no <code>@</code>, <code>at</code> would be -1 and the first <code>substring</code> would fail, so check for -1 when the separator might be missing. You can also give <code>indexOf</code> a second argument, the index to start searching from: <code>address.indexOf("e", at + 3)</code> skips earlier matches.</p>
+<section class="deck" data-deck="15.indexof-cut 15.missing-separator" aria-label="Check yourself"></section><section class="exercise" id="ex-get-domain" data-exercise="15.get-domain" aria-label="Exercise"></section>
+<h2 id="changed-copies-of-a-string">Changed copies of a string</h2>
+<p>Several methods give back an altered version of a string:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>toUpperCase()</code></td>
+<td>letters changed to capitals</td>
+</tr>
+<tr>
+<td><code>toLowerCase()</code></td>
+<td>letters changed to small letters</td>
+</tr>
+<tr>
+<td><code>trim()</code></td>
+<td>spaces, tabs and line breaks removed from both <strong>ends</strong></td>
+</tr>
+<tr>
+<td><code>replace(old, with)</code></td>
+<td><strong>every</strong> occurrence of <code>old</code> swapped for <code>with</code></td>
+</tr>
+</tbody>
+</table></div>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="n">String</span><span class="w"> </span><span class="n">raw</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"  Red Fox  "</span><span class="p">;</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"["</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">raw</span><span class="p">.</span><span class="na">trim</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">"]"</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"["</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">raw</span><span class="p">.</span><span class="na">toUpperCase</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">"]"</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"banana"</span><span class="p">.</span><span class="na">replace</span><span class="p">(</span><span class="s">"an"</span><span class="p">,</span><span class="w"> </span><span class="s">"AN"</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"["</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">raw</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">"]"</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>[Red Fox]
+[  RED FOX  ]
+bANANa
+[  Red Fox  ]</pre></div>
+<p><code>trim</code> leaves the space between the two words alone. The last line is the important one: <code>raw</code> has not changed. None of these methods edits the string it is called on. Each one returns a new string, and if you want to keep it you have to store it, as in <code>raw = raw.trim();</code>.</p>
+<p>Because each call returns a string, you can chain calls. <code>raw.trim().toLowerCase()</code> trims first, then lowercases the trimmed result.</p>
+<section class="deck" data-deck="15.discarded-result" aria-label="Check yourself"></section>
+<h2 id="splitting-into-words">Splitting into words</h2>
+<p><code>split</code> cuts a string apart wherever a separator appears and returns the pieces as a <code>String[]</code>. The separators themselves are thrown away. Since the result is an ordinary array, you already know how to work with it:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="n">String</span><span class="w"> </span><span class="n">line</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"milk,eggs,bread"</span><span class="p">;</span>
+<span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="n">items</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">line</span><span class="p">.</span><span class="na">split</span><span class="p">(</span><span class="s">","</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">items</span><span class="p">.</span><span class="na">length</span><span class="p">);</span>
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">item</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">items</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">item</span><span class="p">);</span>
+<span class="p">}</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>3
+milk
+eggs
+bread</pre></div>
+<p>Two details matter. First, two separators in a row have an empty string between them, so <code>"a  b".split(" ")</code> with two spaces has <strong>three</strong> pieces, the middle one <code>""</code>. Empty pieces at the very end are dropped, but ones at the start or in the middle are kept.</p>
+<p>Second, the argument is treated as a pattern. Spaces, commas, colons, semicolons and dashes mean themselves. Characters such as <code>.</code>, <code>|</code>, <code>+</code> and <code>*</code> have special meanings, so avoid them as separators for now.</p>
+<section class="deck" data-deck="15.split-double-space" aria-label="Check yourself"></section>
+<h2 id="comparing-strings">Comparing strings</h2>
+<p>To ask whether two strings contain the same characters, use <code>equals</code>:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="n">String</span><span class="w"> </span><span class="n">saved</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"open"</span><span class="p">;</span>
+<span class="n">String</span><span class="w"> </span><span class="n">typed</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"OPEN"</span><span class="p">.</span><span class="na">toLowerCase</span><span class="p">();</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">typed</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">typed</span><span class="p">.</span><span class="na">equals</span><span class="p">(</span><span class="n">saved</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">typed</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">saved</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>open
+true
+false</pre></div>
+<p>Both variables spell <code>open</code>, yet <code>==</code> says <code>false</code>. A <code>String</code> variable does not hold the characters themselves. It holds a <strong>reference</strong> to a string object, as an array variable refers to an array. <code>==</code> asks whether both sides refer to the <strong>same object</strong>. <code>equals</code> asks whether the two objects have the same text. Here <code>toLowerCase</code> built a second object.</p>
+<p>You can create a separate object on purpose with <code>new</code>:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="n">String</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"tea"</span><span class="p">;</span>
+<span class="n">String</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"tea"</span><span class="p">;</span>
+<span class="n">String</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">String</span><span class="p">(</span><span class="s">"tea"</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">a</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">b</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">a</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">c</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">a</span><span class="p">.</span><span class="na">equals</span><span class="p">(</span><span class="n">c</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>true
+false
+true</pre></div>
+<p>The first line is the trap. Identical literals in a program share one object, so <code>==</code> can appear to work while you test with literals, and then fail when the text comes from input, from <code>substring</code> or from <code>+</code> while the program runs. Do not rely on it. Compare text with <code>equals</code>, always. Use <code>equalsIgnoreCase</code> when capitals should not matter. You rarely need <code>new String</code> in real code; it is useful here to show the difference.</p>
+<section class="deck" data-deck="15.built-equals 15.equals-call" aria-label="Check yourself"></section>
+<h2 id="numbers-from-text">Numbers from text</h2>
+<p>The string <code>"42"</code> is two characters, not the number forty-two. Joining and adding behave very differently on the two. To turn text into a number, use <code>Integer.parseInt</code> or <code>Double.parseDouble</code>:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="n">String</span><span class="w"> </span><span class="n">apples</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"12"</span><span class="p">;</span>
+<span class="n">String</span><span class="w"> </span><span class="n">price</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"0.5"</span><span class="p">;</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">apples</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">3</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">Integer</span><span class="p">.</span><span class="na">parseInt</span><span class="p">(</span><span class="n">apples</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">3</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">Integer</span><span class="p">.</span><span class="na">parseInt</span><span class="p">(</span><span class="n">apples</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">Double</span><span class="p">.</span><span class="na">parseDouble</span><span class="p">(</span><span class="n">price</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>123
+15
+6.0</pre></div>
+<p>The text has to look like the number you ask for. <code>Integer.parseInt</code> accepts digits with an optional sign. Given <code>"3.5"</code>, <code>"ten"</code>, <code>""</code> or <code>" 7"</code> with a space, it stops the program with a <code>NumberFormatException</code>. Text from a user often has stray spaces, so <code>trim</code> it before parsing.</p>
+<div class="code bad"><div class="code-bar"><span class="code-lang">Java</span><span class="code-flag">Throws an exception</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="n">String</span><span class="w"> </span><span class="n">entry</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">" 7"</span><span class="p">;</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">Integer</span><span class="p">.</span><span class="na">parseInt</span><span class="p">(</span><span class="n">entry</span><span class="p">.</span><span class="na">trim</span><span class="p">()));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">Integer</span><span class="p">.</span><span class="na">parseInt</span><span class="p">(</span><span class="n">entry</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>7</pre></div>
+<p>Going the other way needs no method: <code>"" + 42</code> is the string <code>"42"</code>.</p>
+<section class="deck" data-deck="15.parse-or-join 15.format-pattern" aria-label="Check yourself"></section><section class="exercise" id="ex-sum-list" data-exercise="15.sum-list" aria-label="Exercise"></section>
+<h3 id="formatting-text">Formatting text</h3>
+<p>Joining with <code>+</code> gives you no say in how a number looks. <code>String.format</code> does. You give it a <strong>pattern</strong> containing placeholders, followed by the values that fill them in order. <code>%s</code> takes a string, <code>%d</code> a whole number, and <code>%.2f</code> a decimal shown with two digits after the point:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="n">String</span><span class="w"> </span><span class="n">item</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"tea"</span><span class="p">;</span>
+<span class="n">String</span><span class="w"> </span><span class="n">line</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">String</span><span class="p">.</span><span class="na">format</span><span class="p">(</span><span class="s">"%d x %s = $%.2f"</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="n">item</span><span class="p">,</span><span class="w"> </span><span class="mf">7.5</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">line</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>3 x tea = $7.50</pre></div>
+<p>Plain text in the pattern is copied as it is. The result is an ordinary <code>String</code>, rounded for display only. A placeholder that does not match its value, such as <code>%d</code> for a <code>double</code>, stops the program.</p>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>A <code>String</code> is an object holding any number of characters. <code>+</code> joins, working left to right.</li>
+<li><code>s.length()</code> counts characters and <code>s.charAt(i)</code> reads one, with indices from 0.</li>
+<li><code>s.substring(begin, end)</code> includes <code>begin</code> and excludes <code>end</code>.</li>
+<li><code>indexOf</code> returns the first position, or -1. <code>contains</code> returns a <code>boolean</code>.</li>
+<li><code>toUpperCase</code>, <code>toLowerCase</code>, <code>trim</code> and <code>replace</code> return new strings and leave the original alone.</li>
+<li><code>split</code> returns a <code>String[]</code>, which may contain empty strings.</li>
+<li>Compare text with <code>equals</code>. <code>==</code> only asks whether both sides are the same object.</li>
+<li><code>Integer.parseInt</code> and <code>Double.parseDouble</code> turn text into numbers.</li>
+<li><code>String.format</code> builds text from a pattern with placeholders such as <code>%s</code>, <code>%d</code> and <code>%.2f</code>.</li>
+</ul>
+    </article>
+    <section class="drill-section" id="drill">
+      <h2>Drill</h2>
+      <p>New questions on what you just read, plus anything you missed on the way and a few from earlier lessons. Misses come back at the end.</p>
+      <div data-drill="15.r-length-loop 15.r-reassign 15.r-first-half 15.r-parse-fails"></div>
+    </section>
+    <section class="problems" id="problems">
+      <h2>Four problems</h2>
+      <p>Do these in VS Code. <strong>Open in VS Code</strong> creates the file with the starting code and both examples, and <strong>Check my file</strong> compiles what you saved and compares the output.</p>
+      
+<article class="problem" id="problem-1" data-key="15-1">
+  <header><p class="eyebrow">Problem 1 <span class="pill easy">Easy</span></p>
+    <h3>Badge Initials</h3>
+    <label class="solved"><input type="checkbox" data-solved="15-1"><span>Solved</span></label></header>
+  <div class="prose"><p>A conference prints a small badge with each visitor's initials. Write <code>initials</code>, which takes a full name made of a first name and a last name separated by one space, and returns the two first letters as capitals, each followed by a period.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>String name</code>: a first name, one space, and a last name.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>A <code>String</code> such as <code>"M.R."</code>.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(initials(&quot;mira reyes&quot;));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>M.R.</pre></div></div></div><div class="why"><p>The first letters are <code>m</code> and <code>r</code>, and both become capitals.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(initials(&quot;Bo li&quot;));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>B.L.</pre></div></div></div><div class="why"><p>A letter that is already a capital stays one.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Both names have at least one letter.</li>
+<li>There is exactly one space.</li>
+</ul></div>
+  <div class="vs" data-vs="15-1"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>The last name begins one position after the space. Work with strings of length one, not with <code>char</code> values, so that you can change their case and join them.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="n">String</span><span class="w"> </span><span class="nf">initials</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">name</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">space</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">name</span><span class="p">.</span><span class="na">indexOf</span><span class="p">(</span><span class="s">" "</span><span class="p">);</span>
+<span class="w">  </span><span class="n">String</span><span class="w"> </span><span class="n">first</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">name</span><span class="p">.</span><span class="na">substring</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span>
+<span class="w">  </span><span class="n">String</span><span class="w"> </span><span class="n">last</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">name</span><span class="p">.</span><span class="na">substring</span><span class="p">(</span><span class="n">space</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">space</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">2</span><span class="p">);</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">first</span><span class="p">.</span><span class="na">toUpperCase</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">"."</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">last</span><span class="p">.</span><span class="na">toUpperCase</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">"."</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p><code>indexOf</code> finds the space, and each initial is a substring of length one. Splitting on the space and taking the first letter of each piece works just as well.</p></div></details>
+</article>
+<article class="problem" id="problem-2" data-key="15-2">
+  <header><p class="eyebrow">Problem 2 <span class="pill medium">Medium</span></p>
+    <h3>Grocery Line</h3>
+    <label class="solved"><input type="checkbox" data-solved="15-2"><span>Solved</span></label></header>
+  <div class="prose"><p>A shop's register records each purchase as one line of text: the item, the number bought and the price of one, separated by commas, such as <code>"mango,3,1.25"</code>. There may be extra spaces around any of the three parts.</p>
+<p>Write <code>lineCost</code>, which returns what that line costs in total.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>String line</code>: item name, quantity and unit price, separated by two commas.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>A <code>double</code>: quantity times unit price.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(lineCost(&quot;mango,3,1.25&quot;));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>3.75</pre></div></div></div><div class="why"><p>Three mangoes at 1.25 each.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(lineCost(&quot;rice bag , 2 , 4.5 &quot;));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>9.0</pre></div></div></div><div class="why"><p>The spaces around the numbers must be removed before the quantity can be parsed. The space inside the item name does not matter.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>There are always exactly two commas.</li>
+<li>The quantity is a whole number that is 0 or more.</li>
+</ul></div>
+  <div class="vs" data-vs="15-2"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Split on the comma, then clean up each piece that holds a number before you parse it.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">double</span><span class="w"> </span><span class="nf">lineCost</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">line</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="n">parts</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">line</span><span class="p">.</span><span class="na">split</span><span class="p">(</span><span class="s">","</span><span class="p">);</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">quantity</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Integer</span><span class="p">.</span><span class="na">parseInt</span><span class="p">(</span><span class="n">parts</span><span class="o">[</span><span class="mi">1</span><span class="o">]</span><span class="p">.</span><span class="na">trim</span><span class="p">());</span>
+<span class="w">  </span><span class="kt">double</span><span class="w"> </span><span class="n">price</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Double</span><span class="p">.</span><span class="na">parseDouble</span><span class="p">(</span><span class="n">parts</span><span class="o">[</span><span class="mi">2</span><span class="o">]</span><span class="p">.</span><span class="na">trim</span><span class="p">());</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">quantity</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">price</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p><code>split</code> separates the three fields. <code>trim</code> matters for the quantity, because <code>Integer.parseInt</code> refuses text with spaces. The item name in <code>parts[0]</code> is not needed.</p></div></details>
+</article>
+<article class="problem" id="problem-3" data-key="15-3">
+  <header><p class="eyebrow">Problem 3 <span class="pill medium">Medium</span></p>
+    <h3>Hashtag Count</h3>
+    <label class="solved"><input type="checkbox" data-solved="15-3"><span>Solved</span></label></header>
+  <div class="prose"><p>Write <code>countTags</code>, which counts the hashtags in a post. The words of a post are separated by spaces. A word is a hashtag if it starts with <code>#</code> and has at least one more character after it.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>String post</code>: the text of the post. It may be empty, and it may have several spaces in a row.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>An <code>int</code>: the number of hashtags.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(countTags(&quot;sunset at the lake #calm #blue&quot;));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>2</pre></div></div></div><div class="why"><p><code>#calm</code> and <code>#blue</code> are hashtags.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(countTags(&quot;# is not  a tag but #this is, C# is not&quot;));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>1</pre></div></div></div><div class="why"><p>A lone <code>#</code> has nothing after it, and <code>C#</code> does not start with <code>#</code>. The double space must not crash the method.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Words are separated only by spaces.</li>
+</ul></div>
+  <div class="vs" data-vs="15-3"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Splitting can hand you empty strings. What does <code>charAt(0)</code> do on one? Check the length first.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="nf">countTags</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">post</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">word</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">post</span><span class="p">.</span><span class="na">split</span><span class="p">(</span><span class="s">" "</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">word</span><span class="p">.</span><span class="na">length</span><span class="p">()</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">word</span><span class="p">.</span><span class="na">charAt</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="sc">'#'</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">count</span><span class="o">++</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">count</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p>The length test comes first. Because <code>&amp;&amp;</code> stops as soon as the left side is <code>false</code>, <code>charAt(0)</code> is never called on an empty string. A <code>char</code> is a primitive, so comparing it with <code>==</code> is correct.</p></div></details>
+</article>
+<article class="problem" id="problem-4" data-key="15-4">
+  <header><p class="eyebrow">Problem 4 <span class="pill hard">Hard</span></p>
+    <h3>Winning Bid</h3>
+    <label class="solved"><input type="checkbox" data-solved="15-4"><span>Solved</span></label></header>
+  <div class="prose"><p>An online auction keeps its bids in one string, such as <code>"Noor:40;Teo:55;Ana:55"</code>. Each bid is a name, a colon and a whole number of dollars, and bids are separated by semicolons. One bidder has been blocked.</p>
+<p>Write <code>winner</code>, which returns the name on the highest bid that was <strong>not</strong> made by the blocked bidder. If several of those bids tie for highest, the earliest one wins. If there is no such bid, return <code>"none"</code>.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>String bids</code>: the bids in the order they were made, or the empty string if there are none.</li>
+<li><code>String blocked</code>: the name of the blocked bidder.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>A <code>String</code>: the winning name, or <code>"none"</code>.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(winner(&quot;Noor:40;Teo:55;Ana:55&quot;, &quot;Lee&quot;));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>Teo</pre></div></div></div><div class="why"><p>Teo and Ana both bid 55, and Teo bid first.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(winner(&quot;Lee:90;Noor:15&quot;, &quot;Lee&quot;));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>Noor</pre></div></div></div><div class="why"><p>The highest bid belongs to the blocked bidder, so it is ignored.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Every bid is 1 or more.</li>
+<li>Names contain no colon or semicolon.</li>
+<li>Names are compared exactly, including capitals.</li>
+</ul></div>
+  <div class="vs" data-vs="15-4"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Handle the empty string before anything else: splitting it gives one empty piece. Then you need two things to remember as you go, the best amount and whose it was.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="n">String</span><span class="w"> </span><span class="nf">winner</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">bids</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">blocked</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">String</span><span class="w"> </span><span class="n">best</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"none"</span><span class="p">;</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">highest</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">bids</span><span class="p">.</span><span class="na">equals</span><span class="p">(</span><span class="s">""</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">best</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">bid</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">bids</span><span class="p">.</span><span class="na">split</span><span class="p">(</span><span class="s">";"</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="n">parts</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">bid</span><span class="p">.</span><span class="na">split</span><span class="p">(</span><span class="s">":"</span><span class="p">);</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">amount</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Integer</span><span class="p">.</span><span class="na">parseInt</span><span class="p">(</span><span class="n">parts</span><span class="o">[</span><span class="mi">1</span><span class="o">]</span><span class="p">);</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">parts</span><span class="o">[</span><span class="mi">0</span><span class="o">]</span><span class="p">.</span><span class="na">equals</span><span class="p">(</span><span class="n">blocked</span><span class="p">)</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">amount</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">highest</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">best</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">parts</span><span class="o">[</span><span class="mi">0</span><span class="o">]</span><span class="p">;</span>
+<span class="w">      </span><span class="n">highest</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">amount</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">best</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p>The string is split twice: into bids, then each bid into name and amount. The name is compared with <code>equals</code>, since a piece produced by <code>split</code> is a new object and <code>==</code> would not match it. Using <code>&gt;</code> rather than <code>&gt;=</code> keeps the earlier bid on a tie.</p></div></details>
+</article>
+    </section>
+    <nav class="pager" aria-label="Previous and next lesson"><a class="prev" href="14-functions-and-algorithms.html"><span>Previous</span><strong>Functions and Algorithms</strong></a><a class="next" href="16-algorithms-and-strings.html"><span>Next lesson</span><strong>Algorithms and Strings</strong></a></nav>
+  </main>
+</div>
+<script src="../assets/manifest.js"></script>
+<script src="../assets/core.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/editor.js"></script>
+<script src="../assets/code.js"></script>
+<script src="../assets/bank/15.js"></script>
+<script src="../assets/lesson.js"></script>
+</body>
+</html>

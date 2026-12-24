@@ -1,0 +1,362 @@
+[[mcq]]
+id = "deterministic"
+after = "Fingerprints for data"
+ask = '''Which of these methods is **not** usable as a hash function for strings?'''
+right = ['''One returning a new random number each call''', '''A hash must give the same result for the same input. Otherwise a key stored under one number would be searched for under another.''']
+wrong = [
+  ['''One returning the length of the string''', '''It collides often, so it spreads badly, but equal strings always get the same number.'''],
+  ['''One returning 0 for every single string''', '''This is the worst possible spread and still deterministic. It works, only slowly.'''],
+  ['''One returning the number of letter e's''', '''It counts the same text the same way every time. Its weakness is that many strings share a result.'''],
+]
+
+[[mcq]]
+id = "thirty-one"
+after = "How `hashCode` computes"
+ask = '''The character codes of `a` and `b` are 97 and 98. Which expression gives the value of `"ab".hashCode()`?'''
+right = ['''`31 * 97 + 98`''', '''Each step multiplies the total so far by 31 and adds the next character. The first step gives 97, and the second gives 31 * 97 + 98.''']
+wrong = [
+  ['''`31 * 98 + 97`''', '''This processes the string from the back. The earlier character is the one that gets multiplied.'''],
+  ['''`31 * (97 + 98)`''', '''The multiplication happens before the next character is added, so 98 is not multiplied.'''],
+  ['''`31 * 97 + 31 * 98`''', '''Only the total so far is multiplied. The character just added is not, until another one follows it.'''],
+]
+
+[[mcq]]
+id = "default-hash"
+after = "How `hashCode` computes"
+ask = '''`Badge` overrides neither `equals` nor `hashCode`. What is true of `a.hashCode()` and `b.hashCode()` here?'''
+code = '''
+class Badge {
+  int number = 7;
+}
+Badge a = new Badge();
+Badge b = new Badge();
+'''
+verify = "compiles"
+right = ['''They usually differ''', '''The method inherited from `Object` depends on which object it is called on, not on its fields. Two separate objects normally get different numbers.''']
+wrong = [
+  ['''Both are equal to 7''', '''Only a class that overrides `hashCode` uses its fields. `Object` knows nothing about `number`.'''],
+  ['''Both match, like the fields''', '''Matching fields matter only if the class says so by overriding the methods.'''],
+  ['''The calls do not compile''', '''Every class inherits `hashCode` from `Object`, so the call is always available.'''],
+]
+
+[[mcq]]
+id = "contract-direction"
+after = "The contract with `equals`"
+ask = '''`x.hashCode()` and `y.hashCode()` both return 50, and both classes keep the contract. What follows?'''
+right = ['''`x.equals(y)` may be true or false''', '''Unequal objects are allowed to share a hash code, so only `equals` can settle it.''']
+wrong = [
+  ['''`x.equals(y)` must be true''', '''This reverses the rule. Equal objects have equal codes, but equal codes do not imply equal objects.'''],
+  ['''`x` and `y` are the same object''', '''A hash code is not an identity. Many different objects can return 50.'''],
+  ['''`x.equals(y)` must be false''', '''Equal objects are required to have the same code, so they certainly might be equal.'''],
+]
+
+[[mcq]]
+id = "which-breaks"
+after = "The contract with `equals`"
+ask = '''`Book.equals` returns true when two books have the same `isbn`. Which body of `hashCode` **breaks** the contract?'''
+right = ['''`return isbn.length() + pagesRead;`''', '''Two copies with the same ISBN but different reading progress are equal, yet get different codes.''']
+wrong = [
+  ['''`return 31 * 17 + 5;`''', '''Equal books certainly get equal codes. This is slow in a hash table but legal.'''],
+  ['''`return isbn.length() * 31;`''', '''Equal ISBNs have equal lengths, so the rule holds. It merely collides a lot.'''],
+  ['''`return isbn.hashCode() / 2;`''', '''Equal ISBNs still produce equal results after the same arithmetic.'''],
+]
+
+[[mcq]]
+id = "hashmap-get"
+after = "What breaks in a `HashSet`"
+ask = '''What does this print?'''
+code = '''
+class Id {
+  int n;
+  int copy;
+
+  Id(int setN, int setCopy) {
+    n = setN;
+    copy = setCopy;
+  }
+  public boolean equals(Object o) {
+    return o instanceof Id other && n == other.n;
+  }
+  public int hashCode() {
+    return copy;
+  }
+}
+Map<Id, String> names = new HashMap<>();
+names.put(new Id(5, 1), "Noor");
+System.out.println(names.get(new Id(5, 2)));
+'''
+verify = "output"
+right = ['''`null`''', '''The lookup key hashes to 2 while the stored key hashed to 1. The map never reaches the `equals` that would have matched them.''']
+wrong = [
+  ['''`Noor`''', '''`equals` would say yes, but it is only asked about keys with the same hash code.'''],
+  ['''`5`''', '''`get` returns the value stored with a key, never the key's field.'''],
+  ['''`false`''', '''`get` returns the value or `null`, not a `boolean`. `containsKey` is the method that answers yes or no.'''],
+]
+
+[[type]]
+id = "library-hash"
+after = "Writing `hashCode`"
+ask = '''Fill in the method of `Objects` that combines both fields into one hash code.'''
+code = '''
+class Seat {
+  String row = "C";
+  int number = 4;
+
+  public int hashCode() {
+    return Objects.____(row, number);
+  }
+}
+System.out.println(new Seat().hashCode() == new Seat().hashCode());
+'''
+verify = "fill"
+prints = "true"
+answers = ["hash"]
+why = '''`Objects.hash` takes any number of values and returns one combined hash, so equal fields give equal results.'''
+
+[[code]]
+id = "pair-contract"
+after = "Writing `hashCode`"
+title = "Make equals and hashCode agree"
+kind = "function"
+prompt = '''
+`Course` is equal to another course when both have the same `subject` and `number`. `equals` is written. Write `hashCode` so that equal courses have equal codes, and so that courses differing in either field usually get different codes.
+'''
+starter = '''
+public class Course {
+  private final String subject;
+  private final int number;
+
+  public Course(String setSubject, int setNumber) {
+    subject = setSubject;
+    number = setNumber;
+  }
+
+  @Override
+  public boolean equals(Object other) {
+    return other instanceof Course c && subject.equals(c.subject) && number == c.number;
+  }
+}
+'''
+solution = '''
+public class Course {
+  private final String subject;
+  private final int number;
+
+  public Course(String setSubject, int setNumber) {
+    subject = setSubject;
+    number = setNumber;
+  }
+
+  @Override
+  public boolean equals(Object other) {
+    return other instanceof Course c && subject.equals(c.subject) && number == c.number;
+  }
+
+  @Override
+  public int hashCode() {
+    return 31 * subject.hashCode() + number;
+  }
+}
+'''
+hint = '''Use both fields, the same ones `equals` compares. The method must be `public int hashCode()`.'''
+takeaway = '''Hash exactly the fields that `equals` compares.'''
+[[code.tests]]
+run = '''System.out.println(new Course("CS", 124).hashCode() == new Course("CS", 124).hashCode());'''
+expect = "true"
+[[code.tests]]
+run = '''Set<Course> s = new HashSet<>();
+s.add(new Course("CS", 124));
+s.add(new Course("CS", 124));
+System.out.println(s.size());'''
+expect = "1"
+[[code.tests]]
+run = '''System.out.println(new Course("CS", 1).hashCode() == new Course("CS", 2).hashCode());
+System.out.println(new Course("CS", 1).hashCode() == new Course("PHYS", 1).hashCode());'''
+expect = "false\nfalse"
+
+[[mcq]]
+id = "mutated-key"
+after = "Keys that change"
+ask = '''What does this print?'''
+code = '''
+Set<List<Integer>> seen = new HashSet<>();
+List<Integer> path = new ArrayList<>();
+seen.add(path);
+path.add(3);
+System.out.println(seen.contains(path) + " " + seen.size());
+'''
+verify = "output"
+right = ['''`false 1`''', '''The list was filed under the hash of an empty list. Adding 3 changed its hash, so the search looks elsewhere while the object stays in the set.''']
+wrong = [
+  ['''`true 1`''', '''It is the same object, but the set first matches the stored hash code, and the list's code has changed.'''],
+  ['''`false 0`''', '''Changing an element does not remove it from the set. It is still counted.'''],
+  ['''`false 2`''', '''Changing `path` does not add a second element. `add` was called once.'''],
+]
+
+[[mcq]]
+id = "same-hash-both-stored"
+after = "Collisions"
+ask = '''What does this print?'''
+code = '''
+Set<String> words = new HashSet<>();
+words.add("Aa");
+words.add("BB");
+words.add("Aa");
+System.out.println(words.size());
+'''
+verify = "output"
+right = ['''`2`''', '''`"Aa"` and `"BB"` share a hash code but are not equal, so both are kept. The repeated `"Aa"` is equal to a stored element and is not added.''']
+wrong = [
+  ['''`1`''', '''This assumes a matching hash code means a duplicate. The set also asks `equals`, which says these differ.'''],
+  ['''`3`''', '''A set never holds two equal elements, so the second `"Aa"` changes nothing.'''],
+  ['''`0`''', '''Collisions do not make elements vanish. They just share a bucket.'''],
+]
+
+[[mcq]]
+id = "collide-early"
+after = "Collisions"
+ask = '''Hash codes have about four billion possible values. A program hashes 200,000 different random documents. What should its author expect?'''
+right = ['''Some two of them very likely collide''', '''Every document can collide with every other, and 200,000 documents make billions of pairs. A collision is likely long before the values run out.''']
+wrong = [
+  ['''No collisions until four billion''', '''Collisions would be avoided that long only if each code were handed out in turn. Random codes repeat much sooner.'''],
+  ['''About half of them will collide''', '''The chance that **some** pair matches is high, but each single document is still very unlikely to be involved.'''],
+  ['''Collisions only if texts repeat''', '''Equal texts certainly share a code, but different texts can too.'''],
+]
+
+[[mcq]]
+id = "not-secure"
+after = "Other uses of hashing"
+ask = '''A program accepts a software update if the `hashCode` of its text matches a published `int`. What is the main problem?'''
+right = ['''Another text with that code can be made''', '''`hashCode` was not designed to resist someone trying to cause a collision. A cryptographic hash is needed.''']
+wrong = [
+  ['''The code changes on each run of the program''', '''For a `String`, the formula is specified and stable. The weakness is that it is easy to fool.'''],
+  ['''Two equal texts might get different codes''', '''That would break the contract. Equal strings always have equal codes.'''],
+  ['''An `int` is too slow to compare for big files''', '''Comparing two `int` values is instant, whatever the file size.'''],
+]
+
+[[code]]
+id = "count-collisions"
+after = "Collisions"
+title = "Count shared buckets"
+kind = "function"
+prompt = '''
+Write `crowded(String[] keys, int buckets)`. Each key goes to bucket `floorMod(key.hashCode(), buckets)`. Return how many keys arrive in a bucket that an earlier key already uses. `buckets` is at least 1.
+'''
+starter = '''
+int crowded(String[] keys, int buckets) {
+  return 0;
+}
+'''
+solution = '''
+int crowded(String[] keys, int buckets) {
+  boolean[] used = new boolean[buckets];
+  int count = 0;
+  for (String key : keys) {
+    int i = Math.floorMod(key.hashCode(), buckets);
+    if (used[i]) {
+      count++;
+    }
+    used[i] = true;
+  }
+  return count;
+}
+'''
+hint = '''You only need to remember which buckets are taken, not what is in them. An array of `boolean` will do.'''
+takeaway = '''Keys can share a bucket without sharing a hash code.'''
+[[code.tests]]
+run = '''System.out.println(crowded(new String[] {"a", "b", "c"}, 10));'''
+expect = "0"
+[[code.tests]]
+run = '''System.out.println(crowded(new String[] {"a", "b", "c"}, 2));'''
+expect = "1"
+[[code.tests]]
+run = '''System.out.println(crowded(new String[] {"Aa", "BB"}, 16));'''
+expect = "1"
+
+# ---- recall
+
+[[mcq]]
+id = "r-guarantee"
+recall = true
+ask = '''This class keeps the `equals` and `hashCode` contract. A new version makes `equals` also compare `unit`, and leaves `hashCode` alone. Is the contract still kept?'''
+code = '''
+class Room {
+  private int number;
+  private String unit;
+
+  public boolean equals(Object o) {
+    return o instanceof Room r && number == r.number;
+  }
+  public int hashCode() {
+    return number;
+  }
+}
+'''
+verify = "compiles"
+right = ['''Yes, equal rooms still share a code''', '''Rooms equal under the stricter rule have the same `number`, so the same code. Rooms differing only in `unit` are unequal and may collide.''']
+wrong = [
+  ['''No, `hashCode` must use every field''', '''It may use fewer fields than `equals`. The cost is more collisions, not a broken contract.'''],
+  ['''No, unequal rooms now share a code''', '''Unequal objects are allowed to have the same hash code.'''],
+  ['''Yes, since `hashCode` was not edited''', '''Editing only `equals` can break the contract, for example if it becomes more lenient. Here it became stricter.'''],
+]
+
+[[mcq]]
+id = "r-case"
+recall = true
+ask = '''`Tag.equals` ignores letter case. Which expression in `hashCode` keeps the contract and still spreads well?'''
+code = '''
+class Tag {
+  private String name;
+
+  Tag(String setName) {
+    name = setName;
+  }
+  public boolean equals(Object o) {
+    return o instanceof Tag t && name.toLowerCase().equals(t.name.toLowerCase());
+  }
+  public int hashCode() {
+    return ____;
+  }
+}
+System.out.println(new Tag("Java").hashCode() == new Tag("JAVA").hashCode());
+System.out.println(new Tag("Java").hashCode() == new Tag("Rust").hashCode());
+'''
+verify = "fill"
+prints = '''true
+false'''
+right = ['''`name.toLowerCase().hashCode()`''', '''Names that differ only in case become the same text first, so they get the same code.''']
+wrong = [
+  ['''`name.hashCode()`''', '''`"Java"` and `"JAVA"` would be equal tags with different codes.'''],
+  ['''`name.hashCode().toLowerCase()`''', '''`hashCode` returns an `int`, which has no methods. The text must be lower-cased before hashing.'''],
+  ['''`name.length()`''', '''It keeps the contract, but every four-letter tag shares one code, so it spreads poorly.'''],
+]
+
+[[mcq]]
+id = "r-record"
+recall = true
+ask = '''What does this print?'''
+code = '''
+record Coin(int cents) {}
+Set<Coin> jar = new HashSet<>();
+jar.add(new Coin(25));
+jar.add(new Coin(25));
+System.out.println(jar.size() + " " + jar.contains(new Coin(25)));
+'''
+verify = "output"
+right = ['''`1 true`''', '''A record gets `equals` and `hashCode` based on its components, so all three objects count as the same coin.''']
+wrong = [
+  ['''`2 false`''', '''This is what an ordinary class with neither method overridden would do.'''],
+  ['''`2 true`''', '''A set cannot hold two equal elements, and these two are equal.'''],
+  ['''`1 false`''', '''The third object is equal to the stored one and has the same code, so it is found.'''],
+]
+
+[[mcq]]
+id = "r-filter"
+recall = true
+ask = '''A program compares two long documents by hash code first. When is it safe to stop there?'''
+right = ['''When the two codes are different''', '''Equal texts must give equal codes, so different codes prove different texts. Matching codes still need `equals`.''']
+wrong = [
+  ['''When the two codes are the same''', '''Different texts can collide, so matching codes do not prove the documents are identical.'''],
+  ['''Whenever the documents are long''', '''Length does not prevent collisions. There are far more long texts than `int` values.'''],
+  ['''Never, since codes prove nothing''', '''A mismatch is proof of a difference, which makes the codes a useful first filter.'''],
+]

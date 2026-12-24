@@ -1,0 +1,412 @@
+[[mcq]]
+id = "why-constructor"
+after = "Writing a constructor"
+ask = '''Which line is needed in the blank so that this prints `6`?'''
+code = '''
+class Hive {
+  int frames;
+
+  ____
+    frames = setFrames;
+  }
+}
+System.out.println(new Hive(6).frames);
+'''
+verify = "fill"
+prints = "6"
+right = ['''`Hive(int setFrames) {`''', '''A constructor has the name of its class, no return type, and a parameter that receives the argument of `new`.''']
+wrong = [
+  ['''`void Hive(int setFrames) {`''', '''The `void` makes this an ordinary method, so there is no constructor that takes 6.'''],
+  ['''`new Hive(int setFrames) {`''', '''`new` is used to create an object, not to declare what happens then.'''],
+  ['''`frames(int setFrames) {`''', '''A constructor is named after the class. Without a return type, any other name is an error.'''],
+]
+
+[[mcq]]
+id = "args-order"
+after = "Writing a constructor"
+ask = '''What does this print?'''
+code = '''
+class Frame {
+  int width;
+  int height;
+
+  Frame(int setHeight, int setWidth) {
+    width = setWidth;
+    height = setHeight;
+  }
+}
+Frame f = new Frame(3, 8);
+System.out.println(f.width + " " + f.height);
+'''
+verify = "output"
+right = ['''`8 3`''', '''Arguments are matched by position. The first one, 3, goes to `setHeight`, and 8 goes to `setWidth`.''']
+wrong = [
+  ['''`3 8`''', '''This follows the order of the fields. The order of the constructor's parameters is what decides.'''],
+  ['''`0 0`''', '''Both fields are assigned from the parameters, so neither keeps its default.'''],
+  ['''`8 8`''', '''Each parameter receives its own argument, so the two fields get different values.'''],
+]
+
+[[mcq]]
+id = "self-assign"
+after = "Parameters and their names"
+ask = '''What does this print?'''
+code = '''
+class Cat {
+  String name = "stray";
+  int lives = 9;
+
+  Cat(String name, int setLives) {
+    name = name;
+    lives = setLives;
+  }
+}
+Cat c = new Cat("Pip", 2);
+System.out.println(c.name + " " + c.lives);
+'''
+verify = "output"
+right = ['''`stray 2`''', '''In `name = name;` both sides are the parameter, so the field keeps `stray`. `setLives` does not clash, so that value is stored.''']
+wrong = [
+  ['''`Pip 2`''', '''This is what was intended. The parameter `name` hides the field, so the field is never assigned.'''],
+  ['''`stray 9`''', '''Only the first assignment is affected by hiding. `lives = setLives;` reaches the field.'''],
+  ['''`null 2`''', '''The field was given the value `stray` in the class, and nothing overwrites it.'''],
+]
+
+[[mcq]]
+id = "order-of-init"
+after = "Running code at creation"
+ask = '''What does this print?'''
+code = '''
+class Pot {
+  int cups = 5;
+  int spare;
+
+  Pot(int extra) {
+    spare = cups + extra;
+    cups = extra;
+  }
+}
+Pot p = new Pot(2);
+System.out.println(p.cups + " " + p.spare);
+'''
+verify = "output"
+right = ['''`2 7`''', '''`cups` is 5 before the body starts, so `spare` becomes 7. The next line then replaces 5 with 2.''']
+wrong = [
+  ['''`5 7`''', '''The value written in the class is applied first, and the constructor's assignment to `cups` comes after and wins.'''],
+  ['''`2 2`''', '''This treats `cups` as 0 while the constructor runs. The value in the class is already there.'''],
+  ['''`2 4`''', '''`spare` is computed before `cups` is changed, so it uses the old 5.'''],
+]
+
+[[mcq]]
+id = "runs-each-new"
+after = "Running code at creation"
+ask = '''What does this print?'''
+code = '''
+class Pin {
+  Pin() {
+    System.out.print("*");
+  }
+}
+Pin a = new Pin();
+Pin b = a;
+Pin[] rest = new Pin[3];
+rest[0] = new Pin();
+'''
+verify = "output"
+right = ['''`**`''', '''The constructor runs once for each `new Pin()`. Copying a reference or creating an array of references builds no pin.''']
+wrong = [
+  ['''`***`''', '''`Pin b = a;` gives a second name to one object. Nothing is constructed.'''],
+  ['''`*****`''', '''`new Pin[3]` creates an array with three `null` slots. It does not construct three pins.'''],
+  ['''`*`''', '''There are two `new Pin()` expressions, and each runs the constructor.'''],
+]
+
+[[type]]
+id = "declare-constructor"
+after = "Running code at creation"
+ask = '''Fill in the first line of a constructor for this class so that `new Kite(4)` compiles and the program prints `4`. Include the opening brace.'''
+code = '''
+class Kite {
+  int strings;
+
+  ____
+    strings = setStrings;
+  }
+}
+System.out.println(new Kite(4).strings);
+'''
+verify = "fill"
+prints = "4"
+answers = ["Kite(int setStrings) {", "public Kite(int setStrings) {"]
+why = '''A constructor is named exactly like its class and has no return type. Its parameter here must be called `setStrings`, because the body uses that name.'''
+
+[[mcq]]
+id = "lost-default"
+after = "The default constructor"
+ask = '''Which line does **not** compile?'''
+code = '''
+class Lock {
+  int pin;
+
+  Lock(int setPin) {
+    pin = setPin;
+  }
+}
+Lock a = new Lock(1234);
+Lock b = a;
+Lock c = new Lock();
+Lock d = null;
+'''
+verify = "error"
+error_line = 10
+right = ['''`Lock c = new Lock();`''', '''Declaring a constructor with a parameter removes the default one, so no constructor accepts zero arguments.''']
+wrong = [
+  ['''`Lock a = new Lock(1234);`''', '''The argument is an `int`, which matches the declared constructor.'''],
+  ['''`Lock b = a;`''', '''This copies a reference. No constructor is involved.'''],
+  ['''`Lock d = null;`''', '''A variable of a class type can be `null`, and no object is created.'''],
+]
+
+[[mcq]]
+id = "void-impostor"
+after = "The default constructor"
+ask = '''What does this print?'''
+code = '''
+class Lamp {
+  int watts;
+
+  void Lamp() {
+    watts = 60;
+  }
+}
+Lamp bulb = new Lamp();
+System.out.println(bulb.watts);
+'''
+verify = "output"
+right = ['''`0`''', '''With `void`, `Lamp()` is an ordinary method. `new` uses the default constructor, and nothing calls the method.''']
+wrong = [
+  ['''`60`''', '''A constructor has no return type. Writing `void` means this code does not run at creation.'''],
+  ['''`null`''', '''`watts` is an `int`, so its default is 0. It cannot be `null`.'''],
+  ['''It does not compile''', '''Java allows a method with the same name as its class, which is why this mistake is easy to miss.'''],
+]
+
+[[mcq]]
+id = "overload-pick"
+after = "Overloaded constructors"
+ask = '''What does this print?'''
+code = '''
+class Tag {
+  String text = "none";
+
+  Tag() {
+  }
+
+  Tag(int number) {
+    text = "number " + number;
+  }
+
+  Tag(String word) {
+    text = "word " + word;
+  }
+}
+System.out.println(new Tag("7").text);
+'''
+verify = "output"
+right = ['''`word 7`''', '''`"7"` is in quotes, so it is a `String`, and Java picks the constructor that takes a `String`.''']
+wrong = [
+  ['''`number 7`''', '''Java does not turn a `String` into an `int` to find a constructor.'''],
+  ['''`none`''', '''This is what `new Tag()` would give. The call here passes one argument.'''],
+  ['''`word none`''', '''The text is built from the argument, `word`, and the old value of `text` is not used.'''],
+]
+
+[[mcq]]
+id = "overload-clash"
+after = "Overloaded constructors"
+ask = '''Which second constructor can be added to a class `Rope` that already has `Rope(int setCm)`?'''
+right = ['''`Rope(double setMeters)`''', '''The parameter type differs, so Java can tell from the argument which constructor is meant.''']
+wrong = [
+  ['''`Rope(int setInches)`''', '''Only the name differs. `new Rope(5)` would fit both, so this is a compile error.'''],
+  ['''`void Rope(int a, int b)`''', '''This compiles, but with a return type it is a method and not a constructor.'''],
+  ['''`Cord(int a, int b)`''', '''A constructor must have the name of its class. Anything else without a return type is an error.'''],
+]
+
+[[code]]
+id = "write-ticket"
+after = "Overloaded constructors"
+title = "Two ways to build a ticket"
+kind = "function"
+prompt = '''
+Give `Pass` two constructors. `Pass(String setName, int setRides)` stores both values. `Pass(String setName)` stores the name and gives 10 rides.
+'''
+starter = '''
+class Pass {
+  String name;
+  int rides;
+}
+'''
+solution = '''
+class Pass {
+  String name;
+  int rides;
+
+  Pass(String setName, int setRides) {
+    name = setName;
+    rides = setRides;
+  }
+
+  Pass(String setName) {
+    name = setName;
+    rides = 10;
+  }
+}
+'''
+starter_broken = true
+hint = '''The two constructors differ only in how many parameters they have.'''
+takeaway = '''Overloaded constructors offer several ways to create an object, each leaving it complete.'''
+[[code.tests]]
+run = '''Pass p = new Pass("Ivy", 3);
+System.out.println(p.name + " " + p.rides);'''
+expect = "Ivy 3"
+[[code.tests]]
+run = '''Pass p = new Pass("Raj");
+System.out.println(p.name + " " + p.rides);'''
+expect = "Raj 10"
+
+[[code]]
+id = "guard-constructor"
+after = "After construction"
+title = "Start out valid"
+kind = "function"
+prompt = '''
+Fix the constructor of `Cup` so that `filled` is never below 0 or above `size`. A value that is too small becomes 0, and a value that is too large becomes `size`. `size` is never negative.
+'''
+starter = '''
+class Cup {
+  int size;
+  int filled;
+
+  Cup(int setSize, int setFilled) {
+    size = setSize;
+    filled = setFilled;
+  }
+}
+'''
+solution = '''
+class Cup {
+  int size;
+  int filled;
+
+  Cup(int setSize, int setFilled) {
+    size = setSize;
+    filled = Math.max(0, Math.min(setFilled, size));
+  }
+}
+'''
+hint = '''There are two limits to apply before storing the value. `Math` or two `if`s will do.'''
+takeaway = '''Check arguments in the constructor so that no object starts in an impossible state.'''
+[[code.tests]]
+run = '''Cup c = new Cup(10, 4);
+System.out.println(c.filled);'''
+expect = "4"
+[[code.tests]]
+run = '''Cup c = new Cup(10, 25);
+System.out.println(c.filled);'''
+expect = "10"
+[[code.tests]]
+run = '''Cup c = new Cup(10, -3);
+System.out.println(c.filled);'''
+expect = "0"
+
+# ---- recall
+
+[[mcq]]
+id = "r-local-array"
+recall = true
+ask = '''What happens when this runs?'''
+code = '''
+class Rack {
+  int[] slots;
+
+  Rack(int n) {
+    int[] slots = new int[n];
+  }
+}
+Rack r = new Rack(3);
+System.out.println(r.slots.length);
+'''
+verify = "throws"
+throws = "NullPointerException"
+right = ['''It stops with an exception''', '''The constructor declares a local `slots` and fills that. The field stays `null`, so asking for its length fails.''']
+wrong = [
+  ['''It prints `3`''', '''The type in front of `slots` makes a new local variable. The field is not assigned.'''],
+  ['''It prints `0`''', '''The field is not an empty array. No array was ever stored in it, so it is `null`.'''],
+  ['''It does not compile''', '''A local variable may have the same name as a field, so the compiler accepts it.'''],
+]
+
+[[mcq]]
+id = "r-still-default"
+recall = true
+ask = '''Which line does **not** compile?'''
+code = '''
+class Box {
+  int size;
+
+  Box() {
+    size = 1;
+  }
+
+  Box(int setSize) {
+    size = setSize;
+  }
+}
+Box a = new Box();
+Box b = new Box(4);
+Box c = new Box(2, 3);
+'''
+verify = "error"
+error_line = 14
+right = ['''`Box c = new Box(2, 3);`''', '''Neither constructor takes two arguments. Each call to `new` has to match one of the parameter lists.''']
+wrong = [
+  ['''`Box a = new Box();`''', '''The class declares `Box()` itself, so this works even though the default constructor is gone.'''],
+  ['''`Box b = new Box(4);`''', '''One `int` argument matches `Box(int setSize)`.'''],
+  ['''`Box(int setSize) {`''', '''Two constructors are fine when their parameter lists differ.'''],
+]
+
+[[mcq]]
+id = "r-chain-method"
+recall = true
+ask = '''What does this print?'''
+code = '''
+class Jar {
+  int beans;
+
+  Jar() {
+    add(5);
+  }
+
+  Jar(int more) {
+    add(5);
+    add(more);
+  }
+
+  void add(int n) {
+    beans += n;
+  }
+}
+System.out.println(new Jar().beans + " " + new Jar(2).beans);
+'''
+verify = "output"
+right = ['''`5 7`''', '''Each `new` runs only the constructor that matches its arguments, on a fresh object that starts at 0.''']
+wrong = [
+  ['''`5 12`''', '''The two jars are separate objects. The second does not start from the first one's 5.'''],
+  ['''`0 2`''', '''Constructors can call methods of the class, and those calls change the object being built.'''],
+  ['''`5 2`''', '''The one-parameter constructor calls `add` twice, and both amounts are added.'''],
+]
+
+[[mcq]]
+id = "r-later-write"
+recall = true
+ask = '''`Age`'s constructor stores 0 whenever it is given a negative number. What does `b.years = -4;` do on a later line?'''
+right = ['''It stores -4 in the field''', '''The check runs only when the object is created. A direct assignment does not go through the constructor.''']
+wrong = [
+  ['''It stores 0 in the field''', '''The constructor does not run again on assignment, so its rule is not applied.'''],
+  ['''It fails to compile''', '''The field has no restriction on it, so the assignment is ordinary Java.'''],
+  ['''It throws an exception''', '''Nothing checks the value, so the program carries on with -4 stored.'''],
+]

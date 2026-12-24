@@ -1,0 +1,602 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="cs124-token" content="__CS124_TOKEN__">
+<title>Inheritance: Java lesson and practice | CS 124 UIUC</title>
+<meta name="description" content="Inheritance lets one class build on another with extends, so shared fields and methods are written once and only the differences are added or replaced.">
+<link rel="canonical" href="https://agikukudala.github.io/UIUC-CS124_prof/lessons/31-inheritance.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Inheritance: Java lesson and practice | CS 124 UIUC">
+<meta property="og:url" content="https://agikukudala.github.io/UIUC-CS124_prof/lessons/31-inheritance.html">
+<meta property="og:image" content="https://agikukudala.github.io/UIUC-CS124_prof/docs/question.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="Inheritance lets one class build on another with extends, so shared fields and methods are written once and only the differences are added or replaced.">
+<script>try{var t=localStorage.getItem('cs124:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body class="lesson" data-lesson="31">
+<header class="topbar">
+  <a class="brand" href="../index.html"><strong>CS 124</strong><span>Study site</span></a>
+  <nav aria-label="Site">
+    <a href="../index.html">Lessons</a>
+    <a href="../review.html">Review<span class="badge" data-due hidden></span></a>
+    <a href="../playground.html">Playground</a>
+    <a href="../proficiency-exam.html">Prof exam</a>
+  </nav>
+  <div class="tools">
+    <span class="compiler" data-compiler><i></i><span>Compiler</span></span>
+    <button class="theme" type="button" data-theme-toggle aria-label="Switch between light and dark mode"><i aria-hidden="true"></i></button>
+  </div>
+</header>
+<div class="offline" data-offline hidden></div>
+
+<div class="layout">
+  <aside class="toc" aria-label="On this page">
+    <p class="tag">Reading</p><ol><li><a href="#two-classes-mostly-the-same" data-marks=""><span>Two classes, mostly the same</span></a></li><li><a href="#extends-building-on-a-class" data-marks="q:31.is-a-fit q:31.one-way"><span>extends: building on a class</span></a></li><li><a href="#constructors-and-super" data-marks="q:31.ctor-order q:31.missing-super q:31.call-super-ctor"><span>Constructors and super(...)</span></a></li><li><a href="#private-and-protected" data-marks="q:31.private-inherited q:31.which-line-private"><span>private and protected</span></a></li><li><a href="#overriding-a-method" data-marks="q:31.overload-not-override q:31.override-checked"><span>Overriding a method</span></a></li><li><a href="#extending-a-method-with-super" data-marks="q:31.super-chain c:31.tip-on-top"><span>Extending a method with super</span></a></li><li><a href="#object-and-tostring" data-marks="q:31.println-calls c:31.show-the-song"><span>Object and toString</span></a></li><li><a href="#recap" data-marks=""><span>Recap</span></a></li></ol>
+    <p class="tag">Then</p><ol><li><a href="#drill" data-marks="q:31.r-inherited-calls-override q:31.r-recursion-trap q:31.r-field-through-ctor q:31.r-visibility-override"><span>Drill</span></a></li></ol>
+    <p class="tag">In VS Code</p><ol><li><a href="#problem-1" data-pmark="31-1"><span>Night Bus Fare</span></a></li><li><a href="#problem-2" data-pmark="31-2"><span>Signed Edition</span></a></li><li><a href="#problem-3" data-pmark="31-3"><span>Capped Counter</span></a></li><li><a href="#problem-4" data-pmark="31-4"><span>Gym Memberships</span></a></li></ol>
+  </aside>
+  <main>
+    <header class="lesson-head">
+      <p class="eyebrow">Week 7, lesson 31 of 70</p>
+      <h1>Inheritance</h1>
+      <p class="lede">Inheritance lets one class build on another with <code>extends</code>, so shared fields and methods are written once and only the differences are added or replaced.</p>
+    </header>
+    <section class="warmup" data-warmup hidden></section>
+    <article class="prose tutorial">
+<h2 id="two-classes-mostly-the-same">Two classes, mostly the same</h2>
+<p>A boathouse rents out rowing boats and kayaks. Both kinds of rental record who took the boat and for how many hours. A kayak rental also records how many paddles went out with it. Written as two separate classes, they come out like this:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">BoatRental</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">renter</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">hours</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">BoatRental</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">setRenter</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">setHours</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">renter</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setRenter</span><span class="p">;</span>
+<span class="w">    </span><span class="n">hours</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setHours</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">getHours</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">hours</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">KayakRental</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">renter</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">hours</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">paddles</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">KayakRental</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">setRenter</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">setHours</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">setPaddles</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">renter</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setRenter</span><span class="p">;</span>
+<span class="w">    </span><span class="n">hours</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setHours</span><span class="p">;</span>
+<span class="w">    </span><span class="n">paddles</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setPaddles</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">getHours</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">hours</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span></code></pre></div>
+<p>Most of the second class is a copy of the first. Copies drift apart: you fix a bug in <code>getHours</code> in one class and forget the other. What you want to say is "a kayak rental is a boat rental, plus paddles". Java lets you say exactly that.</p>
+<h2 id="extends-building-on-a-class"><code>extends</code>: building on a class</h2>
+<p>When a class is declared with <code>extends</code>, it receives the fields and methods of another class without writing them again. This is <strong>inheritance</strong>. The class being built on is the <strong>superclass</strong>, and the new class is the <strong>subclass</strong>. You will also hear them called the <strong>parent</strong> class and the <strong>child</strong> class.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">BoatRental</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">hours</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">getHours</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">hours</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">KayakRental</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">BoatRental</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">paddles</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">getPaddles</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">paddles</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">KayakRental</span><span class="w"> </span><span class="n">rental</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">KayakRental</span><span class="p">();</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">rental</span><span class="p">.</span><span class="na">getHours</span><span class="p">());</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">rental</span><span class="p">.</span><span class="na">getPaddles</span><span class="p">());</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>2
+1</pre></div>
+<p><code>KayakRental</code> never mentions <code>getHours</code>, yet you can call it on a kayak rental. The method was <strong>inherited</strong>. A <code>KayakRental</code> object is one object that holds both <code>hours</code> and <code>paddles</code>.</p>
+<p>The arrangement only goes one way. A plain <code>BoatRental</code> has no <code>getPaddles</code>:</p>
+<div class="code bad"><div class="code-bar"><span class="code-lang">Java</span><span class="code-flag">Won't compile</span><button class="run" type="button" data-run>See the error</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">BoatRental</span><span class="w"> </span><span class="p">{</span>
+<span class="p">}</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">KayakRental</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">BoatRental</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">getPaddles</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">BoatRental</span><span class="w"> </span><span class="n">plain</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">BoatRental</span><span class="p">();</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">plain</span><span class="p">.</span><span class="na">getPaddles</span><span class="p">());</span><span class="w">   </span><span class="c1">// error: cannot find symbol</span></code></pre></div>
+<p>A good test before writing <code>extends</code> is to read it aloud as "is a". A kayak rental is a boat rental, so it fits. A paddle is not a boat rental, so a <code>Paddle</code> class should not extend it just to borrow a method. A class can extend only <strong>one</strong> superclass, but that superclass may extend another one, and everything is passed down the whole chain.</p>
+<section class="deck" data-deck="31.is-a-fit 31.one-way" aria-label="Check yourself"></section>
+<h3 id="chains-of-classes">Chains of classes</h3>
+<p>Because a subclass can be extended too, inheritance can go several levels deep. The classes above yours, all the way up, are its <strong>ancestors</strong>, and the classes below it are its <strong>descendants</strong>. Each class names only one parent, and the chain can never loop back on itself: Java rejects <code>class A extends B</code> if <code>B</code> already descends from <code>A</code>. A method declared at the top is available all the way down:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">BoatRental</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">dock</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="s">"north dock"</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">KayakRental</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">BoatRental</span><span class="w"> </span><span class="p">{</span>
+<span class="p">}</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">SeaKayakRental</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">KayakRental</span><span class="w"> </span><span class="p">{</span>
+<span class="p">}</span>
+
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">SeaKayakRental</span><span class="p">().</span><span class="na">dock</span><span class="p">());</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>north dock</pre></div>
+<p>Java looks for <code>dock</code> in <code>SeaKayakRental</code>, does not find it, moves up to <code>KayakRental</code>, and then up to <code>BoatRental</code>. That search from the object's own class upward is worth remembering, because the same search decides which method runs when several classes in a chain declare one with the same name. The closest one wins.</p>
+<p>The relationship is also permanent and applies to the whole class. You cannot inherit some methods and leave others behind. If half of the superclass makes no sense for your new class, that is a sign that it is not really a kind of that thing, and giving it a field of the other type is a better design than extending it.</p>
+<h2 id="constructors-and-super">Constructors and <code>super(...)</code></h2>
+<p>Constructors are <strong>not</strong> inherited. Each subclass needs its own way to be created, and part of that job is setting up the fields that belong to the superclass. It does this by calling a superclass constructor with <code>super(...)</code>:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">BoatRental</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">renter</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">BoatRental</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">setRenter</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">renter</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setRenter</span><span class="p">;</span>
+<span class="w">    </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"boat part ready"</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">getRenter</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">renter</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">KayakRental</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">BoatRental</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">paddles</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">KayakRental</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">setRenter</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">setPaddles</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">super</span><span class="p">(</span><span class="n">setRenter</span><span class="p">);</span>
+<span class="w">    </span><span class="n">paddles</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setPaddles</span><span class="p">;</span>
+<span class="w">    </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"kayak part ready"</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">KayakRental</span><span class="w"> </span><span class="n">rental</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">KayakRental</span><span class="p">(</span><span class="s">"Noor"</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">rental</span><span class="p">.</span><span class="na">getRenter</span><span class="p">());</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>boat part ready
+kayak part ready
+Noor</pre></div>
+<p>Read the output from the top. <code>new KayakRental(...)</code> enters the <code>KayakRental</code> constructor, whose first line runs the whole <code>BoatRental</code> constructor. Only then does the rest of the subclass constructor run. The superclass part of an object is always finished before the subclass adds to it.</p>
+<p>Two rules come with <code>super(...)</code>. It must be the <strong>first statement</strong> in the constructor. And if you leave it out, Java inserts a call to <code>super()</code> with no arguments for you. When the superclass has no constructor without parameters, that hidden call fails:</p>
+<div class="code bad"><div class="code-bar"><span class="code-lang">Java</span><span class="code-flag">Won't compile</span><button class="run" type="button" data-run>See the error</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">BoatRental</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">BoatRental</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">renter</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">KayakRental</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">BoatRental</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">KayakRental</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"new kayak"</span><span class="p">);</span><span class="w">   </span><span class="c1">// error: super() does not exist</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span></code></pre></div>
+<p>The fix is to write <code>super(...)</code> yourself and give it the arguments that the superclass asks for. A subclass with no constructor at all has the same problem, because its default constructor also calls <code>super()</code>.</p>
+<p>This order is not a formality. The subclass is built on top of the superclass, so its constructor may want to use inherited methods, and those methods need the superclass fields to hold their values already. In a chain of three classes, the constructor at the top finishes first, then the middle one, then the one at the bottom, even though <code>new</code> named only the bottom one.</p>
+<section class="deck" data-deck="31.ctor-order 31.missing-super 31.call-super-ctor" aria-label="Check yourself"></section>
+<h2 id="private-and-protected"><code>private</code> and <code>protected</code></h2>
+<p>A subclass object contains the superclass's private fields, but the subclass's <strong>code</strong> cannot name them. <code>private</code> still means "only inside the class that declares it":</p>
+<div class="code bad"><div class="code-bar"><span class="code-lang">Java</span><span class="code-flag">Won't compile</span><button class="run" type="button" data-run>See the error</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">BoatRental</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">hours</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">3</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">KayakRental</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">BoatRental</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">minutes</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">hours</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">60</span><span class="p">;</span><span class="w">   </span><span class="c1">// error: hours has private access in BoatRental</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span></code></pre></div>
+<p>Usually the right fix is to go through a public method, such as a getter. Java also offers a third visibility modifier. A <code>protected</code> field or method can be used inside its own class and inside subclasses:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">BoatRental</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">protected</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">hours</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">3</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">KayakRental</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">BoatRental</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">minutes</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">hours</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">60</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">KayakRental</span><span class="p">().</span><span class="na">minutes</span><span class="p">());</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>180</pre></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Modifier</th>
+<th>Same class</th>
+<th>Subclass</th>
+<th>Unrelated code far away</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>private</code></td>
+<td>yes</td>
+<td>no</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>protected</code></td>
+<td>yes</td>
+<td>yes</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>public</code></td>
+<td>yes</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+</tbody>
+</table></div>
+<p>"Far away" means in another package. <code>protected</code> also opens the member to other classes in the same package, which includes everything in the small programs on this page. Use it sparingly. A <code>protected</code> field can be changed by any subclass without going through your checks, so private fields with a <code>protected</code> or public method are usually safer.</p>
+<section class="deck" data-deck="31.private-inherited 31.which-line-private" aria-label="Check yourself"></section>
+<h2 id="overriding-a-method">Overriding a method</h2>
+<p>A subclass can replace an inherited method by declaring one with the same name and the same parameter types. This is called <strong>overriding</strong>.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">BoatRental</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">price</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">hours</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">hours</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">10</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">KayakRental</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">BoatRental</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">price</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">hours</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">hours</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">12</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">BoatRental</span><span class="p">().</span><span class="na">price</span><span class="p">(</span><span class="mi">2</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">KayakRental</span><span class="p">().</span><span class="na">price</span><span class="p">(</span><span class="mi">2</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>20
+24</pre></div>
+<p>Each object uses the version from its own class. The line <code>@Override</code> is an <strong>annotation</strong>, a note to the compiler. It says "I mean to replace a method from above", and the compiler checks that you really did. An overriding method also may not be less visible than the one it replaces, so a <code>public</code> method stays <code>public</code>.</p>
+<p>Without the annotation, a small typo goes unnoticed. You end up with a second, unrelated method, and the inherited one keeps running. With the annotation, the typo is an error:</p>
+<div class="code bad"><div class="code-bar"><span class="code-lang">Java</span><span class="code-flag">Won't compile</span><button class="run" type="button" data-run>See the error</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">BoatRental</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">price</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">hours</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">hours</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">10</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">KayakRental</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">BoatRental</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">prise</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">hours</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">   </span><span class="c1">// error: nothing to override</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">hours</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">12</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span></code></pre></div>
+<p>Changing the parameter types has the same effect as changing the name. <code>price(double hours)</code> would be an overload that sits next to <code>price(int hours)</code>, not a replacement for it.</p>
+<section class="deck" data-deck="31.overload-not-override 31.override-checked" aria-label="Check yourself"></section>
+<h2 id="extending-a-method-with-super">Extending a method with <code>super</code></h2>
+<p>Often the subclass does not want to throw the old behavior away. It wants the old answer and something more. <code>super.price(hours)</code> runs the superclass's version of the method on the same object:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">BoatRental</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">price</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">hours</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">hours</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">10</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">KayakRental</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">BoatRental</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">price</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">hours</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="kd">super</span><span class="p">.</span><span class="na">price</span><span class="p">(</span><span class="n">hours</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">5</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">KayakRental</span><span class="p">().</span><span class="na">price</span><span class="p">(</span><span class="mi">3</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>35</pre></div>
+<p>If the base rate changes to 11, the kayak price follows without an edit.</p>
+<div class="admonition warning">
+<p class="admonition-title">Common mistake: forgetting <code>super.</code></p>
+<p>Inside <code>KayakRental.price</code>, writing <code>price(hours) + 5</code> calls the method that is already running. It calls itself again and again until the program stops with a <code>StackOverflowError</code>.</p>
+</div>
+<section class="deck" data-deck="31.super-chain" aria-label="Check yourself"></section><section class="exercise" id="ex-tip-on-top" data-exercise="31.tip-on-top" aria-label="Exercise"></section>
+<h2 id="object-and-tostring"><code>Object</code> and <code>toString</code></h2>
+<p>A class with no <code>extends</code> still has a superclass: <code>Object</code>. Every class in Java inherits from it, directly or through a chain. That is why every object has a method called <code>toString</code>, even if you never wrote one. <code>println</code> calls it when you print an object. Other methods, such as <code>equals</code> and <code>hashCode</code>, are inherited from <code>Object</code> in the same way.</p>
+<p>The inherited version gives the class name, an <code>@</code>, and a code that identifies the object, something like <code>BoatRental@5ca881b5</code>. That is rarely useful, so override it:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">BoatRental</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">renter</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">BoatRental</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">setRenter</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">renter</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setRenter</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">toString</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="s">"boat for "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">renter</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">KayakRental</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">BoatRental</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">KayakRental</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">setRenter</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">super</span><span class="p">(</span><span class="n">setRenter</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">toString</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="s">"kayak, "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="kd">super</span><span class="p">.</span><span class="na">toString</span><span class="p">();</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">BoatRental</span><span class="p">(</span><span class="s">"Ada"</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">KayakRental</span><span class="p">(</span><span class="s">"Ben"</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>boat for Ada
+kayak, boat for Ben</pre></div>
+<p>The method must be exactly <code>public String toString()</code>. It <strong>returns</strong> the text and does not print it. Printing happens wherever the object is used.</p>
+<section class="deck" data-deck="31.println-calls" aria-label="Check yourself"></section><section class="exercise" id="ex-show-the-song" data-exercise="31.show-the-song" aria-label="Exercise"></section>
+<h2 id="recap">Recap</h2>
+<ul>
+<li><code>class B extends A</code> gives <code>B</code> the fields and methods of <code>A</code>. Use it only when a <code>B</code> is an <code>A</code>. A class has one direct superclass.</li>
+<li>Constructors are not inherited. <code>super(...)</code> calls a superclass constructor and must come first. If you omit it, Java calls <code>super()</code>.</li>
+<li>The superclass constructor finishes before the rest of the subclass constructor runs.</li>
+<li>A subclass cannot use the superclass's <code>private</code> members by name. It can use <code>protected</code> and <code>public</code> ones.</li>
+<li>Overriding replaces a method with the same name and parameter types. <code>@Override</code> makes the compiler check it.</li>
+<li><code>super.method()</code> runs the superclass version.</li>
+<li>Every class descends from <code>Object</code>. Override <code>public String toString()</code> to control how your objects print.</li>
+</ul>
+    </article>
+    <section class="drill-section" id="drill">
+      <h2>Drill</h2>
+      <p>New questions on what you just read, plus anything you missed on the way and a few from earlier lessons. Misses come back at the end.</p>
+      <div data-drill="31.r-inherited-calls-override 31.r-recursion-trap 31.r-field-through-ctor 31.r-visibility-override"></div>
+    </section>
+    <section class="problems" id="problems">
+      <h2>Four problems</h2>
+      <p>Do these in VS Code. <strong>Open in VS Code</strong> creates the file with the starting code and both examples, and <strong>Check my file</strong> compiles what you saved and compares the output.</p>
+      
+<article class="problem" id="problem-1" data-key="31-1">
+  <header><p class="eyebrow">Problem 1 <span class="pill easy">Easy</span></p>
+    <h3>Night Bus Fare</h3>
+    <label class="solved"><input type="checkbox" data-solved="31-1"><span>Solved</span></label></header>
+  <div class="prose"><p>A town has a day bus and a night bus. The class <code>Bus</code> is written for you: <code>fare(int stops)</code> returns the price of a ride in cents.</p>
+<p>Write the class <code>NightBus</code> as a subclass of <code>Bus</code>. A night ride costs whatever a day ride over the same number of stops costs, plus a night charge of 150 cents. A ride of 0 stops is free on both buses.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>fare(int stops)</code>: the number of stops travelled, 0 or more.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>The price in cents, as an <code>int</code>.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>NightBus owl = new NightBus();
+System.out.println(owl.fare(1));
+System.out.println(owl.fare(4));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>275
+350</pre></div></div></div><div class="why"><p>A day ride over 1 stop costs 125 and over 4 stops costs 200. The night charge adds 150 to each.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>NightBus owl = new NightBus();
+System.out.println(owl.fare(0));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>0</pre></div></div></div><div class="why"><p>Nobody pays for a ride that goes nowhere, so there is no night charge either.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Do not change <code>Bus</code>.</li>
+<li>Do not repeat the day fare calculation in <code>NightBus</code>.</li>
+<li>Mark the method with <code>@Override</code>.</li>
+</ul></div>
+  <div class="vs" data-vs="31-1"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>The superclass already knows the day price. Ask it, then decide what to add.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Bus</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">fare</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">stops</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">stops</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">100</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">25</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">stops</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">NightBus</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">Bus</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">fare</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">stops</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">stops</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="kd">super</span><span class="p">.</span><span class="na">fare</span><span class="p">(</span><span class="n">stops</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">150</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span></code></pre></div>
+<p><code>super.fare(stops)</code> reuses the day price, so a change to the day fare reaches the night bus automatically. The case of 0 stops needs its own check, because adding 150 to a free ride would charge for it.</p></div></details>
+</article>
+<article class="problem" id="problem-2" data-key="31-2">
+  <header><p class="eyebrow">Problem 2 <span class="pill medium">Medium</span></p>
+    <h3>Signed Edition</h3>
+    <label class="solved"><input type="checkbox" data-solved="31-2"><span>Solved</span></label></header>
+  <div class="prose"><p>A bookshop lists its books with the class <code>Book</code>, which is written for you. Some copies are signed by the author.</p>
+<p>Write the class <code>SignedBook</code>, a subclass of <code>Book</code>. Its constructor takes the title, the price in dollars and the name of the person who signed it. When printed, a signed book shows the usual book text followed by <code>, signed by</code> and the name. Its <code>getPrice()</code> returns the usual price plus 20.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>SignedBook(String setTitle, int setPrice, String setSigner)</code>: none of the strings are <code>null</code>, and the price is 0 or more.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p><code>toString()</code> returns the description, and <code>getPrice()</code> returns an <code>int</code>.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>SignedBook copy = new SignedBook(&quot;Tidewater&quot;, 15, &quot;R. Okafor&quot;);
+System.out.println(copy);
+System.out.println(copy.getPrice());</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>Tidewater ($15), signed by R. Okafor
+35</pre></div></div></div><div class="why"><p>The first part of the line is the book's own text, which shows the list price. <code>getPrice()</code> adds 20 to it.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>SignedBook free = new SignedBook(&quot;Zine&quot;, 0, &quot;Kit&quot;);
+System.out.println(free.getPrice());
+System.out.println(free);</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>20
+Zine ($0), signed by Kit</pre></div></div></div><div class="why"><p>Even a free book costs 20 when signed, while the text still shows the list price of 0.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Do not change <code>Book</code>.</li>
+<li><code>SignedBook</code> does not declare its own title or price field.</li>
+</ul></div>
+  <div class="vs" data-vs="31-2"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>The title and price are private in <code>Book</code>. You do not need to read them by name: one superclass method already builds the text you want to extend.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Book</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">title</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">price</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">Book</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">setTitle</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">setPrice</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">title</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setTitle</span><span class="p">;</span>
+<span class="w">    </span><span class="n">price</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setPrice</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">getPrice</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">price</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">toString</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">title</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" ($"</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">price</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">")"</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">SignedBook</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">Book</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">signer</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">SignedBook</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">setTitle</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">setPrice</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">setSigner</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">super</span><span class="p">(</span><span class="n">setTitle</span><span class="p">,</span><span class="w"> </span><span class="n">setPrice</span><span class="p">);</span>
+<span class="w">    </span><span class="n">signer</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setSigner</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">getPrice</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="kd">super</span><span class="p">.</span><span class="na">getPrice</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">20</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">toString</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="kd">super</span><span class="p">.</span><span class="na">toString</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">", signed by "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">signer</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span></code></pre></div>
+<p>The only new data is the signer. <code>super.toString()</code> uses the private <code>price</code> field directly, not <code>getPrice()</code>, which is why the text keeps showing the list price.</p></div></details>
+</article>
+<article class="problem" id="problem-3" data-key="31-3">
+  <header><p class="eyebrow">Problem 3 <span class="pill medium">Medium</span></p>
+    <h3>Capped Counter</h3>
+    <label class="solved"><input type="checkbox" data-solved="31-3"><span>Solved</span></label></header>
+  <div class="prose"><p>The class <code>Counter</code> is written for you: it starts at 0 and each call to <code>click()</code> adds one.</p>
+<p>Write <code>CappedCounter</code>, a subclass of <code>Counter</code> whose count never goes above a limit given to the constructor. Once the count has reached the limit, further clicks are not counted. Instead the counter remembers how many were turned away, and <code>getRejected()</code> returns that number.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>CappedCounter(int setLimit)</code>: the limit, 0 or more.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p><code>getCount()</code> (inherited) returns the accepted clicks, and <code>getRejected()</code> returns the refused ones.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>CappedCounter door = new CappedCounter(2);
+door.click();
+door.click();
+door.click();
+System.out.println(door.getCount() + &quot; &quot; + door.getRejected());</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>2 1</pre></div></div></div><div class="why"><p>The first two clicks are counted. The third arrives when the count is already 2, so it is turned away.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>CappedCounter shut = new CappedCounter(0);
+shut.click();
+shut.click();
+System.out.println(shut.getCount() + &quot; &quot; + shut.getRejected());</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>0 2</pre></div></div></div><div class="why"><p>With a limit of 0, nothing is ever counted.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Do not change <code>Counter</code>.</li>
+<li><code>CappedCounter</code> does not keep its own copy of the count.</li>
+</ul></div>
+  <div class="vs" data-vs="31-3"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>The count is private in <code>Counter</code>. Use <code>getCount()</code> to decide, and <code>super.click()</code> when the click should count.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Counter</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">click</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">count</span><span class="o">++</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">getCount</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">count</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">CappedCounter</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">Counter</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">limit</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">rejected</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">CappedCounter</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">setLimit</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">limit</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setLimit</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">click</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">getCount</span><span class="p">()</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">limit</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="kd">super</span><span class="p">.</span><span class="na">click</span><span class="p">();</span>
+<span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">rejected</span><span class="o">++</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">getRejected</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">rejected</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span></code></pre></div>
+<p>The override acts as a gate in front of the inherited method. There is no <code>super(...)</code> line in the constructor because <code>Counter</code> can be created without arguments, so Java's hidden <code>super()</code> works. Writing <code>click()</code> instead of <code>super.click()</code> inside the override would call itself forever.</p></div></details>
+</article>
+<article class="problem" id="problem-4" data-key="31-4">
+  <header><p class="eyebrow">Problem 4 <span class="pill hard">Hard</span></p>
+    <h3>Gym Memberships</h3>
+    <label class="solved"><input type="checkbox" data-solved="31-4"><span>Solved</span></label></header>
+  <div class="prose"><p>A gym has three levels of membership, each building on the one before. Write three classes.</p>
+<ul>
+<li><code>Member(String setName)</code>: <code>monthlyFee()</code> returns 30. <code>describe()</code> returns the name, a colon, a space and the fee, for example <code>Ines: 30</code>.</li>
+<li><code>PoolMember extends Member</code>: the fee is the basic fee plus 15.</li>
+<li><code>FamilyPoolMember extends PoolMember</code>: the constructor takes the name and the number of extra family members. The fee is the pool fee plus 10 for each extra person. <code>describe()</code> adds <code>(family of N)</code>, where N counts the member and the extra people.</li>
+</ul>
+<p>The starter gives <code>Member</code> with its constructor. Its fields stay private.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>setName</code>: a non-null string.</li>
+<li><code>setExtra</code>: 0 or more.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p><code>monthlyFee()</code> returns an <code>int</code>, and <code>describe()</code> returns a <code>String</code>.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(new Member(&quot;Ines&quot;).describe());
+System.out.println(new PoolMember(&quot;Omar&quot;).describe());
+System.out.println(new FamilyPoolMember(&quot;Lu&quot;, 2).describe());</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>Ines: 30
+Omar: 45
+Lu: 65 (family of 3)</pre></div></div></div><div class="why"><p>The pool adds 15 to 30, and two extra people add 20 to that. The family size includes Lu.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>FamilyPoolMember solo = new FamilyPoolMember(&quot;Bo&quot;, 0);
+System.out.println(solo.monthlyFee());
+System.out.println(solo.describe());</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>45
+Bo: 45 (family of 1)</pre></div></div></div><div class="why"><p>With no extra people the fee is the same as a pool membership.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>All fields are <code>private</code>.</li>
+<li><code>describe()</code> is written in <code>Member</code> and overridden only in <code>FamilyPoolMember</code>.</li>
+<li>Each of the numbers 30 and 15 appears in one place.</li>
+</ul></div>
+  <div class="vs" data-vs="31-4"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>If <code>describe()</code> in <code>Member</code> calls <code>monthlyFee()</code> and does not use the number 30 directly, think about which <code>monthlyFee</code> runs when the object is a <code>PoolMember</code>.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Member</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">name</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">Member</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">setName</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setName</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">monthlyFee</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">30</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">describe</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">name</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">": "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">monthlyFee</span><span class="p">();</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">PoolMember</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">Member</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">PoolMember</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">setName</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">super</span><span class="p">(</span><span class="n">setName</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">monthlyFee</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="kd">super</span><span class="p">.</span><span class="na">monthlyFee</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">15</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">FamilyPoolMember</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">PoolMember</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">extra</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">FamilyPoolMember</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">setName</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">setExtra</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">super</span><span class="p">(</span><span class="n">setName</span><span class="p">);</span>
+<span class="w">    </span><span class="n">extra</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setExtra</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">monthlyFee</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="kd">super</span><span class="p">.</span><span class="na">monthlyFee</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">10</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">extra</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">describe</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="kd">super</span><span class="p">.</span><span class="na">describe</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" (family of "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="p">(</span><span class="n">extra</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">")"</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span></code></pre></div>
+<p>A call to <code>monthlyFee()</code> inside <code>describe()</code> uses the version that belongs to the object, even though <code>describe</code> was written in <code>Member</code>. So <code>PoolMember</code> gets the right line without overriding <code>describe</code>. <code>super.describe()</code> in the last class reaches the method that <code>PoolMember</code> inherited from <code>Member</code>. The parentheses around <code>extra + 1</code> matter: without them the digits would be joined as text.</p></div></details>
+</article>
+    </section>
+    <nav class="pager" aria-label="Previous and next lesson"><a class="prev" href="30-data-modeling-1.html"><span>Previous</span><strong>Data Modeling 1</strong></a><a class="next" href="32-polymorphism.html"><span>Next lesson</span><strong>Polymorphism</strong></a></nav>
+  </main>
+</div>
+<script src="../assets/manifest.js"></script>
+<script src="../assets/core.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/editor.js"></script>
+<script src="../assets/code.js"></script>
+<script src="../assets/bank/31.js"></script>
+<script src="../assets/lesson.js"></script>
+</body>
+</html>

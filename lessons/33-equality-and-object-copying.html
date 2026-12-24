@@ -1,0 +1,595 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="cs124-token" content="__CS124_TOKEN__">
+<title>Equality and Object Copying: Java lesson and practice | CS 124 UIUC</title>
+<meta name="description" content="Decide when two objects count as equal by overriding equals, and make copies that are independent, knowing the difference between shallow and deep copies.">
+<link rel="canonical" href="https://agikukudala.github.io/UIUC-CS124_prof/lessons/33-equality-and-object-copying.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Equality and Object Copying: Java lesson and practice | CS 124 UIUC">
+<meta property="og:url" content="https://agikukudala.github.io/UIUC-CS124_prof/lessons/33-equality-and-object-copying.html">
+<meta property="og:image" content="https://agikukudala.github.io/UIUC-CS124_prof/docs/question.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="Decide when two objects count as equal by overriding equals, and make copies that are independent, knowing the difference between shallow and deep copies.">
+<script>try{var t=localStorage.getItem('cs124:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body class="lesson" data-lesson="33">
+<header class="topbar">
+  <a class="brand" href="../index.html"><strong>CS 124</strong><span>Study site</span></a>
+  <nav aria-label="Site">
+    <a href="../index.html">Lessons</a>
+    <a href="../review.html">Review<span class="badge" data-due hidden></span></a>
+    <a href="../playground.html">Playground</a>
+    <a href="../proficiency-exam.html">Prof exam</a>
+  </nav>
+  <div class="tools">
+    <span class="compiler" data-compiler><i></i><span>Compiler</span></span>
+    <button class="theme" type="button" data-theme-toggle aria-label="Switch between light and dark mode"><i aria-hidden="true"></i></button>
+  </div>
+</header>
+<div class="offline" data-offline hidden></div>
+
+<div class="layout">
+  <aside class="toc" aria-label="On this page">
+    <p class="tag">Reading</p><ol><li><a href="#same-contents-different-objects" data-marks=""><span>Same contents, different objects</span></a></li><li><a href="#asks-which-object" data-marks="q:33.no-override-yet"><span>== asks which object</span></a></li><li><a href="#writing-equals" data-marks="q:33.equals-body q:33.guard-purpose c:33.write-point-equals"><span>Writing equals</span></a></li><li><a href="#an-overload-is-not-an-override" data-marks="q:33.overload-trap q:33.override-annotation-catches"><span>An overload is not an override</span></a></li><li><a href="#copy-constructors" data-marks="q:33.assign-is-not-copy"><span>Copy constructors</span></a></li><li><a href="#shallow-and-deep-copies" data-marks="q:33.shallow-array q:33.independent-array q:33.copy-of-name c:33.deep-bookshelf"><span>Shallow and deep copies</span></a></li><li><a href="#what-records-give-you" data-marks="q:33.record-array"><span>What records give you</span></a></li><li><a href="#recap" data-marks=""><span>Recap</span></a></li></ol>
+    <p class="tag">Then</p><ol><li><a href="#drill" data-marks="q:33.r-contains q:33.r-list-copy q:33.r-rename-copy q:33.r-symmetric-args"><span>Drill</span></a></li></ol>
+    <p class="tag">In VS Code</p><ol><li><a href="#problem-1" data-pmark="33-1"><span>Matching Jerseys</span></a></li><li><a href="#problem-2" data-pmark="33-2"><span>Guest Count</span></a></li><li><a href="#problem-3" data-pmark="33-3"><span>Scorecard Backup</span></a></li><li><a href="#problem-4" data-pmark="33-4"><span>Recipe Variations</span></a></li></ol>
+  </aside>
+  <main>
+    <header class="lesson-head">
+      <p class="eyebrow">Week 7, lesson 33 of 70</p>
+      <h1>Equality and Object Copying</h1>
+      <p class="lede">Decide when two objects count as equal by overriding <code>equals</code>, and make copies that are independent, knowing the difference between shallow and deep copies.</p>
+    </header>
+    <section class="warmup" data-warmup hidden></section>
+    <article class="prose tutorial">
+<h2 id="same-contents-different-objects">Same contents, different objects</h2>
+<p>A stamp collector keeps records of stamps: the country and the year of issue. Two programs, or two lines of one program, can easily create two objects that describe the same stamp:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Stamp</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">country</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">year</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">Stamp</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">setCountry</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">setYear</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">country</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setCountry</span><span class="p">;</span>
+<span class="w">    </span><span class="n">year</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setYear</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">Stamp</span><span class="w"> </span><span class="n">first</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Stamp</span><span class="p">(</span><span class="s">"Chile"</span><span class="p">,</span><span class="w"> </span><span class="mi">1962</span><span class="p">);</span>
+<span class="n">Stamp</span><span class="w"> </span><span class="n">second</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Stamp</span><span class="p">(</span><span class="s">"Chile"</span><span class="p">,</span><span class="w"> </span><span class="mi">1962</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">first</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">second</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">first</span><span class="p">.</span><span class="na">equals</span><span class="p">(</span><span class="n">second</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>false
+false</pre></div>
+<p>Every field matches, yet Java says the two are different, both ways you ask. To fix that you have to tell Java what "equal" means for stamps. The second half of this lesson deals with the related question: if you want a second object with the same contents, how do you make one that really is separate?</p>
+<h2 id="asks-which-object"><code>==</code> asks which object</h2>
+<p>A variable of a class type does not contain the object. It holds a <strong>reference</strong>, which says where the object is. Each <code>new</code> makes one new object.</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>first  ────&gt;  [ Stamp: "Chile", 1962 ]
+
+second ────&gt;  [ Stamp: "Chile", 1962 ]</code></pre></div>
+<p>For objects, <code>==</code> compares the references: it is <code>true</code> only when both sides point to the very same object. You already met this with strings. Assigning one variable to another copies the arrow, not the object:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Stamp</span><span class="w"> </span><span class="p">{</span>
+<span class="p">}</span>
+
+<span class="n">Stamp</span><span class="w"> </span><span class="n">first</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Stamp</span><span class="p">();</span>
+<span class="n">Stamp</span><span class="w"> </span><span class="n">same</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">first</span><span class="p">;</span>
+<span class="n">Stamp</span><span class="w"> </span><span class="n">other</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Stamp</span><span class="p">();</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">first</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">same</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">first</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">other</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>true
+false</pre></div>
+<p><code>equals</code> is meant to ask a different question: do these two stand for the same thing? Every class inherits an <code>equals</code> method from <code>Object</code>, but that version cannot know which fields matter to you, so it does exactly what <code>==</code> does. Until you override it, <code>equals</code> is no help.</p>
+<section class="deck" data-deck="33.no-override-yet" aria-label="Check yourself"></section>
+<h2 id="writing-equals">Writing <code>equals</code></h2>
+<p>The method you override has this signature: <code>public boolean equals(Object other)</code>. The parameter is an <code>Object</code> because anything at all may be passed in. A good <code>equals</code> therefore does three things: it checks that the other value is the right kind of object, casts it, and compares the fields that matter.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Stamp</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">country</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">year</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">Stamp</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">setCountry</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">setYear</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">country</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setCountry</span><span class="p">;</span>
+<span class="w">    </span><span class="n">year</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setYear</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">equals</span><span class="p">(</span><span class="n">Object</span><span class="w"> </span><span class="n">other</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="p">(</span><span class="n">other</span><span class="w"> </span><span class="k">instanceof</span><span class="w"> </span><span class="n">Stamp</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="n">Stamp</span><span class="w"> </span><span class="n">stamp</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">Stamp</span><span class="p">)</span><span class="w"> </span><span class="n">other</span><span class="p">;</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">year</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">stamp</span><span class="p">.</span><span class="na">year</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">country</span><span class="p">.</span><span class="na">equals</span><span class="p">(</span><span class="n">stamp</span><span class="p">.</span><span class="na">country</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">Stamp</span><span class="w"> </span><span class="n">first</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Stamp</span><span class="p">(</span><span class="s">"Chile"</span><span class="p">,</span><span class="w"> </span><span class="mi">1962</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">first</span><span class="p">.</span><span class="na">equals</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">Stamp</span><span class="p">(</span><span class="s">"Chile"</span><span class="p">,</span><span class="w"> </span><span class="mi">1962</span><span class="p">)));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">first</span><span class="p">.</span><span class="na">equals</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">Stamp</span><span class="p">(</span><span class="s">"Chile"</span><span class="p">,</span><span class="w"> </span><span class="mi">1963</span><span class="p">)));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">first</span><span class="p">.</span><span class="na">equals</span><span class="p">(</span><span class="s">"Chile 1962"</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">first</span><span class="p">.</span><span class="na">equals</span><span class="p">(</span><span class="kc">null</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>true
+false
+false
+false</pre></div>
+<p>The <code>instanceof</code> test handles two bad cases at once: another kind of object, and <code>null</code>, which is never an instance of anything. Without the test, the cast would throw a <code>ClassCastException</code> for a string. Numbers are compared with <code>==</code>, and objects such as strings with their own <code>equals</code>. This code assumes <code>country</code> is never <code>null</code>, so a constructor should not accept one.</p>
+<p>With pattern matching, the check and the cast fit on one line: <code>if (!(other instanceof Stamp stamp)) { return false; }</code>, after which <code>stamp</code> is ready to use.</p>
+<p>A sensible <code>equals</code> also behaves consistently: an object equals itself, and if <code>a.equals(b)</code> then <code>b.equals(a)</code>. Be careful with subclasses: an <code>instanceof Stamp</code> test accepts them too, so if a subclass overrides <code>equals</code> to compare an extra field, <code>a.equals(b)</code> and <code>b.equals(a)</code> can disagree.</p>
+<div class="admonition note">
+<p class="admonition-title">One more method travels with <code>equals</code></p>
+<p>Java also has a method called <code>hashCode</code>, inherited from <code>Object</code>, which should be overridden whenever <code>equals</code> is. Sets and maps depend on it. You will write it much later, in the lesson on hashing.</p>
+</div>
+<p>Once <code>equals</code> is right, library code uses it. <code>list.contains(x)</code> and <code>list.indexOf(x)</code> call <code>equals</code>, so they can find a stamp that matches even though it is a different object.</p>
+<section class="deck" data-deck="33.equals-body 33.guard-purpose" aria-label="Check yourself"></section><section class="exercise" id="ex-write-point-equals" data-exercise="33.write-point-equals" aria-label="Exercise"></section>
+<h3 id="choosing-which-fields-count">Choosing which fields count</h3>
+<p>"Equal" is a decision about your program, not something Java can work out. Ask what makes two objects stand for the same thing, and compare only that.</p>
+<p>For a stamp, country and year are the whole identity. If the class also recorded which page of the album holds the stamp, the page should not take part: moving a stamp does not turn it into a different stamp. A field such as a running count of how often the object was viewed should be left out for the same reason.</p>
+<p>The type of each chosen field decides how to compare it:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field type</th>
+<th>Compare with</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>int</code>, <code>boolean</code>, <code>char</code></td>
+<td><code>==</code></td>
+</tr>
+<tr>
+<td><code>String</code> and most other objects</td>
+<td><code>equals</code></td>
+</tr>
+<tr>
+<td>An array</td>
+<td><code>Arrays.equals(a, b)</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Arrays deserve the extra line. They do not override <code>equals</code>, so <code>a.equals(b)</code> on two arrays is true only when they are one array. <code>Arrays.equals</code> compares the elements.</p>
+<h2 id="an-overload-is-not-an-override">An overload is not an override</h2>
+<p>The most common mistake is to write the parameter with the class's own type:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Stamp</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">year</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">Stamp</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">setYear</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">year</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setYear</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">equals</span><span class="p">(</span><span class="n">Stamp</span><span class="w"> </span><span class="n">other</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">year</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">other</span><span class="p">.</span><span class="na">year</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">Stamp</span><span class="w"> </span><span class="n">first</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Stamp</span><span class="p">(</span><span class="mi">1962</span><span class="p">);</span>
+<span class="n">Stamp</span><span class="w"> </span><span class="n">second</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Stamp</span><span class="p">(</span><span class="mi">1962</span><span class="p">);</span>
+<span class="n">Object</span><span class="w"> </span><span class="n">hidden</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">second</span><span class="p">;</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">first</span><span class="p">.</span><span class="na">equals</span><span class="p">(</span><span class="n">second</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">first</span><span class="p">.</span><span class="na">equals</span><span class="p">(</span><span class="n">hidden</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>true
+false</pre></div>
+<p><code>equals(Stamp)</code> has a different parameter type from <code>equals(Object)</code>, so it is an <strong>overload</strong>: a second method next to the inherited one. Which one is used depends on the type of the <strong>argument variable</strong>. With a <code>Stamp</code> variable you get yours. With an <code>Object</code> variable you get the inherited one, which compares references. Library methods such as <code>contains</code> pass an <code>Object</code>, so they never see your overload.</p>
+<p>Adding <code>@Override</code> turns this silent bug into a compile error, which is the best reason to always write it.</p>
+<section class="deck" data-deck="33.overload-trap 33.override-annotation-catches" aria-label="Check yourself"></section>
+<h2 id="copy-constructors">Copy constructors</h2>
+<p>Sometimes you want a second object that starts out with the same contents but can change on its own. Assigning the variable does not do that. The usual tool is a <strong>copy constructor</strong>, a constructor whose parameter is another object of the same class:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Album</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">owner</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">pages</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">Album</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">setOwner</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">setPages</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">owner</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setOwner</span><span class="p">;</span>
+<span class="w">    </span><span class="n">pages</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setPages</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">Album</span><span class="p">(</span><span class="n">Album</span><span class="w"> </span><span class="n">other</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">owner</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">other</span><span class="p">.</span><span class="na">owner</span><span class="p">;</span>
+<span class="w">    </span><span class="n">pages</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">other</span><span class="p">.</span><span class="na">pages</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">addPage</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">pages</span><span class="o">++</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">getPages</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">pages</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">Album</span><span class="w"> </span><span class="n">original</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Album</span><span class="p">(</span><span class="s">"Mara"</span><span class="p">,</span><span class="w"> </span><span class="mi">10</span><span class="p">);</span>
+<span class="n">Album</span><span class="w"> </span><span class="n">copy</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Album</span><span class="p">(</span><span class="n">original</span><span class="p">);</span>
+<span class="n">copy</span><span class="p">.</span><span class="na">addPage</span><span class="p">();</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">original</span><span class="p">.</span><span class="na">getPages</span><span class="p">());</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">copy</span><span class="p">.</span><span class="na">getPages</span><span class="p">());</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>10
+11</pre></div>
+<p>Java has no general copy operation that you can rely on. There is a method called <code>clone</code>, but it is awkward and best avoided for your own classes. A copy constructor says plainly what gets copied, one field at a time, and it is the place to decide which parts the new object may share with the old one.</p>
+<section class="deck" data-deck="33.assign-is-not-copy" aria-label="Check yourself"></section>
+<h2 id="shallow-and-deep-copies">Shallow and deep copies</h2>
+<p>Copying fields is enough for numbers and for strings, which cannot be changed. An array field is different. Copying it copies the reference, so both objects end up with <strong>the same array</strong>:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Album</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">counts</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">Album</span><span class="p">(</span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">setCounts</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">counts</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setCounts</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">Album</span><span class="p">(</span><span class="n">Album</span><span class="w"> </span><span class="n">other</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">counts</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">other</span><span class="p">.</span><span class="na">counts</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">add</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">page</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">counts</span><span class="o">[</span><span class="n">page</span><span class="o">]++</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">get</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">page</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">counts</span><span class="o">[</span><span class="n">page</span><span class="o">]</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">Album</span><span class="w"> </span><span class="n">original</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Album</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="p">{</span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">7</span><span class="p">});</span>
+<span class="n">Album</span><span class="w"> </span><span class="n">copy</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Album</span><span class="p">(</span><span class="n">original</span><span class="p">);</span>
+<span class="n">copy</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="mi">0</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">original</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="mi">0</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>5</pre></div>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>original.counts ──┐
+                  ├──&gt;  [ 5 | 7 ]
+copy.counts ──────┘</code></pre></div>
+<p>This is a <strong>shallow copy</strong>: a new outer object whose fields point to the same things as before. A <strong>deep copy</strong> also copies the things that can change, so nothing is shared. For an array of numbers, <code>Arrays.copyOf</code> does it:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.Arrays</span><span class="p">;</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Album</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">counts</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">Album</span><span class="p">(</span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">setCounts</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">counts</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setCounts</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">Album</span><span class="p">(</span><span class="n">Album</span><span class="w"> </span><span class="n">other</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">counts</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Arrays</span><span class="p">.</span><span class="na">copyOf</span><span class="p">(</span><span class="n">other</span><span class="p">.</span><span class="na">counts</span><span class="p">,</span><span class="w"> </span><span class="n">other</span><span class="p">.</span><span class="na">counts</span><span class="p">.</span><span class="na">length</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">add</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">page</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">counts</span><span class="o">[</span><span class="n">page</span><span class="o">]++</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">get</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">page</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">counts</span><span class="o">[</span><span class="n">page</span><span class="o">]</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">Album</span><span class="w"> </span><span class="n">original</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Album</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="p">{</span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">7</span><span class="p">});</span>
+<span class="n">Album</span><span class="w"> </span><span class="n">copy</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Album</span><span class="p">(</span><span class="n">original</span><span class="p">);</span>
+<span class="n">copy</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="mi">0</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">original</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="mi">0</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">copy</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="mi">0</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>4
+5</pre></div>
+<p><code>Arrays.copyOf</code> and <code>new ArrayList&lt;&gt;(oldList)</code> copy one level. If the elements are themselves objects that can change, the new array or list still points to the same ones. For a fully deep copy, make a copy of each element in a loop, using its copy constructor.</p>
+<p>The same trap appears with a list of changeable objects. Picture an album holding a list of <code>Sticker</code> objects and a copy made with <code>new ArrayList&lt;&gt;(other.stickers)</code>:</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>original.stickers ──&gt; [ • | • ]
+                        │   │
+                        v   v
+                     Sticker Sticker
+                        ^   ^
+                        │   │
+copy.stickers ──────&gt; [ • | • ]</code></pre></div>
+<p>There are two lists, so adding a sticker to the copy does not affect the original. There are only two stickers, though, so changing one of them through either list is visible through both. Whether that matters depends on whether a sticker can change at all. An object with no methods that modify it can be shared safely, which is why strings never need copying.</p>
+<p>To decide how deep a copy must go, follow each field and ask: can the thing at the end of this arrow be changed? If it can, and the two objects should be independent, copy it too.</p>
+<section class="deck" data-deck="33.shallow-array 33.independent-array 33.copy-of-name" aria-label="Check yourself"></section><section class="exercise" id="ex-deep-bookshelf" data-exercise="33.deep-bookshelf" aria-label="Exercise"></section>
+<h2 id="what-records-give-you">What records give you</h2>
+<p>A record writes <code>equals</code>, <code>toString</code> and <code>hashCode</code> for you, based on all of its components:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">public</span><span class="w"> </span><span class="kd">record</span> <span class="nc">Stamp</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">country</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">year</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="p">}</span>
+
+<span class="n">Stamp</span><span class="w"> </span><span class="n">first</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Stamp</span><span class="p">(</span><span class="s">"Chile"</span><span class="p">,</span><span class="w"> </span><span class="mi">1962</span><span class="p">);</span>
+<span class="n">Stamp</span><span class="w"> </span><span class="n">second</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Stamp</span><span class="p">(</span><span class="s">"Chile"</span><span class="p">,</span><span class="w"> </span><span class="mi">1962</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">first</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">second</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">first</span><span class="p">.</span><span class="na">equals</span><span class="p">(</span><span class="n">second</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">first</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>false
+true
+Stamp[country=Chile, year=1962]</pre></div>
+<p><code>==</code> is still <code>false</code>, since there are two objects. One limit is worth knowing: a component that is an array is compared by reference, because arrays do not override <code>equals</code>.</p>
+<section class="deck" data-deck="33.record-array" aria-label="Check yourself"></section>
+<h2 id="recap">Recap</h2>
+<ul>
+<li><code>==</code> on objects asks whether both sides are the same object.</li>
+<li>The inherited <code>equals</code> does the same. Override <code>public boolean equals(Object other)</code> to compare contents.</li>
+<li>Check with <code>instanceof</code>, cast, then compare the fields. Objects are compared with <code>equals</code>, primitives with <code>==</code>.</li>
+<li><code>equals(Stamp other)</code> is an overload, not an override. <code>@Override</code> catches it.</li>
+<li>A copy constructor <code>Album(Album other)</code> builds a separate object.</li>
+<li>A shallow copy shares arrays and other changeable objects with the original. A deep copy duplicates them.</li>
+<li>Records come with content-based <code>equals</code>, but arrays inside them are compared by reference.</li>
+</ul>
+    </article>
+    <section class="drill-section" id="drill">
+      <h2>Drill</h2>
+      <p>New questions on what you just read, plus anything you missed on the way and a few from earlier lessons. Misses come back at the end.</p>
+      <div data-drill="33.r-contains 33.r-list-copy 33.r-rename-copy 33.r-symmetric-args"></div>
+    </section>
+    <section class="problems" id="problems">
+      <h2>Four problems</h2>
+      <p>Do these in VS Code. <strong>Open in VS Code</strong> creates the file with the starting code and both examples, and <strong>Check my file</strong> compiles what you saved and compares the output.</p>
+      
+<article class="problem" id="problem-1" data-key="33-1">
+  <header><p class="eyebrow">Problem 1 <span class="pill easy">Easy</span></p>
+    <h3>Matching Jerseys</h3>
+    <label class="solved"><input type="checkbox" data-solved="33-1"><span>Solved</span></label></header>
+  <div class="prose"><p>A team keeps a list of jerseys. Write the class <code>Jersey</code> with a private size (<code>String</code>) and number (<code>int</code>), a constructor <code>Jersey(String setSize, int setNumber)</code>, and an <code>equals</code> method. Two jerseys are equal when they have the same size and the same number.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>setSize</code>: a non-null string such as <code>"M"</code>.</li>
+<li><code>setNumber</code>: any <code>int</code>.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p><code>equals</code> returns a <code>boolean</code>. Comparing with anything that is not a jersey, including <code>null</code>, gives <code>false</code>.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Jersey a = new Jersey(&quot;M&quot;, 7);
+System.out.println(a.equals(new Jersey(&quot;M&quot;, 7)));
+System.out.println(a.equals(new Jersey(&quot;L&quot;, 7)));
+System.out.println(a.equals(new Jersey(&quot;M&quot;, 8)));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>true
+false
+false</pre></div></div></div><div class="why"><p>Both parts must match. A different size or a different number is enough to make them unequal.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Jersey b = new Jersey(&quot;S&quot;, 1);
+Object text = &quot;S1&quot;;
+System.out.println(b.equals(text));
+System.out.println(b.equals(null));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>false
+false</pre></div></div></div><div class="why"><p>A string is not a jersey, and neither is <code>null</code>.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>The method is <code>public boolean equals(Object other)</code> with <code>@Override</code>.</li>
+<li>Sizes are compared by their characters.</li>
+</ul></div>
+  <div class="vs" data-vs="33-1"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Check the kind of <code>other</code> before casting it. Remember how strings are compared.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Jersey</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">size</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">number</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">Jersey</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">setSize</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">setNumber</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">size</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setSize</span><span class="p">;</span>
+<span class="w">    </span><span class="n">number</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setNumber</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">equals</span><span class="p">(</span><span class="n">Object</span><span class="w"> </span><span class="n">other</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="p">(</span><span class="n">other</span><span class="w"> </span><span class="k">instanceof</span><span class="w"> </span><span class="n">Jersey</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="n">Jersey</span><span class="w"> </span><span class="n">jersey</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">Jersey</span><span class="p">)</span><span class="w"> </span><span class="n">other</span><span class="p">;</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">number</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">jersey</span><span class="p">.</span><span class="na">number</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">size</span><span class="p">.</span><span class="na">equals</span><span class="p">(</span><span class="n">jersey</span><span class="p">.</span><span class="na">size</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span></code></pre></div>
+<p>The <code>instanceof</code> test rejects strings and <code>null</code> before the cast runs. The private fields of the other jersey are readable because this code is inside <code>Jersey</code>.</p></div></details>
+</article>
+<article class="problem" id="problem-2" data-key="33-2">
+  <header><p class="eyebrow">Problem 2 <span class="pill medium">Medium</span></p>
+    <h3>Guest Count</h3>
+    <label class="solved"><input type="checkbox" data-solved="33-2"><span>Solved</span></label></header>
+  <div class="prose"><p>A party planner wants to know how often the same guest was entered. The class <code>Guest</code> is given with a name and a table number, but it has no <code>equals</code>.</p>
+<p>Add <code>equals</code> so that two guests are equal when their names match, ignoring upper and lower case. The table number does not matter. Then write <code>int timesListed(List&lt;Guest&gt; list, Guest wanted)</code>, which returns how many entries equal <code>wanted</code>.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>list</code>: a list of guests with no <code>null</code> elements, possibly empty.</li>
+<li><code>wanted</code>: a guest, not <code>null</code>.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>The number of matching entries.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>List&lt;Guest&gt; list = new ArrayList&lt;&gt;();
+list.add(new Guest(&quot;Ana&quot;, 1));
+list.add(new Guest(&quot;Raj&quot;, 2));
+list.add(new Guest(&quot;ANA&quot;, 5));
+System.out.println(timesListed(list, new Guest(&quot;ana&quot;, 0)));
+System.out.println(list.contains(new Guest(&quot;raj&quot;, 9)));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>2
+true</pre></div></div></div><div class="why"><p><code>"Ana"</code> and <code>"ANA"</code> are the same guest. <code>contains</code> works too, because it uses your <code>equals</code>.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(timesListed(new ArrayList&lt;&gt;(), new Guest(&quot;Ana&quot;, 1)));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>0</pre></div></div></div><div class="why"><p>An empty list has no matches.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Override <code>equals(Object)</code>.</li>
+<li><code>timesListed</code> does not call any getter.</li>
+</ul></div>
+  <div class="vs" data-vs="33-2"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p><code>String</code> has a method <code>equalsIgnoreCase</code>. Once <code>equals</code> is right, the counting method is a short loop.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.ArrayList</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.List</span><span class="p">;</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Guest</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">name</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">table</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">Guest</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">setName</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">setTable</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setName</span><span class="p">;</span>
+<span class="w">    </span><span class="n">table</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setTable</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">equals</span><span class="p">(</span><span class="n">Object</span><span class="w"> </span><span class="n">other</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="p">(</span><span class="n">other</span><span class="w"> </span><span class="k">instanceof</span><span class="w"> </span><span class="n">Guest</span><span class="w"> </span><span class="n">guest</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">name</span><span class="p">.</span><span class="na">equalsIgnoreCase</span><span class="p">(</span><span class="n">guest</span><span class="p">.</span><span class="na">name</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">timesListed</span><span class="p">(</span><span class="n">List</span><span class="o">&lt;</span><span class="n">Guest</span><span class="o">&gt;</span><span class="w"> </span><span class="n">list</span><span class="p">,</span><span class="w"> </span><span class="n">Guest</span><span class="w"> </span><span class="n">wanted</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">Guest</span><span class="w"> </span><span class="n">guest</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">list</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">guest</span><span class="p">.</span><span class="na">equals</span><span class="p">(</span><span class="n">wanted</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">count</span><span class="o">++</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">count</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p>You decide which fields take part in equality. The table is stored but left out. Because the override takes an <code>Object</code>, both your loop and the library's <code>contains</code> use the same rule.</p></div></details>
+</article>
+<article class="problem" id="problem-3" data-key="33-3">
+  <header><p class="eyebrow">Problem 3 <span class="pill medium">Medium</span></p>
+    <h3>Scorecard Backup</h3>
+    <label class="solved"><input type="checkbox" data-solved="33-3"><span>Solved</span></label></header>
+  <div class="prose"><p>A mini golf scorecard records the strokes for each hole. The class <code>Scorecard</code> is given. Add a copy constructor <code>Scorecard(Scorecard other)</code> so that later changes to one card never show up in the other.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>Scorecard(int holes)</code>: a new card with that many holes, all 0.</li>
+<li><code>Scorecard(Scorecard other)</code>: the card to copy.</li>
+<li><code>record(int hole, int strokes)</code>: holes are numbered from 0.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p><code>total()</code> returns the sum of the strokes on that card.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Scorecard card = new Scorecard(3);
+card.record(0, 4);
+Scorecard backup = new Scorecard(card);
+card.record(1, 5);
+System.out.println(card.total());
+System.out.println(backup.total());</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>9
+4</pre></div></div></div><div class="why"><p>The backup keeps what the card held at the moment of copying.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Scorecard card = new Scorecard(2);
+Scorecard backup = new Scorecard(card);
+backup.record(0, 6);
+System.out.println(card.total());
+System.out.println(backup.total());</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>0
+6</pre></div></div></div><div class="why"><p>Changing the copy must not affect the original either.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>The copy has the same number of holes as the original.</li>
+<li>Do not change the other members.</li>
+</ul></div>
+  <div class="vs" data-vs="33-3"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>The only field is an array. What would it mean to copy just the reference?</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.Arrays</span><span class="p">;</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Scorecard</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">strokes</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">Scorecard</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">holes</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">strokes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="kt">int</span><span class="o">[</span><span class="n">holes</span><span class="o">]</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">Scorecard</span><span class="p">(</span><span class="n">Scorecard</span><span class="w"> </span><span class="n">other</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">strokes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Arrays</span><span class="p">.</span><span class="na">copyOf</span><span class="p">(</span><span class="n">other</span><span class="p">.</span><span class="na">strokes</span><span class="p">,</span><span class="w"> </span><span class="n">other</span><span class="p">.</span><span class="na">strokes</span><span class="p">.</span><span class="na">length</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">record</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">hole</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">count</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">strokes</span><span class="o">[</span><span class="n">hole</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">count</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">total</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">sum</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">count</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">strokes</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">sum</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">count</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">sum</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span></code></pre></div>
+<p>The starter makes a shallow copy, so both cards write into one array. <code>Arrays.copyOf</code> creates a new array with the same numbers, which is a deep enough copy because <code>int</code> values cannot be shared.</p></div></details>
+</article>
+<article class="problem" id="problem-4" data-key="33-4">
+  <header><p class="eyebrow">Problem 4 <span class="pill hard">Hard</span></p>
+    <h3>Recipe Variations</h3>
+    <label class="solved"><input type="checkbox" data-solved="33-4"><span>Solved</span></label></header>
+  <div class="prose"><p>A cook wants to try changes to a recipe without ruining the original. <code>Ingredient</code> is given: it has a name and an amount in grams, and the amount can change. Its copy constructor is yours to write.</p>
+<p>Finish both classes:</p>
+<ul>
+<li><code>Ingredient(Ingredient other)</code>: a copy of one ingredient.</li>
+<li><code>Recipe(Recipe other)</code>: a fully independent copy of a recipe.</li>
+<li><code>Recipe.equals</code>: two recipes are equal when they have the same ingredients, with the same names and amounts, in the same order.</li>
+<li><code>Ingredient.equals</code>: same name and same amount.</li>
+</ul></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>add(String name, int grams)</code> adds an ingredient at the end.</li>
+<li><code>scale(int index, int factor)</code> multiplies the amount of the ingredient at that position.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p><code>equals</code> returns a <code>boolean</code>.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Recipe bread = new Recipe();
+bread.add(&quot;flour&quot;, 500);
+bread.add(&quot;salt&quot;, 10);
+Recipe trial = new Recipe(bread);
+System.out.println(bread.equals(trial));
+trial.scale(1, 2);
+System.out.println(bread.equals(trial));
+System.out.println(bread);</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>true
+false
+[flour 500, salt 10]</pre></div></div></div><div class="why"><p>The copy starts out equal. Changing the salt in the trial leaves the original at 10 grams.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Recipe tea = new Recipe();
+Recipe other = new Recipe(tea);
+other.add(&quot;leaves&quot;, 3);
+System.out.println(tea.equals(other));
+System.out.println(tea);</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>false
+[]</pre></div></div></div><div class="why"><p>Adding to the copy does not add to the original.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Neither recipe may share an <code>Ingredient</code> object with the other.</li>
+<li>Both <code>equals</code> methods take an <code>Object</code>.</li>
+</ul></div>
+  <div class="vs" data-vs="33-4"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>A new list that holds the old ingredient objects is still shallow. Lists have an <code>equals</code> that compares element by element, using each element's <code>equals</code>.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.ArrayList</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.List</span><span class="p">;</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Ingredient</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">name</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">grams</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">Ingredient</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">setName</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">setGrams</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setName</span><span class="p">;</span>
+<span class="w">    </span><span class="n">grams</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setGrams</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">Ingredient</span><span class="p">(</span><span class="n">Ingredient</span><span class="w"> </span><span class="n">other</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">other</span><span class="p">.</span><span class="na">name</span><span class="p">;</span>
+<span class="w">    </span><span class="n">grams</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">other</span><span class="p">.</span><span class="na">grams</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">multiply</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">factor</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">grams</span><span class="w"> </span><span class="o">*=</span><span class="w"> </span><span class="n">factor</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">equals</span><span class="p">(</span><span class="n">Object</span><span class="w"> </span><span class="n">other</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="p">(</span><span class="n">other</span><span class="w"> </span><span class="k">instanceof</span><span class="w"> </span><span class="n">Ingredient</span><span class="w"> </span><span class="n">item</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">grams</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">item</span><span class="p">.</span><span class="na">grams</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">name</span><span class="p">.</span><span class="na">equals</span><span class="p">(</span><span class="n">item</span><span class="p">.</span><span class="na">name</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">toString</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">name</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">grams</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Recipe</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="n">Ingredient</span><span class="o">&gt;</span><span class="w"> </span><span class="n">items</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ArrayList</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">Recipe</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">Recipe</span><span class="p">(</span><span class="n">Recipe</span><span class="w"> </span><span class="n">other</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">Ingredient</span><span class="w"> </span><span class="n">item</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">other</span><span class="p">.</span><span class="na">items</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">items</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">Ingredient</span><span class="p">(</span><span class="n">item</span><span class="p">));</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">add</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">grams</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">items</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">Ingredient</span><span class="p">(</span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">grams</span><span class="p">));</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">scale</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">index</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">factor</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">items</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="n">index</span><span class="p">).</span><span class="na">multiply</span><span class="p">(</span><span class="n">factor</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">equals</span><span class="p">(</span><span class="n">Object</span><span class="w"> </span><span class="n">other</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="p">(</span><span class="n">other</span><span class="w"> </span><span class="k">instanceof</span><span class="w"> </span><span class="n">Recipe</span><span class="w"> </span><span class="n">recipe</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">items</span><span class="p">.</span><span class="na">equals</span><span class="p">(</span><span class="n">recipe</span><span class="p">.</span><span class="na">items</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">toString</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">items</span><span class="p">.</span><span class="na">toString</span><span class="p">();</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span></code></pre></div>
+<p>The copy constructor builds a new list and a new ingredient for every entry, so no changeable object is shared. <code>Recipe.equals</code> hands the work to the list, which compares sizes and then calls <code>Ingredient.equals</code> pair by pair. Without that override the two copies would not be equal, because their ingredients are different objects.</p></div></details>
+</article>
+    </section>
+    <nav class="pager" aria-label="Previous and next lesson"><a class="prev" href="32-polymorphism.html"><span>Previous</span><strong>Polymorphism</strong></a><a class="next" href="34-data-modeling-2.html"><span>Next lesson</span><strong>Data Modeling 2</strong></a></nav>
+  </main>
+</div>
+<script src="../assets/manifest.js"></script>
+<script src="../assets/core.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/editor.js"></script>
+<script src="../assets/code.js"></script>
+<script src="../assets/bank/33.js"></script>
+<script src="../assets/lesson.js"></script>
+</body>
+</html>

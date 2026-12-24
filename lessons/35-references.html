@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="cs124-token" content="__CS124_TOKEN__">
+<title>References: Java lesson and practice | CS 124 UIUC</title>
+<meta name="description" content="Variables of class and array types hold references; learn what assignment and method calls copy, how aliasing changes things, and how to simplify tangled…">
+<link rel="canonical" href="https://agikukudala.github.io/UIUC-CS124_prof/lessons/35-references.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="References: Java lesson and practice | CS 124 UIUC">
+<meta property="og:url" content="https://agikukudala.github.io/UIUC-CS124_prof/lessons/35-references.html">
+<meta property="og:image" content="https://agikukudala.github.io/UIUC-CS124_prof/docs/question.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="Variables of class and array types hold references; learn what assignment and method calls copy, how aliasing changes things, and how to simplify tangled…">
+<script>try{var t=localStorage.getItem('cs124:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body class="lesson" data-lesson="35">
+<header class="topbar">
+  <a class="brand" href="../index.html"><strong>CS 124</strong><span>Study site</span></a>
+  <nav aria-label="Site">
+    <a href="../index.html">Lessons</a>
+    <a href="../review.html">Review<span class="badge" data-due hidden></span></a>
+    <a href="../playground.html">Playground</a>
+    <a href="../proficiency-exam.html">Prof exam</a>
+  </nav>
+  <div class="tools">
+    <span class="compiler" data-compiler><i></i><span>Compiler</span></span>
+    <button class="theme" type="button" data-theme-toggle aria-label="Switch between light and dark mode"><i aria-hidden="true"></i></button>
+  </div>
+</header>
+<div class="offline" data-offline hidden></div>
+
+<div class="layout">
+  <aside class="toc" aria-label="On this page">
+    <p class="tag">Reading</p><ol><li><a href="#a-change-that-shows-up-elsewhere" data-marks=""><span>A change that shows up elsewhere</span></a></li><li><a href="#what-a-variable-holds" data-marks="q:35.primitive-copy"><span>What a variable holds</span></a></li><li><a href="#what-assignment-copies" data-marks="q:35.object-count q:35.move-vs-change"><span>What assignment copies</span></a></li><li><a href="#passing-arguments-to-methods" data-marks="q:35.mutate-then-reassign q:35.fix-the-clear q:35.what-after-call c:35.return-the-new"><span>Passing arguments to methods</span></a></li><li><a href="#why-you-cannot-just-swap" data-marks="q:35.swap-fields c:35.reverse-in-place"><span>Why you cannot just swap</span></a></li><li><a href="#references-in-arrays-and-fields" data-marks="q:35.loop-variable"><span>References in arrays and fields</span></a></li><li><a href="#compares-references" data-marks="q:35.which-true"><span>== compares references</span></a></li><li><a href="#simplifying-tangled-code" data-marks="q:35.safe-simplify"><span>Simplifying tangled code</span></a></li><li><a href="#recap" data-marks=""><span>Recap</span></a></li></ol>
+    <p class="tag">Then</p><ol><li><a href="#drill" data-marks="q:35.r-field-alias q:35.r-return-assign q:35.r-list-of-arrays q:35.r-which-method-works"><span>Drill</span></a></li></ol>
+    <p class="tag">In VS Code</p><ol><li><a href="#problem-1" data-pmark="35-1"><span>Volume Boost</span></a></li><li><a href="#problem-2" data-pmark="35-2"><span>Trade Cards</span></a></li><li><a href="#problem-3" data-pmark="35-3"><span>Door Sign Cleanup</span></a></li><li><a href="#problem-4" data-pmark="35-4"><span>Seating Chart Undo</span></a></li></ol>
+  </aside>
+  <main>
+    <header class="lesson-head">
+      <p class="eyebrow">Week 8, lesson 35 of 70</p>
+      <h1>References</h1>
+      <p class="lede">Variables of class and array types hold references; learn what assignment and method calls copy, how aliasing changes things, and how to simplify tangled code.</p>
+    </header>
+    <section class="warmup" data-warmup hidden></section>
+    <article class="prose tutorial">
+<h2 id="a-change-that-shows-up-elsewhere">A change that shows up elsewhere</h2>
+<p>Here is a program that appears to break a basic rule. It changes <code>b</code> and then prints <code>a</code>:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">};</span>
+<span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">a</span><span class="p">;</span>
+<span class="n">b</span><span class="o">[</span><span class="mi">0</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">100</span><span class="p">;</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">a</span><span class="o">[</span><span class="mi">0</span><span class="o">]</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>100</pre></div>
+<p>Nothing assigned to <code>a</code> after its first line, yet what it shows is different. If <code>a</code> and <code>b</code> were numbers this could not happen. Arrays and objects work differently from numbers, and most confusing bugs in programs that use objects come from forgetting how. This lesson puts the rule in one place so that you can trace any such program.</p>
+<h2 id="what-a-variable-holds">What a variable holds</h2>
+<p>A variable of a <strong>primitive</strong> type, such as <code>int</code>, <code>double</code>, <code>boolean</code> or <code>char</code>, holds the value itself. Copy it and you have two independent values:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">5</span><span class="p">;</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">y</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">x</span><span class="p">;</span>
+<span class="n">y</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">9</span><span class="p">;</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">x</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">y</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>5 9</pre></div>
+<p>A variable of any other type, such as a class, an array, a <code>String</code> or a <code>List</code>, holds a <strong>reference</strong>: a value that says where an object is. The object lives elsewhere. After <code>int[] a = {1, 2, 3};</code> memory looks like this:</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>a  ────────&gt;  [ 1 | 2 | 3 ]</code></pre></div>
+<p>A reference variable may also hold <code>null</code>, meaning it refers to no object at all.</p>
+<p>This gives a way to read any program that uses objects. Draw a box for each variable and write a primitive value inside its box. For a reference, draw the object somewhere else and put an arrow from the box to it. Then run the program one line at a time, and after each line change either a box or an object, never both by accident.</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>int size = 3;            size  [ 3 ]
+int[] a = new int[size]; a     [ •─]───&gt;  [ 0 | 0 | 0 ]
+String name = null;      name  [ null ]</code></pre></div>
+<p>The variable <code>size</code> is the number itself. The variable <code>a</code> only leads to the array, and <code>name</code> leads nowhere yet.</p>
+<section class="deck" data-deck="35.primitive-copy" aria-label="Check yourself"></section>
+<h2 id="what-assignment-copies">What assignment copies</h2>
+<p><code>=</code> always copies what is <strong>in</strong> the variable on the right. For a primitive that is the value. For a reference type it is the reference, so no new object appears:</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>int[] b = a;
+
+a  ────────&gt;  [ 1 | 2 | 3 ]
+                 ^
+b  ──────────────┘</code></pre></div>
+<p>Two names for one object is called <strong>aliasing</strong>. A change made through either name is seen through both, because there is only one thing to change. Only <code>new</code>, or code that uses <code>new</code> for you such as an array literal or <code>Arrays.copyOf</code>, creates another object.</p>
+<p>Keep two kinds of statement apart. <code>b[0] = 100</code> follows the arrow and changes the object. <code>b = new int[] {7}</code> moves the arrow and leaves the object alone:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">};</span>
+<span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">a</span><span class="p">;</span>
+<span class="n">b</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="p">{</span><span class="mi">7</span><span class="p">};</span>
+<span class="n">b</span><span class="o">[</span><span class="mi">0</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">8</span><span class="p">;</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">a</span><span class="o">[</span><span class="mi">0</span><span class="o">]</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">b</span><span class="o">[</span><span class="mi">0</span><span class="o">]</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>1 8</pre></div>
+<p>After the third line <code>a</code> and <code>b</code> no longer refer to the same array, so the later change cannot reach <code>a</code>.</p>
+<p>Aliasing is not a mistake in itself. A list of players and a variable for "whoever has the turn" should refer to the same player object, so that points awarded through one are seen through the other. The mistake is aliasing when you wanted a copy, such as saving a "backup" of an array with <code>int[] backup = data;</code>. The first change to <code>data</code> changes the backup too. For a real backup, use <code>Arrays.copyOf(data, data.length)</code>.</p>
+<section class="deck" data-deck="35.object-count 35.move-vs-change" aria-label="Check yourself"></section>
+<h2 id="passing-arguments-to-methods">Passing arguments to methods</h2>
+<p>Calling a method copies each argument into a parameter, exactly as assignment does. The parameter is a new variable that belongs to the method.</p>
+<p>So a method can change an object it was given, because its copy of the reference points at the same object:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Counter</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="kt">void</span><span class="w"> </span><span class="nf">bump</span><span class="p">(</span><span class="n">Counter</span><span class="w"> </span><span class="n">c</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">c</span><span class="p">.</span><span class="na">count</span><span class="o">++</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="n">Counter</span><span class="w"> </span><span class="n">clicks</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Counter</span><span class="p">();</span>
+<span class="n">bump</span><span class="p">(</span><span class="n">clicks</span><span class="p">);</span>
+<span class="n">bump</span><span class="p">(</span><span class="n">clicks</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">clicks</span><span class="p">.</span><span class="na">count</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>2</pre></div>
+<p>(The field is public here only to keep the example short.)</p>
+<p>But a method cannot make the caller's variable refer to something else. Assigning to the parameter moves only the method's own arrow:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Counter</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="kt">void</span><span class="w"> </span><span class="nf">reset</span><span class="p">(</span><span class="n">Counter</span><span class="w"> </span><span class="n">c</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">c</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Counter</span><span class="p">();</span>
+<span class="w">  </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"inside "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">c</span><span class="p">.</span><span class="na">count</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="n">Counter</span><span class="w"> </span><span class="n">clicks</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Counter</span><span class="p">();</span>
+<span class="n">clicks</span><span class="p">.</span><span class="na">count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">6</span><span class="p">;</span>
+<span class="n">reset</span><span class="p">(</span><span class="n">clicks</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"outside "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">clicks</span><span class="p">.</span><span class="na">count</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>inside 0
+outside 6</pre></div>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>during reset, after c = new Counter():
+
+clicks ───&gt;  [ Counter: count 6 ]
+c      ───&gt;  [ Counter: count 0 ]   (discarded when reset returns)</code></pre></div>
+<p>The same holds for a primitive parameter: changing it inside the method changes nothing outside. To give a caller a new value or a new object, <strong>return</strong> it and let the caller assign it: <code>clicks = fresh();</code>.</p>
+<div class="admonition warning">
+<p class="admonition-title">Common mistake: reassigning a parameter</p>
+<p><code>void clear(List&lt;String&gt; names) { names = new ArrayList&lt;&gt;(); }</code> leaves the caller's list full. Use <code>names.clear();</code>, which changes the object, or return a new list.</p>
+</div>
+<p>When you trace a call, draw the parameters as new boxes beside the caller's variables, pointing at the same objects. Work through the method using only the parameter boxes. When it returns, erase them. Whatever changed inside an object stays changed; whatever changed only in a parameter box is gone.</p>
+<p>The same three-step thought answers most questions about methods: which object does this arrow lead to, does the line follow the arrow or move it, and who else has an arrow to the same place?</p>
+<section class="deck" data-deck="35.mutate-then-reassign 35.fix-the-clear 35.what-after-call" aria-label="Check yourself"></section><section class="exercise" id="ex-return-the-new" data-exercise="35.return-the-new" aria-label="Exercise"></section>
+<h2 id="why-you-cannot-just-swap">Why you cannot just swap</h2>
+<p>A classic test of all this is a method that tries to exchange two values:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">void</span><span class="w"> </span><span class="nf">swap</span><span class="p">(</span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">first</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">second</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">held</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">first</span><span class="p">;</span>
+<span class="w">  </span><span class="n">first</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">second</span><span class="p">;</span>
+<span class="w">  </span><span class="n">second</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">held</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">left</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mi">1</span><span class="p">};</span>
+<span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">right</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mi">2</span><span class="p">};</span>
+<span class="n">swap</span><span class="p">(</span><span class="n">left</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">left</span><span class="o">[</span><span class="mi">0</span><span class="o">]</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">right</span><span class="o">[</span><span class="mi">0</span><span class="o">]</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>1 2</pre></div>
+<p>The method swaps its own two parameters, which then vanish. The caller's variables never moved. What a method <strong>can</strong> swap is something stored inside an object it can reach, such as two elements of an array:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">void</span><span class="w"> </span><span class="nf">swap</span><span class="p">(</span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">values</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">j</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">held</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">values</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="p">;</span>
+<span class="w">  </span><span class="n">values</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">values</span><span class="o">[</span><span class="n">j</span><span class="o">]</span><span class="p">;</span>
+<span class="w">  </span><span class="n">values</span><span class="o">[</span><span class="n">j</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">held</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">scores</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">};</span>
+<span class="n">swap</span><span class="p">(</span><span class="n">scores</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">scores</span><span class="o">[</span><span class="mi">0</span><span class="o">]</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">scores</span><span class="o">[</span><span class="mi">1</span><span class="o">]</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>2 1</pre></div>
+<p>To swap two variables, write the three lines where the variables are declared. In all cases you need the temporary variable, or the first value is lost.</p>
+<section class="deck" data-deck="35.swap-fields" aria-label="Check yourself"></section><section class="exercise" id="ex-reverse-in-place" data-exercise="35.reverse-in-place" aria-label="Exercise"></section>
+<h2 id="references-in-arrays-and-fields">References in arrays and fields</h2>
+<p>Elements of an array of objects are references too, and so are fields. An enhanced <code>for</code> loop copies each reference into the loop variable. Calling methods on it changes the real objects, while assigning to it changes nothing:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="o">[][]</span><span class="w"> </span><span class="n">rows</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{{</span><span class="mi">1</span><span class="p">},</span><span class="w"> </span><span class="p">{</span><span class="mi">2</span><span class="p">}};</span>
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">row</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">rows</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">row</span><span class="o">[</span><span class="mi">0</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">row</span><span class="o">[</span><span class="mi">0</span><span class="o">]</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">10</span><span class="p">;</span>
+<span class="w">  </span><span class="n">row</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="p">{</span><span class="mi">0</span><span class="p">};</span>
+<span class="p">}</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">rows</span><span class="o">[</span><span class="mi">0</span><span class="o">][</span><span class="mi">0</span><span class="o">]</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">rows</span><span class="o">[</span><span class="mi">1</span><span class="o">][</span><span class="mi">0</span><span class="o">]</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>10 20</pre></div>
+<p>Strings are references as well, but a string cannot be changed. Every method that seems to change one returns a new string, so sharing a string is never a surprise.</p>
+<section class="deck" data-deck="35.loop-variable" aria-label="Check yourself"></section>
+<h2 id="compares-references"><code>==</code> compares references</h2>
+<p>For references, <code>==</code> is <code>true</code> when both sides point to the same object. <code>equals</code> compares contents, for classes that define it. Aliases are <code>==</code>; two objects built separately are not, however alike.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="n">String</span><span class="w"> </span><span class="n">typed</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">String</span><span class="p">(</span><span class="s">"yes"</span><span class="p">);</span>
+<span class="n">String</span><span class="w"> </span><span class="n">stored</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"yes"</span><span class="p">;</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">typed</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">stored</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">typed</span><span class="p">.</span><span class="na">equals</span><span class="p">(</span><span class="n">stored</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>false
+true</pre></div>
+<p>Use <code>==</code> with <code>null</code>, and when you really mean "this very object".</p>
+<p>One special case catches people who expect <code>==</code> to fail for every pair of strings. Two string literals with the same characters may be shared by Java, so <code>==</code> can be <code>true</code> for them and <code>false</code> for a string built while the program runs. A test with <code>==</code> can therefore pass in your examples and fail with real input. Always compare the contents of strings with <code>equals</code>.</p>
+<section class="deck" data-deck="35.which-true" aria-label="Check yourself"></section>
+<h2 id="simplifying-tangled-code">Simplifying tangled code</h2>
+<p>Uncertainty about references often produces code that does more than it needs to. A few patterns to remove:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Tangled</th>
+<th>Simple</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>if (x &gt; 3) { return true; } else { return false; }</code></td>
+<td><code>return x &gt; 3;</code></td>
+</tr>
+<tr>
+<td><code>if (done == true)</code></td>
+<td><code>if (done)</code></td>
+</tr>
+<tr>
+<td><code>int[] r = new int[0]; r = make();</code></td>
+<td><code>int[] r = make();</code></td>
+</tr>
+<tr>
+<td><code>int sum = a + b; return sum;</code></td>
+<td><code>return a + b;</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>The third row deserves a note: the first array is created and immediately dropped. When nothing refers to an object any more, Java reclaims its memory on its own.</p>
+<p>Simplifying must keep the behavior. Removing a copy is safe only if nobody relied on the two being separate. Ask what each arrow is for before deleting the line that draws it.</p>
+<p>The same eye for references helps with larger code. A method that copies its array, loops to copy it back, and returns a third copy is usually written by someone unsure which of the three the caller will see. Decide that first: change the given object, or return a new one. Do one of the two, name the method to match, such as <code>sortInPlace</code> against <code>sortedCopy</code>, and most of the extra lines disappear.</p>
+<section class="deck" data-deck="35.safe-simplify" aria-label="Check yourself"></section>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Primitive variables hold values. All other variables hold references or <code>null</code>.</li>
+<li>Assignment and argument passing copy what is in the variable, never the object.</li>
+<li>Changing an object through any reference is visible through all of them.</li>
+<li>Reassigning a variable or parameter affects only that variable.</li>
+<li>A method can swap array elements or fields, but not the caller's variables.</li>
+<li><code>==</code> compares references; <code>equals</code> compares contents where it is defined.</li>
+<li>Simplify code, but keep any copy that protects an object from change.</li>
+</ul>
+    </article>
+    <section class="drill-section" id="drill">
+      <h2>Drill</h2>
+      <p>New questions on what you just read, plus anything you missed on the way and a few from earlier lessons. Misses come back at the end.</p>
+      <div data-drill="35.r-field-alias 35.r-return-assign 35.r-list-of-arrays 35.r-which-method-works"></div>
+    </section>
+    <section class="problems" id="problems">
+      <h2>Four problems</h2>
+      <p>Do these in VS Code. <strong>Open in VS Code</strong> creates the file with the starting code and both examples, and <strong>Check my file</strong> compiles what you saved and compares the output.</p>
+      
+<article class="problem" id="problem-1" data-key="35-1">
+  <header><p class="eyebrow">Problem 1 <span class="pill easy">Easy</span></p>
+    <h3>Volume Boost</h3>
+    <label class="solved"><input type="checkbox" data-solved="35-1"><span>Solved</span></label></header>
+  <div class="prose"><p>A music player stores the volume of each speaker in an array. Write <code>void boost(int[] volumes, int amount)</code>, which raises every volume by <code>amount</code>, but never above 10. The method returns nothing: it changes the caller's array.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>volumes</code>: an array of values from 0 to 10, possibly empty.</li>
+<li><code>amount</code>: 0 or more.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>Nothing is returned. The elements of the array passed in are updated.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>int[] volumes = {2, 9, 5};
+int[] same = volumes;
+boost(volumes, 3);
+System.out.println(Arrays.toString(same));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>[5, 10, 8]</pre></div></div></div><div class="why"><p><code>same</code> refers to the same array, so it shows the new values. The 9 stops at 10.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>int[] quiet = new int[0];
+boost(quiet, 4);
+System.out.println(quiet.length);</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>0</pre></div></div></div><div class="why"><p>An empty array stays empty.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Do not create a new array.</li>
+<li><code>volumes</code> is not <code>null</code>.</li>
+</ul></div>
+  <div class="vs" data-vs="35-1"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>An enhanced <code>for</code> loop gives you a copy of each <code>int</code>. Which kind of loop lets you write back?</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.Arrays</span><span class="p">;</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">boost</span><span class="p">(</span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">volumes</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">amount</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">volumes</span><span class="p">.</span><span class="na">length</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">volumes</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Math</span><span class="p">.</span><span class="na">min</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="n">volumes</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">amount</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span></code></pre></div>
+<p>The method writes through its parameter into the caller's array. Assigning to an <code>int</code> loop variable would change only the variable, so an index is needed.</p></div></details>
+</article>
+<article class="problem" id="problem-2" data-key="35-2">
+  <header><p class="eyebrow">Problem 2 <span class="pill medium">Medium</span></p>
+    <h3>Trade Cards</h3>
+    <label class="solved"><input type="checkbox" data-solved="35-2"><span>Solved</span></label></header>
+  <div class="prose"><p>Two children trade cards. <code>Kid</code> is given, with one field for the card they hold. Write <code>void trade(Kid a, Kid b)</code> so that afterwards each kid holds the card the other had. If either argument is <code>null</code>, do nothing.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>a</code>, <code>b</code>: kids, possibly <code>null</code>, possibly the same object.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>Nothing is returned. The cards of the two kids are exchanged.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Kid mia = new Kid(&quot;dragon&quot;);
+Kid leo = new Kid(&quot;robot&quot;);
+trade(mia, leo);
+System.out.println(mia.getCard() + &quot; &quot; + leo.getCard());</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>robot dragon</pre></div></div></div><div class="why"><p>The objects stay where they are. Only the cards inside them change places.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Kid zed = new Kid(&quot;comet&quot;);
+trade(zed, null);
+trade(zed, zed);
+System.out.println(zed.getCard());</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>comet</pre></div></div></div><div class="why"><p>A trade with nobody does nothing, and a trade with oneself leaves the card as it was.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Do not create new <code>Kid</code> objects.</li>
+<li>Do not change <code>Kid</code>.</li>
+</ul></div>
+  <div class="vs" data-vs="35-2"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Swapping the parameters <code>a</code> and <code>b</code> would be useless. What can you change that the caller will still see?</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Kid</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">card</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">Kid</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">setCard</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">card</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setCard</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">getCard</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">card</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">setCard</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">setTo</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">card</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setTo</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">trade</span><span class="p">(</span><span class="n">Kid</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">Kid</span><span class="w"> </span><span class="n">b</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">a</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">null</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">null</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="n">String</span><span class="w"> </span><span class="n">held</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">a</span><span class="p">.</span><span class="na">getCard</span><span class="p">();</span>
+<span class="w">  </span><span class="n">a</span><span class="p">.</span><span class="na">setCard</span><span class="p">(</span><span class="n">b</span><span class="p">.</span><span class="na">getCard</span><span class="p">());</span>
+<span class="w">  </span><span class="n">b</span><span class="p">.</span><span class="na">setCard</span><span class="p">(</span><span class="n">held</span><span class="p">);</span>
+<span class="p">}</span></code></pre></div>
+<p>The starter only rearranges its own parameters. The solution changes the objects the parameters point to, which are the caller's objects. When both are the same kid, the card is read and written back unchanged.</p></div></details>
+</article>
+<article class="problem" id="problem-3" data-key="35-3">
+  <header><p class="eyebrow">Problem 3 <span class="pill medium">Medium</span></p>
+    <h3>Door Sign Cleanup</h3>
+    <label class="solved"><input type="checkbox" data-solved="35-3"><span>Solved</span></label></header>
+  <div class="prose"><p>A coworker wrote <code>canEnter</code> to decide whether a visitor may enter a lab. It is much longer than it needs to be, and it gets one case wrong. Rewrite it so that the body is a single <code>return</code> statement that follows the rules below.</p>
+<p>The rules it implements: a <code>null</code> badge may not enter. Otherwise the visitor may enter if the badge is <code>"staff"</code>, or if they are escorted.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>badge</code>: a string, possibly <code>null</code>.</li>
+<li><code>escorted</code>: a <code>boolean</code>.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>A <code>boolean</code>.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(canEnter(&quot;staff&quot;, false));
+System.out.println(canEnter(&quot;guest&quot;, false));
+System.out.println(canEnter(&quot;guest&quot;, true));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>true
+false
+true</pre></div></div></div><div class="why"><p>Staff may enter alone. A guest needs an escort.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(canEnter(null, true));
+System.out.println(canEnter(new String(&quot;staff&quot;), false));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>false
+true</pre></div></div></div><div class="why"><p>With no badge even an escort is not enough. A staff badge counts however the string was made.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>One statement in the method body.</li>
+<li>No <code>if</code>, and no <code>== true</code> or <code>== false</code>.</li>
+</ul></div>
+  <div class="vs" data-vs="35-3"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>The <code>null</code> rule rules things out, so it joins the rest with <code>&amp;&amp;</code> and comes first. Compare strings by contents.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">public</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">canEnter</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">badge</span><span class="p">,</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="n">escorted</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">badge</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="kc">null</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="p">(</span><span class="n">badge</span><span class="p">.</span><span class="na">equals</span><span class="p">(</span><span class="s">"staff"</span><span class="p">)</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">escorted</span><span class="p">);</span>
+<span class="p">}</span></code></pre></div>
+<p>The parentheses are needed because <code>&amp;&amp;</code> binds more tightly than <code>||</code>. The original also had a bug that the second example exposes: <code>==</code> on strings compares references, so <code>equals</code> is used.</p></div></details>
+</article>
+<article class="problem" id="problem-4" data-key="35-4">
+  <header><p class="eyebrow">Problem 4 <span class="pill hard">Hard</span></p>
+    <h3>Seating Chart Undo</h3>
+    <label class="solved"><input type="checkbox" data-solved="35-4"><span>Solved</span></label></header>
+  <div class="prose"><p>A teacher arranges desks in a row and wants to undo mistakes. Write the class <code>Chart</code>:</p>
+<ul>
+<li><code>Chart(String[] setNames)</code> stores the names. Later changes to the caller's array must not affect the chart.</li>
+<li><code>swap(int i, int j)</code> exchanges two names. Before doing so, the chart remembers how it looked.</li>
+<li><code>undo()</code> restores the arrangement from before the most recent <code>swap</code>. Only one step is remembered: calling <code>undo</code> again, or before any swap, does nothing.</li>
+<li><code>current()</code> returns a copy of the names, so that the caller cannot change the chart through it.</li>
+</ul></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>setNames</code>: a non-null array of strings.</li>
+<li><code>i</code>, <code>j</code>: valid indices.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p><code>current()</code> returns a <code>String[]</code>.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>String[] names = {&quot;Ari&quot;, &quot;Bea&quot;, &quot;Cy&quot;};
+Chart chart = new Chart(names);
+names[0] = &quot;Zed&quot;;
+chart.swap(0, 2);
+System.out.println(Arrays.toString(chart.current()));
+chart.undo();
+System.out.println(Arrays.toString(chart.current()));
+chart.undo();
+System.out.println(Arrays.toString(chart.current()));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>[Cy, Bea, Ari]
+[Ari, Bea, Cy]
+[Ari, Bea, Cy]</pre></div></div></div><div class="why"><p>Changing <code>names</code> after the chart was made has no effect. The second <code>undo</code> has nothing left to restore.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Chart chart = new Chart(new String[] {&quot;Ann&quot;, &quot;Bo&quot;});
+chart.current()[0] = &quot;Hacked&quot;;
+chart.undo();
+chart.swap(0, 1);
+chart.swap(0, 1);
+chart.undo();
+System.out.println(Arrays.toString(chart.current()));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>[Bo, Ann]</pre></div></div></div><div class="why"><p>Writing into the returned array changes nothing. After two swaps, <code>undo</code> takes back only the second.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Both the current and the remembered arrangement are private.</li>
+<li><code>Arrays.copyOf</code> may be used.</li>
+</ul></div>
+  <div class="vs" data-vs="35-4"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>The remembered arrangement must be a separate array, taken before the swap. <code>null</code> is a handy way to say that there is nothing to undo.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.Arrays</span><span class="p">;</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Chart</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="n">names</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="n">before</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">Chart</span><span class="p">(</span><span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="n">setNames</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">names</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Arrays</span><span class="p">.</span><span class="na">copyOf</span><span class="p">(</span><span class="n">setNames</span><span class="p">,</span><span class="w"> </span><span class="n">setNames</span><span class="p">.</span><span class="na">length</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">swap</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">j</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">before</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">current</span><span class="p">();</span>
+<span class="w">    </span><span class="n">String</span><span class="w"> </span><span class="n">held</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">names</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="p">;</span>
+<span class="w">    </span><span class="n">names</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">names</span><span class="o">[</span><span class="n">j</span><span class="o">]</span><span class="p">;</span>
+<span class="w">    </span><span class="n">names</span><span class="o">[</span><span class="n">j</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">held</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">undo</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">before</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="kc">null</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">names</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">before</span><span class="p">;</span>
+<span class="w">      </span><span class="n">before</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">null</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="nf">current</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">Arrays</span><span class="p">.</span><span class="na">copyOf</span><span class="p">(</span><span class="n">names</span><span class="p">,</span><span class="w"> </span><span class="n">names</span><span class="p">.</span><span class="na">length</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span></code></pre></div>
+<p>The starter has three aliases that should be copies: the constructor, the remembered state and the returned array. Copying at those borders means the chart's arrays are reachable only by the chart. Strings cannot change, so a copy of the array is deep enough.</p></div></details>
+</article>
+    </section>
+    <nav class="pager" aria-label="Previous and next lesson"><a class="prev" href="34-data-modeling-2.html"><span>Previous</span><strong>Data Modeling 2</strong></a><a class="next" href="36-references-and-polymorphism.html"><span>Next lesson</span><strong>References and Polymorphism</strong></a></nav>
+  </main>
+</div>
+<script src="../assets/manifest.js"></script>
+<script src="../assets/core.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/editor.js"></script>
+<script src="../assets/code.js"></script>
+<script src="../assets/bank/35.js"></script>
+<script src="../assets/lesson.js"></script>
+</body>
+</html>

@@ -1,0 +1,322 @@
+[[mcq]]
+id = "what-to-keep"
+after = "Start with sentences"
+ask = '''One sentence in a description reads: "A returned scooter cannot be rented again until staff have charged it." What does it tell you about the design?'''
+right = ['''Returned and rentable are not the same''', '''The sentence names a condition between returning and renting. A design without it would let a flat scooter be rented.''']
+wrong = [
+  ['''Staff should be a class of their own''', '''Nothing here says staff have their own information or behavior that the program needs.'''],
+  ['''Each scooter needs a static battery''', '''A static field is shared, but every scooter has its own charge.'''],
+  ['''Renting and returning are one action''', '''They are two different events, with different rules about when each may happen.'''],
+]
+
+[[mcq]]
+id = "noun-or-field"
+after = "Classes and names"
+ask = '''A bakery app stores orders. Each order has a list of items, a pickup time and a customer's first name, used only to call them up. What should the customer be?'''
+right = ['''A `String` field of the order''', '''Only a name is needed, and nothing is done with the customer, so a class would add work without a purpose.''']
+wrong = [
+  ['''A class with its own methods''', '''A class is worth it when the thing has several pieces of information or behavior. Here there is one name and no action.'''],
+  ['''A static field of the class''', '''A static field is shared by all orders, so every order would have the same customer.'''],
+  ['''A method that reads the name''', '''A method describes an action or a question. The name itself has to be stored somewhere.'''],
+]
+
+[[mcq]]
+id = "redundant-state"
+after = "Choosing the state"
+ask = '''A `Tank` stores `liters`, `capacity` and `boolean full`. What is the main risk of this design?'''
+right = ['''`full` can disagree with the others''', '''Every change to `liters` or `capacity` must also update `full`. Calculating it in a method removes that possibility.''']
+wrong = [
+  ['''`full` makes the object use much memory''', '''One `boolean` costs almost nothing. The problem is that the same fact is stored twice.'''],
+  ['''`full` cannot be read by other classes''', '''A private field can have a getter like any other.'''],
+  ['''`full` cannot change after creation''', '''Nothing marks it `final`. It can change, and it may change at the wrong moments.'''],
+]
+
+[[mcq]]
+id = "derive-state"
+after = "Choosing the state"
+ask = '''A `Kettle` stores `int ml` and `int degrees`. Which method needs no extra field?'''
+right = ['''`boolean isBoiling()`''', '''It can be calculated as `degrees >= 100`, from a value the kettle already stores.''']
+wrong = [
+  ['''`String ownerName()`''', '''Neither stored number says who owns the kettle.'''],
+  ['''`int timesBoiled()`''', '''The current temperature says nothing about the past. A count has to be stored as it happens.'''],
+  ['''`int firstFillMl()`''', '''`ml` holds only the current amount. An earlier amount is lost unless it is saved.'''],
+]
+
+[[mcq]]
+id = "no-setter"
+after = "Choosing the methods"
+ask = '''A `Ride` at a fair has `board()`, which refuses riders when full, and a private `riders` field. A teammate adds `setRiders(int n)` with no check. What is lost?'''
+right = ['''The guarantee that it is not overfull''', '''`setRiders` lets any code skip the rule in `board`, so the class can no longer promise it.''']
+wrong = [
+  ['''The privacy of the `riders` name''', '''The field is still private. What changed is that outside code can now choose its value.'''],
+  ['''The ability to call `board` at all''', '''`board` works as before. There is simply a second way around it.'''],
+  ['''The use of the class in an array''', '''Setters have nothing to do with where objects can be stored.'''],
+]
+
+[[mcq]]
+id = "owner-check"
+after = "The finished class"
+ask = '''What does this print?'''
+code = '''
+class Cubby {
+  private String owner;
+
+  boolean take(String name) {
+    if (owner != null) {
+      return false;
+    }
+    owner = name;
+    return true;
+  }
+}
+Cubby c = new Cubby();
+System.out.print(c.take("Al") + " ");
+System.out.print(c.take("Al") + " ");
+System.out.println(c.take("Bo"));
+'''
+verify = "output"
+right = ['''`true false false`''', '''The first call finds no owner and stores one. After that `owner` is not `null`, whoever is asking.''']
+wrong = [
+  ['''`true true false`''', '''The method does not compare names. A second call by the same person is refused too.'''],
+  ['''`true false true`''', '''Nothing ever sets `owner` back to `null`, so Bo is refused.'''],
+  ['''`true true true`''', '''The `if` returns early once an owner is stored.'''],
+]
+
+[[code]]
+id = "cart-full"
+after = "The finished class"
+title = "Derive, don't store"
+kind = "function"
+prompt = '''
+`Cart` has a field `items` and a constant `LIMIT`. Write `boolean add()`, which adds one item unless the cart is full and returns whether it did, and `boolean isFull()`. Add no fields.
+'''
+starter = '''
+class Cart {
+  static final int LIMIT = 3;
+  private int items;
+
+  boolean add() {
+    return false;
+  }
+
+  boolean isFull() {
+    return false;
+  }
+}
+'''
+solution = '''
+class Cart {
+  static final int LIMIT = 3;
+  private int items;
+
+  boolean add() {
+    if (isFull()) {
+      return false;
+    }
+    items++;
+    return true;
+  }
+
+  boolean isFull() {
+    return items == LIMIT;
+  }
+}
+'''
+hint = '''Write `isFull` first, then let `add` use it.'''
+takeaway = '''A fact that follows from other fields is a method, not another field.'''
+[[code.tests]]
+run = '''Cart c = new Cart();
+System.out.println(c.add() + " " + c.isFull());'''
+expect = "true false"
+[[code.tests]]
+run = '''Cart c = new Cart();
+c.add();
+c.add();
+c.add();
+System.out.println(c.isFull() + " " + c.add());'''
+expect = "true false"
+
+[[mcq]]
+id = "who-is-responsible"
+after = "Objects working together"
+ask = '''A `Shelf` holds `Book` objects. The rule "a book can be lent only if it is not already out" belongs where?'''
+right = ['''In a method of `Book`''', '''The rule is about one book's state, so the class that owns that state enforces it, whoever asks.''']
+wrong = [
+  ['''In each caller of `Shelf`''', '''Then every caller must remember the rule, and one that forgets breaks it.'''],
+  ['''In the constructor of `Shelf`''', '''A constructor runs once, when the shelf is created. Lending happens later.'''],
+  ['''In a field of every `Shelf`''', '''A field stores information. It does not check anything by itself.'''],
+]
+
+[[mcq]]
+id = "record-accessor"
+after = "Records"
+ask = '''Which line completes this so that it prints `4`?'''
+code = '''
+record Die(int sides) {
+}
+Die d = new Die(4);
+____
+'''
+verify = "fill"
+prints = "4"
+right = ['''`System.out.println(d.sides());`''', '''A record provides an accessor method with the same name as the value.''']
+wrong = [
+  ['''`System.out.println(d.getSides());`''', '''Records do not add `get` to the name. This method does not exist.'''],
+  ['''`System.out.println(Die.sides);`''', '''`sides` belongs to each instance, not to the record type.'''],
+  ['''`System.out.println(d);`''', '''Printing the record itself shows `Die[sides=4]`, not just the number.'''],
+]
+
+[[mcq]]
+id = "record-equals"
+after = "Records"
+ask = '''What does this print?'''
+code = '''
+record Pos(int row, int col) {
+}
+Pos a = new Pos(2, 5);
+Pos b = new Pos(2, 5);
+System.out.println((a == b) + " " + a.equals(b));
+'''
+verify = "output"
+right = ['''`false true`''', '''Two `new` calls make two objects, so `==` is `false`. A record's `equals` compares the contents.''']
+wrong = [
+  ['''`true true`''', '''`==` asks whether both are the same object, even for records with equal contents.'''],
+  ['''`false false`''', '''This would be so for a plain class with no `equals` of its own. Records compare their values.'''],
+  ['''`true false`''', '''This has the two tests the wrong way round.'''],
+]
+
+[[type]]
+id = "declare-record"
+after = "Records"
+ask = '''Fill in the first line that declares a record `Coin` holding one `int` called `cents`. Include the opening brace.'''
+code = '''
+____
+}
+System.out.println(new Coin(25).cents());
+'''
+verify = "fill"
+prints = "25"
+answers = ["record Coin(int cents) {", "public record Coin(int cents) {"]
+why = '''The values go in parentheses after the record's name. Java creates the field, the constructor and the `cents()` accessor from them.'''
+
+[[code]]
+id = "record-total"
+after = "Records"
+title = "Add up a record"
+kind = "function"
+prompt = '''
+Given the record `Line`, write `int total(Line[] lines)`: the sum of `quantity * cents` over all lines.
+'''
+given = '''
+record Line(int quantity, int cents) {
+}
+'''
+starter = '''
+int total(Line[] lines) {
+  return 0;
+}
+'''
+solution = '''
+int total(Line[] lines) {
+  int sum = 0;
+  for (Line line : lines) {
+    sum += line.quantity() * line.cents();
+  }
+  return sum;
+}
+'''
+hint = '''Read each value through its accessor method, with parentheses.'''
+takeaway = '''Records are read with `name()` accessors and work in arrays and loops like any other objects.'''
+[[code.tests]]
+run = '''System.out.println(total(new Line[] {new Line(2, 50), new Line(3, 10)}));'''
+expect = "130"
+[[code.tests]]
+run = '''System.out.println(total(new Line[0]));'''
+expect = "0"
+
+# ---- recall
+
+[[mcq]]
+id = "r-record-immutable"
+recall = true
+ask = '''Which line does **not** compile?'''
+code = '''
+record Temp(int degrees) {
+  Temp warmer() {
+    return new Temp(degrees + 1);
+  }
+
+  void heat() {
+    degrees++;
+  }
+}
+'''
+verify = "error"
+error_line = 7
+right = ['''`degrees++;`''', '''A record's fields are `final`, so they cannot be assigned even inside the record.''']
+wrong = [
+  ['''`return new Temp(degrees + 1);`''', '''This reads the field and builds a new record, which leaves the old one unchanged.'''],
+  ['''`Temp warmer() {`''', '''A record can have its own methods, and they can return records.'''],
+  ['''`record Temp(int degrees) {`''', '''This is a normal record declaration with one value.'''],
+]
+
+[[mcq]]
+id = "r-record-or-class"
+recall = true
+ask = '''What does this print?'''
+code = '''
+record Score(String team, int points) {
+  Score plus(int more) {
+    return new Score(team, points + more);
+  }
+}
+Score start = new Score("Owls", 10);
+start.plus(5);
+Score later = start.plus(2);
+System.out.println(start.points() + " " + later.points());
+'''
+verify = "output"
+right = ['''`10 12`''', '''A record never changes. `plus` returns a new one each time, and the result of the first call is thrown away.''']
+wrong = [
+  ['''`17 17`''', '''This assumes `plus` changes the record it is called on. It builds a new record instead.'''],
+  ['''`15 17`''', '''The first call does not update `start`, because its result was never stored.'''],
+  ['''`10 17`''', '''`later` is built from `start`, which still has 10, so only 2 is added.'''],
+]
+
+[[mcq]]
+id = "r-two-flags"
+recall = true
+ask = '''A `Door` has `boolean open` and `boolean closed`. What is the best change?'''
+right = ['''Store only one of the two''', '''Each is the opposite of the other, so one field and one method can answer both questions without ever disagreeing.''']
+wrong = [
+  ['''Make both fields `static`''', '''Then all doors would share the values, so opening one would open every door.'''],
+  ['''Make both fields `final`''', '''A door could then never be opened or closed after creation.'''],
+  ['''Add a setter for each one''', '''Two setters make it easy to set both to `true`, which describes no real door.'''],
+]
+
+[[mcq]]
+id = "r-first-match"
+recall = true
+ask = '''What happens when this runs?'''
+code = '''
+record Bay(int id, boolean free) {
+}
+Bay firstFree(Bay[] bays) {
+  for (Bay bay : bays) {
+    if (bay.free()) {
+      return bay;
+    }
+  }
+  return null;
+}
+Bay[] lot = {new Bay(1, false), new Bay(2, false)};
+System.out.println(firstFree(lot).id());
+'''
+verify = "throws"
+throws = "NullPointerException"
+right = ['''It crashes with an error''', '''No bay is free, so the method returns `null`, and calling `id()` on it throws a `NullPointerException`.''']
+wrong = [
+  ['''It prints a `0` for the id''', '''There is no default bay. `null` has no `id`.'''],
+  ['''It prints a `2` for the id''', '''The method returns a bay only if its `free` is `true`, not simply the last one.'''],
+  ['''It prints the word `null`''', '''Printing `firstFree(lot)` would show `null`. Calling a method on it fails instead.'''],
+]

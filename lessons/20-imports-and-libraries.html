@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="cs124-token" content="__CS124_TOKEN__">
+<title>Imports and Libraries: Java lesson and practice | CS 124 UIUC</title>
+<meta name="description" content="Java ships with thousands of ready-made classes; learn to import them, read their documentation, and use Random, Arrays, Math, LocalDate and a first…">
+<link rel="canonical" href="https://agikukudala.github.io/UIUC-CS124_prof/lessons/20-imports-and-libraries.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Imports and Libraries: Java lesson and practice | CS 124 UIUC">
+<meta property="og:url" content="https://agikukudala.github.io/UIUC-CS124_prof/lessons/20-imports-and-libraries.html">
+<meta property="og:image" content="https://agikukudala.github.io/UIUC-CS124_prof/docs/question.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="Java ships with thousands of ready-made classes; learn to import them, read their documentation, and use Random, Arrays, Math, LocalDate and a first…">
+<script>try{var t=localStorage.getItem('cs124:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body class="lesson" data-lesson="20">
+<header class="topbar">
+  <a class="brand" href="../index.html"><strong>CS 124</strong><span>Study site</span></a>
+  <nav aria-label="Site">
+    <a href="../index.html">Lessons</a>
+    <a href="../review.html">Review<span class="badge" data-due hidden></span></a>
+    <a href="../playground.html">Playground</a>
+    <a href="../proficiency-exam.html">Prof exam</a>
+  </nav>
+  <div class="tools">
+    <span class="compiler" data-compiler><i></i><span>Compiler</span></span>
+    <button class="theme" type="button" data-theme-toggle aria-label="Switch between light and dark mode"><i aria-hidden="true"></i></button>
+  </div>
+</header>
+<div class="offline" data-offline hidden></div>
+
+<div class="layout">
+  <aside class="toc" aria-label="On this page">
+    <p class="tag">Reading</p><ol><li><a href="#code-you-did-not-write" data-marks=""><span>Code you did not write</span></a></li><li><a href="#packages-and-imports" data-marks="q:20.which-needs-import q:20.star-reach"><span>Packages and imports</span></a></li><li><a href="#reading-the-documentation" data-marks="q:20.signature-void"><span>Reading the documentation</span></a></li><li><a href="#the-math-class" data-marks="q:20.pow-type q:20.ceil-after-division"><span>The Math class</span></a></li><li><a href="#random-numbers" data-marks="q:20.die-range q:20.same-seed-loop"><span>Random numbers</span></a></li><li><a href="#the-arrays-class" data-marks="q:20.alias-sort q:20.copy-longer c:20.second-largest"><span>The Arrays class</span></a></li><li><a href="#dates-with-localdate" data-marks="q:20.date-immutable c:20.same-month"><span>Dates with LocalDate</span></a></li><li><a href="#a-first-look-at-collections" data-marks="q:20.list-contents"><span>A first look at collections</span></a></li><li><a href="#recap" data-marks=""><span>Recap</span></a></li></ol>
+    <p class="tag">Then</p><ol><li><a href="#drill" data-marks="q:20.r-equals-contents q:20.r-round-types q:20.r-which-changes q:20.r-copy-then-fill"><span>Drill</span></a></li></ol>
+    <p class="tag">In VS Code</p><ol><li><a href="#problem-1" data-pmark="20-1"><span>Paint Order</span></a></li><li><a href="#problem-2" data-pmark="20-2"><span>Middle Wait Time</span></a></li><li><a href="#problem-3" data-pmark="20-3"><span>Bakery Pickup</span></a></li><li><a href="#problem-4" data-pmark="20-4"><span>Raffle Draw</span></a></li></ol>
+  </aside>
+  <main>
+    <header class="lesson-head">
+      <p class="eyebrow">Week 5, lesson 20 of 70</p>
+      <h1>Imports and Libraries</h1>
+      <p class="lede">Java ships with thousands of ready-made classes; learn to import them, read their documentation, and use Random, Arrays, Math, LocalDate and a first collection.</p>
+    </header>
+    <section class="warmup" data-warmup hidden></section>
+    <article class="prose tutorial">
+<h2 id="code-you-did-not-write">Code you did not write</h2>
+<p>In earlier lessons you wrote your own loops to print an array, to copy it and to find its largest value. Those are good exercises, but programmers do not rewrite them in every program. Someone has already written them, tested them, and shipped them with Java.</p>
+<p>A <strong>library</strong> is a collection of code that is written once so that many programs can use it. The library that comes with Java is called the <strong>standard library</strong>. You have been using it from your first day: <code>String</code> and all of its methods, such as <code>substring</code> and <code>split</code>, are part of it, and so is <code>System.out.println</code>.</p>
+<p>Using a library well is a skill of its own. You need to find the class that does your job, work out what to give it and what it gives back, and tell your program where the class lives. That saves you work, and it also saves you bugs, because library code has been used by millions of programs.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.Arrays</span><span class="p">;</span>
+
+<span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">laps</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mi">74</span><span class="p">,</span><span class="w"> </span><span class="mi">69</span><span class="p">,</span><span class="w"> </span><span class="mi">71</span><span class="p">};</span>
+<span class="n">Arrays</span><span class="p">.</span><span class="na">sort</span><span class="p">(</span><span class="n">laps</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">Arrays</span><span class="p">.</span><span class="na">toString</span><span class="p">(</span><span class="n">laps</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>[69, 71, 74]</pre></div>
+<p>Three lines do what would take two loops and some care by hand. The rest of this lesson explains each part of them, starting with the first line.</p>
+<h2 id="packages-and-imports">Packages and imports</h2>
+<p>The standard library holds thousands of classes. To keep them organised, Java groups related classes into <strong>packages</strong>, which work much like folders. A package name is a chain of words joined by dots, such as <code>java.util</code> (general tools, including arrays and collections) or <code>java.time</code> (dates and times).</p>
+<p>The <strong>fully qualified name</strong> of a class is its package name followed by its own name, such as <code>java.util.Random</code>. You can always write that whole name, but it gets long. An <strong>import</strong> statement lets you write the short name instead. It goes at the top of the file, before the code that uses it.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.Random</span><span class="p">;</span>
+
+<span class="n">Random</span><span class="w"> </span><span class="n">first</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Random</span><span class="p">(</span><span class="mi">7</span><span class="p">);</span>
+<span class="n">java</span><span class="p">.</span><span class="na">util</span><span class="p">.</span><span class="na">Random</span><span class="w"> </span><span class="n">second</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">java</span><span class="p">.</span><span class="na">util</span><span class="p">.</span><span class="na">Random</span><span class="p">(</span><span class="mi">7</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">first</span><span class="p">.</span><span class="na">nextInt</span><span class="p">(</span><span class="mi">100</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">second</span><span class="p">.</span><span class="na">nextInt</span><span class="p">(</span><span class="mi">100</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>true</pre></div>
+<p>Both variables have the same class. The first line of code used the short name, thanks to the import. The second spelled out the full name and would have worked without one.</p>
+<p>An import does not add code to your program or make it run slower. It only tells the compiler what a short name stands for. Forget it, and the compiler does not know what you mean:</p>
+<div class="code bad"><div class="code-bar"><span class="code-lang">Java</span><span class="code-flag">Won't compile</span><button class="run" type="button" data-run>See the error</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="n">Random</span><span class="w"> </span><span class="n">dice</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Random</span><span class="p">(</span><span class="mi">7</span><span class="p">);</span><span class="w">   </span><span class="c1">// error: cannot find symbol</span></code></pre></div>
+<p>Two things need no import at all. Classes in the package <code>java.lang</code> are imported for you in every file, which is why <code>String</code>, <code>Math</code>, <code>Integer</code> and <code>System</code> just work. And primitive types such as <code>int</code> are part of the language itself.</p>
+<p>You can also write <code>import java.util.*;</code>, where the <code>*</code> means "any class of this package that I mention". It does <strong>not</strong> reach into packages with longer names: <code>import java.*;</code> will not find <code>java.util.Random</code>. Naming each class is usually clearer, because a reader can see where every name comes from.</p>
+<div class="admonition note">
+<p class="admonition-title">Snippets and imports</p>
+<p>In a full Java file the imports come before the class. In the snippets on this site, write them at the very top, as in the examples.</p>
+</div>
+<section class="deck" data-deck="20.which-needs-import 20.star-reach" aria-label="Check yourself"></section>
+<h2 id="reading-the-documentation">Reading the documentation</h2>
+<p>Nobody memorises the standard library. Programmers look things up in the <strong>documentation</strong>, which has one page for each class. The page starts with what the class is for, and then lists its methods.</p>
+<p>Each method is listed with its <strong>signature</strong> and a description. Here is what two entries of the <code>Math</code> page tell you:</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>static int    max(int a, int b)     Returns the greater of two int values.
+static double sqrt(double a)        Returns the square root of a double value.</code></pre></div>
+<p>Read a signature from left to right:</p>
+<ul>
+<li><code>static</code> means that you call the method on the class itself, as in <code>Math.max(3, 8)</code>. You do not create an object first. A method without <code>static</code>, such as <code>length</code> on a <code>String</code>, is called on an object you already have.</li>
+<li>The next word is the <strong>return type</strong>: what you get back. <code>void</code> means nothing.</li>
+<li>Then come the method's name and, in parentheses, the types of its parameters.</li>
+</ul>
+<p>The return type answers a question that trips up many people: does this method change what I gave it, or hand me something new? <code>Arrays.sort</code> returns <code>void</code>, so it must change the array you pass in. <code>toUpperCase</code> on a string returns a <code>String</code>, so you have to store what it returns.</p>
+<div class="code bad"><div class="code-bar"><span class="code-lang">Java</span><span class="code-flag">Won't compile</span><button class="run" type="button" data-run>See the error</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.Arrays</span><span class="p">;</span>
+
+<span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">laps</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mi">74</span><span class="p">,</span><span class="w"> </span><span class="mi">69</span><span class="p">,</span><span class="w"> </span><span class="mi">71</span><span class="p">};</span>
+<span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">ordered</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Arrays</span><span class="p">.</span><span class="na">sort</span><span class="p">(</span><span class="n">laps</span><span class="p">);</span><span class="w">   </span><span class="c1">// error: sort returns nothing</span></code></pre></div>
+<p>Read the description too. It states the edge cases: what happens with an empty array, a negative number, or an index that is too large.</p>
+<section class="deck" data-deck="20.signature-void" aria-label="Check yourself"></section>
+<h2 id="the-math-class">The Math class</h2>
+<p><code>Math</code> is in <code>java.lang</code>, so it needs no import. All of its methods are static.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Call</th>
+<th>Result</th>
+<th>Type returned for these arguments</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Math.abs(-4)</code></td>
+<td><code>4</code>, the distance from zero</td>
+<td><code>int</code></td>
+</tr>
+<tr>
+<td><code>Math.max(3, 8)</code></td>
+<td><code>8</code></td>
+<td><code>int</code></td>
+</tr>
+<tr>
+<td><code>Math.min(3, 8)</code></td>
+<td><code>3</code></td>
+<td><code>int</code></td>
+</tr>
+<tr>
+<td><code>Math.pow(2, 5)</code></td>
+<td><code>32.0</code>, 2 to the 5th power</td>
+<td><code>double</code></td>
+</tr>
+<tr>
+<td><code>Math.sqrt(49)</code></td>
+<td><code>7.0</code></td>
+<td><code>double</code></td>
+</tr>
+<tr>
+<td><code>Math.floor(6.8)</code></td>
+<td><code>6.0</code>, rounded down</td>
+<td><code>double</code></td>
+</tr>
+<tr>
+<td><code>Math.ceil(6.2)</code></td>
+<td><code>7.0</code>, rounded up</td>
+<td><code>double</code></td>
+</tr>
+<tr>
+<td><code>Math.round(6.5)</code></td>
+<td><code>7</code>, the nearest whole number</td>
+<td><code>long</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>The return types matter. <code>Math.pow</code> gives a <code>double</code> even when both inputs are whole numbers, so storing its result in an <code>int</code> needs a cast. <code>Math.round</code> of a <code>double</code> gives a <code>long</code>.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">double</span><span class="w"> </span><span class="n">distance</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Math</span><span class="p">.</span><span class="na">abs</span><span class="p">(</span><span class="mf">3.5</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mf">9.0</span><span class="p">);</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">squared</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="n">Math</span><span class="p">.</span><span class="na">pow</span><span class="p">(</span><span class="mi">12</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">);</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">boxes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="n">Math</span><span class="p">.</span><span class="na">ceil</span><span class="p">(</span><span class="mi">17</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mf">5.0</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">distance</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">squared</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">boxes</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>5.5
+144
+4</pre></div>
+<p>The last calculation is a common one: 17 items in boxes of 5 need 4 boxes. Notice the <code>5.0</code>. With <code>17 / 5</code>, integer division would produce 3 before <code>ceil</code> ever saw the number, and rounding 3 up gives 3.</p>
+<section class="deck" data-deck="20.pow-type 20.ceil-after-division" aria-label="Check yourself"></section>
+<h2 id="random-numbers">Random numbers</h2>
+<p>The class <code>java.util.Random</code> produces numbers that look random. You create an object and then ask it for values. <code>nextInt(bound)</code> returns an <code>int</code> from 0 up to, but <strong>not including</strong>, the bound. So <code>nextInt(6)</code> can give 0, 1, 2, 3, 4 or 5, and a die roll is <code>nextInt(6) + 1</code>.</p>
+<p>The numbers are calculated from a starting value called the <strong>seed</strong>. Two <code>Random</code> objects created with the same seed produce the same sequence:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.Random</span><span class="p">;</span>
+
+<span class="n">Random</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Random</span><span class="p">(</span><span class="mi">2024</span><span class="p">);</span>
+<span class="n">Random</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Random</span><span class="p">(</span><span class="mi">2024</span><span class="p">);</span>
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">3</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">roll</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">a</span><span class="p">.</span><span class="na">nextInt</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">again</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="na">nextInt</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">  </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">roll</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">again</span><span class="p">);</span>
+<span class="p">}</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>true
+true
+true</pre></div>
+<p>This is useful when you need to test a program or reproduce a bug: with a fixed seed, every run makes the same "random" choices. With <code>new Random()</code>, with no seed, you get different numbers from one run to the next, which is what a game wants.</p>
+<div class="admonition warning">
+<p class="admonition-title">Common mistake: a new generator for every number</p>
+<p>Create one <code>Random</code> object and call it many times. If you create <code>new Random(5)</code> inside a loop, each pass starts the same sequence again and you get the same first number over and over.</p>
+</div>
+<p><code>Random</code> also has <code>nextBoolean()</code> for a coin flip and <code>nextDouble()</code> for a value from 0.0 up to, but not including, 1.0.</p>
+<section class="deck" data-deck="20.die-range 20.same-seed-loop" aria-label="Check yourself"></section>
+<h2 id="the-arrays-class">The Arrays class</h2>
+<p><code>java.util.Arrays</code> is a set of static methods that work on arrays. Do not confuse it with the arrays themselves: the class name starts with a capital <code>A</code> and needs an import.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Call</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Arrays.toString(a)</code></td>
+<td>returns text such as <code>[4, 8, 15]</code></td>
+</tr>
+<tr>
+<td><code>Arrays.sort(a)</code></td>
+<td>puts the elements of <code>a</code> in increasing order, changing <code>a</code></td>
+</tr>
+<tr>
+<td><code>Arrays.copyOf(a, n)</code></td>
+<td>returns a new array of size <code>n</code> with the start of <code>a</code></td>
+</tr>
+<tr>
+<td><code>Arrays.equals(a, b)</code></td>
+<td>is <code>true</code> if both hold the same elements in the same order</td>
+</tr>
+<tr>
+<td><code>Arrays.fill(a, v)</code></td>
+<td>stores <code>v</code> in every element of <code>a</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Because <code>sort</code> changes the array, make a copy first when the original order still matters:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.Arrays</span><span class="p">;</span>
+
+<span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">arrivals</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mi">42</span><span class="p">,</span><span class="w"> </span><span class="mi">17</span><span class="p">,</span><span class="w"> </span><span class="mi">30</span><span class="p">};</span>
+<span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">sorted</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Arrays</span><span class="p">.</span><span class="na">copyOf</span><span class="p">(</span><span class="n">arrivals</span><span class="p">,</span><span class="w"> </span><span class="n">arrivals</span><span class="p">.</span><span class="na">length</span><span class="p">);</span>
+<span class="n">Arrays</span><span class="p">.</span><span class="na">sort</span><span class="p">(</span><span class="n">sorted</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">Arrays</span><span class="p">.</span><span class="na">toString</span><span class="p">(</span><span class="n">arrivals</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">Arrays</span><span class="p">.</span><span class="na">toString</span><span class="p">(</span><span class="n">sorted</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>[42, 17, 30]
+[17, 30, 42]</pre></div>
+<p>Writing <code>int[] sorted = arrivals;</code> would not make a copy. It gives the same array a second name, and sorting through either name changes the one array.</p>
+<p><code>copyOf</code> can also change the size. A shorter size cuts the end off, and a longer one pads with the default value of the type:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.Arrays</span><span class="p">;</span>
+
+<span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">base</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="mi">6</span><span class="p">,</span><span class="w"> </span><span class="mi">7</span><span class="p">};</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">Arrays</span><span class="p">.</span><span class="na">toString</span><span class="p">(</span><span class="n">Arrays</span><span class="p">.</span><span class="na">copyOf</span><span class="p">(</span><span class="n">base</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">)));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">Arrays</span><span class="p">.</span><span class="na">toString</span><span class="p">(</span><span class="n">Arrays</span><span class="p">.</span><span class="na">copyOf</span><span class="p">(</span><span class="n">base</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">)));</span>
+
+<span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">same</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="mi">6</span><span class="p">,</span><span class="w"> </span><span class="mi">7</span><span class="p">};</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">base</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">same</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">Arrays</span><span class="p">.</span><span class="na">equals</span><span class="p">(</span><span class="n">base</span><span class="p">,</span><span class="w"> </span><span class="n">same</span><span class="p">));</span>
+
+<span class="n">Arrays</span><span class="p">.</span><span class="na">fill</span><span class="p">(</span><span class="n">same</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">Arrays</span><span class="p">.</span><span class="na">toString</span><span class="p">(</span><span class="n">same</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>[5, 6]
+[5, 6, 7, 0, 0]
+false
+true
+[-1, -1, -1]</pre></div>
+<p>As with strings, <code>==</code> asks whether two variables refer to the very same object. <code>Arrays.equals</code> compares the contents.</p>
+<section class="deck" data-deck="20.alias-sort 20.copy-longer" aria-label="Check yourself"></section><section class="exercise" id="ex-second-largest" data-exercise="20.second-largest" aria-label="Exercise"></section>
+<h2 id="dates-with-localdate">Dates with LocalDate</h2>
+<p>Calendar arithmetic is easy to get wrong: months have different lengths, and some years have an extra day. The class <code>java.time.LocalDate</code> represents one date, without a time of day, and knows all of those rules.</p>
+<p>You do not use <code>new</code>. A static method called <code>of</code> builds the date from a year, a month (1 to 12) and a day:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.time.LocalDate</span><span class="p">;</span>
+
+<span class="n">LocalDate</span><span class="w"> </span><span class="n">start</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">LocalDate</span><span class="p">.</span><span class="na">of</span><span class="p">(</span><span class="mi">2028</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">27</span><span class="p">);</span>
+<span class="n">LocalDate</span><span class="w"> </span><span class="n">later</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">start</span><span class="p">.</span><span class="na">plusDays</span><span class="p">(</span><span class="mi">3</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">start</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">later</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">later</span><span class="p">.</span><span class="na">getMonthValue</span><span class="p">());</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">start</span><span class="p">.</span><span class="na">isBefore</span><span class="p">(</span><span class="n">later</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">start</span><span class="p">.</span><span class="na">getDayOfWeek</span><span class="p">());</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>2028-02-27
+2028-03-01
+3
+true
+SUNDAY</pre></div>
+<p>Three days after 27 February 2028 is 1 March, because 2028 is a leap year with a 29th of February. You did not have to know that.</p>
+<p>Like a <code>String</code>, a <code>LocalDate</code> is <strong>immutable</strong>: it never changes. <code>plusDays</code> returns a new date and leaves <code>start</code> alone, so a call whose result you ignore does nothing useful. To read the parts of a date, use <code>getYear</code>, <code>getMonthValue</code> and <code>getDayOfMonth</code>. <code>getDayOfWeek().getValue()</code> gives the day as a number, from 1 for Monday to 7 for Sunday.</p>
+<p>Asking for a date that does not exist, such as <code>LocalDate.of(2027, 2, 29)</code>, stops the program with a <code>DateTimeException</code>.</p>
+<section class="deck" data-deck="20.date-immutable" aria-label="Check yourself"></section><section class="exercise" id="ex-same-month" data-exercise="20.same-month" aria-label="Exercise"></section>
+<h2 id="a-first-look-at-collections">A first look at collections</h2>
+<p>An array has a fixed size. The package <code>java.util</code> also has <strong>collections</strong>: objects that hold many values and can grow. The one you will use most is a list:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.ArrayList</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.List</span><span class="p">;</span>
+
+<span class="n">List</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">songs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ArrayList</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+<span class="n">songs</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="s">"Tide"</span><span class="p">);</span>
+<span class="n">songs</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="s">"Lantern"</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">songs</span><span class="p">.</span><span class="na">size</span><span class="p">());</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">songs</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>2
+[Tide, Lantern]</pre></div>
+<p>You never said how many songs there would be. Unlike an array, the list also prints its contents on its own. The <code>&lt;String&gt;</code> says what kind of value it holds. The next two lessons cover lists, maps and sets properly.</p>
+<section class="deck" data-deck="20.list-contents" aria-label="Check yourself"></section>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>The standard library is code that ships with Java. Related classes are grouped into packages.</li>
+<li><code>import java.util.Random;</code> lets you write <code>Random</code>. Classes in <code>java.lang</code>, such as <code>String</code> and <code>Math</code>, need no import.</li>
+<li>A method's signature tells you what it takes and returns. A <code>void</code> method such as <code>Arrays.sort</code> changes what you give it.</li>
+<li><code>Math.pow</code>, <code>Math.sqrt</code>, <code>Math.floor</code> and <code>Math.ceil</code> return <code>double</code>.</li>
+<li><code>nextInt(n)</code> returns 0 to <code>n - 1</code>. The same seed gives the same sequence.</li>
+<li><code>Arrays.toString</code>, <code>sort</code>, <code>copyOf</code>, <code>equals</code> and <code>fill</code> save you loops. <code>==</code> does not compare contents.</li>
+<li>A <code>LocalDate</code> never changes; <code>plusDays</code> returns a new one.</li>
+<li>A list is a collection that grows as you add to it.</li>
+</ul>
+    </article>
+    <section class="drill-section" id="drill">
+      <h2>Drill</h2>
+      <p>New questions on what you just read, plus anything you missed on the way and a few from earlier lessons. Misses come back at the end.</p>
+      <div data-drill="20.r-equals-contents 20.r-round-types 20.r-which-changes 20.r-copy-then-fill"></div>
+    </section>
+    <section class="problems" id="problems">
+      <h2>Four problems</h2>
+      <p>Do these in VS Code. <strong>Open in VS Code</strong> creates the file with the starting code and both examples, and <strong>Check my file</strong> compiles what you saved and compares the output.</p>
+      
+<article class="problem" id="problem-1" data-key="20-1">
+  <header><p class="eyebrow">Problem 1 <span class="pill easy">Easy</span></p>
+    <h3>Paint Order</h3>
+    <label class="solved"><input type="checkbox" data-solved="20-1"><span>Solved</span></label></header>
+  <div class="prose"><p>A painter is buying paint for a rectangular wall. Write <code>cansNeeded</code>, which returns how many cans to buy. Paint is sold only in whole cans, and every can covers the same number of square meters.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>width</code> and <code>height</code>: the size of the wall in meters.</li>
+<li><code>coverage</code>: the number of square meters that one can covers.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>The smallest whole number of cans that covers the whole wall, as an <code>int</code>.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(cansNeeded(4.0, 2.5, 3.0));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>4</pre></div></div></div><div class="why"><p>The wall is 10 square meters. Three cans cover only 9, so a fourth is needed.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(cansNeeded(6.0, 2.0, 4.0));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>3</pre></div></div></div><div class="why"><p>Twelve square meters is exactly three cans, so there is nothing to round up.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>All three numbers are greater than 0.</li>
+<li>Use a method of <code>Math</code> for the rounding, with no <code>if</code> and no loop.</li>
+</ul></div>
+  <div class="vs" data-vs="20-1"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Look through the table of <code>Math</code> methods for the one that always rounds up. Check what type it returns.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="nf">cansNeeded</span><span class="p">(</span><span class="kt">double</span><span class="w"> </span><span class="n">width</span><span class="p">,</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">height</span><span class="p">,</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">coverage</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="n">Math</span><span class="p">.</span><span class="na">ceil</span><span class="p">(</span><span class="n">width</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">height</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">coverage</span><span class="p">);</span>
+<span class="p">}</span></code></pre></div>
+<p><code>Math.ceil</code> rounds up and leaves a whole value alone. It returns a <code>double</code>, so a cast to <code>int</code> is needed before the value can be returned.</p></div></details>
+</article>
+<article class="problem" id="problem-2" data-key="20-2">
+  <header><p class="eyebrow">Problem 2 <span class="pill medium">Medium</span></p>
+    <h3>Middle Wait Time</h3>
+    <label class="solved"><input type="checkbox" data-solved="20-2"><span>Solved</span></label></header>
+  <div class="prose"><p>A clinic records how many minutes each patient waited. Write <code>middleWait</code>, which returns the <strong>middle</strong> value: the one that would be in the center if the times were put in order. The array passed in must be left exactly as it was.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>waits</code>: an <code>int</code> array of waiting times, in the order the patients arrived.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>The middle value of the times in increasing order.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>import java.util.Arrays;
+
+int[] waits = {30, 5, 45, 12, 8};
+System.out.println(middleWait(waits));
+System.out.println(Arrays.toString(waits));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>12
+[30, 5, 45, 12, 8]</pre></div></div></div><div class="why"><p>In order, the times are 5, 8, 12, 30, 45, so the middle one is 12. The original array is still in arrival order.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>int[] waits = {7};
+System.out.println(middleWait(waits));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>7</pre></div></div></div><div class="why"><p>With a single patient, that time is also the middle one.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>The number of elements is odd, so there is exactly one middle value.</li>
+<li>The method must not change <code>waits</code>.</li>
+<li>Do not write a loop.</li>
+</ul></div>
+  <div class="vs" data-vs="20-2"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>One method of <code>Arrays</code> makes a copy and another puts an array in order. Think about which array you hand to the second one.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.Arrays</span><span class="p">;</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">middleWait</span><span class="p">(</span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">waits</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">ordered</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Arrays</span><span class="p">.</span><span class="na">copyOf</span><span class="p">(</span><span class="n">waits</span><span class="p">,</span><span class="w"> </span><span class="n">waits</span><span class="p">.</span><span class="na">length</span><span class="p">);</span>
+<span class="w">  </span><span class="n">Arrays</span><span class="p">.</span><span class="na">sort</span><span class="p">(</span><span class="n">ordered</span><span class="p">);</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">ordered</span><span class="o">[</span><span class="n">ordered</span><span class="p">.</span><span class="na">length</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">2</span><span class="o">]</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p>The copy is sorted, so the caller's array keeps its order. For a length of 5, <code>length / 2</code> is 2, which has two elements on each side.</p></div></details>
+</article>
+<article class="problem" id="problem-3" data-key="20-3">
+  <header><p class="eyebrow">Problem 3 <span class="pill medium">Medium</span></p>
+    <h3>Bakery Pickup</h3>
+    <label class="solved"><input type="checkbox" data-solved="20-3"><span>Solved</span></label></header>
+  <div class="prose"><p>A bakery takes cake orders. A cake is ready a certain number of days after it is ordered, but the shop is closed on Saturdays and Sundays. Write <code>pickupDate</code>, which returns the day the customer can collect: the day the cake is ready, or the following Monday if that day falls on a weekend.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>ordered</code>: the <code>LocalDate</code> of the order.</li>
+<li><code>days</code>: how many days the cake takes.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>The pickup day as a <code>LocalDate</code>.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>import java.time.LocalDate;
+
+System.out.println(pickupDate(LocalDate.of(2027, 3, 1), 2));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>2027-03-03</pre></div></div></div><div class="why"><p>1 March 2027 is a Monday. Two days later is Wednesday, when the shop is open.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(pickupDate(LocalDate.of(2027, 4, 29), 2));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>2027-05-03</pre></div></div></div><div class="why"><p>The cake is ready on Saturday, 1 May. The customer collects it on Monday, 3 May.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li><code>days</code> is 0 or more.</li>
+<li>A <code>LocalDate</code> cannot be changed, so keep what <code>plusDays</code> returns.</li>
+</ul></div>
+  <div class="vs" data-vs="20-3"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p><code>getDayOfWeek().getValue()</code> gives 6 for Saturday and 7 for Sunday. How many days does each need to reach Monday?</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.time.LocalDate</span><span class="p">;</span>
+
+<span class="n">LocalDate</span><span class="w"> </span><span class="nf">pickupDate</span><span class="p">(</span><span class="n">LocalDate</span><span class="w"> </span><span class="n">ordered</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">days</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">LocalDate</span><span class="w"> </span><span class="n">ready</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ordered</span><span class="p">.</span><span class="na">plusDays</span><span class="p">(</span><span class="n">days</span><span class="p">);</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">weekday</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ready</span><span class="p">.</span><span class="na">getDayOfWeek</span><span class="p">().</span><span class="na">getValue</span><span class="p">();</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">weekday</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">6</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">ready</span><span class="p">.</span><span class="na">plusDays</span><span class="p">(</span><span class="mi">2</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">weekday</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">7</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">ready</span><span class="p">.</span><span class="na">plusDays</span><span class="p">(</span><span class="mi">1</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">ready</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p>The class handles month ends by itself, so the only rule you write is the weekend rule. Saturday is two days before Monday and Sunday is one.</p></div></details>
+</article>
+<article class="problem" id="problem-4" data-key="20-4">
+  <header><p class="eyebrow">Problem 4 <span class="pill hard">Hard</span></p>
+    <h3>Raffle Draw</h3>
+    <label class="solved"><input type="checkbox" data-solved="20-4"><span>Solved</span></label></header>
+  <div class="prose"><p>A raffle has tickets numbered 1 to <code>tickets</code>. Write <code>draw</code>, which picks <code>winners</code> different ticket numbers and returns them in increasing order.</p>
+<p>The draw must be repeatable so that it can be checked later. Create one <code>Random</code> with the given seed. Get each candidate as <code>nextInt(tickets) + 1</code>. If that number has already won, ignore it and get another one, until you have enough winners.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>seed</code>: the seed for the <code>Random</code>.</li>
+<li><code>tickets</code>: how many tickets were sold.</li>
+<li><code>winners</code>: how many to draw.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>An <code>int</code> array of length <code>winners</code> with different numbers from 1 to <code>tickets</code>, smallest first.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>import java.util.Arrays;
+
+System.out.println(Arrays.toString(draw(11, 50, 4)));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>[6, 12, 19, 39]</pre></div></div></div><div class="why"><p>With seed 11 the generator always produces the same candidates, so this draw gives these four tickets every time.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(Arrays.toString(draw(3, 5, 5)));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>[1, 2, 3, 4, 5]</pre></div></div></div><div class="why"><p>All five tickets must win. Whatever order they are drawn in, sorting gives this result.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li><code>1 &lt;= winners &lt;= tickets</code>.</li>
+<li>No number may appear twice.</li>
+<li>Create the <code>Random</code> only once.</li>
+</ul></div>
+  <div class="vs" data-vs="20-4"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>A <code>boolean</code> array with <code>tickets + 1</code> elements can remember which numbers have won. Count how many winners you have, and only raise the count when the candidate is new.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.Arrays</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.Random</span><span class="p">;</span>
+
+<span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="nf">draw</span><span class="p">(</span><span class="kt">long</span><span class="w"> </span><span class="n">seed</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">tickets</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">winners</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">Random</span><span class="w"> </span><span class="n">random</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Random</span><span class="p">(</span><span class="n">seed</span><span class="p">);</span>
+<span class="w">  </span><span class="kt">boolean</span><span class="o">[]</span><span class="w"> </span><span class="n">won</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="kt">boolean</span><span class="o">[</span><span class="n">tickets</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="o">]</span><span class="p">;</span>
+<span class="w">  </span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="kt">int</span><span class="o">[</span><span class="n">winners</span><span class="o">]</span><span class="p">;</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="n">count</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">winners</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">ticket</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">random</span><span class="p">.</span><span class="na">nextInt</span><span class="p">(</span><span class="n">tickets</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">won</span><span class="o">[</span><span class="n">ticket</span><span class="o">]</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">won</span><span class="o">[</span><span class="n">ticket</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
+<span class="w">      </span><span class="n">result</span><span class="o">[</span><span class="n">count</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ticket</span><span class="p">;</span>
+<span class="w">      </span><span class="n">count</span><span class="o">++</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="n">Arrays</span><span class="p">.</span><span class="na">sort</span><span class="p">(</span><span class="n">result</span><span class="p">);</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">result</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p>The loop is a <code>while</code> because you cannot know in advance how many repeats will come up. The <code>won</code> array has one extra element so that ticket numbers can be used as indices directly. One generator serves the whole draw: a new one with the same seed inside the loop would offer the same number forever.</p></div></details>
+</article>
+    </section>
+    <nav class="pager" aria-label="Previous and next lesson"><a class="prev" href="19-multidimensional-arrays.html"><span>Previous</span><strong>Multidimensional Arrays</strong></a><a class="next" href="21-lists-and-type-parameters.html"><span>Next lesson</span><strong>Lists and Type Parameters</strong></a></nav>
+  </main>
+</div>
+<script src="../assets/manifest.js"></script>
+<script src="../assets/core.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/editor.js"></script>
+<script src="../assets/code.js"></script>
+<script src="../assets/bank/20.js"></script>
+<script src="../assets/lesson.js"></script>
+</body>
+</html>

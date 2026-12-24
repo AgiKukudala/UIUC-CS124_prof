@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="cs124-token" content="__CS124_TOKEN__">
+<title>Working With Agents: Validate What It Built: Java lesson and practice | CS 124 UIUC</title>
+<meta name="description" content="A report that the work is done is only a claim; learn to check that you got what you wanted and to make the agent do much of the checking.">
+<link rel="canonical" href="https://agikukudala.github.io/UIUC-CS124_prof/lessons/50-working-with-agents-validate-what-it-built.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Working With Agents: Validate What It Built: Java lesson and practice | CS 124 UIUC">
+<meta property="og:url" content="https://agikukudala.github.io/UIUC-CS124_prof/lessons/50-working-with-agents-validate-what-it-built.html">
+<meta property="og:image" content="https://agikukudala.github.io/UIUC-CS124_prof/docs/question.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="A report that the work is done is only a claim; learn to check that you got what you wanted and to make the agent do much of the checking.">
+<script>try{var t=localStorage.getItem('cs124:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body class="lesson" data-lesson="50">
+<header class="topbar">
+  <a class="brand" href="../index.html"><strong>CS 124</strong><span>Study site</span></a>
+  <nav aria-label="Site">
+    <a href="../index.html">Lessons</a>
+    <a href="../review.html">Review<span class="badge" data-due hidden></span></a>
+    <a href="../playground.html">Playground</a>
+    <a href="../proficiency-exam.html">Prof exam</a>
+  </nav>
+  <div class="tools">
+    <span class="compiler" data-compiler><i></i><span>Compiler</span></span>
+    <button class="theme" type="button" data-theme-toggle aria-label="Switch between light and dark mode"><i aria-hidden="true"></i></button>
+  </div>
+</header>
+<div class="offline" data-offline hidden></div>
+
+<div class="layout">
+  <aside class="toc" aria-label="On this page">
+    <p class="tag">Reading</p><ol><li><a href="#done-is-a-claim" data-marks="q:50.what-report-tells"><span>Done is a claim</span></a></li><li><a href="#try-it-yourself" data-marks="q:50.expected-first q:50.telling-values"><span>Try it yourself</span></a></li><li><a href="#read-what-tests-check" data-marks="q:50.weak-test q:50.copied-expected"><span>Read what tests check</span></a></li><li><a href="#choose-cases-that-could-fail" data-marks="q:50.boundary-pair c:50.catch-broken"><span>Choose cases that could fail</span></a></li><li><a href="#make-the-agent-check" data-marks="q:50.ask-for-evidence c:50.reference-compare"><span>Make the agent check</span></a></li><li><a href="#look-beyond-the-request" data-marks="q:50.test-edited"><span>Look beyond the request</span></a></li><li><a href="#match-effort-to-stakes" data-marks="q:50.which-moment q:50.skip-first"><span>Match effort to stakes</span></a></li><li><a href="#recap" data-marks=""><span>Recap</span></a></li></ol>
+    <p class="tag">Then</p><ol><li><a href="#drill" data-marks="q:50.r-only-you q:50.r-hardcoded q:50.r-agent-report q:50.r-empty"><span>Drill</span></a></li></ol>
+    <p class="tag">In VS Code</p><ol><li><a href="#problem-1" data-pmark="50-1"><span>After All Tests Pass</span></a></li><li><a href="#problem-2" data-pmark="50-2"><span>The Test That Cannot Tell</span></a></li><li><a href="#problem-3" data-pmark="50-3"><span>A Check With Teeth</span></a></li><li><a href="#problem-4" data-pmark="50-4"><span>Check The Sorter</span></a></li></ol>
+  </aside>
+  <main>
+    <header class="lesson-head">
+      <p class="eyebrow">Week 11, lesson 50 of 70</p>
+      <h1>Working With Agents: Validate What It Built</h1>
+      <p class="lede">A report that the work is done is only a claim; learn to check that you got what you wanted and to make the agent do much of the checking.</p>
+    </header>
+    <section class="warmup" data-warmup hidden></section>
+    <article class="prose tutorial">
+<h2 id="done-is-a-claim">Done is a claim</h2>
+<p>Your agent has added a feature to your budget tracker and replies:</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>I added the monthly summary. All tests pass.</code></pre></div>
+<p>This tells you what the agent believes. It does not tell you that the summary shows the numbers you need. The agent may have misread your request, checked only easy inputs, or written tests that share the same mistake as the code.</p>
+<p>To <strong>validate</strong> something is to find out, by evidence, whether it does what you wanted. Two questions are involved, and they are different. Does the code do what it was meant to do? And is what it was meant to do what you actually needed? Tests can help with the first. Only you can answer the second, because only you know what you were after.</p>
+<p>The two can come apart. Ask for "the total for the month" and you may get a correct total of the last 30 days, when you meant since the first of the month. Every calculation is right and the answer is still not the one you wanted. Checking against your need is what brings that out, so test with the situation you actually care about, such as an expense dated the last day of the month before.</p>
+<p>The time to find out is before anybody else uses it. A wrong total that you catch costs a message. A wrong total that the club treasurer catches, after three people have been asked to pay it, costs much more.</p>
+<section class="deck" data-deck="50.what-report-tells" aria-label="Check yourself"></section>
+<h2 id="try-it-yourself">Try it yourself</h2>
+<p>The most direct check is to use the feature. Before you run it, decide what the answer should be. If you look at the output first, a wrong number can seem perfectly believable.</p>
+<p>Suppose the summary should give the average spent per expense. You pick amounts you can work out in your head, 10, 20 and 45, and expect 25. Here is what the agent wrote:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="nf">average</span><span class="p">(</span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">amounts</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">total</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">amounts</span><span class="p">.</span><span class="na">length</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">total</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">amounts</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">total</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">amounts</span><span class="p">.</span><span class="na">length</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">average</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="p">{</span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="mi">20</span><span class="p">,</span><span class="w"> </span><span class="mi">45</span><span class="p">}));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>21</pre></div>
+<p>21 is a reasonable looking average of those numbers. You only know it is wrong because you knew to expect 25. The loop starts at 1 and skips the first expense.</p>
+<p>Choose values that make mistakes visible. Amounts of 10, 10 and 10 give an average that looks fine under many wrong formulas. Different values, in an order that is not already sorted, give bugs fewer places to hide.</p>
+<section class="deck" data-deck="50.expected-first 50.telling-values" aria-label="Check yourself"></section>
+<h2 id="read-what-tests-check">Read what tests check</h2>
+<p>"All tests pass" is only as strong as the tests. A test can pass because the code is right, or because the test could never fail. Here is one the agent might write for the same method:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="nf">average</span><span class="p">(</span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">amounts</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">total</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">amounts</span><span class="p">.</span><span class="na">length</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">total</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">amounts</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">total</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">amounts</span><span class="p">.</span><span class="na">length</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="k">assert</span><span class="w"> </span><span class="n">average</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="p">{</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">30</span><span class="p">,</span><span class="w"> </span><span class="mi">30</span><span class="p">})</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">20</span><span class="p">;</span>
+<span class="k">assert</span><span class="w"> </span><span class="n">average</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="p">{</span><span class="mi">0</span><span class="p">})</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"all tests pass"</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>all tests pass</pre></div>
+<p>Both assertions are true, and the method is still broken. The first starts with 0, so skipping the first element changes nothing. The second has a single zero, which almost any method built from adding and dividing would get right.</p>
+<p>When you read a test, ask: what wrong version of the code would also pass this? If the answer comes quickly, the test is weak. Be especially careful with a test whose expected value was copied from whatever the program printed. It records what the code does, not what it should do.</p>
+<div class="admonition warning">
+<p class="admonition-title">Common mistake: counting tests</p>
+<p>Twenty tests with ordinary inputs can miss what one well chosen test finds. Look at which cases they cover, not at how many there are.</p>
+</div>
+<section class="deck" data-deck="50.weak-test 50.copied-expected" aria-label="Check yourself"></section>
+<h2 id="choose-cases-that-could-fail">Choose cases that could fail</h2>
+<p>A few kinds of input catch a large share of mistakes. For your club sign-up list with a limit on places:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Kind of case</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ordinary</td>
+<td>a third person joins a list with room for ten</td>
+</tr>
+<tr>
+<td>Empty</td>
+<td>nobody has joined yet</td>
+</tr>
+<tr>
+<td>Boundary</td>
+<td>the last free place, then one more</td>
+</tr>
+<tr>
+<td>Repeated or tied</td>
+<td>the same name twice</td>
+</tr>
+<tr>
+<td>Invalid</td>
+<td>a blank name</td>
+</tr>
+<tr>
+<td>Order</td>
+<td>leave the first person, then the last</td>
+</tr>
+</tbody>
+</table></div>
+<p>You do not need all of them for everything. Pick the ones where you would be upset to get it wrong. A boundary is worth two checks, one on each side: with ten places, the tenth person should get in and the eleventh should not.</p>
+<section class="deck" data-deck="50.boundary-pair" aria-label="Check yourself"></section><section class="exercise" id="ex-catch-broken" data-exercise="50.catch-broken" aria-label="Exercise"></section>
+<h2 id="make-the-agent-check">Make the agent check</h2>
+<p>You do not have to do all of this by hand. Checking is work the agent can do, often more patiently than you, as long as you ask for evidence and not for reassurance.</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>Weak:    Are you sure it works?
+
+Better:  Run the summary on expenses 10, 20 and 45 and show me the output.
+         Then list the inputs most likely to break it, run them, and show
+         what each one printed.</code></pre></div>
+<p>The weak question invites a "yes". The better request produces things you can look at. Some other requests that work:</p>
+<ul>
+<li>"Write a test for the average, and show me that it fails on the old code."</li>
+<li>"Compare the new total with a simple loop on a hundred random lists, and print any that differ."</li>
+<li>"Try to break the sign-up list and tell me what you found."</li>
+</ul>
+<p>The second idea is useful whenever there is a slow, obvious way to get the answer. The simple version acts as a reference, and any disagreement points at a bug in one of the two.</p>
+<p>A useful reply shows cases you can judge:</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>10, 20, 45   printed 21   expected 25   WRONG
+30           printed 0    expected 30   WRONG
+10, 10, 10   printed 6    expected 10   WRONG
+no expenses  crashed with ArithmeticException</code></pre></div>
+<p>You can check each expected value in your head, and the pattern is plain: something is being left out, and an empty month was never considered. Notice the last line. It raises a question only you can answer, which is what the summary should show when there is nothing to average. Say what you want, then have the agent add that case to the tests.</p>
+<p>Ask to see the real output. A summary such as "I verified the edge cases" is another claim. You still choose the expected values that matter most, and you still spot check: run one case yourself and see that it matches what you were shown.</p>
+<section class="deck" data-deck="50.ask-for-evidence" aria-label="Check yourself"></section><section class="exercise" id="ex-reference-compare" data-exercise="50.reference-compare" aria-label="Exercise"></section>
+<h2 id="look-beyond-the-request">Look beyond the request</h2>
+<p>Something can do what you asked and also do what you did not. After a change, ask what else was touched:</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>List every file you changed. Did you change or remove any test? Is there
+anything you skipped or could not do?</code></pre></div>
+<p>Watch for a test that was edited so that it would pass, a feature that disappeared, and a fixed value where a calculation should be. A method that returns <code>25</code> passes a test that expects 25 and helps nobody. Then use one older feature that you care about, to see that it still works.</p>
+<section class="deck" data-deck="50.test-edited" aria-label="Check yourself"></section>
+<h2 id="match-effort-to-stakes">Match effort to stakes</h2>
+<p>You cannot check everything equally, and you do not need to. Decide which moments deserve it. A change to the color of a timer can be judged with one look. Code that deletes saved history, handles money or sends messages to the whole club deserves several cases and a backup first.</p>
+<p>Good moments to check are after each feature that stands on its own, before building something on top of it, and before anyone else relies on the result. Checking after ten changes at once leaves you with a fault and ten places it could be.</p>
+<p>A change that passed yesterday can also break today, when something next to it is edited. Keep the checks that mattered as tests, and have the agent run all of them after each change. Then the cases you thought about once go on protecting you without any further effort.</p>
+<section class="deck" data-deck="50.which-moment 50.skip-first" aria-label="Check yourself"></section>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>A report of success is a claim. Look for evidence.</li>
+<li>Work out the expected answer before you run the program.</li>
+<li>Read tests and ask which wrong code would still pass them.</li>
+<li>Choose boundaries, empty cases, repeats and invalid input.</li>
+<li>Have the agent run checks and show the actual output.</li>
+<li>Ask what else changed, including tests.</li>
+<li>Check before others use it, and put the most effort where a mistake hurts most.</li>
+</ul>
+    </article>
+    <section class="drill-section" id="drill">
+      <h2>Drill</h2>
+      <p>New questions on what you just read, plus anything you missed on the way and a few from earlier lessons. Misses come back at the end.</p>
+      <div data-drill="50.r-only-you 50.r-hardcoded 50.r-agent-report 50.r-empty"></div>
+    </section>
+    <section class="problems" id="problems">
+      <h2>Four problems</h2>
+      <p>Do these in VS Code. <strong>Open in VS Code</strong> creates the file with the starting code and both examples, and <strong>Check my file</strong> compiles what you saved and compares the output.</p>
+      
+<article class="problem" id="problem-1" data-key="50-1">
+  <header><p class="eyebrow">Problem 1 <span class="pill easy">Easy</span></p>
+    <h3>After All Tests Pass</h3>
+    <label class="solved"><input type="checkbox" data-solved="50-1"><span>Solved</span></label></header>
+  <div class="prose"><p>You asked your agent to make your study timer count consecutive days of study, called a streak. It replies:</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>Streaks are working. I wrote 3 tests and they all pass.</code></pre></div>
+<p>What do you do next?</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>A. Thank it and move on to the next feature, since the tests cover it.
+
+B. Reply "Are you completely sure it works?" and go by the answer.
+
+C. Ask it to write 20 more tests and report how many pass.
+
+D. Look at what the 3 tests check, then try a case where you skip a day.</code></pre></div>
+<p>Answer with one letter.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li>The agent's report and the four choices.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>The letter of the best choice.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Which choices give you no evidence you can look at?</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>A, B, C</pre></div></div></div><div class="why"><p>A looks at nothing, B collects a second claim, and C collects a number without the cases behind it.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Which choice should you make?</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>D</pre></div></div></div><div class="why"><p>You see what was actually checked and try the case where a streak is most likely to be wrong.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Exactly one choice is the best.</li>
+<li>You have not yet seen the tests.</li>
+</ul></div>
+  <p class="muted">Work this one out by hand, then compare with the solution.</p>
+  <details><summary>Hint</summary><div class="prose"><p>After each choice, what would you know that you did not know before?</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><p><strong>D.</strong> Reading the tests shows what "working" was measured against, and a skipped day is exactly what a streak has to get right. If all three tests use unbroken runs of days, a method that just counts every day you ever studied would pass.</p>
+<p>A trusts the claim. B asks for more of the same claim. C may produce twenty tests that all share the gap of the first three.</p></div></details>
+</article>
+<article class="problem" id="problem-2" data-key="50-2">
+  <header><p class="eyebrow">Problem 2 <span class="pill medium">Medium</span></p>
+    <h3>The Test That Cannot Tell</h3>
+    <label class="solved"><input type="checkbox" data-solved="50-2"><span>Solved</span></label></header>
+  <div class="prose"><p><code>best(scores)</code> should return the largest value in an array. The agent's test is:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="k">assert</span><span class="w"> </span><span class="n">best</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="p">{</span><span class="mi">9</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">})</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">9</span><span class="p">;</span></code></pre></div>
+<p>Which of these wrong versions of <code>best</code> would still pass it?</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>1. returns the first element
+2. returns the last element
+3. returns the sum of the elements
+4. returns the largest of all elements
+   except the last one</code></pre></div></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li>The test and the four descriptions.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>The numbers of the wrong versions that pass, separated by commas, smallest first.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Does version 2 pass the test?</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>no</pre></div></div></div><div class="why"><p>It returns 2, and the test expects 9.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Which wrong versions pass?</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>1, 4</pre></div></div></div><div class="why"><p>Both give 9 here, because the largest value happens to be first.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>The array in the test is <code>{9, 4, 2}</code>.</li>
+</ul></div>
+  <p class="muted">Work this one out by hand, then compare with the solution.</p>
+  <details><summary>Hint</summary><div class="prose"><p>Work out what each version returns for this one array.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><p><strong>1, 4.</strong></p>
+<p>Version 1 returns 9 and version 4 looks at 9 and 4 and returns 9. Version 2 returns 2 and version 3 returns 15, so those are caught.</p>
+<p>One array with the largest value first cannot tell the first two apart from a correct method. Adding <code>{2, 4, 9}</code> catches both: version 1 returns 2 and version 4 returns 4.</p></div></details>
+</article>
+<article class="problem" id="problem-3" data-key="50-3">
+  <header><p class="eyebrow">Problem 3 <span class="pill medium">Medium</span></p>
+    <h3>A Check With Teeth</h3>
+    <label class="solved"><input type="checkbox" data-solved="50-3"><span>Solved</span></label></header>
+  <div class="prose"><p>An agent wrote several versions of a timer label. A correct one turns seconds into minutes, a colon and two digits of seconds: 65 becomes <code>"1:05"</code>, 600 becomes <code>"10:00"</code> and 9 becomes <code>"0:09"</code>.</p>
+<p>Write <code>looksRight</code>, which returns <code>true</code> only if a version gives the right label for cases that catch the usual mistakes. The versions you get may be wrong in any one of these ways: they drop the leading zero of the seconds, they show all the seconds after the colon instead of the leftover ones, or they fail for times under a minute.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>label</code>: an <code>IntFunction&lt;String&gt;</code> that takes a number of seconds, 0 or more.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p><code>true</code> if the version behaves correctly on your cases, <code>false</code> if any case is wrong.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(looksRight(s -&gt; s / 60 + &quot;:&quot; + String.format(&quot;%02d&quot;, s % 60)));
+System.out.println(looksRight(s -&gt; s / 60 + &quot;:&quot; + s % 60));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>true
+false</pre></div></div></div><div class="why"><p>The second version turns 65 into <code>1:5</code>.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(looksRight(s -&gt; s / 60 + &quot;:&quot; + String.format(&quot;%02d&quot;, s)));
+System.out.println(looksRight(s -&gt; Math.max(1, s / 60) + &quot;:&quot; + String.format(&quot;%02d&quot;, s % 60)));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>false
+false</pre></div></div></div><div class="why"><p>The first shows 65 seconds after the minute, and the second claims a whole minute for 9 seconds.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Compare labels with <code>equals</code>.</li>
+<li>Work out each expected label yourself. Do not build it with the same formula you are testing.</li>
+</ul></div>
+  <div class="vs" data-vs="50-3"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>The three mistakes need: a leftover below 10, a time over a minute, and a time under a minute. The three values in the problem cover them.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.function.IntFunction</span><span class="p">;</span>
+
+<span class="kt">boolean</span><span class="w"> </span><span class="nf">looksRight</span><span class="p">(</span><span class="n">IntFunction</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">label</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">label</span><span class="p">.</span><span class="na">apply</span><span class="p">(</span><span class="mi">65</span><span class="p">).</span><span class="na">equals</span><span class="p">(</span><span class="s">"1:05"</span><span class="p">)</span>
+<span class="w">      </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">label</span><span class="p">.</span><span class="na">apply</span><span class="p">(</span><span class="mi">600</span><span class="p">).</span><span class="na">equals</span><span class="p">(</span><span class="s">"10:00"</span><span class="p">)</span>
+<span class="w">      </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">label</span><span class="p">.</span><span class="na">apply</span><span class="p">(</span><span class="mi">9</span><span class="p">).</span><span class="na">equals</span><span class="p">(</span><span class="s">"0:09"</span><span class="p">);</span>
+<span class="p">}</span></code></pre></div>
+<p>Each case is there for a reason: 65 needs a leading zero and a remainder, and 9 is under a minute. The expected labels are written out by hand, so a shared mistake in a formula cannot sneak into both sides.</p></div></details>
+</article>
+<article class="problem" id="problem-4" data-key="50-4">
+  <header><p class="eyebrow">Problem 4 <span class="pill hard">Hard</span></p>
+    <h3>Check The Sorter</h3>
+    <label class="solved"><input type="checkbox" data-solved="50-4"><span>Solved</span></label></header>
+  <div class="prose"><p>An agent wrote a method that returns your sign-up list in alphabetical order. You do not want to trust it or read it. Write <code>check</code>, which runs it on a list and judges the result.</p>
+<p>Return the first of these that applies:</p>
+<ol>
+<li><code>"changed input"</code> if the list you passed in is different after the call.</li>
+<li><code>"wrong names"</code> if the result does not hold exactly the same names, each the same number of times.</li>
+<li><code>"not sorted"</code> if the result is not in the order that <code>compareTo</code> gives.</li>
+<li><code>"ok"</code> otherwise.</li>
+</ol></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>sorter</code>: a <code>Function&lt;List&lt;String&gt;, List&lt;String&gt;&gt;</code>, the method to judge.</li>
+<li><code>names</code>: the list to try it on. It can be modified by the sorter.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>One of the four strings.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>List&lt;String&gt; names = new ArrayList&lt;&gt;(List.of(&quot;Cy&quot;, &quot;Ada&quot;, &quot;Bo&quot;, &quot;Ada&quot;));
+System.out.println(check(list -&gt; {
+  List&lt;String&gt; copy = new ArrayList&lt;&gt;(list);
+  Collections.sort(copy);
+  return copy;
+}, names));
+System.out.println(check(list -&gt; {
+  Collections.sort(list);
+  return list;
+}, names));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>ok
+changed input</pre></div></div></div><div class="why"><p>The second sorter returns a sorted list, but it reorders the list you gave it.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>List&lt;String&gt; names = new ArrayList&lt;&gt;(List.of(&quot;Cy&quot;, &quot;Ada&quot;, &quot;Bo&quot;, &quot;Ada&quot;));
+System.out.println(check(list -&gt; List.of(&quot;Ada&quot;, &quot;Bo&quot;, &quot;Cy&quot;), names));
+System.out.println(check(list -&gt; new ArrayList&lt;&gt;(list), names));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>wrong names
+not sorted</pre></div></div></div><div class="why"><p>The first loses an Ada and is perfectly sorted. The second keeps every name and sorts nothing.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li><code>check</code> itself must not leave <code>names</code> changed by anything it does.</li>
+<li>The names are never <code>null</code>.</li>
+</ul></div>
+  <div class="vs" data-vs="50-4"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Take a copy of <code>names</code> before calling the sorter. Two lists hold the same names with the same counts exactly when sorted copies of them are equal.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.ArrayList</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.Collections</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.List</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.function.Function</span><span class="p">;</span>
+
+<span class="n">String</span><span class="w"> </span><span class="nf">check</span><span class="p">(</span><span class="n">Function</span><span class="o">&lt;</span><span class="n">List</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="p">,</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="n">sorter</span><span class="p">,</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">names</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">List</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">before</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ArrayList</span><span class="o">&lt;&gt;</span><span class="p">(</span><span class="n">names</span><span class="p">);</span>
+<span class="w">  </span><span class="n">List</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">sorter</span><span class="p">.</span><span class="na">apply</span><span class="p">(</span><span class="n">names</span><span class="p">);</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">names</span><span class="p">.</span><span class="na">equals</span><span class="p">(</span><span class="n">before</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="s">"changed input"</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="n">List</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">expected</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ArrayList</span><span class="o">&lt;&gt;</span><span class="p">(</span><span class="n">before</span><span class="p">);</span>
+<span class="w">  </span><span class="n">Collections</span><span class="p">.</span><span class="na">sort</span><span class="p">(</span><span class="n">expected</span><span class="p">);</span>
+<span class="w">  </span><span class="n">List</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">actual</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ArrayList</span><span class="o">&lt;&gt;</span><span class="p">(</span><span class="n">result</span><span class="p">);</span>
+<span class="w">  </span><span class="n">Collections</span><span class="p">.</span><span class="na">sort</span><span class="p">(</span><span class="n">actual</span><span class="p">);</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">actual</span><span class="p">.</span><span class="na">equals</span><span class="p">(</span><span class="n">expected</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="s">"wrong names"</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">result</span><span class="p">.</span><span class="na">size</span><span class="p">();</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">result</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="n">i</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">).</span><span class="na">compareTo</span><span class="p">(</span><span class="n">result</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="n">i</span><span class="p">))</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="s">"not sorted"</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="s">"ok"</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p>"Is it sorted?" alone would accept an empty list or a list with names missing. A good check states everything you expect of the result, including what must not happen. The copy taken first is the only way to know whether the input changed.</p></div></details>
+</article>
+    </section>
+    <nav class="pager" aria-label="Previous and next lesson"><a class="prev" href="49-lists-review-and-performance.html"><span>Previous</span><strong>Lists Review and Performance</strong></a><a class="next" href="51-working-with-agents-say-what-you-saw.html"><span>Next lesson</span><strong>Working With Agents: Say What You Saw</strong></a></nav>
+  </main>
+</div>
+<script src="../assets/manifest.js"></script>
+<script src="../assets/core.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/editor.js"></script>
+<script src="../assets/code.js"></script>
+<script src="../assets/bank/50.js"></script>
+<script src="../assets/lesson.js"></script>
+</body>
+</html>

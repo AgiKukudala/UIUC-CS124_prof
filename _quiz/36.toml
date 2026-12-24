@@ -1,0 +1,522 @@
+[[mcq]]
+id = "object-variable-call"
+after = "What each type decides"
+ask = '''Which line stops this code from compiling?'''
+code = '''
+Object word = "maple";
+String same = (String) word;
+System.out.println(same.length());
+System.out.println(word.toString());
+System.out.println(word.length());
+'''
+verify = "error"
+error_line = 5
+right = ['''`System.out.println(word.length());`''', '''`word` is declared as `Object`, which has no `length()`. The compiler goes by the declared type, even though the object is a `String`.''']
+wrong = [
+  ['''`Object word = "maple";`''', '''A `String` is an `Object`, so a more general variable can refer to it. No cast is needed in this direction.'''],
+  ['''`String same = (String) word;`''', '''The cast is how you get a `String` view of the object again. It compiles, and it succeeds because the object is a `String`.'''],
+  ['''`System.out.println(word.toString());`''', '''Every `Object` has `toString()`, so this call is allowed on an `Object` variable.'''],
+]
+
+[[mcq]]
+id = "cast-up-no-change"
+after = "What each type decides"
+ask = '''What does this print?'''
+code = '''
+class Phone {
+  String ring() {
+    return "beep";
+  }
+}
+class Mobile extends Phone {
+  @Override
+  String ring() {
+    return "buzz";
+  }
+}
+Mobile m = new Mobile();
+Phone p = (Phone) m;
+System.out.println(p.ring() + " " + (p == m));
+'''
+verify = "output"
+right = ['''`buzz true`''', '''The cast only changes the declared type of the reference. There is still one `Mobile` object, so its own `ring()` runs and both variables refer to it.''']
+wrong = [
+  ['''`beep true`''', '''This treats the cast as turning the object into a plain `Phone`. A cast never changes an object, so the override still runs.'''],
+  ['''`beep false`''', '''This imagines that casting builds a new `Phone` object. No `new` happens here, so there is only one object.'''],
+  ['''`buzz false`''', '''The override does run, but `p` and `m` hold the same reference. Their declared types differ; the object does not.'''],
+]
+
+[[mcq]]
+id = "param-mutate-then-reassign"
+after = "What a method receives"
+ask = '''What does this print?'''
+code = '''
+class Meter {
+  int reading = 1;
+}
+class GasMeter extends Meter {
+}
+void service(Meter m) {
+  m.reading = m.reading + 1;
+  m = new Meter();
+  m.reading = m.reading + 10;
+}
+GasMeter gas = new GasMeter();
+service(gas);
+System.out.println(gas.reading);
+'''
+verify = "output"
+right = ['''`2`''', '''The first statement changes the caller's object through the copied reference. After `m = new Meter()`, the parameter points at a different object, so the 10 is added there.''']
+wrong = [
+  ['''`1`''', '''This assumes the method got a copy of the object. It got a copy of the reference, so the first increment reaches the caller's object.'''],
+  ['''`11`''', '''This would need the assignment to `m` to change which object `gas` refers to. The parameter is a separate variable.'''],
+  ['''`12`''', '''This applies both additions to one object. The second one goes to the new `Meter` that only the method can see.'''],
+]
+
+[[mcq]]
+id = "overload-in-loop"
+after = "What a method receives"
+ask = '''What does this print?'''
+code = '''
+class Coin {
+}
+class Gold extends Coin {
+}
+String weigh(Coin c) {
+  return "c";
+}
+String weigh(Gold g) {
+  return "g";
+}
+Coin[] purse = {new Gold(), new Coin()};
+for (Coin c : purse) {
+  System.out.print(weigh(c));
+}
+System.out.println(weigh(new Gold()));
+'''
+verify = "output"
+right = ['''`ccg`''', '''Inside the loop the argument is declared as `Coin`, so both calls use `weigh(Coin)`. The expression `new Gold()` has declared type `Gold`, so the last call uses the other one.''']
+wrong = [
+  ['''`gcg`''', '''This picks the overload by the actual object. That is how overriding works; an overload is chosen by the compiler from the declared type.'''],
+  ['''`ccc`''', '''The last argument is written as `new Gold()`, whose type the compiler knows to be `Gold`. The more specific overload applies.'''],
+  ['''`ggg`''', '''Only the first element is a `Gold`, and even that call goes through a variable declared as `Coin`.'''],
+]
+
+[[mcq]]
+id = "empty-slot-call"
+after = "Arrays of references"
+ask = '''What happens when this runs?'''
+code = '''
+class Lamp {
+  String glow() {
+    return "on";
+  }
+}
+Lamp[] hall = new Lamp[2];
+hall[0] = new Lamp();
+System.out.println(hall[0].glow());
+System.out.println(hall[1].glow());
+'''
+verify = "throws"
+throws = "NullPointerException"
+prints = "on"
+right = ['''It prints `on`, then throws''', '''`new Lamp[2]` makes two slots holding `null` and no lamps. Only slot 0 was filled, so calling a method through `hall[1]` throws a `NullPointerException`.''']
+wrong = [
+  ['''It prints `on` two times''', '''This assumes the array created a `Lamp` in every slot. `new Lamp[2]` creates only the array; each object needs its own `new Lamp()`.'''],
+  ['''It prints nothing, then throws''', '''The first slot was filled before it was used, so the first call works and prints before the failure.'''],
+  ['''It does not compile''', '''The compiler does not track which slots hold `null`. The problem appears only while the program runs.'''],
+]
+
+[[mcq]]
+id = "same-object-two-slots"
+after = "Arrays of references"
+ask = '''What does this print?'''
+code = '''
+class Score {
+  int points = 0;
+}
+Score mine = new Score();
+Score[] board = {mine, new Score(), mine};
+board[0].points = board[0].points + 3;
+board[2].points = board[2].points + 4;
+mine = new Score();
+System.out.println(board[0].points + " " + mine.points);
+'''
+verify = "output"
+right = ['''`7 0`''', '''Slots 0 and 2 refer to one object, which gets both additions. Giving `mine` a new object later does not touch the slots, and the new object starts at 0.''']
+wrong = [
+  ['''`3 0`''', '''This treats slot 0 and slot 2 as separate copies. Both were filled with the same reference.'''],
+  ['''`7 7`''', '''This assumes `mine` stays tied to the array. Assigning a new object to `mine` changes only that variable.'''],
+  ['''`0 0`''', '''The array elements are not copies of the object. Changes made through them are real changes.'''],
+]
+
+[[type]]
+id = "general-variable-output"
+after = "Arrays of references"
+ask = '''What does this print?'''
+code = '''
+class Shape {
+  int sides() {
+    return 0;
+  }
+}
+class Triangle extends Shape {
+  @Override
+  int sides() {
+    return 3;
+  }
+}
+Shape[] tiles = {new Triangle(), new Shape(), new Triangle()};
+int total = 0;
+for (Shape s : tiles) {
+  total = total + s.sides();
+}
+System.out.println(total);
+'''
+verify = "output"
+answers = ["6"]
+why = '''The loop variable is declared as `Shape`, but the object in each slot decides which `sides()` runs: 3, then 0, then 3.'''
+
+[[mcq]]
+id = "copyof-mutate-replace"
+after = "Shallow copies"
+ask = '''What does this print?'''
+code = '''
+class Seat {
+  String who;
+  Seat(String setWho) {
+    who = setWho;
+  }
+}
+Seat[] friday = {new Seat("Ada"), new Seat("Ben")};
+Seat[] saturday = Arrays.copyOf(friday, 2);
+saturday[0] = new Seat("Cal");
+saturday[1].who = "Dee";
+System.out.println(friday[0].who + " " + friday[1].who);
+'''
+verify = "output"
+right = ['''`Ada Dee`''', '''Replacing a slot changes only the new array. Changing a field follows a reference that both arrays share, so `friday` sees `Dee`.''']
+wrong = [
+  ['''`Ada Ben`''', '''This treats `copyOf` as a deep copy. It copies the references, so both arrays still share the `Seat` objects.'''],
+  ['''`Cal Dee`''', '''This treats both names as one array. `copyOf` makes a second array, so assigning to its slot 0 leaves `friday[0]` alone.'''],
+  ['''`Cal Ben`''', '''The two effects are swapped here. Slot assignment stays private to one array, while a field change is shared.'''],
+]
+
+[[mcq]]
+id = "deep-copy-subclass"
+after = "Shallow copies"
+ask = '''Which line makes `b` hold a separate object that is still a `Kite`?'''
+code = '''
+class Toy {
+  Toy copy() {
+    return new Toy();
+  }
+  String kind() {
+    return "toy";
+  }
+}
+class Kite extends Toy {
+  @Override
+  Toy copy() {
+    return new Kite();
+  }
+  @Override
+  String kind() {
+    return "kite";
+  }
+}
+Toy a = new Kite();
+____
+System.out.println(b.kind() + " " + (a == b));
+'''
+verify = "fill"
+prints = "kite false"
+right = ['''`Toy b = a.copy();`''', '''The actual type of `a` decides which `copy()` runs, so `Kite.copy()` builds a new `Kite`.''']
+wrong = [
+  ['''`Toy b = a;`''', '''This copies the reference only, so both variables refer to one object and `a == b` is true.'''],
+  ['''`Toy b = new Toy();`''', '''This always builds a plain `Toy`, whatever `a` refers to. The subclass is lost.'''],
+  ['''`Kite b = a.copy();`''', '''`copy()` is declared to return `Toy`, and a `Toy` cannot be stored in a `Kite` variable without a cast.'''],
+]
+
+[[mcq]]
+id = "pick-parameter-type"
+after = "General or capable"
+ask = '''`Vehicle` declares `int wheels()`. `Truck extends Vehicle` adds `int cargo()`. A method must add up the wheels of any mix of vehicles. Which parameter fits best?'''
+right = ['''`Vehicle[] fleet`''', '''This is the most general type that still has `wheels()`. Arrays of vehicles of every kind can be passed in and the method needs no casts.''']
+wrong = [
+  ['''`Truck[] fleet`''', '''This promises more capability than the method uses, and it shuts out cars and every other vehicle that is not a truck.'''],
+  ['''`Object[] fleet`''', '''This accepts too much. `Object` has no `wheels()`, so each element would need a test and a cast.'''],
+  ['''`Vehicle fleet`''', '''This accepts a single vehicle, not a collection of them, so there is nothing to add up.'''],
+]
+
+[[mcq]]
+id = "which-call-rejected"
+after = "General or capable"
+ask = '''Which call does **not** compile?'''
+code = '''
+class Item {
+}
+class Dvd extends Item {
+}
+void shelve(Item item) {
+}
+void play(Dvd dvd) {
+}
+Item first = new Dvd();
+Dvd second = new Dvd();
+shelve(first);
+shelve(second);
+play(second);
+play(first);
+'''
+verify = "error"
+error_line = 14
+right = ['''`play(first);`''', '''`first` is declared as `Item`, and not every `Item` is a `Dvd`. The compiler ignores that this one happens to hold a `Dvd`; a cast would be needed.''']
+wrong = [
+  ['''`shelve(first);`''', '''The declared type of `first` matches the parameter type exactly.'''],
+  ['''`shelve(second);`''', '''A `Dvd` is an `Item`, so passing it to the more general parameter needs no cast.'''],
+  ['''`play(second);`''', '''`second` is declared as `Dvd`, which is what `play` asks for.'''],
+]
+
+[[code]]
+id = "copy-pets"
+after = "Shallow copies"
+title = "A copy that shares nothing"
+kind = "function"
+prompt = '''
+Write `Robot[] deepCopy(Robot[] team)`. It returns a new array of the same length holding a fresh copy of each robot, keeping each robot's actual type. `null` slots stay `null`.
+'''
+given = '''
+class Robot {
+  int charge = 100;
+
+  Robot copy() {
+    Robot r = new Robot();
+    r.charge = charge;
+    return r;
+  }
+
+  String kind() {
+    return "robot";
+  }
+}
+
+class Drone extends Robot {
+  @Override
+  Robot copy() {
+    Drone d = new Drone();
+    d.charge = charge;
+    return d;
+  }
+
+  @Override
+  String kind() {
+    return "drone";
+  }
+}
+'''
+starter = '''
+Robot[] deepCopy(Robot[] team) {
+  return Arrays.copyOf(team, team.length);
+}
+'''
+solution = '''
+Robot[] deepCopy(Robot[] team) {
+  Robot[] result = new Robot[team.length];
+  for (int i = 0; i < team.length; i++) {
+    if (team[i] != null) {
+      result[i] = team[i].copy();
+    }
+  }
+  return result;
+}
+'''
+hint = '''Start from an empty array of the right length. Ask each robot to copy itself, but only if there is a robot in the slot.'''
+takeaway = '''Copying an array copies references; for separate objects, copy each one, and let the object choose its own class.'''
+[[code.tests]]
+run = '''Robot[] a = {new Drone(), new Robot()};
+Robot[] b = deepCopy(a);
+b[0].charge = 5;
+System.out.println(a[0].charge + " " + b[0].charge);'''
+expect = "100 5"
+[[code.tests]]
+run = '''Robot[] b = deepCopy(new Robot[] {new Drone(), new Robot()});
+System.out.println(b[0].kind() + " " + b[1].kind());'''
+expect = "drone robot"
+[[code.tests]]
+run = '''Robot[] b = deepCopy(new Robot[2]);
+System.out.println(b.length + " " + b[0]);'''
+expect = "2 null"
+
+[[code]]
+id = "widest-banner"
+after = "General or capable"
+title = "Use the extra ability"
+kind = "function"
+prompt = '''
+Write `int widest(Sign[] signs)`. Only `Banner` objects have a width. Return the largest width among the banners in the array, or 0 if there are none. Elements may be plain signs or `null`.
+'''
+given = '''
+class Sign {
+}
+
+class Banner extends Sign {
+  private int width;
+
+  Banner(int setWidth) {
+    width = setWidth;
+  }
+
+  int getWidth() {
+    return width;
+  }
+}
+'''
+starter = '''
+int widest(Sign[] signs) {
+  return 0;
+}
+'''
+solution = '''
+int widest(Sign[] signs) {
+  int best = 0;
+  for (Sign sign : signs) {
+    if (sign instanceof Banner banner && banner.getWidth() > best) {
+      best = banner.getWidth();
+    }
+  }
+  return best;
+}
+'''
+hint = '''A `Sign` variable has no `getWidth()`. `instanceof` with a pattern variable checks the actual type and gives you a `Banner` view in one step.'''
+takeaway = '''The declared type limits what you can call; check the actual type before asking for more.'''
+[[code.tests]]
+run = '''System.out.println(widest(new Sign[] {new Banner(4), new Sign(), new Banner(9), new Banner(2)}));'''
+expect = "9"
+[[code.tests]]
+run = '''System.out.println(widest(new Sign[] {new Sign(), null}));'''
+expect = "0"
+[[code.tests]]
+run = '''System.out.println(widest(new Sign[] {null, new Banner(6)}));'''
+expect = "6"
+
+# ---- recall
+
+[[mcq]]
+id = "r-override-inside-overload"
+recall = true
+ask = '''What does this print?'''
+code = '''
+class Bird {
+  String call() {
+    return "chirp";
+  }
+}
+class Owl extends Bird {
+  @Override
+  String call() {
+    return "hoot";
+  }
+}
+String hear(Bird b) {
+  return "bird " + b.call();
+}
+String hear(Owl o) {
+  return "owl " + o.call();
+}
+Bird pet = new Owl();
+System.out.println(hear(pet));
+'''
+verify = "output"
+right = ['''`bird hoot`''', '''The overload is chosen from the declared type of `pet`, which is `Bird`. Inside it, `call()` is chosen by the actual object, an `Owl`.''']
+wrong = [
+  ['''`owl hoot`''', '''This picks the overload using the object. The compiler only knows that `pet` is declared as `Bird`.'''],
+  ['''`bird chirp`''', '''This uses the declared type for both decisions. An overridden method is chosen by the object at run time.'''],
+  ['''`owl chirp`''', '''The two rules are swapped here: overloads follow the declared type and overrides follow the actual type.'''],
+]
+
+[[mcq]]
+id = "r-swap-slots-vs-params"
+recall = true
+ask = '''What does this print?'''
+code = '''
+class Tag {
+  String text;
+  Tag(String setText) {
+    text = setText;
+  }
+}
+void swap(Tag[] tags, Tag a, Tag b) {
+  tags[0] = b;
+  Tag temp = a;
+  a = b;
+  b = temp;
+}
+Tag x = new Tag("x");
+Tag y = new Tag("y");
+Tag[] rack = {x, y};
+swap(rack, x, y);
+System.out.println(rack[0].text + " " + x.text + " " + y.text);
+'''
+verify = "output"
+right = ['''`y x y`''', '''`tags[0] = b` writes into the caller's array. Exchanging the parameters `a` and `b` only rearranges the method's own copies of the references.''']
+wrong = [
+  ['''`y y x`''', '''This assumes swapping parameters swaps the caller's variables. The method only has copies of the references.'''],
+  ['''`x x y`''', '''This assumes the method got a copy of the array. It got a reference to the same array, so the slot changes.'''],
+  ['''`x y x`''', '''Both effects are reversed here. Array slots are reachable from the method; the caller's variables are not.'''],
+]
+
+[[mcq]]
+id = "r-general-return"
+recall = true
+ask = '''Which line in place of `____` makes this print `8`?'''
+code = '''
+class Tool {
+}
+class Saw extends Tool {
+  int teeth() {
+    return 8;
+  }
+}
+Tool pick() {
+  return new Saw();
+}
+____
+System.out.println(s.teeth());
+'''
+verify = "fill"
+prints = "8"
+right = ['''`Saw s = (Saw) pick();`''', '''`pick` promises only a `Tool`. The cast gives a `Saw` view of the object, and it succeeds because the object is a `Saw`.''']
+wrong = [
+  ['''`Saw s = pick();`''', '''The compiler goes by the return type, `Tool`, and not every `Tool` is a `Saw`. What the method body creates is not considered.'''],
+  ['''`Tool s = pick();`''', '''This line is legal, but `s.teeth()` is then rejected, because `Tool` declares no `teeth` method.'''],
+  ['''`Tool s = (Saw) pick();`''', '''The cast succeeds, but the result goes straight back into a `Tool` variable, which has no `teeth` method.'''],
+]
+
+[[mcq]]
+id = "r-cast-by-object"
+recall = true
+ask = '''What happens when this runs?'''
+code = '''
+class Fruit {
+}
+class Apple extends Fruit {
+}
+class Pear extends Fruit {
+}
+Object held = new Apple();
+Apple first = (Apple) held;
+System.out.println("one");
+held = new Pear();
+Apple second = (Apple) held;
+System.out.println("two");
+'''
+verify = "throws"
+throws = "ClassCastException"
+prints = "one"
+right = ['''It prints `one`, then throws''', '''A cast is checked against the actual type of the object. The first object is an `Apple`; the second is a `Pear`, so that cast fails.''']
+wrong = [
+  ['''It does not compile''', '''An `Object` variable could refer to an `Apple`, so the compiler allows both casts.'''],
+  ['''It prints `one`, then `two`''', '''A cast never turns a pear into an apple. It only checks what the object already is.'''],
+  ['''It throws before printing''', '''The declared type `Object` does not matter to the check. The first object really is an `Apple`.'''],
+]

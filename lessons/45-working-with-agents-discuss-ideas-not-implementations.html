@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="cs124-token" content="__CS124_TOKEN__">
+<title>Working With Agents: Discuss Ideas, Not Implementations: Java lesson and practice | CS 124 UIUC</title>
+<meta name="description" content="Tell a coding agent what should happen, why you want it and what done looks like, then leave the steps to the agent.">
+<link rel="canonical" href="https://agikukudala.github.io/UIUC-CS124_prof/lessons/45-working-with-agents-discuss-ideas-not-implementations.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Working With Agents: Discuss Ideas, Not Implementations: Java lesson and practice | CS 124 UIUC">
+<meta property="og:url" content="https://agikukudala.github.io/UIUC-CS124_prof/lessons/45-working-with-agents-discuss-ideas-not-implementations.html">
+<meta property="og:image" content="https://agikukudala.github.io/UIUC-CS124_prof/docs/question.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="Tell a coding agent what should happen, why you want it and what done looks like, then leave the steps to the agent.">
+<script>try{var t=localStorage.getItem('cs124:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body class="lesson" data-lesson="45">
+<header class="topbar">
+  <a class="brand" href="../index.html"><strong>CS 124</strong><span>Study site</span></a>
+  <nav aria-label="Site">
+    <a href="../index.html">Lessons</a>
+    <a href="../review.html">Review<span class="badge" data-due hidden></span></a>
+    <a href="../playground.html">Playground</a>
+    <a href="../proficiency-exam.html">Prof exam</a>
+  </nav>
+  <div class="tools">
+    <span class="compiler" data-compiler><i></i><span>Compiler</span></span>
+    <button class="theme" type="button" data-theme-toggle aria-label="Switch between light and dark mode"><i aria-hidden="true"></i></button>
+  </div>
+</header>
+<div class="offline" data-offline hidden></div>
+
+<div class="layout">
+  <aside class="toc" aria-label="On this page">
+    <p class="tag">Reading</p><ol><li><a href="#two-ways-to-ask" data-marks="q:45.behavior-or-steps q:45.dictation-outcome"><span>Two ways to ask</span></a></li><li><a href="#say-what-should-happen" data-marks="q:45.step-to-behavior"><span>Say what should happen</span></a></li><li><a href="#say-why-you-want-it" data-marks="q:45.purpose-decides"><span>Say why you want it</span></a></li><li><a href="#say-what-done-looks-like" data-marks="q:45.done-line q:45.missing-case q:45.scale-check c:45.done-as-checks"><span>Say what done looks like</span></a></li><li><a href="#leave-the-steps-to-it" data-marks="q:45.leave-which c:45.two-routes"><span>Leave the steps to it</span></a></li><li><a href="#facts-it-cannot-guess" data-marks="q:45.real-constraint q:45.labeled-hunch"><span>Facts it cannot guess</span></a></li><li><a href="#a-request-you-can-reuse" data-marks="q:45.what-is-missing"><span>A request you can reuse</span></a></li><li><a href="#recap" data-marks=""><span>Recap</span></a></li></ol>
+    <p class="tag">Then</p><ol><li><a href="#drill" data-marks="q:45.r-rewrite q:45.r-passes-but-useless q:45.r-two-designs q:45.r-best-request"><span>Drill</span></a></li></ol>
+    <p class="tag">In VS Code</p><ol><li><a href="#problem-1" data-pmark="45-1"><span>Pick the Timer Request</span></a></li><li><a href="#problem-2" data-pmark="45-2"><span>Keep the Requirements</span></a></li><li><a href="#problem-3" data-pmark="45-3"><span>Any Route That Arrives</span></a></li><li><a href="#problem-4" data-pmark="45-4"><span>What To Cut</span></a></li></ol>
+  </aside>
+  <main>
+    <header class="lesson-head">
+      <p class="eyebrow">Week 10, lesson 45 of 70</p>
+      <h1>Working With Agents: Discuss Ideas, Not Implementations</h1>
+      <p class="lede">Tell a coding agent what should happen, why you want it and what done looks like, then leave the steps to the agent.</p>
+    </header>
+    <section class="warmup" data-warmup hidden></section>
+    <article class="prose tutorial">
+<h2 id="two-ways-to-ask">Two ways to ask</h2>
+<p>A <strong>coding agent</strong> is a program you can ask, in ordinary words, to change code. It reads your project, writes code, runs commands and reports back. You type the request, and the quality of what comes back depends heavily on what you typed.</p>
+<p>Suppose you run a small club and have a program with a sign-up list. You want to stop people signing up twice. Many people who have just learned to program write something like this:</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>In SignUps.java, add a for loop inside add(). Go through the names list.
+If names.get(i) == name, set a boolean called found to true. After the
+loop, only call names.add(name) if found is false.</code></pre></div>
+<p>It is detailed, polite and precise. It is also the wrong kind of detail. It describes <strong>implementation</strong>: the loops, variables and calls that make up one particular solution. It never says what you actually want, which is that one person ends up on the list once.</p>
+<p>An agent that follows it will write what you dictated, including <code>==</code>, which compares two strings by reference and not by their characters. Here is what that code does when the names arrive as text that was split apart:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.ArrayList</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.List</span><span class="p">;</span>
+
+<span class="kt">void</span><span class="w"> </span><span class="nf">add</span><span class="p">(</span><span class="n">List</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">names</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">name</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">boolean</span><span class="w"> </span><span class="n">found</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">names</span><span class="p">.</span><span class="na">size</span><span class="p">();</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">names</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="n">i</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">name</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">found</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">found</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">names</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="n">name</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">List</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">names</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ArrayList</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">name</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="s">"Ana,Ben,Ana"</span><span class="p">.</span><span class="na">split</span><span class="p">(</span><span class="s">","</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">add</span><span class="p">(</span><span class="n">names</span><span class="p">,</span><span class="w"> </span><span class="n">name</span><span class="p">);</span>
+<span class="p">}</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">names</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>[Ana, Ben, Ana]</pre></div>
+<p>Ana is on the list twice. Every step was followed, and the goal was missed. Do not count on an agent to protest. It will often carry out a bad instruction exactly as given, because you gave it. Deciding what to ask for, and judging whether the outcome is any good, stay your job.</p>
+<section class="deck" data-deck="45.behavior-or-steps 45.dictation-outcome" aria-label="Check yourself"></section>
+<h2 id="say-what-should-happen">Say what should happen</h2>
+<p>Describe the <strong>behavior</strong>: what someone using the program should see. Behavior is about inputs and results, not about the code in between.</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>A person should only appear on the sign-up list once. If someone who is
+already on it signs up again, leave the list as it is and tell them
+they are already signed up.</code></pre></div>
+<p>Notice what is missing. There is no loop, no variable name and no method call. The agent can read your project and choose. It might keep the list and check it, or use a set, or find that the project already has a method for looking up a member.</p>
+<p>Notice also what was added. The first request said nothing about telling the person anything. When you think about steps, you think about the code. When you think about behavior, you think about the person at the keyboard, and you remember the things they will run into.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Describes steps</th>
+<th>Describes behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Add an <code>if</code> before <code>names.add</code></td>
+<td>A second sign-up changes nothing</td>
+</tr>
+<tr>
+<td>Use a <code>HashMap</code> for the expenses</td>
+<td>I can see how much I spent in each category</td>
+</tr>
+<tr>
+<td>Call <code>trim()</code> on the input</td>
+<td>Stray spaces around a name do not matter</td>
+</tr>
+<tr>
+<td>Store the time in an <code>int</code> of seconds</td>
+<td>The timer can be paused and picked up later</td>
+</tr>
+</tbody>
+</table></div>
+<section class="deck" data-deck="45.step-to-behavior" aria-label="Check yourself"></section>
+<h2 id="say-why-you-want-it">Say why you want it</h2>
+<p>A sentence about the purpose does work that no list of steps can do. It lets the agent make the many small decisions you did not think of.</p>
+<p>Take a recipe scaler. These two requests ask for the same feature:</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>Add a way to scale a recipe to a different number of servings.</code></pre></div>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>Add a way to scale a recipe to a different number of servings. I use it
+to write my shopping list before a club dinner, so I need to know how
+much of each thing to buy.</code></pre></div>
+<p>A recipe for 4 that uses 3 eggs needs 4.5 eggs for 6 people. With only the first request, <code>4.5 eggs</code> is a perfectly good answer. With the second, the agent knows you cannot buy half an egg, and it can round eggs up to 5 while leaving 4.5 cups of flour alone. You did not have to think of the egg problem in advance. You only had to say what the feature was for.</p>
+<p>The reply to the second request might read like this:</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>Done. You can now scale a recipe by giving a new number of servings.
+Since you shop from this list, things you buy whole (eggs, cans) are
+rounded up, and cups and spoons are left as decimals. Should cans of
+different sizes be listed separately?</code></pre></div>
+<p>The agent made a choice you never mentioned, told you about it, and asked a question that only makes sense because it knows you are shopping. Read replies like this closely: they show you what it understood.</p>
+<p>The same goes for a study timer. "Add a sound when the time is up" could mean a loud alarm or a soft chime. "I study in a library" settles it.</p>
+<section class="deck" data-deck="45.purpose-decides" aria-label="Check yourself"></section>
+<h2 id="say-what-done-looks-like">Say what done looks like</h2>
+<p>The agent stops when it believes it has finished. If you have not said what finished means, it decides for itself. A <strong>done description</strong> is a short list of results that must be true, and the best ones use real values:</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>Done means:
+- 2 cups of rice for 4 servings becomes 3 cups for 6 servings.
+- 3 eggs for 4 servings becomes 5 eggs for 6 servings.
+- Scaling to the same number of servings changes nothing.
+- Asking for 0 servings shows a message instead of an empty recipe.</code></pre></div>
+<p>Each line can be tried and is either true or false. Compare that with "make sure scaling works properly", which the agent can agree with no matter what it built.</p>
+<p>Good examples include an ordinary case, a case where something awkward happens, and a case that should be refused. You know the first from using the program. The other two are worth a minute of thought, because they are where two reasonable people would build different things.</p>
+<p>Lines like these are close to being tests already, and the agent can turn them into code. You know how to read the result:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">double</span><span class="w"> </span><span class="nf">scale</span><span class="p">(</span><span class="kt">double</span><span class="w"> </span><span class="n">amount</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">fromServings</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">toServings</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">amount</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">toServings</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">fromServings</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="k">assert</span><span class="w"> </span><span class="n">scale</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">6</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">3</span><span class="p">;</span>
+<span class="k">assert</span><span class="w"> </span><span class="n">scale</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">5</span><span class="p">;</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"done checks passed"</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>done checks passed</pre></div>
+<div class="admonition warning">
+<p class="admonition-title">Common mistake: a done line with no value in it</p>
+<p>"Totals should be correct" cannot be checked. "Expenses of 12, 8 and 5 give a total of 25" can.</p>
+</div>
+<section class="deck" data-deck="45.done-line 45.missing-case 45.scale-check" aria-label="Check yourself"></section><section class="exercise" id="ex-done-as-checks" data-exercise="45.done-as-checks" aria-label="Exercise"></section>
+<h2 id="leave-the-steps-to-it">Leave the steps to it</h2>
+<p>Once the behavior, the purpose and the finish line are clear, stop. Resist adding how.</p>
+<p>It can feel risky to leave the steps out, because you know there are many ways to write the code. That is exactly why it is safe: many of them are fine. These two methods have different insides and do the same job.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.ArrayList</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.HashSet</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.List</span><span class="p">;</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">countWithList</span><span class="p">(</span><span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="n">names</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">List</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">seen</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ArrayList</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">name</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">names</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">seen</span><span class="p">.</span><span class="na">contains</span><span class="p">(</span><span class="n">name</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">seen</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="n">name</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">seen</span><span class="p">.</span><span class="na">size</span><span class="p">();</span>
+<span class="p">}</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">countWithSet</span><span class="p">(</span><span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="n">names</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">HashSet</span><span class="o">&lt;&gt;</span><span class="p">(</span><span class="n">List</span><span class="p">.</span><span class="na">of</span><span class="p">(</span><span class="n">names</span><span class="p">)).</span><span class="na">size</span><span class="p">();</span>
+<span class="p">}</span>
+
+<span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="n">signUps</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="s">"Ana"</span><span class="p">,</span><span class="w"> </span><span class="s">"Ben"</span><span class="p">,</span><span class="w"> </span><span class="s">"Ana"</span><span class="p">};</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">countWithList</span><span class="p">(</span><span class="n">signUps</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">countWithSet</span><span class="p">(</span><span class="n">signUps</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>2
+2</pre></div>
+<p>If both meet your done description, you do not need to choose between them in advance. When you dictate steps, you limit the agent to the best solution you can think of, and you spend your effort on the part it is able to do for itself. If there is a real reason to prefer one, such as a very long list, say the reason and let it choose.</p>
+<p>Asking for behavior does not mean you stop caring about the code. Read what it wrote. Your Java tells you whether it makes sense, and if something looks odd you can ask about it.</p>
+<section class="deck" data-deck="45.leave-which" aria-label="Check yourself"></section><section class="exercise" id="ex-two-routes" data-exercise="45.two-routes" aria-label="Exercise"></section>
+<h2 id="facts-it-cannot-guess">Facts it cannot guess</h2>
+<p>Some things look like implementation but are really requirements. The agent cannot work them out from the code, so they belong in the request:</p>
+<ul>
+<li>"The club secretary opens the list file in a spreadsheet, so it has to stay one name per line."</li>
+<li>"Another program calls <code>getTotal()</code>, so keep that method's name and return type."</li>
+<li>"This has to run on the old lab computer with no extra libraries."</li>
+</ul>
+<p>Each is a <strong>constraint</strong>: a limit that any solution has to respect, however it is written inside. The test is to ask what goes wrong if the agent does it another way. If something outside the code breaks, say it. If the only answer is "that is not how I would have written it", it is probably a step you can leave out.</p>
+<p>A hunch about the cause or the method is fine to share too, as long as you label it: "I think a set might suit this, but use what fits." That gives information without turning it into an order.</p>
+<section class="deck" data-deck="45.real-constraint 45.labeled-hunch" aria-label="Check yourself"></section>
+<h2 id="a-request-you-can-reuse">A request you can reuse</h2>
+<p>Before you send a request, check that it answers four questions:</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>What should happen?  People can leave the waiting list by name.
+Why?                 Members change plans, and the list goes stale.
+Done when?           Leaving removes only that person and keeps the
+                     others in order. An unknown name gives a message.
+Any limits?          The saved file must stay one name per line.</code></pre></div>
+<p>The answers also tell you how to judge the reply. Try each "done when" line yourself, check that the limits still hold, and ask whether the result serves the reason you gave. A result can pass every line and still miss the purpose, which usually means a line was missing: add it and say so.</p>
+<p>Four or five sentences are usually enough. If you cannot fill in the second or third line, that is worth knowing: you have not yet decided what you want, and no agent can decide it for you without guessing.</p>
+<section class="deck" data-deck="45.what-is-missing" aria-label="Check yourself"></section>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Ask for behavior: what a person using the program should see.</li>
+<li>Say why. The purpose settles details you did not think of.</li>
+<li>Say what done looks like, with real values, including an awkward case and a refused one.</li>
+<li>Leave loops, variables and method calls to the agent unless something outside the code depends on them.</li>
+<li>State constraints it cannot guess, and label hunches as hunches.</li>
+<li>Dictating steps gets you those steps, mistakes included, even when the goal is missed.</li>
+</ul>
+    </article>
+    <section class="drill-section" id="drill">
+      <h2>Drill</h2>
+      <p>New questions on what you just read, plus anything you missed on the way and a few from earlier lessons. Misses come back at the end.</p>
+      <div data-drill="45.r-rewrite 45.r-passes-but-useless 45.r-two-designs 45.r-best-request"></div>
+    </section>
+    <section class="problems" id="problems">
+      <h2>Four problems</h2>
+      <p>Do these in VS Code. <strong>Open in VS Code</strong> creates the file with the starting code and both examples, and <strong>Check my file</strong> compiles what you saved and compares the output.</p>
+      
+<article class="problem" id="problem-1" data-key="45-1">
+  <header><p class="eyebrow">Problem 1 <span class="pill easy">Easy</span></p>
+    <h3>Pick the Timer Request</h3>
+    <label class="solved"><input type="checkbox" data-solved="45-1"><span>Solved</span></label></header>
+  <div class="prose"><p>You have a study timer that counts down 25 minutes. You keep working through the end of it without noticing, then skip your break. You want the program to help. Which of these four requests should you send to your agent?</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>A. Add a Thread.sleep loop that checks the clock every second, and when
+   the remaining variable hits zero, call Toolkit beep() three times.
+
+B. Make the timer better at telling me when it is finished, in whatever
+   way you think is nicest. Take as long as you need to get it right.
+
+C. I miss the end of a session and skip my break. Make the end hard to
+   miss, but quiet, since I study in a library. Done: at zero the screen
+   says to take a break and stays that way until I press a key.
+
+D. When the time is up, print "TIME" in the console. Put the print
+   statement right after the loop in the run method of Timer.java.</code></pre></div>
+<p>Answer with one letter.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li>The four requests above.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>The letter of the best request.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Which requests dictate steps?</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>A, D</pre></div></div></div><div class="why"><p>Both name the code to write and where to put it. Neither says what problem you are trying to solve.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Which request should you send?</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>C</pre></div></div></div><div class="why"><p>C gives the behavior, the reason, a limit the agent could not guess and a finish line you can try.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Exactly one request is the best.</li>
+<li>Judge what the agent learns from the request, not how polite or long it is.</li>
+</ul></div>
+  <p class="muted">Work this one out by hand, then compare with the solution.</p>
+  <details><summary>Hint</summary><div class="prose"><p>For each request ask three things: could the agent tell why you want it, could it tell when to stop, and how much freedom does it have?</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><p><strong>C.</strong> It says what goes wrong for you (the end slips past), what should be true instead (hard to miss, and quiet), and how to check it (a message that stays until a key is pressed). The agent chooses how.</p>
+<p>A dictates a method of its own and would beep in a library. D also dictates, and a single printed word is just as easy to miss as before. B gives freedom but nothing to aim at: the agent cannot know that the trouble is skipped breaks, or that sound is a bad idea.</p></div></details>
+</article>
+<article class="problem" id="problem-2" data-key="45-2">
+  <header><p class="eyebrow">Problem 2 <span class="pill medium">Medium</span></p>
+    <h3>Keep the Requirements</h3>
+    <label class="solved"><input type="checkbox" data-solved="45-2"><span>Solved</span></label></header>
+  <div class="prose"><p>A friend is about to send this request about a recipe scaler. Some lines are things any solution must respect. The others dictate how to write the code.</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>1. Make a double array called factors.
+2. I print the result and tape it to the fridge, so each ingredient must
+   fit on one line.
+3. Use a for loop, not an enhanced for loop.
+4. Multiply first and put the answer back in the same variable.
+5. My recipes are saved in a text file that my family edits by hand, so
+   the file format must not change.
+6. Put the code in a new method called doScale2.</code></pre></div>
+<p>Which line numbers should stay in the request?</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li>The six numbered lines above.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>The numbers of the lines to keep, separated by commas, smallest first.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Line 5: does something outside the code break if it is ignored?</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>yes</pre></div></div></div><div class="why"><p>The family edits the file by hand, so a new format would break what they already do.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Line 3: does something outside the code break if it is ignored?</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>no</pre></div></div></div><div class="why"><p>Which kind of loop is used changes nothing that anyone using the program can see.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Keep a line only if something outside the code depends on it.</li>
+<li>Lines you drop are not wrong, they are choices the agent can make.</li>
+</ul></div>
+  <p class="muted">Work this one out by hand, then compare with the solution.</p>
+  <details><summary>Hint</summary><div class="prose"><p>For each line, imagine the agent doing it differently. Who would notice?</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><p><strong>2, 5.</strong></p>
+<p>Line 2 is about paper on a fridge and line 5 is about people editing a file. Both are facts the agent cannot read from the code, and ignoring them would make the result useless to you.</p>
+<p>Lines 1, 3, 4 and 6 decide an array, a loop style, an order of work and a method name that nothing else depends on. The request would be better with those replaced by what is still missing: what scaling is for and a few values that show it is done.</p></div></details>
+</article>
+<article class="problem" id="problem-3" data-key="45-3">
+  <header><p class="eyebrow">Problem 3 <span class="pill medium">Medium</span></p>
+    <h3>Any Route That Arrives</h3>
+    <label class="solved"><input type="checkbox" data-solved="45-3"><span>Solved</span></label></header>
+  <div class="prose"><p>You asked three agents to shorten a study time in minutes into a label, and you described only what done looks like: a few inputs with the text each one should give. Each answer is written differently inside.</p>
+<p>Write <code>acceptable</code>, which returns the positions of the candidates that give the expected text for <strong>every</strong> example. How a candidate works inside must not matter.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>candidates</code>: a list of <code>IntFunction&lt;String&gt;</code>. Each takes minutes and returns a label.</li>
+<li><code>minutes</code>: the example inputs.</li>
+<li><code>labels</code>: the expected label for the input at the same position.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>A <code>List&lt;Integer&gt;</code> with the positions (starting at 0) of the candidates that pass all the examples, in increasing order.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>List&lt;IntFunction&lt;String&gt;&gt; candidates = List.of(
+    m -&gt; m / 60 + &quot;h &quot; + m % 60 + &quot;m&quot;,
+    m -&gt; m + &quot;m&quot;,
+    m -&gt; String.format(&quot;%dh %dm&quot;, m / 60, m % 60));
+System.out.println(acceptable(candidates, new int[] {135, 45}, new String[] {&quot;2h 15m&quot;, &quot;0h 45m&quot;}));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>[0, 2]</pre></div></div></div><div class="why"><p>The first and third candidates give both labels exactly, although one joins strings and the other uses a format. The second never shows hours.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>List&lt;IntFunction&lt;String&gt;&gt; candidates = List.of(
+    m -&gt; m / 60 + &quot;h&quot;,
+    m -&gt; &quot;1h 0m&quot;);
+System.out.println(acceptable(candidates, new int[] {60, 61}, new String[] {&quot;1h 0m&quot;, &quot;1h 1m&quot;}));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>[]</pre></div></div></div><div class="why"><p>The second candidate passes the first example only, so it is not acceptable. A single example would have let it through.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li><code>minutes</code> and <code>labels</code> have the same length, at least 1.</li>
+<li>Compare labels by their characters.</li>
+<li><code>candidates</code> may be empty.</li>
+</ul></div>
+  <div class="vs" data-vs="45-3"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>For each candidate, start by believing it passes, and change your mind at the first example it gets wrong. Call it with <code>apply</code>.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.ArrayList</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.List</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.function.IntFunction</span><span class="p">;</span>
+
+<span class="n">List</span><span class="o">&lt;</span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">acceptable</span><span class="p">(</span><span class="n">List</span><span class="o">&lt;</span><span class="n">IntFunction</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="n">candidates</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">minutes</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="n">labels</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">List</span><span class="o">&lt;</span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">passing</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ArrayList</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">candidates</span><span class="p">.</span><span class="na">size</span><span class="p">();</span><span class="w"> </span><span class="n">c</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">boolean</span><span class="w"> </span><span class="n">passes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">minutes</span><span class="p">.</span><span class="na">length</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">candidates</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="n">c</span><span class="p">).</span><span class="na">apply</span><span class="p">(</span><span class="n">minutes</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="p">).</span><span class="na">equals</span><span class="p">(</span><span class="n">labels</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">passes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+<span class="w">      </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">passes</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">passing</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="n">c</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">passing</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p>The method only ever calls <code>apply</code> and compares what comes back. That is what judging behavior means: the examples decide, and the insides are free. Example 2 also shows why one example is rarely enough.</p></div></details>
+</article>
+<article class="problem" id="problem-4" data-key="45-4">
+  <header><p class="eyebrow">Problem 4 <span class="pill hard">Hard</span></p>
+    <h3>What To Cut</h3>
+    <label class="solved"><input type="checkbox" data-solved="45-4"><span>Solved</span></label></header>
+  <div class="prose"><p>This is a request that describes an idea and leaves the steps to whoever does the work. This time that is you.</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>At the end of the month I want to know what to cut back on. Show me the
+spending categories where I went over my limit, worst first, where worst
+means the most money over. A category without a limit is never a problem.
+Spending exactly the limit is fine.</code></pre></div>
+<p>Write <code>overBudget</code>, which takes the expenses and the limits and returns the names of the categories to cut back on. Categories that are over by the same amount come in alphabetical order.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>expenses</code>: a list of strings such as <code>"food:12"</code>, a category, a colon and a whole number of dollars. A category can appear many times.</li>
+<li><code>limits</code>: a map from a category to its monthly limit.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>A <code>List&lt;String&gt;</code> of category names.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>List&lt;String&gt; expenses = List.of(&quot;food:40&quot;, &quot;fun:30&quot;, &quot;food:25&quot;, &quot;books:50&quot;, &quot;fun:5&quot;);
+Map&lt;String, Integer&gt; limits = Map.of(&quot;food&quot;, 50, &quot;fun&quot;, 15, &quot;books&quot;, 60);
+System.out.println(overBudget(expenses, limits));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>[fun, food]</pre></div></div></div><div class="why"><p>Fun is over by 20 and food by 15. Books cost 50 with a limit of 60.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>List&lt;String&gt; expenses = List.of(&quot;tea:8&quot;, &quot;bus:8&quot;, &quot;gym:90&quot;, &quot;art:5&quot;, &quot;art:5&quot;);
+Map&lt;String, Integer&gt; limits = Map.of(&quot;tea&quot;, 5, &quot;bus&quot;, 5, &quot;art&quot;, 10);
+System.out.println(overBudget(expenses, limits));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>[bus, tea]</pre></div></div></div><div class="why"><p>Both are over by 3, so they come alphabetically. Gym has no limit, and art spends exactly its limit.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Every expense is well formed, and every amount is at least 0.</li>
+<li>Category names are lowercase letters.</li>
+<li>Do not change either argument.</li>
+</ul></div>
+  <div class="vs" data-vs="45-4"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Total each category first. Then collect the names that are over, and sort them with a comparator written as a lambda: compare the amounts over, and only when they are equal compare the names.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.ArrayList</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.List</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.Map</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.TreeMap</span><span class="p">;</span>
+
+<span class="n">List</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">overBudget</span><span class="p">(</span><span class="n">List</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">expenses</span><span class="p">,</span><span class="w"> </span><span class="n">Map</span><span class="o">&lt;</span><span class="n">String</span><span class="p">,</span><span class="w"> </span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">limits</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">Map</span><span class="o">&lt;</span><span class="n">String</span><span class="p">,</span><span class="w"> </span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">totals</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">TreeMap</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">expense</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">expenses</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="n">parts</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">expense</span><span class="p">.</span><span class="na">split</span><span class="p">(</span><span class="s">":"</span><span class="p">);</span>
+<span class="w">    </span><span class="n">totals</span><span class="p">.</span><span class="na">put</span><span class="p">(</span><span class="n">parts</span><span class="o">[</span><span class="mi">0</span><span class="o">]</span><span class="p">,</span><span class="w"> </span><span class="n">totals</span><span class="p">.</span><span class="na">getOrDefault</span><span class="p">(</span><span class="n">parts</span><span class="o">[</span><span class="mi">0</span><span class="o">]</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">Integer</span><span class="p">.</span><span class="na">parseInt</span><span class="p">(</span><span class="n">parts</span><span class="o">[</span><span class="mi">1</span><span class="o">]</span><span class="p">));</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="n">List</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">over</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ArrayList</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">category</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">totals</span><span class="p">.</span><span class="na">keySet</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">limits</span><span class="p">.</span><span class="na">containsKey</span><span class="p">(</span><span class="n">category</span><span class="p">)</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">totals</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="n">category</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">limits</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="n">category</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">over</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="n">category</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="n">over</span><span class="p">.</span><span class="na">sort</span><span class="p">((</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">overA</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">totals</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="n">a</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">limits</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="n">a</span><span class="p">);</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">overB</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">totals</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="n">b</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">limits</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="n">b</span><span class="p">);</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">overA</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">overB</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="n">overB</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">overA</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">a</span><span class="p">.</span><span class="na">compareTo</span><span class="p">(</span><span class="n">b</span><span class="p">);</span>
+<span class="w">  </span><span class="p">});</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">over</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p>The request never mentioned a map or a comparator, yet it settled every result: what "worst" means, what happens on a tie, and both edge cases. That is the difference between saying what you want and saying how to type it.</p></div></details>
+</article>
+    </section>
+    <nav class="pager" aria-label="Previous and next lesson"><a class="prev" href="44-lambda-expressions.html"><span>Previous</span><strong>Lambda Expressions</strong></a><a class="next" href="46-working-with-agents-correct-it-out-loud-early.html"><span>Next lesson</span><strong>Working With Agents: Correct It, Out Loud, Early</strong></a></nav>
+  </main>
+</div>
+<script src="../assets/manifest.js"></script>
+<script src="../assets/core.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/editor.js"></script>
+<script src="../assets/code.js"></script>
+<script src="../assets/bank/45.js"></script>
+<script src="../assets/lesson.js"></script>
+</body>
+</html>

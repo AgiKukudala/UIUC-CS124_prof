@@ -1,0 +1,428 @@
+[[mcq]]
+id = "why-function"
+after = "Code worth naming"
+ask = '''These three lines are to be replaced by one method that is called three times. What should be its inputs?'''
+code = '''
+int film = 2 * 60 + 14;
+int match = 1 * 60 + 45;
+int flight = 5 * 60 + 5;
+'''
+lang = "java"
+verify = "compiles"
+right = ['''The hours and the leftover minutes''', '''These are the parts that differ between the lines. Each call supplies its own pair, and the rest of the formula is written once.''']
+wrong = [
+  ['''The number 60 and the operator''', '''These are the same on every line, so they belong inside the method.'''],
+  ['''The names of the three variables''', '''The names say where each result is stored. The method only computes a number from the values it is given.'''],
+  ['''The three finished total minutes''', '''A total is what the method produces. If you already had it, there would be nothing left to compute.'''],
+]
+
+[[mcq]]
+id = "declare-runs-nothing"
+after = "Declaring and calling"
+ask = '''What does this print?'''
+code = '''
+void beep() {
+  System.out.print("B");
+}
+System.out.print("A");
+beep();
+System.out.print("C");
+'''
+verify = "output"
+right = ['''`ABC`''', '''Declaring `beep` prints nothing. It runs at the call, between A and C, and then execution returns to the next line.''']
+wrong = [
+  ['''`BAC`''', '''The body does not run where it is written. It waits until the method is called.'''],
+  ['''`BABC`''', '''This runs the body once at the declaration and again at the call. Only calls run it.'''],
+  ['''`AB`''', '''After the method finishes, the program carries on with the line after the call.'''],
+]
+
+[[mcq]]
+id = "argument-order"
+after = "Parameters and arguments"
+ask = '''What does this print?'''
+code = '''
+void show(int a, int b) {
+  System.out.println(a - b);
+}
+int a = 10;
+int b = 3;
+show(b, a);
+'''
+verify = "output"
+right = ['''`-7`''', '''Arguments go by position. The parameter `a` receives the first argument, 3, and `b` receives 10.''']
+wrong = [
+  ['''`7`''', '''This matches by name. The names outside the method have no connection with the parameter names.'''],
+  ['''`13`''', '''The body subtracts. The order of the arguments decides which number is subtracted from which.'''],
+  ['''`-13`''', '''Both values stay positive. 3 minus 10 is -7.'''],
+]
+
+[[mcq]]
+id = "header-fits"
+after = "Parameters and arguments"
+ask = '''Which header lets the call `tag("A", 7);` compile?'''
+code = '''
+____ {
+  System.out.println("ok");
+}
+tag("A", 7);
+'''
+verify = "fill"
+prints = "ok"
+right = ['''`void tag(String name, int id)`''', '''There are two parameters, a `String` and then an `int`, matching the two arguments in order.''']
+wrong = [
+  ['''`void tag(int id, String name)`''', '''The types are in the wrong order. The text would have to go into an `int`.'''],
+  ['''`void tag(String name, id)`''', '''Every parameter needs its own type, even when there are several.'''],
+  ['''`void tag(String name)`''', '''This takes one argument, and the call supplies two.'''],
+]
+
+[[mcq]]
+id = "use-result"
+after = "Returning a value"
+ask = '''What does this print?'''
+code = '''
+int half(int n) {
+  return n / 2;
+}
+int x = 20;
+half(x);
+System.out.println(x + half(x));
+'''
+verify = "output"
+right = ['''`30`''', '''The first call's result is discarded and `x` stays 20. The second call returns 10, so the sum is 30.''']
+wrong = [
+  ['''`15`''', '''This assumes `half(x);` changed `x` to 10. A returned value changes nothing unless you assign it.'''],
+  ['''`20`''', '''The call inside the print does return a value, 10, and it is added to `x`.'''],
+  ['''`2010`''', '''Both sides of `+` are `int` values, so they are added.'''],
+]
+
+[[mcq]]
+id = "return-exits"
+after = "Every path must return"
+ask = '''What does this print?'''
+code = '''
+int find(int[] a) {
+  for (int i = 0; i < a.length; i++) {
+    if (a[i] > 4) {
+      return i;
+    }
+  }
+  return -1;
+}
+System.out.println(find(new int[] {2, 6, 9}));
+'''
+verify = "output"
+right = ['''`1`''', '''At index 1 the element 6 passes the test, and `return` ends the whole method. Index 2 is never looked at.''']
+wrong = [
+  ['''`2`''', '''This lets the loop continue to the later match. `return` stops it immediately.'''],
+  ['''`6`''', '''The method returns `i`, the index, not `a[i]`.'''],
+  ['''`-1`''', '''The line after the loop runs only if the loop finishes without returning.'''],
+]
+
+[[mcq]]
+id = "missing-path"
+after = "Every path must return"
+ask = '''What happens with this code?'''
+code = '''
+int bigger(int a, int b) {
+  if (a > b) {
+    return a;
+  } else if (b >= a) {
+    return b;
+  }
+}
+System.out.println(bigger(2, 5));
+'''
+verify = "error"
+error_has = '''missing return'''
+right = ['''It does not compile''', '''The compiler does not work out that the two tests cover every case. It sees a path to the closing brace with no `return`.''']
+wrong = [
+  ['''It prints `5`''', '''This is what you would get after replacing `else if (b >= a)` with a plain `else`.'''],
+  ['''It prints `2`''', '''`2 > 5` is `false`, and in any case the code never gets to run.'''],
+  ['''It crashes while running''', '''The problem is found before the program starts, by the compiler.'''],
+]
+
+[[mcq]]
+id = "print-not-return"
+after = "Returning against printing"
+ask = '''What does this print?'''
+code = '''
+int next(int n) {
+  System.out.print("n" + n + " ");
+  return n + 1;
+}
+int y = next(4);
+System.out.print("y" + y);
+'''
+verify = "output"
+right = ['''`n4 y5`''', '''The call prints `n4` and hands back 5. The 5 is stored in `y` and printed by the last line.''']
+wrong = [
+  ['''`y5`''', '''The method is called to get `y`, so its print statement runs too.'''],
+  ['''`n4 5 y5`''', '''`return` shows nothing on the screen. It only passes the value to the caller.'''],
+  ['''`n4 y4`''', '''What is printed inside the method is not what comes back. `y` gets the returned `n + 1`.'''],
+]
+
+[[mcq]]
+id = "void-store"
+after = "Returning against printing"
+ask = '''Which line does **not** compile?'''
+code = '''
+void greet(String who) {
+  System.out.println("Hi " + who);
+}
+greet("Ana");
+String name = "Bo";
+greet(name);
+String s = greet(name);
+'''
+verify = "error"
+error_line = 7
+right = ['''`String s = greet(name);`''', '''`greet` is `void`: it prints text but returns nothing, so there is no value to store.''']
+wrong = [
+  ['''`greet("Ana");`''', '''A `void` method is called as a statement on its own, exactly like this.'''],
+  ['''`String name = "Bo";`''', '''This is an ordinary declaration with a `String` literal.'''],
+  ['''`greet(name);`''', '''A variable of the right type is a normal argument.'''],
+]
+
+[[mcq]]
+id = "debug-noise"
+after = "Removing debug output"
+ask = '''`max` should only return the larger number. A caller runs `System.out.println(max(3, 8));`. What appears?'''
+code = '''
+int max(int a, int b) {
+  System.out.println("checking");
+  if (a > b) {
+    return a;
+  }
+  return b;
+}
+System.out.println(max(3, 8));
+'''
+verify = "output"
+prints = '''checking
+8'''
+right = ['''`checking` then `8`''', '''The debug line runs on every call, before the value comes back to be printed. It should be deleted.''']
+wrong = [
+  ['''Only `8`''', '''A print inside a method runs like any other statement. Calling the method shows it.'''],
+  ['''`8` then `checking`''', '''The method must finish before the caller has a value to print, so its own output comes first.'''],
+  ['''Only `checking`''', '''The caller's `println` still prints the returned value.'''],
+]
+
+[[type]]
+id = "return-type"
+after = "Returning a value"
+ask = '''What return type belongs in the blank?'''
+code = '''
+____ isFull(int count, int limit) {
+  return count >= limit;
+}
+System.out.println(isFull(3, 3));
+'''
+verify = "fill"
+prints = "true"
+answers = ["boolean"]
+why = '''The result of a comparison is a `boolean`, so that is what the method promises to return.'''
+
+[[type]]
+id = "no-value-word"
+after = "Declaring and calling"
+ask = '''Which keyword goes in front of the name of a method that returns nothing?'''
+answers = ["void"]
+why = '''`void` is written where the return type goes, and means that a call produces no value.'''
+
+[[code]]
+id = "cube-it"
+after = "Returning a value"
+title = "Return the cube"
+kind = "function"
+prompt = '''
+Write a method `cube` that takes an `int` and returns it multiplied by itself three times. It should print nothing.
+'''
+starter = '''
+int cube(int n) {
+  return 0;
+}
+'''
+solution = '''
+int cube(int n) {
+  return n * n * n;
+}
+'''
+hint = '''The result goes back with `return`.'''
+takeaway = '''A method that computes something returns it, and leaves printing to the caller.'''
+[[code.tests]]
+run = '''System.out.println(cube(3));'''
+expect = "27"
+[[code.tests]]
+run = '''System.out.println(cube(-2) + 10);'''
+expect = "2"
+[[code.tests]]
+run = '''System.out.println(cube(0));'''
+expect = "0"
+
+[[code]]
+id = "letter-grade"
+after = "Every path must return"
+title = "Cover every path"
+kind = "function"
+prompt = '''
+Write `size`, which takes a weight in grams and returns a `String`: `"small"` below 100, `"medium"` from 100 to 999, and `"large"` from 1000 up.
+'''
+starter = '''
+String size(int grams) {
+  return "";
+}
+'''
+solution = '''
+String size(int grams) {
+  if (grams < 100) {
+    return "small";
+  } else if (grams < 1000) {
+    return "medium";
+  }
+  return "large";
+}
+'''
+hint = '''After a `return` the method is over, so later tests only see what earlier ones let through.'''
+takeaway = '''End with a `return` that needs no condition, so that every path has one.'''
+[[code.tests]]
+run = '''System.out.println(size(99));'''
+expect = "small"
+[[code.tests]]
+run = '''System.out.println(size(100) + " " + size(999));'''
+expect = "medium medium"
+[[code.tests]]
+run = '''System.out.println(size(1000));'''
+expect = "large"
+
+[[code]]
+id = "print-to-return"
+after = "Returning against printing"
+title = "Return instead of print"
+kind = "function"
+prompt = '''
+`total` should **return** the sum of an array, but it prints it and returns 0. Fix it so that it returns the sum and prints nothing.
+'''
+starter = '''
+int total(int[] values) {
+  int sum = 0;
+  for (int i = 0; i < values.length; i++) {
+    sum += values[i];
+  }
+  System.out.println(sum);
+  return 0;
+}
+'''
+solution = '''
+int total(int[] values) {
+  int sum = 0;
+  for (int i = 0; i < values.length; i++) {
+    sum += values[i];
+  }
+  return sum;
+}
+'''
+hint = '''Which value should the last line hand back? Is the print still needed?'''
+takeaway = '''Returning gives the caller the value. Printing does not.'''
+[[code.tests]]
+run = '''System.out.println(total(new int[] {4, 5, 6}));'''
+expect = "15"
+[[code.tests]]
+run = '''System.out.println(total(new int[] {}) + 1);'''
+expect = "1"
+
+# ---- recall
+
+[[mcq]]
+id = "r-two-calls"
+recall = true
+ask = '''What does this print?'''
+code = '''
+int score(int[] a) {
+  int s = 0;
+  for (int i = 0; i < a.length; i++) {
+    if (a[i] < 0) {
+      break;
+    }
+    s += a[i];
+  }
+  return s * 10;
+}
+System.out.println(score(new int[] {2, 3, -1, 4}));
+'''
+verify = "output"
+right = ['''`50`''', '''`break` leaves only the loop, so the method carries on to its `return` with `s` equal to 5.''']
+wrong = [
+  ['''`5`''', '''The multiplication in the `return` line still happens after the loop is left.'''],
+  ['''`90`''', '''This skips the -1 and continues, as `continue` would. `break` ends the loop.'''],
+  ['''`0`''', '''Leaving the loop does not reset `s` or leave the method without its result.'''],
+]
+
+[[mcq]]
+id = "r-early-false"
+recall = true
+ask = '''This should say whether **all** elements are positive. What does it print?'''
+code = '''
+boolean allPositive(int[] a) {
+  for (int i = 0; i < a.length; i++) {
+    if (a[i] > 0) {
+      return true;
+    } else {
+      return false;
+    }
+  }
+  return true;
+}
+System.out.println(allPositive(new int[] {5, -1}));
+'''
+verify = "output"
+right = ['''`true`''', '''The method returns during the first pass, after seeing only 5. A `true` answer should wait until the loop has finished.''']
+wrong = [
+  ['''`false`''', '''This is what a correct method would say. Here the -1 is never examined.'''],
+  ['''`true` and then `false`''', '''A call returns only once. The first `return` ends it.'''],
+  ['''It does not compile''', '''There is a `return` after the loop, so every path returns a value.'''],
+]
+
+[[mcq]]
+id = "r-local-name"
+recall = true
+ask = '''Which line stops this from compiling?'''
+code = '''
+int square(int side) {
+  int result = side * side;
+  return result;
+}
+int result = square(3);
+System.out.println(result);
+System.out.println(side);
+'''
+verify = "error"
+error_line = 7
+right = ['''`System.out.println(side);`''', '''`side` is a parameter, so it exists only inside `square`.''']
+wrong = [
+  ['''`int result = square(3);`''', '''The `result` inside the method is local to it, so this is a different variable.'''],
+  ['''`return result;`''', '''`result` is declared just above, in the same body.'''],
+  ['''`System.out.println(result);`''', '''This refers to the `result` declared outside the method, which holds 9.'''],
+]
+
+[[mcq]]
+id = "r-loop-return"
+recall = true
+ask = '''This was meant to add 1 up to `n`. What does `sum(4)` return?'''
+code = '''
+int sum(int n) {
+  int total = 0;
+  for (int i = 1; i <= n; i++) {
+    total += i;
+    return total;
+  }
+  return total;
+}
+System.out.println(sum(4));
+'''
+verify = "output"
+right = ['''`1`''', '''The `return` inside the loop runs on the first pass, when `total` is 1. It belongs only after the loop.''']
+wrong = [
+  ['''`10`''', '''This would need the loop to finish. The first `return` ends the method early.'''],
+  ['''`0`''', '''`total += i` runs once before the `return`, so it is no longer 0.'''],
+  ['''`4`''', '''The loop never gets as far as `i` equal to 4.'''],
+]

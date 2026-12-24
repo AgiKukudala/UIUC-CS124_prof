@@ -1,0 +1,310 @@
+[[mcq]]
+id = "what-test-shows"
+after = "Does it actually work?"
+ask = '''With assertions turned on, what does this program do?'''
+code = '''
+int half(int n) {
+  return n / 2;
+}
+assert half(8) == 4;
+assert half(7) == 4;
+System.out.println("ok");
+'''
+verify = "throws"
+throws = "AssertionError"
+right = ['''Stops with an `AssertionError`''', '''`7 / 2` is 3 with integer division, so the second assertion is false and `ok` is never printed.''']
+wrong = [
+  ['''Prints `ok`''', '''This assumes 7 halves to 4 by rounding up. Integer division drops the fraction and gives 3.'''],
+  ['''Does not compile''', '''The code is legal. A wrong expectation only shows up while running.'''],
+  ['''Prints `false`''', '''A failed `assert` prints no `false`. It stops the program with an error.'''],
+]
+
+[[mcq]]
+id = "expected-source"
+after = "Writing a test with assert"
+ask = '''`area` should return width times height. Its author ran it, saw 7 for a 3 by 4 rectangle, and put that number in the test. What happens?'''
+code = '''
+int area(int w, int h) {
+  return w + h;
+}
+assert area(3, 4) == 7;
+System.out.println("pass");
+'''
+verify = "output"
+prints = "pass"
+right = ['''The test passes and the bug stays''', '''The expected value was copied from the broken code, so the test agrees with it. Working out 12 by hand would have caught it.''']
+wrong = [
+  ['''The test fails and shows the bug''', '''The assertion compares 7 with 7, which holds. Nothing reports a problem.'''],
+  ['''The compiler rejects the method''', '''Adding two `int` values is legal. The compiler cannot know what the method is meant to do.'''],
+  ['''The assert corrects the result''', '''An `assert` only checks a condition. It never changes a value or the method.'''],
+]
+
+[[mcq]]
+id = "array-assert"
+after = "Writing a test with assert"
+ask = '''`firstTwo` correctly returns a new array holding the first two elements. With assertions turned on, which line lets the program print `pass`?'''
+code = '''
+int[] firstTwo(int[] a) {
+  return new int[] {a[0], a[1]};
+}
+int[] r = firstTwo(new int[] {4, 5, 6});
+____
+System.out.println("pass");
+'''
+verify = "fill"
+prints = "pass"
+right = ['''`assert Arrays.equals(r, new int[] {4, 5});`''', '''`Arrays.equals` compares the elements of the two arrays.''']
+wrong = [
+  ['''`assert r == new int[] {4, 5};`''', '''`==` asks whether both are the same object. These are two separate arrays, so it fails.'''],
+  ['''`assert r.equals(new int[] {4, 5});`''', '''An array's `equals` behaves like `==`. It does not look at the elements.'''],
+  ['''`assert r.length == 3 && r[0] == 4;`''', '''The result has two elements, so the length check is false.'''],
+]
+
+[[mcq]]
+id = "off-by-one-case"
+after = "Choosing test cases"
+ask = '''A rule says orders of 50 or more get free shipping, but the code wrongly uses `total > 50`. Which single test value exposes this?'''
+right = ['''50''', '''Only at exactly 50 do `>` and `>=` disagree: the rule says free and the code says not.''']
+wrong = [
+  ['''51''', '''Both `>` and `>=` give free shipping here, so the test passes on the broken code.'''],
+  ['''49''', '''Both versions charge shipping here, so nothing differs.'''],
+  ['''500''', '''A large value is far from the boundary, where both comparisons agree.'''],
+]
+
+[[mcq]]
+id = "bug-hidden"
+after = "Catching broken versions"
+ask = '''`biggest` should return the largest element, but it is broken. With assertions on, which line still lets it print `passed`, approving a wrong answer?'''
+code = '''
+int biggest(int[] a) {
+  int best = 0;
+  for (int v : a) {
+    if (v > best) {
+      best = v;
+    }
+  }
+  return best;
+}
+____
+System.out.println("passed");
+'''
+verify = "fill"
+prints = "passed"
+right = ['''`assert biggest(new int[] {-5, -2}) == 0;`''', '''The broken code answers 0 here, so this wrong expectation agrees with it. A correct test expects -2, which this code would fail.''']
+wrong = [
+  ['''`assert biggest(new int[] {-5, -2}) == -2;`''', '''This is the right test: the code returns 0, so the assertion fails and nothing is printed.'''],
+  ['''`assert biggest(new int[] {3, 8}) == 3;`''', '''8 is larger than 3, so the code returns 8 and this assertion fails.'''],
+  ['''`assert biggest(new int[] {7}) == 0;`''', '''The code returns 7 for this array, so the assertion fails.'''],
+]
+
+[[code]]
+id = "test-max"
+after = "Catching broken versions"
+title = "Catch the bad maximum"
+kind = "function"
+prompt = '''`larger(a, b)` should return the larger of two `int` values. Write `testLarger` with `assert` statements. It must pass a correct version and fail broken ones.'''
+starter = '''
+void testLarger() {
+}
+'''
+solution = '''
+void testLarger() {
+  assert larger(3, 8) == 8;
+  assert larger(8, 3) == 8;
+  assert larger(-4, -9) == -4;
+}
+'''
+hint = '''Try the bigger value in each position, and some negative numbers.'''
+takeaway = '''Test both positions and include negatives.'''
+[[code.tests]]
+with = '''int larger(int a, int b) { return Math.max(a, b); }'''
+run = '''try { testLarger(); System.out.println("passed"); } catch (AssertionError e) { System.out.println("caught"); }'''
+expect = "passed"
+[[code.tests]]
+with = '''int larger(int a, int b) { return b; }'''
+run = '''try { testLarger(); System.out.println("passed"); } catch (AssertionError e) { System.out.println("caught"); }'''
+expect = "caught"
+[[code.tests]]
+with = '''int larger(int a, int b) { return a; }'''
+run = '''try { testLarger(); System.out.println("passed"); } catch (AssertionError e) { System.out.println("caught"); }'''
+expect = "caught"
+[[code.tests]]
+with = '''int larger(int a, int b) { return Math.max(Math.abs(a), Math.abs(b)); }'''
+run = '''try { testLarger(); System.out.println("passed"); } catch (AssertionError e) { System.out.println("caught"); }'''
+expect = "caught"
+
+[[code]]
+id = "test-contains"
+after = "Catching broken versions"
+title = "Test the search"
+kind = "function"
+prompt = '''`has(values, t)` should be `true` exactly when `t` is somewhere in the array. Write `testHas` so that it passes a correct version and fails versions that miss cases.'''
+starter = '''
+void testHas() {
+}
+'''
+solution = '''
+void testHas() {
+  assert has(new int[] {4, 5, 6}, 4);
+  assert has(new int[] {4, 5, 6}, 6);
+  assert !has(new int[] {4, 5, 6}, 9);
+  assert !has(new int[] {}, 1);
+}
+'''
+hint = '''Put the target first, then last, then nowhere.'''
+takeaway = '''Cover each position, and a case where the answer is `false`.'''
+[[code.tests]]
+with = '''boolean has(int[] v, int t) { for (int x : v) { if (x == t) { return true; } } return false; }'''
+run = '''try { testHas(); System.out.println("passed"); } catch (AssertionError e) { System.out.println("caught"); }'''
+expect = "passed"
+[[code.tests]]
+with = '''boolean has(int[] v, int t) { for (int i = 1; i < v.length; i++) { if (v[i] == t) { return true; } } return false; }'''
+run = '''try { testHas(); System.out.println("passed"); } catch (AssertionError e) { System.out.println("caught"); }'''
+expect = "caught"
+[[code.tests]]
+with = '''boolean has(int[] v, int t) { for (int i = 0; i < v.length - 1; i++) { if (v[i] == t) { return true; } } return false; }'''
+run = '''try { testHas(); System.out.println("passed"); } catch (AssertionError e) { System.out.println("caught"); }'''
+expect = "caught"
+[[code.tests]]
+with = '''boolean has(int[] v, int t) { return true; }'''
+run = '''try { testHas(); System.out.println("passed"); } catch (AssertionError e) { System.out.println("caught"); }'''
+expect = "caught"
+
+[[mcq]]
+id = "which-stage"
+after = "Compile time and run time"
+ask = '''Which program is rejected before it runs at all?'''
+right = ['''One that stores `"9"` in an `int`''', '''Types are checked by the compiler, so this is a compile error and no line runs.''']
+wrong = [
+  ['''One that reads `a[10]` of a short array''', '''Index values are checked when the line runs, not by the compiler.'''],
+  ['''One that divides an `int` by a zero `n`''', '''The value of `n` is only known while running. This throws at run time.'''],
+  ['''One that uses `>` instead of `>=`''', '''This compiles and runs; it just gives wrong answers, which is a logic error.'''],
+]
+
+[[mcq]]
+id = "nothing-printed"
+after = "Compile time and run time"
+ask = '''What appears when you try to run this?'''
+code = '''
+System.out.println("go");
+int x;
+System.out.println(x);
+'''
+verify = "error"
+error_line = 3
+right = ['''A compile error, and no output''', '''`x` is read before being assigned, which the compiler rejects. Nothing runs, not even the first print.''']
+wrong = [
+  ['''`go`, then `0`''', '''A local variable has no default value. Reading it unassigned does not compile.'''],
+  ['''`go`, then an exception''', '''The problem is found before the program starts, so the first line never runs.'''],
+  ['''`go`, then `null`''', '''An `int` cannot be `null`, and the program is rejected anyway.'''],
+]
+
+[[mcq]]
+id = "bytecode-portable"
+after = "Bytecode and the JVM"
+ask = '''You compile `Game.java`, then change a message in the source but do not compile again. You start the JVM on the existing `Game.class`. What do you see?'''
+right = ['''The old message''', '''The JVM runs the bytecode in the `.class` file, which was made before your edit.''']
+wrong = [
+  ['''The new message''', '''The JVM does not read `Game.java`. Only compiling again would update the bytecode.'''],
+  ['''A compile error''', '''No compiling happens at this step, so no compile error can appear.'''],
+  ['''Both of the messages''', '''A class file holds one compiled version, not a history of the source.'''],
+]
+
+[[mcq]]
+id = "var-types"
+after = "Type inference with var"
+ask = '''What does this print?'''
+code = '''
+var a = 9 / 2;
+var b = 9 / 2.0;
+System.out.println(a + " " + b);
+'''
+verify = "output"
+right = ['''`4 4.5`''', '''`a` is inferred as `int` from integer division, and `b` as `double`.''']
+wrong = [
+  ['''`4.5 4.5`''', '''`var` takes the type of the expression. `9 / 2` is an `int`, so the fraction is already lost.'''],
+  ['''`4 4`''', '''`9 / 2.0` mixes `int` and `double`, so the result and `b` are `double`.'''],
+  ['''`4.0 4.5`''', '''`a` is an `int`, which prints without a decimal point.'''],
+]
+
+[[mcq]]
+id = "var-allowed"
+after = "Type inference with var"
+ask = '''Which line compiles?'''
+code = '''
+____
+'''
+verify = "fill"
+prints = ""
+right = ['''`var total = 0.5;`''', '''A local variable with a value gives the compiler a type to infer, here `double`.''']
+wrong = [
+  ['''`var total;`''', '''Without an initializer there is nothing to infer the type from.'''],
+  ['''`var total = null;`''', '''`null` carries no particular type, so none can be inferred.'''],
+  ['''`var total = {1, 2};`''', '''An array literal needs a declared array type.'''],
+]
+
+[[type]]
+id = "var-diamond"
+after = "Type inference with var"
+ask = '''In `var list = new ArrayList<>();`, what is the element type that gets inferred? Give only the class name.'''
+answers = ["Object"]
+why = '''Neither side names an element type, so Java infers `ArrayList<Object>`. Write `new ArrayList<String>()` to say what you mean.'''
+
+# ---- recall
+
+[[mcq]]
+id = "r-assert-off"
+recall = true
+ask = '''A program is run normally, without the `-ea` option. What happens with `assert age > 0;` when `age` is -1?'''
+right = ['''The line is skipped and it continues''', '''Assertions are disabled by default, so the condition is not even checked.''']
+wrong = [
+  ['''It stops with an `AssertionError`''', '''That happens only when assertions are enabled with `-ea`.'''],
+  ['''It fails to compile at that line''', '''The compiler does not check the value of `age`.'''],
+  ['''It prints a warning and goes on''', '''`assert` has no warning mode. It is either checked or ignored.'''],
+]
+
+[[mcq]]
+id = "r-weak-test"
+recall = true
+ask = '''A function should count the even numbers in an array, but a broken version always returns the array length. Which input shows the fault?'''
+right = ['''`{2, 3}`''', '''The correct count is 1 but the length is 2, so the two answers differ.''']
+wrong = [
+  ['''`{2, 4}`''', '''Every element is even, so the count and the length are both 2.'''],
+  ['''`{}`''', '''Both answers are 0 for an empty array.'''],
+  ['''`{8}`''', '''The one element is even, so both give 1.'''],
+]
+
+[[mcq]]
+id = "r-double-compare"
+recall = true
+ask = '''What does this print?'''
+code = '''
+double s = 0.1 + 0.1 + 0.1;
+System.out.println((s == 0.3) + " " + (Math.abs(s - 0.3) < 0.001));
+'''
+verify = "output"
+right = ['''`false true`''', '''Rounding makes the sum very slightly different from 0.3, but it is well within the tolerance.''']
+wrong = [
+  ['''`true true`''', '''Decimal fractions are not stored exactly, so the sum is not equal to `0.3`.'''],
+  ['''`false false`''', '''The difference is tiny, far less than 0.001.'''],
+  ['''`true false`''', '''If the values were equal, their difference would be 0 and pass the tolerance.'''],
+]
+
+[[mcq]]
+id = "r-var-fixed"
+recall = true
+ask = '''Which line stops this from compiling?'''
+code = '''
+var n = 1;
+n = 2;
+var m = n + 0.5;
+n = m;
+'''
+verify = "error"
+error_line = 4
+right = ['''`n = m;`''', '''`n` is fixed as `int`, and `m` is a `double`, which does not fit without a cast.''']
+wrong = [
+  ['''`n = 2;`''', '''Assigning another `int` to an inferred `int` is normal.'''],
+  ['''`var m = n + 0.5;`''', '''The sum is a `double`, and `var` infers exactly that.'''],
+  ['''`var n = 1;`''', '''The initializer gives the type `int`, which is a legal use of `var`.'''],
+]

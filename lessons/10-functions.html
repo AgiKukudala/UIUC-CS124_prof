@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="cs124-token" content="__CS124_TOKEN__">
+<title>Functions: Java lesson and practice | CS 124 UIUC</title>
+<meta name="description" content="A function is a named piece of code that takes inputs and can hand back a result; learn to write one, call it, and tell returning from printing.">
+<link rel="canonical" href="https://agikukudala.github.io/UIUC-CS124_prof/lessons/10-functions.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Functions: Java lesson and practice | CS 124 UIUC">
+<meta property="og:url" content="https://agikukudala.github.io/UIUC-CS124_prof/lessons/10-functions.html">
+<meta property="og:image" content="https://agikukudala.github.io/UIUC-CS124_prof/docs/question.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="A function is a named piece of code that takes inputs and can hand back a result; learn to write one, call it, and tell returning from printing.">
+<script>try{var t=localStorage.getItem('cs124:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body class="lesson" data-lesson="10">
+<header class="topbar">
+  <a class="brand" href="../index.html"><strong>CS 124</strong><span>Study site</span></a>
+  <nav aria-label="Site">
+    <a href="../index.html">Lessons</a>
+    <a href="../review.html">Review<span class="badge" data-due hidden></span></a>
+    <a href="../playground.html">Playground</a>
+    <a href="../proficiency-exam.html">Prof exam</a>
+  </nav>
+  <div class="tools">
+    <span class="compiler" data-compiler><i></i><span>Compiler</span></span>
+    <button class="theme" type="button" data-theme-toggle aria-label="Switch between light and dark mode"><i aria-hidden="true"></i></button>
+  </div>
+</header>
+<div class="offline" data-offline hidden></div>
+
+<div class="layout">
+  <aside class="toc" aria-label="On this page">
+    <p class="tag">Reading</p><ol><li><a href="#code-worth-naming" data-marks="q:10.why-function"><span>Code worth naming</span></a></li><li><a href="#declaring-and-calling" data-marks="q:10.declare-runs-nothing q:10.no-value-word"><span>Declaring and calling</span></a></li><li><a href="#parameters-and-arguments" data-marks="q:10.argument-order q:10.header-fits"><span>Parameters and arguments</span></a></li><li><a href="#returning-a-value" data-marks="q:10.use-result q:10.return-type c:10.cube-it"><span>Returning a value</span></a></li><li><a href="#every-path-must-return" data-marks="q:10.return-exits q:10.missing-path c:10.letter-grade"><span>Every path must return</span></a></li><li><a href="#returning-against-printing" data-marks="q:10.print-not-return q:10.void-store c:10.print-to-return"><span>Returning against printing</span></a></li><li><a href="#removing-debug-output" data-marks="q:10.debug-noise"><span>Removing debug output</span></a></li><li><a href="#recap" data-marks=""><span>Recap</span></a></li></ol>
+    <p class="tag">Then</p><ol><li><a href="#drill" data-marks="q:10.r-two-calls q:10.r-early-false q:10.r-local-name q:10.r-loop-return"><span>Drill</span></a></li></ol>
+    <p class="tag">In VS Code</p><ol><li><a href="#problem-1" data-pmark="10-1"><span>Garden Fence</span></a></li><li><a href="#problem-2" data-pmark="10-2"><span>Field Trip Buses</span></a></li><li><a href="#problem-3" data-pmark="10-3"><span>Comfort Zone</span></a></li><li><a href="#problem-4" data-pmark="10-4"><span>Locker Code Check</span></a></li></ol>
+  </aside>
+  <main>
+    <header class="lesson-head">
+      <p class="eyebrow">Week 2, lesson 10 of 70</p>
+      <h1>Functions</h1>
+      <p class="lede">A function is a named piece of code that takes inputs and can hand back a result; learn to write one, call it, and tell returning from printing.</p>
+    </header>
+    <section class="warmup" data-warmup hidden></section>
+    <article class="prose tutorial">
+<h2 id="code-worth-naming">Code worth naming</h2>
+<p>Imagine a program that converts three temperatures from Fahrenheit to Celsius:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">double</span><span class="w"> </span><span class="n">morning</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="mi">50</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">32</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">5</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mf">9.0</span><span class="p">;</span>
+<span class="kt">double</span><span class="w"> </span><span class="n">noon</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="mi">68</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">32</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">5</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mf">9.0</span><span class="p">;</span>
+<span class="kt">double</span><span class="w"> </span><span class="n">night</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="mi">41</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">32</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">5</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mf">9.0</span><span class="p">;</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">morning</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">noon</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">night</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>10.0
+20.0
+5.0</pre></div>
+<p>The same formula appears three times. If it has a mistake, you must find and fix every copy. A reader also has to work out what <code>- 32) * 5 / 9.0</code> is for.</p>
+<p>A <strong>function</strong> is a piece of code with a name, which you write once and run whenever you need it. In Java, functions are usually called <strong>methods</strong>. You may also meet the older word <strong>subroutine</strong>. All three mean nearly the same thing here.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">double</span><span class="w"> </span><span class="nf">toCelsius</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">fahrenheit</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="p">(</span><span class="n">fahrenheit</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">32</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">5</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mf">9.0</span><span class="p">;</span>
+<span class="p">}</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">toCelsius</span><span class="p">(</span><span class="mi">50</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">toCelsius</span><span class="p">(</span><span class="mi">68</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">toCelsius</span><span class="p">(</span><span class="mi">41</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>10.0
+20.0
+5.0</pre></div>
+<p>The formula now lives in one place, and its name says what it does. Functions let you fix things once, and let you think about one small job at a time.</p>
+<p>Turning repeated code into a method follows the same steps each time. Find the lines that are alike. Notice what differs between the copies, which here is only the Fahrenheit number: that becomes an input. Notice what each copy produces: that becomes the result. Then give the whole thing a name that describes the job, so that a reader never needs to open it to guess what it does.</p>
+<section class="deck" data-deck="10.why-function" aria-label="Check yourself"></section>
+<h2 id="declaring-and-calling">Declaring and calling</h2>
+<p>Writing a function down is <strong>declaring</strong> it. Running it is <strong>calling</strong> it.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">void</span><span class="w"> </span><span class="nf">cheer</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"Go!"</span><span class="p">);</span>
+<span class="w">  </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"Go!"</span><span class="p">);</span>
+<span class="p">}</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"ready"</span><span class="p">);</span>
+<span class="n">cheer</span><span class="p">();</span>
+<span class="n">cheer</span><span class="p">();</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>ready
+Go!
+Go!
+Go!
+Go!</pre></div>
+<p>The declaration has these parts:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Here</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Return type</td>
+<td><code>void</code></td>
+<td>What the function hands back. <code>void</code> means nothing</td>
+</tr>
+<tr>
+<td>Name</td>
+<td><code>cheer</code></td>
+<td>What you write to call it, in <code>camelCase</code></td>
+</tr>
+<tr>
+<td>Parentheses</td>
+<td><code>()</code></td>
+<td>The inputs it needs. Empty means none</td>
+</tr>
+<tr>
+<td>Body</td>
+<td><code>{ ... }</code></td>
+<td>The statements that run on each call</td>
+</tr>
+</tbody>
+</table></div>
+<p>Declaring a function runs nothing. In the output, <code>ready</code> comes first even though the body of <code>cheer</code> is written above that line. The body runs only when the function is called, by writing its name followed by parentheses. When the body finishes, execution comes back to the point just after the call.</p>
+<section class="deck" data-deck="10.declare-runs-nothing 10.no-value-word" aria-label="Check yourself"></section>
+<h2 id="parameters-and-arguments">Parameters and arguments</h2>
+<p>A function that always does exactly the same thing is limited. <strong>Parameters</strong> are variables listed in the parentheses of the declaration. The values you put in the parentheses of a call are <strong>arguments</strong>. Each call copies its arguments into the parameters, then runs the body.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">void</span><span class="w"> </span><span class="nf">printLine</span><span class="p">(</span><span class="kt">char</span><span class="w"> </span><span class="n">symbol</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">width</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">width</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">print</span><span class="p">(</span><span class="n">symbol</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">();</span>
+<span class="p">}</span>
+<span class="n">printLine</span><span class="p">(</span><span class="sc">'='</span><span class="p">,</span><span class="w"> </span><span class="mi">8</span><span class="p">);</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">size</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">3</span><span class="p">;</span>
+<span class="n">printLine</span><span class="p">(</span><span class="sc">'*'</span><span class="p">,</span><span class="w"> </span><span class="n">size</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>========
+****</pre></div>
+<p>In the first call, <code>symbol</code> is <code>'='</code> and <code>width</code> is 8. In the second, the argument <code>size + 1</code> is worked out first, and <code>width</code> receives 4.</p>
+<p>Arguments are matched to parameters by <strong>position</strong>, not by name. The first argument goes to the first parameter. The number of arguments must be right and each type must fit, or the code does not compile:</p>
+<div class="code bad"><div class="code-bar"><span class="code-lang">Java</span><span class="code-flag">Won't compile</span><button class="run" type="button" data-run>See the error</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">void</span><span class="w"> </span><span class="nf">printLine</span><span class="p">(</span><span class="kt">char</span><span class="w"> </span><span class="n">symbol</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">width</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">width</span><span class="p">);</span>
+<span class="p">}</span>
+<span class="n">printLine</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span><span class="w"> </span><span class="sc">'='</span><span class="p">);</span><span class="w">   </span><span class="c1">// error: wrong order</span></code></pre></div>
+<p>Each parameter needs its own type: <code>(int width, int height)</code>, never <code>(int width, height)</code>. Parameters and variables declared in the body are <strong>local</strong>: they exist only while that call is running and cannot be used outside the function.</p>
+<p>Locals also start fresh. Each call gets its own new parameters and variables, and nothing is left over from the call before. Two functions can each have a variable called <code>total</code>, and the two have nothing to do with each other. This is what lets you read one function at a time without wondering what the rest of the program calls things.</p>
+<section class="deck" data-deck="10.argument-order 10.header-fits" aria-label="Check yourself"></section>
+<h2 id="returning-a-value">Returning a value</h2>
+<p>Most functions compute something and hand it back. The statement <code>return</code> followed by an expression does that, and the <strong>return type</strong> in front of the name says what kind of value it is.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="nf">area</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">width</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">height</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">width</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">height</span><span class="p">;</span>
+<span class="p">}</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">room</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">area</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">room</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">area</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">10</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>20
+16</pre></div>
+<p>The word <code>int</code> before <code>area</code> is a promise: every call produces an <code>int</code>. You can think of the call <code>area(4, 5)</code> as being replaced by the value 20. So a call can be stored in a variable, used in arithmetic, placed in a condition or printed.</p>
+<p>The return type can be any type: <code>double</code>, <code>boolean</code>, <code>char</code>, <code>String</code> (the type of text in double quotes), an array such as <code>int[]</code>, and so on. A <code>boolean</code> function makes a condition read well:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">boolean</span><span class="w"> </span><span class="nf">isLeapYear</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">year</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="p">(</span><span class="n">year</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">4</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">year</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">100</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">year</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">400</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="p">}</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">isLeapYear</span><span class="p">(</span><span class="mi">2028</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"29 days in February"</span><span class="p">);</span>
+<span class="p">}</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>29 days in February</pre></div>
+<p>If you call a function and do nothing with the result, the value is thrown away. A line reading <code>area(4, 5);</code> compiles and has no visible effect.</p>
+<section class="deck" data-deck="10.use-result 10.return-type" aria-label="Check yourself"></section><section class="exercise" id="ex-cube-it" data-exercise="10.cube-it" aria-label="Exercise"></section>
+<h2 id="every-path-must-return">Every path must return</h2>
+<p><code>return</code> does two things: it supplies the value and it <strong>ends the function</strong> right away. Nothing after it in that call runs, even from inside a loop.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="nf">firstMultiple</span><span class="p">(</span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">values</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">k</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">values</span><span class="p">.</span><span class="na">length</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">values</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="n">k</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="n">values</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span><span class="p">;</span>
+<span class="p">}</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">firstMultiple</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="p">{</span><span class="mi">7</span><span class="p">,</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="mi">15</span><span class="p">},</span><span class="w"> </span><span class="mi">5</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">firstMultiple</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="p">{</span><span class="mi">7</span><span class="p">,</span><span class="w"> </span><span class="mi">9</span><span class="p">},</span><span class="w"> </span><span class="mi">5</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>10
+-1</pre></div>
+<p>As soon as 10 is found, the loop and the function are over. The last line is reached only when the loop finishes without finding anything.</p>
+<p>A function with a return type must return a value along <strong>every path</strong> through it. The compiler checks this and refuses code that could reach the closing brace:</p>
+<div class="code bad"><div class="code-bar"><span class="code-lang">Java</span><span class="code-flag">Won't compile</span><button class="run" type="button" data-run>See the error</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="n">String</span><span class="w"> </span><span class="nf">sign</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">n</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">n</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="s">"positive"</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">n</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="s">"negative"</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span><span class="w">   </span><span class="c1">// error: what about 0?</span></code></pre></div>
+<p>Adding <code>return "zero";</code> after the chain fixes it. The compiler does not reason about values, so even conditions that cover every number, such as <code>n &gt; 0</code> and <code>else if (n &lt;= 0)</code>, are rejected. End with a plain <code>else</code>, or with a <code>return</code> after the <code>if</code>.</p>
+<section class="deck" data-deck="10.return-exits 10.missing-path" aria-label="Check yourself"></section><section class="exercise" id="ex-letter-grade" data-exercise="10.letter-grade" aria-label="Exercise"></section>
+<h2 id="returning-against-printing">Returning against printing</h2>
+<p>This is the most important difference in the lesson. <strong>Printing</strong> shows text to a person. <strong>Returning</strong> gives a value to the code that made the call. They are not interchangeable.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="nf">doubleIt</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">n</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">2</span><span class="p">;</span>
+<span class="p">}</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">showDouble</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">n</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">n</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">2</span><span class="p">);</span>
+<span class="p">}</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">doubleIt</span><span class="p">(</span><span class="mi">5</span><span class="p">);</span>
+<span class="n">showDouble</span><span class="p">(</span><span class="mi">5</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">result</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>10
+11</pre></div>
+<p>The call to <code>doubleIt</code> prints nothing. The 10 on the first line of output comes from <code>showDouble</code>. But only <code>doubleIt</code> produced a value the program could go on using, to print 11.</p>
+<p>A <code>void</code> function has no value, so asking for one is a compile error:</p>
+<div class="code bad"><div class="code-bar"><span class="code-lang">Java</span><span class="code-flag">Won't compile</span><button class="run" type="button" data-run>See the error</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">void</span><span class="w"> </span><span class="nf">showDouble</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">n</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">n</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">2</span><span class="p">);</span>
+<span class="p">}</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">showDouble</span><span class="p">(</span><span class="mi">5</span><span class="p">);</span><span class="w">   </span><span class="c1">// error: nothing to store</span></code></pre></div>
+<div class="admonition warning">
+<p class="admonition-title">Common mistake: printing where you should return</p>
+<p>If a task says a function <strong>returns</strong> something, printing the answer does not do it. The caller receives nothing from <code>println</code>. Return the value, and let the caller decide whether to print it.</p>
+</div>
+<p>A good habit is to have a function compute and return, and to do the printing outside. The same function then works whether the result is shown, added up or compared.</p>
+<p>When you are not sure which one a task wants, look at its verb. "Return the total" means a non-<code>void</code> return type and a <code>return</code> statement. "Print the total" means a <code>println</code>, and usually a <code>void</code> method. To test a method that returns something, print the call yourself, as in <code>System.out.println(area(2, 3));</code>, and keep that line outside the method.</p>
+<section class="deck" data-deck="10.print-not-return 10.void-store" aria-label="Check yourself"></section><section class="exercise" id="ex-print-to-return" data-exercise="10.print-to-return" aria-label="Exercise"></section>
+<h2 id="removing-debug-output">Removing debug output</h2>
+<p>While a function is misbehaving, it helps to print what it is doing. A print added only to investigate is called <strong>debug output</strong>. It is a quick way to watch values change, as in a trace that the computer writes for you.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="nf">sumTo</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">n</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">sum</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">n</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">sum</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">i</span><span class="p">;</span>
+<span class="w">    </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"i="</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" sum="</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">sum</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">sum</span><span class="p">;</span>
+<span class="p">}</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">sumTo</span><span class="p">(</span><span class="mi">3</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>i=1 sum=1
+i=2 sum=3
+i=3 sum=6
+6</pre></div>
+<p>The return value is correct, but every call now prints extra lines. Anyone who uses <code>sumTo</code> gets that noise mixed into their output, and a check that compares output exactly will see it as wrong. Once the problem is found, delete the debug lines. The function should do its stated job and nothing else.</p>
+<p>Debug output does not change what is returned, which is why it is easy to overlook: the answer looks right. Before you call a function finished, run it once and read everything that appears. Any line you cannot explain from the task should go.</p>
+<section class="deck" data-deck="10.debug-noise" aria-label="Check yourself"></section>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>A function, or method, is named code that you write once and call many times. It replaces repeated code.</li>
+<li>Declaring does not run it. Calling it, with <code>name(...)</code>, does.</li>
+<li>Parameters are the variables in the declaration. Arguments are the values in the call, matched by position.</li>
+<li>The return type says what comes back. <code>void</code> means nothing.</li>
+<li><code>return</code> ends the function at once, and every path of a non-<code>void</code> function must return a value.</li>
+<li>Returning hands a value to the caller. Printing only shows text.</li>
+<li>Remove debug printing when you are done.</li>
+</ul>
+    </article>
+    <section class="drill-section" id="drill">
+      <h2>Drill</h2>
+      <p>New questions on what you just read, plus anything you missed on the way and a few from earlier lessons. Misses come back at the end.</p>
+      <div data-drill="10.r-two-calls 10.r-early-false 10.r-local-name 10.r-loop-return"></div>
+    </section>
+    <section class="problems" id="problems">
+      <h2>Four problems</h2>
+      <p>Do these in VS Code. <strong>Open in VS Code</strong> creates the file with the starting code and both examples, and <strong>Check my file</strong> compiles what you saved and compares the output.</p>
+      
+<article class="problem" id="problem-1" data-key="10-1">
+  <header><p class="eyebrow">Problem 1 <span class="pill easy">Easy</span></p>
+    <h3>Garden Fence</h3>
+    <label class="solved"><input type="checkbox" data-solved="10-1"><span>Solved</span></label></header>
+  <div class="prose"><p>A rectangular garden is <code>width</code> meters wide and <code>length</code> meters long. It needs a fence all the way around, except for one opening of <code>gate</code> meters where the gate goes.</p>
+<p>Write a method <code>fenceNeeded</code> that returns how many meters of fence to buy.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>width</code>, <code>length</code>: the sides of the garden in meters.</li>
+<li><code>gate</code>: the width of the opening.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>The method returns the length of fence as an <code>int</code>. It prints nothing.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(fenceNeeded(5, 8, 2));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>24</pre></div></div></div><div class="why"><p>The distance around is 5 + 8 + 5 + 8, which is 26, and 2 meters of it are the gate.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(fenceNeeded(1, 1, 0));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>4</pre></div></div></div><div class="why"><p>With no gate, the fence covers all four sides.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li><code>1 &lt;= width, length &lt;= 1000</code></li>
+<li><code>0 &lt;= gate &lt;= width</code></li>
+</ul></div>
+  <div class="vs" data-vs="10-1"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Work out the distance all the way around first. The result has to travel back to the caller, so think about which statement does that.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="nf">fenceNeeded</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">width</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">length</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">gate</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="p">(</span><span class="n">width</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">length</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">gate</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p>A rectangle has two sides of each size, so the distance around is <code>2 * (width + length)</code>. The method returns the number instead of printing it, so the caller could go on to multiply it by a price.</p></div></details>
+</article>
+<article class="problem" id="problem-2" data-key="10-2">
+  <header><p class="eyebrow">Problem 2 <span class="pill medium">Medium</span></p>
+    <h3>Field Trip Buses</h3>
+    <label class="solved"><input type="checkbox" data-solved="10-2"><span>Solved</span></label></header>
+  <div class="prose"><p>A school is booking buses. Each bus has <code>seats</code> seats, and <code>students</code> students and <code>adults</code> adults are going. Everyone needs a seat.</p>
+<p>Write a method <code>busesNeeded</code> that returns the smallest number of buses that fits everyone.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>students</code>, <code>adults</code>: how many of each are going.</li>
+<li><code>seats</code>: the number of seats on one bus.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>The method returns the number of buses.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(busesNeeded(70, 8, 36));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>3</pre></div></div></div><div class="why"><p>There are 78 people. Two buses hold 72, so a third is needed for the other 6.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(busesNeeded(60, 12, 36));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>2</pre></div></div></div><div class="why"><p>72 people fill two buses exactly, so no third bus is booked.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li><code>0 &lt;= students, adults &lt;= 10000</code></li>
+<li><code>1 &lt;= seats &lt;= 100</code></li>
+<li>If nobody is going, the answer is 0.</li>
+</ul></div>
+  <div class="vs" data-vs="10-2"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Integer division tells you how many buses are completely full. The remainder operator tells you whether anyone is left over.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="nf">busesNeeded</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">students</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">adults</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">seats</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">people</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">students</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">adults</span><span class="p">;</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">buses</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">people</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">seats</span><span class="p">;</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">people</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="n">seats</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">buses</span><span class="o">++</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">buses</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p><code>people / seats</code> rounds down, which counts only the full buses. A nonzero remainder means some people are still waiting, so one more bus is added. When the division is exact, including the case of nobody at all, nothing is added.</p></div></details>
+</article>
+<article class="problem" id="problem-3" data-key="10-3">
+  <header><p class="eyebrow">Problem 3 <span class="pill medium">Medium</span></p>
+    <h3>Comfort Zone</h3>
+    <label class="solved"><input type="checkbox" data-solved="10-3"><span>Solved</span></label></header>
+  <div class="prose"><p>A greenhouse records the temperature every hour in an array. Plants are comfortable from <code>low</code> to <code>high</code> degrees, including both ends.</p>
+<p>Write two methods:</p>
+<ul>
+<li><code>isComfortable(int temperature, int low, int high)</code> returns whether one temperature is in the range.</li>
+<li><code>countUncomfortable(int[] temperatures, int low, int high)</code> returns how many readings are outside the range. Use <code>isComfortable</code> to decide.</li>
+</ul></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>temperatures</code>: the hourly readings. The array may be empty.</li>
+<li><code>low</code>, <code>high</code>: the limits of the comfortable range.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>The first method returns a <code>boolean</code> and the second an <code>int</code>. Neither prints anything.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>int[] day = {14, 18, 25, 31, 22};
+System.out.println(countUncomfortable(day, 18, 25));
+System.out.println(isComfortable(25, 18, 25));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>2
+true</pre></div></div></div><div class="why"><p>14 and 31 are outside the range. 18 and 25 sit on the limits and are comfortable.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>int[] none = {};
+System.out.println(countUncomfortable(none, 0, 10));
+System.out.println(isComfortable(-1, 0, 10));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>0
+false</pre></div></div></div><div class="why"><p>There are no readings to count, and -1 is below the range.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li><code>low &lt;= high</code></li>
+<li>Do not change the array.</li>
+</ul></div>
+  <div class="vs" data-vs="10-3"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>A comparison already is a <code>boolean</code>, so the first method does not need an <code>if</code>. In the second, the call can stand directly inside the condition, with a <code>!</code> in front if you want the opposite.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">boolean</span><span class="w"> </span><span class="nf">isComfortable</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">temperature</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">low</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">high</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">temperature</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="n">low</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">temperature</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">high</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">countUncomfortable</span><span class="p">(</span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">temperatures</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">low</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">high</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">temperatures</span><span class="p">.</span><span class="na">length</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">isComfortable</span><span class="p">(</span><span class="n">temperatures</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="p">,</span><span class="w"> </span><span class="n">low</span><span class="p">,</span><span class="w"> </span><span class="n">high</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">count</span><span class="o">++</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">count</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p>The first method returns the result of the comparison itself. The second reuses it, so the meaning of "comfortable" is written in one place. If the rule about the limits changed, only one method would need editing.</p></div></details>
+</article>
+<article class="problem" id="problem-4" data-key="10-4">
+  <header><p class="eyebrow">Problem 4 <span class="pill hard">Hard</span></p>
+    <h3>Locker Code Check</h3>
+    <label class="solved"><input type="checkbox" data-solved="10-4"><span>Solved</span></label></header>
+  <div class="prose"><p>A gym lets members choose a locker code, but turns down weak ones. A code is <strong>acceptable</strong> when both of these are true:</p>
+<ul>
+<li>it has exactly four digits, so it is from 1000 to 9999,</li>
+<li>no two digits next to each other are the same.</li>
+</ul>
+<p>Write a method <code>isAcceptableCode</code> that returns whether a number is an acceptable code.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>code</code>: the number a member typed. It can be any <code>int</code>, including a negative one.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>The method returns <code>true</code> or <code>false</code>.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(isAcceptableCode(4071));
+System.out.println(isAcceptableCode(4471));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>true
+false</pre></div></div></div><div class="why"><p>4071 has four digits with no neighbors alike. In 4471 the two 4s are side by side.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(isAcceptableCode(1212));
+System.out.println(isAcceptableCode(907));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>true
+false</pre></div></div></div><div class="why"><p>1212 repeats digits, but never next to each other. 907 has only three digits.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Do not turn the number into text.</li>
+<li>The method must return a value on every path.</li>
+</ul></div>
+  <div class="vs" data-vs="10-4"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Reject the wrong sizes first and return at once. For the rest, compare each last digit with the digit before it, then remove the last digit and repeat. As soon as you find a bad pair you know the answer.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">boolean</span><span class="w"> </span><span class="nf">isAcceptableCode</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">code</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">code</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">1000</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">code</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">9999</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">rest</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">code</span><span class="p">;</span>
+<span class="w">  </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="n">rest</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">10</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">last</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rest</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">10</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">beforeLast</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rest</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">10</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">10</span><span class="p">;</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">last</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">beforeLast</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="n">rest</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rest</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">10</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p>The first <code>return</code> handles every number of the wrong size. The loop looks at neighboring pairs from right to left and returns <code>false</code> at the first match. <code>true</code> can only be returned after the loop, when every pair has been checked. The condition <code>rest &gt;= 10</code> stops once a single digit is left, since it has no neighbor.</p></div></details>
+</article>
+    </section>
+    <nav class="pager" aria-label="Previous and next lesson"><a class="prev" href="09-practice-with-loops-and-algorithms.html"><span>Previous</span><strong>Practice with Loops and Algorithms</strong></a><a class="next" href="11-errors-and-debugging.html"><span>Next lesson</span><strong>Errors and Debugging</strong></a></nav>
+  </main>
+</div>
+<script src="../assets/manifest.js"></script>
+<script src="../assets/core.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/editor.js"></script>
+<script src="../assets/code.js"></script>
+<script src="../assets/bank/10.js"></script>
+<script src="../assets/lesson.js"></script>
+</body>
+</html>

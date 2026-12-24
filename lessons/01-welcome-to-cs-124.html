@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="cs124-token" content="__CS124_TOKEN__">
+<title>Welcome to CS 124: Java lesson and practice | CS 124 UIUC</title>
+<meta name="description" content="A program is a list of instructions that run in order; write your first ones with System.out.println and print, and fix your first compile errors.">
+<link rel="canonical" href="https://agikukudala.github.io/UIUC-CS124_prof/lessons/01-welcome-to-cs-124.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Welcome to CS 124: Java lesson and practice | CS 124 UIUC">
+<meta property="og:url" content="https://agikukudala.github.io/UIUC-CS124_prof/lessons/01-welcome-to-cs-124.html">
+<meta property="og:image" content="https://agikukudala.github.io/UIUC-CS124_prof/docs/question.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="A program is a list of instructions that run in order; write your first ones with System.out.println and print, and fix your first compile errors.">
+<script>try{var t=localStorage.getItem('cs124:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body class="lesson" data-lesson="01">
+<header class="topbar">
+  <a class="brand" href="../index.html"><strong>CS 124</strong><span>Study site</span></a>
+  <nav aria-label="Site">
+    <a href="../index.html">Lessons</a>
+    <a href="../review.html">Review<span class="badge" data-due hidden></span></a>
+    <a href="../playground.html">Playground</a>
+    <a href="../proficiency-exam.html">Prof exam</a>
+  </nav>
+  <div class="tools">
+    <span class="compiler" data-compiler><i></i><span>Compiler</span></span>
+    <button class="theme" type="button" data-theme-toggle aria-label="Switch between light and dark mode"><i aria-hidden="true"></i></button>
+  </div>
+</header>
+<div class="offline" data-offline hidden></div>
+
+<div class="layout">
+  <aside class="toc" aria-label="On this page">
+    <p class="tag">Reading</p><ol><li><a href="#what-a-program-is" data-marks=""><span>What a program is</span></a></li><li><a href="#statements-run-in-order" data-marks="q:01.order-of-lines q:01.one-line-code"><span>Statements run in order</span></a></li><li><a href="#printing-a-line" data-marks="q:01.quoted-sum q:01.empty-println"><span>Printing a line</span></a></li><li><a href="#print-and-println" data-marks="q:01.print-joins q:01.println-then-print q:01.stay-on-line c:01.one-line-countdown"><span>print and println</span></a></li><li><a href="#compile-errors" data-marks="q:01.nothing-runs q:01.which-compiles c:01.fix-three-errors"><span>Compile errors</span></a></li><li><a href="#recap" data-marks=""><span>Recap</span></a></li></ol>
+    <p class="tag">Then</p><ol><li><a href="#drill" data-marks="q:01.r-spaces q:01.r-semicolon-job q:01.r-which-line-error q:01.r-same-output"><span>Drill</span></a></li></ol>
+    <p class="tag">In VS Code</p><ol><li><a href="#problem-1" data-pmark="01-1"><span>Library Door Sign</span></a></li><li><a href="#problem-2" data-pmark="01-2"><span>Trace the Cursor</span></a></li><li><a href="#problem-3" data-pmark="01-3"><span>Why Will It Not Compile</span></a></li><li><a href="#problem-4" data-pmark="01-4"><span>Concert Ticket</span></a></li></ol>
+  </aside>
+  <main>
+    <header class="lesson-head">
+      <p class="eyebrow">Week 1, lesson 1 of 70</p>
+      <h1>Welcome to CS 124</h1>
+      <p class="lede">A program is a list of instructions that run in order; write your first ones with System.out.println and print, and fix your first compile errors.</p>
+    </header>
+    <section class="warmup" data-warmup hidden></section>
+    <article class="prose tutorial">
+<h2 id="what-a-program-is">What a program is</h2>
+<p>A computer is very fast and completely literal. It does exactly what it is told, in exactly the order it is told, and it never guesses what you meant. A <strong>program</strong> is a list of instructions written so that a computer can follow them.</p>
+<p>You write those instructions in a <strong>programming language</strong>, a language with strict rules about what each word and symbol means. The language in this course is <strong>Java</strong>. The text you type is called <strong>source code</strong>, or just <strong>code</strong>.</p>
+<p>Here is a complete piece of Java that you can run:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"Hello, world!"</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>Hello, world!</pre></div>
+<p>It has one instruction, and that instruction makes the computer display a line of text. The text a program displays is called its <strong>output</strong>. In this site, the box under a piece of code labeled output shows exactly what appears when it runs. Press Run to see for yourself, then change the words between the quotes and run it again. You cannot break anything by experimenting.</p>
+<h2 id="statements-run-in-order">Statements run in order</h2>
+<p>One complete instruction in Java is called a <strong>statement</strong>. A program usually has many, and the computer carries them out one at a time, from the top to the bottom. It finishes one before it starts the next.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"Wake up"</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"Make toast"</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"Catch the bus"</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>Wake up
+Make toast
+Catch the bus</pre></div>
+<p>The order of the lines in the code is the order of the lines in the output. If you swap the first two statements, the program makes toast before waking up. The computer has no idea that this is strange. It only follows the list.</p>
+<p>A statement ends with a <strong>semicolon</strong>, the <code>;</code> symbol. It plays the part that a period plays in an English sentence: it says "this instruction is finished". Java does not use the end of a line for that. You could put all three statements on one line and the program would behave the same, but nobody would enjoy reading it, so write one statement per line.</p>
+<p>This idea, that statements happen one after another, is worth taking seriously. When you want to know what a program does, put your finger on the first line and move down, writing the output as you go. This is called <strong>tracing</strong>, and you will use it in every lesson.</p>
+<section class="deck" data-deck="01.order-of-lines 01.one-line-code" aria-label="Check yourself"></section>
+<h2 id="printing-a-line">Printing a line</h2>
+<p>Showing text on the screen is called <strong>printing</strong>, even though no paper is involved. The statement that does it looks busy the first time, so here it is piece by piece:</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>System.out.println("See you soon");</code></pre></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Piece</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>System</code></td>
+<td>a part of Java that deals with the computer running your program</td>
+</tr>
+<tr>
+<td><code>.</code></td>
+<td>a dot, which means "look inside": go from the thing on the left to something it has</td>
+</tr>
+<tr>
+<td><code>out</code></td>
+<td>the output, where printed text goes</td>
+</tr>
+<tr>
+<td><code>println</code></td>
+<td>the instruction to print a line, short for "print line" and said "print-lin"</td>
+</tr>
+<tr>
+<td><code>( )</code></td>
+<td>parentheses, which hold what you are handing to <code>println</code></td>
+</tr>
+<tr>
+<td><code>" "</code></td>
+<td>double quotes, which mark where your text starts and stops</td>
+</tr>
+<tr>
+<td><code>;</code></td>
+<td>the end of the statement</td>
+</tr>
+</tbody>
+</table></div>
+<p>You do not need to understand all the machinery behind <code>System.out</code> yet. Treat <code>System.out.println(...)</code> as the way to say "show this".</p>
+<section class="deck" data-deck="01.quoted-sum 01.empty-println" aria-label="Check yourself"></section>
+<h3 id="text-in-quotes">Text in quotes</h3>
+<p>A piece of text between double quotes is called a <strong>string</strong>, because it is a string of characters. Java does not read what is inside the quotes as code. It copies it to the output, character for character, including spaces, capital letters, digits and punctuation. The quotes themselves are not printed.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"  Room 12:   2 + 2  "</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"System.out.println"</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>  Room 12:   2 + 2  
+System.out.println</pre></div>
+<p>The first line keeps its extra spaces, and it shows <code>2 + 2</code> rather than 4, because inside quotes those are only characters. The second line prints the words <code>System.out.println</code>, because inside quotes they are not an instruction.</p>
+<p>If the parentheses are empty, <code>println</code> prints an empty line. That is useful for leaving a gap:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"Chapter 1"</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">();</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"It was raining."</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>Chapter 1
+
+It was raining.</pre></div>
+<h2 id="print-and-println"><code>print</code> and <code>println</code></h2>
+<p>Java has a second printing statement, <code>System.out.print</code>, without the <code>ln</code>. The difference is what happens <strong>after</strong> the text:</p>
+<ul>
+<li><code>println</code> prints the text and then moves to the start of the next line.</li>
+<li><code>print</code> prints the text and stays where it is.</li>
+</ul>
+<p>So the next thing printed after a <code>print</code> appears on the same line, directly after it.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">print</span><span class="p">(</span><span class="s">"Sun"</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">print</span><span class="p">(</span><span class="s">"flower"</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"!"</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"The end"</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>Sunflower!
+The end</pre></div>
+<p>The first three statements build one line between them. Nothing is inserted between the pieces, not even a space. If you want a space, it has to be inside one of the strings:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">print</span><span class="p">(</span><span class="s">"good "</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"morning"</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>good morning</pre></div>
+<p>A helpful way to trace this is to imagine a cursor, like the blinking bar in a text editor. Each statement types its text at the cursor, and <code>println</code> then presses Enter. It does not matter what printed the text that is already on the line. So a <code>println</code> that follows a <code>print</code> adds to the unfinished line first, and only then moves down.</p>
+<div class="admonition warning">
+<p class="admonition-title">Common mistake: thinking println starts a new line first</p>
+<p><code>println</code> moves to a new line <strong>after</strong> its text, not before. In the pair <code>print("A")</code> then <code>println("B")</code>, the output is <code>AB</code> on one line.</p>
+</div>
+<section class="deck" data-deck="01.print-joins 01.println-then-print 01.stay-on-line" aria-label="Check yourself"></section><section class="exercise" id="ex-one-line-countdown" data-exercise="01.one-line-countdown" aria-label="Exercise"></section>
+<h2 id="compile-errors">Compile errors</h2>
+<p>Before your program runs, a tool called the <strong>compiler</strong> reads all of your code and translates it into a form the computer can run. This step is called <strong>compiling</strong>. If any part of the code breaks the rules of Java, the compiler stops and reports a <strong>compile error</strong>. Then nothing runs at all, not even the lines above the mistake.</p>
+<p>Compile errors are normal. People who have programmed for years see them every day. The message usually gives a line number and a short description, and learning to read it saves a lot of time.</p>
+<section class="deck" data-deck="01.nothing-runs 01.which-compiles" aria-label="Check yourself"></section><section class="exercise" id="ex-fix-three-errors" data-exercise="01.fix-three-errors" aria-label="Exercise"></section>
+<h3 id="missing-semicolon">Missing semicolon</h3>
+<div class="code bad"><div class="code-bar"><span class="code-lang">Java</span><span class="code-flag">Won't compile</span><button class="run" type="button" data-run>See the error</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"First"</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"Second"</span><span class="p">)</span></code></pre></div>
+<p>The compiler says <code>';' expected</code>. The second statement never ends. Notice that <code>First</code> is not printed either, even though that line is fine.</p>
+<h3 id="missing-quote">Missing quote</h3>
+<div class="code bad"><div class="code-bar"><span class="code-lang">Java</span><span class="code-flag">Won't compile</span><button class="run" type="button" data-run>See the error</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"Where is the end?);</span></code></pre></div>
+<p>The message is <code>unclosed string literal</code>. A <strong>string literal</strong> is a string written directly in the code, and this one was opened but never closed. Java does not allow a string to continue onto the next line. A missing parenthesis is caught in the same way, with a message such as <code>')' expected</code>.</p>
+<h3 id="wrong-capitals">Wrong capitals</h3>
+<p>Java is <strong>case-sensitive</strong>: a capital letter and a small letter are different characters. <code>System</code> has a capital S, and <code>out</code> and <code>println</code> are all small letters.</p>
+<div class="code bad"><div class="code-bar"><span class="code-lang">Java</span><span class="code-flag">Won't compile</span><button class="run" type="button" data-run>See the error</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="n">system</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"Hi"</span><span class="p">);</span></code></pre></div>
+<div class="code bad"><div class="code-bar"><span class="code-lang">Java</span><span class="code-flag">Won't compile</span><button class="run" type="button" data-run>See the error</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">Println</span><span class="p">(</span><span class="s">"Hi"</span><span class="p">);</span></code></pre></div>
+<p>The first fails with <code>package system does not exist</code> and the second with <code>cannot find symbol</code>. A <strong>symbol</strong> here means a name, and "cannot find symbol" means "I know of nothing by that name". When you see it, check spelling and capitals first.</p>
+<p>Capitals inside quotes are a different matter. <code>"HI"</code> and <code>"hi"</code> both compile, and each prints exactly what it says.</p>
+<div class="admonition tip">
+<p class="admonition-title">Fix the first error first</p>
+<p>One mistake can confuse the compiler about everything after it, so it may report several errors. Fix the first one, run again, and see what is left.</p>
+</div>
+<p>One more thing you will see in code: a line that starts with <code>//</code> is a note for people. The computer ignores it. Exercises often use such a note to show where your code goes.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="c1">// this line is a note, and it prints nothing</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"This one prints"</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>This one prints</pre></div>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>A program is a list of instructions. One instruction is a statement.</li>
+<li>Statements run one at a time, from top to bottom.</li>
+<li>A statement ends with a semicolon.</li>
+<li><code>System.out.println("text");</code> prints the text and then moves to the next line. <code>System.out.println();</code> prints an empty line.</li>
+<li><code>System.out.print("text");</code> prints the text and stays on the same line.</li>
+<li>Text in double quotes is a string. It is printed exactly, without the quotes.</li>
+<li>Java is case-sensitive: <code>System</code> and <code>system</code> are not the same.</li>
+<li>If the code has a compile error, none of it runs.</li>
+</ul>
+    </article>
+    <section class="drill-section" id="drill">
+      <h2>Drill</h2>
+      <p>New questions on what you just read, plus anything you missed on the way and a few from earlier lessons. Misses come back at the end.</p>
+      <div data-drill="01.r-spaces 01.r-semicolon-job 01.r-which-line-error 01.r-same-output"></div>
+    </section>
+    <section class="problems" id="problems">
+      <h2>Four problems</h2>
+      <p>Do these in VS Code. <strong>Open in VS Code</strong> creates the file with the starting code and both examples, and <strong>Check my file</strong> compiles what you saved and compares the output.</p>
+      
+<article class="problem" id="problem-1" data-key="01-1">
+  <header><p class="eyebrow">Problem 1 <span class="pill easy">Easy</span></p>
+    <h3>Library Door Sign</h3>
+    <label class="solved"><input type="checkbox" data-solved="01-1"><span>Solved</span></label></header>
+  <div class="prose"><p>The library needs a sign for its door. Print these three lines exactly:</p>
+<ol>
+<li>the name of the place, <code>Maple Street Library</code></li>
+<li><code>Please come in.</code></li>
+<li><code>Quiet, readers at work!</code></li>
+</ol></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><p>Nothing is given. All of the text is fixed.</p></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>Three lines, with the same spelling, capitals and punctuation as shown in the example.</p></div></section></div>
+  <div class="example"><h4>Example</h4><div class="example-io"><div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>Maple Street Library
+Please come in.
+Quiet, readers at work!</pre></div></div></div><div class="why"><p>Each line of the sign comes from its own print statement, in top to bottom order.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Match every character, including the comma, the period and the exclamation mark.</li>
+<li>Do not print the backticks or any extra lines.</li>
+</ul></div>
+  <div class="vs" data-vs="01-1"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>One <code>System.out.println</code> statement per line of the sign is enough. Put each piece of text in double quotes and end each statement with a semicolon.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"Maple Street Library"</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"Please come in."</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"Quiet, readers at work!"</span><span class="p">);</span></code></pre></div>
+<p>The statements run from the top down, so the lines appear in the order they are written. The punctuation is inside the quotes, so it is printed as part of the text.</p></div></details>
+</article>
+<article class="problem" id="problem-2" data-key="01-2">
+  <header><p class="eyebrow">Problem 2 <span class="pill medium">Medium</span></p>
+    <h3>Trace the Cursor</h3>
+    <label class="solved"><input type="checkbox" data-solved="01-2"><span>Solved</span></label></header>
+  <div class="prose"><p>Without running anything, write down exactly what each piece of code prints. Pay attention to where each line ends and where the spaces are.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><p>A few Java statements that use <code>print</code> and <code>println</code>.</p></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>The text the statements display, line by line.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.print(&quot;to&quot;);
+System.out.println(&quot;day&quot;);
+System.out.println(&quot;is&quot;);
+System.out.print(&quot;fine&quot;);</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>today
+is
+fine</pre></div></div></div><div class="why"><p>The first <code>print</code> leaves the cursor on the line, so <code>day</code> joins <code>to</code>.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(&quot;a &quot;);
+System.out.print(&quot;b&quot;);
+System.out.println();
+System.out.print(&quot;c &quot;);
+System.out.print(&quot;d&quot;);</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>a 
+b
+c d</pre></div></div></div><div class="why"><p>The empty <code>println()</code> here does not make a blank line. It only finishes the line that <code>b</code> is on.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Work it out on paper before you run it.</li>
+<li>Nothing is added between pieces of text unless it is inside quotes.</li>
+</ul></div>
+  <p class="muted">Work this one out by hand, then compare with the solution.</p>
+  <details><summary>Hint</summary><div class="prose"><p>Picture a cursor. Every statement types at the cursor, and only <code>println</code> presses Enter, after its text.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><p>In the first piece, <code>print("to")</code> types <code>to</code> and stays. <code>println("day")</code> types <code>day</code> right after it and then moves down. <code>println("is")</code> fills the second line and moves down again. The last <code>print</code> types <code>fine</code> and stops there.</p>
+<p>In the second piece, <code>println("a ")</code> types <code>a</code> and a space, then moves down. <code>print("b")</code> types <code>b</code> and stays. <code>println()</code> has no text, so all it does is press Enter, which ends the line holding <code>b</code>. The two last statements share a line, and the space inside <code>"c "</code> separates the letters.</p></div></details>
+</article>
+<article class="problem" id="problem-3" data-key="01-3">
+  <header><p class="eyebrow">Problem 3 <span class="pill medium">Medium</span></p>
+    <h3>Why Will It Not Compile</h3>
+    <label class="solved"><input type="checkbox" data-solved="01-3"><span>Solved</span></label></header>
+  <div class="prose"><p>Each piece of code has exactly one mistake that stops it from compiling. Say which line is wrong, what the mistake is, and what the program prints once you have fixed it.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><p>Three or four lines of Java with one mistake in them.</p></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>The output of the code after the mistake is fixed.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(&quot;Gate 4&quot;);
+System.out.println(&quot;Boarding now&quot;);
+System.out.printLn(&quot;Have a good flight&quot;);</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>Gate 4
+Boarding now
+Have a good flight</pre></div></div></div><div class="why"><p>Line 3 says <code>printLn</code> with a capital L. The name is <code>println</code>, all in small letters.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.print(&quot;Score: &quot;);
+System.out.println(&quot;ten);
+System.out.println(&quot;Well played&quot;);</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>Score: ten
+Well played</pre></div></div></div><div class="why"><p>Line 2 is missing the closing quote after <code>ten</code>.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>There is exactly one mistake in each piece.</li>
+<li>Fix only that mistake. Do not change any of the text being printed.</li>
+</ul></div>
+  <p class="muted">Work this one out by hand, then compare with the solution.</p>
+  <details><summary>Hint</summary><div class="prose"><p>Check each line for four things in turn: the capitals, both quotes, both parentheses, and the semicolon.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><p>In the first piece the error is on line 3. Java is case-sensitive, so <code>printLn</code> is a different name from <code>println</code>, and the compiler reports that it cannot find that symbol. Nothing at all is printed until it is fixed, including <code>Gate 4</code>.</p>
+<p>In the second piece the error is on line 2. The string is opened and never closed, so the compiler treats <code>);</code> as more text and runs off the end of the line. Adding <code>"</code> after <code>ten</code> fixes it. The first statement uses <code>print</code>, so <code>ten</code> then appears on the same line as <code>Score:</code>.</p></div></details>
+</article>
+<article class="problem" id="problem-4" data-key="01-4">
+  <header><p class="eyebrow">Problem 4 <span class="pill hard">Hard</span></p>
+    <h3>Concert Ticket</h3>
+    <label class="solved"><input type="checkbox" data-solved="01-4"><span>Solved</span></label></header>
+  <div class="prose"><p>Print a concert ticket exactly as shown in the example. It has a border made of <code>+</code> and <code>-</code> characters, side walls made of <code>|</code> characters, and one row inside that is completely blank between the walls.</p>
+<p>The row that reads <code>SEAT 14</code> must be built from <strong>at least two</strong> statements: the left part with <code>print</code>, and the rest with <code>println</code>.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><p>Nothing is given. All of the text is fixed.</p></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>Six lines forming the ticket. Every line is 16 characters wide.</p></div></section></div>
+  <div class="example"><h4>Example</h4><div class="example-io"><div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>+--------------+
+| NIGHT OWLS   |
+|   live       |
+|              |
+| SEAT 14      |
++--------------+</pre></div></div></div><div class="why"><p>The border lines have 14 dashes between the two plus signs, and every inside row has 14 characters between its walls.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Spaces count. The right wall must line up.</li>
+<li>Inside the walls, <code>NIGHT OWLS</code> and <code>SEAT 14</code> start after one space, and <code>live</code> starts after three spaces.</li>
+<li>The blank row is not an empty line: it has both walls.</li>
+</ul></div>
+  <div class="vs" data-vs="01-4"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Count the characters between the walls in each row: there are always 14. For a row with a short word, the spaces you type after it make up the difference.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"+--------------+"</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"| NIGHT OWLS   |"</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"|   live       |"</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"|              |"</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">print</span><span class="p">(</span><span class="s">"| SEAT 14"</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"      |"</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"+--------------+"</span><span class="p">);</span></code></pre></div>
+<p>Every space is a character inside the quotes, so lining up the right wall is a matter of counting. The seat row is split in two: <code>print</code> types the left part and stays on the line, and <code>println</code> adds the six spaces and the wall before moving down.</p></div></details>
+</article>
+    </section>
+    <nav class="pager" aria-label="Previous and next lesson"><span></span><a class="next" href="02-variables-and-types.html"><span>Next lesson</span><strong>Variables and Types</strong></a></nav>
+  </main>
+</div>
+<script src="../assets/manifest.js"></script>
+<script src="../assets/core.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/editor.js"></script>
+<script src="../assets/code.js"></script>
+<script src="../assets/bank/01.js"></script>
+<script src="../assets/lesson.js"></script>
+</body>
+</html>

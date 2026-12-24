@@ -1,0 +1,314 @@
+[[mcq]]
+id = "terminal-step"
+after = "Loops that all look alike"
+ask = '''What is missing for this to compile?'''
+code = '''
+List<Integer> ages = List.of(12, 30);
+List<Integer> adults = ages.stream()
+    .filter(a -> a >= 18);
+'''
+verify = "error"
+right = ['''A terminal step such as `.toList()`''', '''`filter` returns another stream, and a stream cannot be stored in a `List` variable. A terminal operation has to produce the list.''']
+wrong = [
+  ['''A `.map(...)` step after `filter`''', '''`map` is optional, and it also returns a stream, so the mismatch would remain.'''],
+  ['''A `return` inside the lambda''', '''A lambda whose body is a single expression returns its value without `return`.'''],
+  ['''An `int` parameter type for `a`''', '''The stream holds `Integer` values, which are unboxed for the comparison. Java infers the type.'''],
+]
+
+[[mcq]]
+id = "filter-then-map"
+after = "Keeping and changing values"
+ask = '''What does this print?'''
+code = '''
+System.out.println(Stream.of(1, 4, 7, 10)
+    .map(n -> n * 3)
+    .filter(n -> n % 2 == 0)
+    .toList());
+'''
+verify = "output"
+right = ['''`[12, 30]`''', '''Tripling happens first, giving 3, 12, 21 and 30. The filter then keeps the even results.''']
+wrong = [
+  ['''`[4, 10]`''', '''These pass the test before tripling. The values that reach `toList` have been mapped.'''],
+  ['''`[3, 21]`''', '''`filter` keeps the values for which the lambda is `true`, which are the even ones.'''],
+  ['''`[3, 12, 21, 30]`''', '''This stops after `map`. The filter removes the odd numbers.'''],
+]
+
+[[mcq]]
+id = "source-kept"
+after = "Keeping and changing values"
+ask = '''What does this print?'''
+code = '''
+List<Integer> data = new ArrayList<>(List.of(3, 1, 2));
+data.stream().sorted().map(x -> x * 10).toList();
+System.out.println(data);
+'''
+verify = "output"
+right = ['''`[3, 1, 2]`''', '''The pipeline builds a new list, which here is thrown away. A stream never changes its source.''']
+wrong = [
+  ['''`[10, 20, 30]`''', '''This is what the unused result holds. It was never assigned to anything.'''],
+  ['''`[1, 2, 3]`''', '''`sorted` orders the values inside the pipeline, not the list they came from.'''],
+  ['''`[30, 10, 20]`''', '''`map` produces new values. It does not write them back.'''],
+]
+
+[[type]]
+id = "method-ref"
+after = "Method references"
+ask = '''Replace the lambda `s -> s.length()` with a method reference.'''
+code = '''
+System.out.println(Stream.of("ab", "cde").map(____).toList());
+'''
+verify = "fill"
+prints = "[2, 3]"
+answers = ["String::length"]
+why = '''`String::length` names the method to call on each value. There are no parentheses, because the stream does the calling.'''
+
+[[mcq]]
+id = "reduce-trace"
+after = "Combining with reduce"
+ask = '''What does this print?'''
+code = '''
+int result = Stream.of(2, 3, 4)
+    .reduce(1, (acc, n) -> acc * n + 1);
+System.out.println(result);
+'''
+verify = "output"
+right = ['''`41`''', '''Starting at 1: 1*2+1 is 3, then 3*3+1 is 10, then 10*4+1 is 41.''']
+wrong = [
+  ['''`25`''', '''This multiplies everything and adds 1 once at the end. The lambda adds 1 on every step.'''],
+  ['''`24`''', '''This is the plain product and ignores the `+ 1`.'''],
+  ['''`10`''', '''This stops before the last element. The lambda runs once per element.'''],
+]
+
+[[mcq]]
+id = "reduce-start"
+after = "Combining with reduce"
+ask = '''This should multiply the numbers together. What does it print?'''
+code = '''
+System.out.println(Stream.of(5, 2)
+    .reduce(0, (a, b) -> a * b));
+'''
+verify = "output"
+right = ['''`0`''', '''The starting value takes part in the calculation, and anything times 0 is 0. A product needs to start at 1.''']
+wrong = [
+  ['''`10`''', '''This assumes the first element replaces the starting value. The first call is `0 * 5`.'''],
+  ['''`7`''', '''The lambda multiplies. Nothing is added.'''],
+  ['''`52`''', '''The elements are numbers, so they are not joined as text.'''],
+]
+
+[[mcq]]
+id = "tolist-fixed"
+after = "Collecting results"
+ask = '''What happens when this runs?'''
+code = '''
+List<String> short2 = Stream.of("hi", "there")
+    .filter(w -> w.length() == 2)
+    .toList();
+System.out.println(short2);
+short2.add("yo");
+System.out.println(short2);
+'''
+verify = "throws"
+throws = "UnsupportedOperationException"
+prints = "[hi]"
+right = ['''It prints `[hi]`, then throws''', '''The list from `toList()` cannot be modified. Reading it is fine, and `add` fails.''']
+wrong = [
+  ['''It prints `[hi]`, then `[hi, yo]`''', '''That would need a list you can change, for example `new ArrayList<>(short2)`.'''],
+  ['''It does not compile''', '''`add` is part of the `List` type, so the compiler allows the call.'''],
+  ['''It prints `[hi]` two times''', '''The `add` is not silently ignored. It raises an exception.'''],
+]
+
+[[code]]
+id = "squares-of-odds"
+after = "Collecting results"
+title = "Odd squares"
+kind = "function"
+prompt = '''
+Write `oddSquares(List<Integer> numbers)`, which returns the squares of the odd numbers, in order. Negative odd numbers count. Use a stream.
+'''
+starter = '''
+List<Integer> oddSquares(List<Integer> numbers) {
+  return numbers;
+}
+'''
+solution = '''
+List<Integer> oddSquares(List<Integer> numbers) {
+  return numbers.stream()
+      .filter(n -> n % 2 != 0)
+      .map(n -> n * n)
+      .toList();
+}
+'''
+hint = '''Think about what `%` gives for a negative odd number before writing the test.'''
+takeaway = '''Keep with `filter`, change with `map`, gather with `toList`.'''
+[[code.tests]]
+run = '''System.out.println(oddSquares(List.of(1, 2, 3, 4)));'''
+expect = "[1, 9]"
+[[code.tests]]
+run = '''System.out.println(oddSquares(List.of(-5, 0)));'''
+expect = "[25]"
+[[code.tests]]
+run = '''System.out.println(oddSquares(List.of(2, 8)));'''
+expect = "[]"
+
+[[mcq]]
+id = "lazy-nothing"
+after = "Laziness and single use"
+ask = '''What does this print?'''
+code = '''
+Stream.of(1, 2)
+    .map(n -> {
+      System.out.println("got " + n);
+      return n;
+    });
+System.out.println("end");
+'''
+verify = "output"
+right = ['''`end`''', '''There is no terminal operation, so the `map` lambda is never called.''']
+wrong = [
+  ['''got 1
+got 2
+end''', '''This would need something that asks for results, such as `toList()`.'''],
+  ['''end
+got 1
+got 2''', '''The stream does not run later on its own. Without a terminal operation it never runs.'''],
+  ['''got 1
+end''', '''No element is processed at all, not even the first.'''],
+]
+
+[[mcq]]
+id = "element-order"
+after = "Laziness and single use"
+ask = '''What does this print?'''
+code = '''
+Stream.of("a", "b")
+    .map(s -> {
+      System.out.print("m" + s + " ");
+      return s;
+    })
+    .forEach(s -> System.out.print("f" + s + " "));
+'''
+verify = "output"
+right = ['''`ma fa mb fb`''', '''Each element goes through the whole pipeline before the next one starts.''']
+wrong = [
+  ['''`ma mb fa fb`''', '''This is how two separate loops would behave. A stream passes one element through all steps.'''],
+  ['''`fa fb ma mb`''', '''`map` comes before `forEach` in the pipeline, so it handles each value first.'''],
+  ['''`ma mb`''', '''`forEach` is a terminal operation and runs its lambda for every value.'''],
+]
+
+[[mcq]]
+id = "best-tool"
+after = "Streams or loops"
+ask = '''Which task is most naturally written as a loop with an index rather than a simple stream pipeline?'''
+right = ['''Finding where a value first drops''', '''It compares each element with its neighbor and reports a position. A pipeline sees one element at a time, without its index.''']
+wrong = [
+  ['''Keeping only the positive values''', '''Each value is tested on its own, which is one `filter` step.'''],
+  ['''Upper-casing every name in a list''', '''Each name changes independently of the others, which is one `map` step.'''],
+  ['''Adding up all the file sizes''', '''Combining every value into one total is what `reduce` does.'''],
+]
+
+[[code]]
+id = "loop-to-stream"
+after = "Streams or loops"
+title = "Rewrite the loop"
+kind = "function"
+prompt = '''
+Write `totalLength(List<String> words)` as a stream: return the total number of characters in all words that start with `"a"`.
+'''
+starter = '''
+int totalLength(List<String> words) {
+  return -1;
+}
+'''
+solution = '''
+int totalLength(List<String> words) {
+  return words.stream()
+      .filter(w -> w.startsWith("a"))
+      .map(String::length)
+      .reduce(0, (sum, n) -> sum + n);
+}
+'''
+hint = '''Three steps: keep, change to a number, combine.'''
+takeaway = '''`filter`, `map`, `reduce` replace the test, the calculation and the running total of a loop.'''
+[[code.tests]]
+run = '''System.out.println(totalLength(List.of("ash", "oak", "alder")));'''
+expect = "8"
+[[code.tests]]
+run = '''System.out.println(totalLength(List.of("elm")));'''
+expect = "0"
+
+# ---- recall
+
+[[mcq]]
+id = "r-reuse"
+recall = true
+ask = '''What happens with this code?'''
+code = '''
+Stream<Integer> s = Stream.of(4, 5);
+System.out.println(s.count());
+System.out.println(s.toList());
+'''
+verify = "throws"
+throws = "IllegalStateException"
+prints = "2"
+right = ['''It prints `2`, then throws''', '''`count` is a terminal operation and uses up the stream. A second terminal operation is not allowed.''']
+wrong = [
+  ['''It prints `2`, then `[4, 5]`''', '''A stream is not a collection that can be read again. Build a new one.'''],
+  ['''It prints `2`, then `[]`''', '''Reuse is reported as an error rather than treated as an empty stream.'''],
+  ['''It does not compile''', '''The types are all correct. The problem is found only while running.'''],
+]
+
+[[mcq]]
+id = "r-equivalent"
+recall = true
+ask = '''Which pipeline does the same as this loop?'''
+code = '''
+int c = 0;
+for (String w : words) {
+  if (w.isEmpty()) {
+    c++;
+  }
+}
+'''
+lang = "text"
+right = ['''`words.stream().filter(String::isEmpty).count()`''', '''The loop counts the elements that pass a test, which is `filter` followed by `count`.''']
+wrong = [
+  ['''`words.stream().map(String::isEmpty).count()`''', '''`map` turns each word into a `boolean` but removes none, so this counts all the words.'''],
+  ['''`words.stream().count(String::isEmpty)`''', '''`count` takes no argument. The test belongs in a `filter`.'''],
+  ['''`words.stream().filter(String::isEmpty).toList()`''', '''This gives the empty strings themselves, not how many there are.'''],
+]
+
+[[mcq]]
+id = "r-type-flow"
+recall = true
+ask = '''What is the type of `result`?'''
+code = '''
+var result = Stream.of("aa", "b")
+    .map(String::length)
+    .filter(n -> n > 1)
+    .toList();
+System.out.println(result);
+'''
+verify = "output"
+prints = "[2]"
+right = ['''`List<Integer>`''', '''`map` turns the strings into lengths, `filter` keeps them as numbers, and `toList` collects them.''']
+wrong = [
+  ['''`List<String>`''', '''The source holds strings, but `map` replaced each with a number.'''],
+  ['''`Stream<Integer>`''', '''That is the type just before `toList`, which ends the stream.'''],
+  ['''`List<Boolean>`''', '''`filter` uses the boolean to decide, and passes the original value on.'''],
+]
+
+[[mcq]]
+id = "r-max-start"
+recall = true
+ask = '''This should find the smallest number. What does it print?'''
+code = '''
+System.out.println(Stream.of(8, 3, 6)
+    .reduce(0, (best, n) -> Math.min(best, n)));
+'''
+verify = "output"
+right = ['''`0`''', '''The starting value is smaller than every element, so it wins each comparison. Start a minimum at `Integer.MAX_VALUE`.''']
+wrong = [
+  ['''`3`''', '''This is the intended answer, but 0 takes part in the comparisons and is smaller.'''],
+  ['''`8`''', '''`Math.min` keeps the smaller argument, so it would not end on the largest element.'''],
+  ['''`6`''', '''The result is not just the last element. It carries over from step to step.'''],
+]

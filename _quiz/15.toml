@@ -1,0 +1,340 @@
+[[mcq]]
+id = "plus-order"
+after = "Text in your programs"
+ask = '''What does this print?'''
+code = '''
+int row = 4;
+int seat = 5;
+System.out.println(row + seat + "-" + row + seat);
+'''
+verify = "output"
+right = ['''`9-45`''', '''`+` works from left to right. `row + seat` is two numbers, so it adds to 9. Once `"-"` has joined, the left side is text, so 4 and then 5 are attached as characters.''']
+wrong = [
+  ['''`45-45`''', '''The first `+` has a number on both sides, so it adds. It only joins when one side is already a string.'''],
+  ['''`9-9`''', '''After the dash has been joined, the left side is a string. The last two `+` operators each attach one number.'''],
+  ['''`45-9`''', '''This works from right to left. Java evaluates a chain of `+` starting at the left.'''],
+]
+
+[[mcq]]
+id = "char-or-string"
+after = "Methods and dot notation"
+ask = '''Which line does **not** compile?'''
+code = '''
+String pet = "otter";
+char first = pet.charAt(0);
+int n = pet.length();
+String second = pet.charAt(1);
+char last = pet.charAt(n - 1);
+'''
+verify = "error"
+error_line = 4
+right = ['''`String second = pet.charAt(1);`''', '''`charAt` returns a `char`, and a `char` cannot be stored in a `String` variable, even though it looks like a short piece of text.''']
+wrong = [
+  ['''`char first = pet.charAt(0);`''', '''Index 0 is the first character, and the result of `charAt` is exactly a `char`.'''],
+  ['''`int n = pet.length();`''', '''`length` is a method on strings and returns an `int`, so this is fine.'''],
+  ['''`char last = pet.charAt(n - 1);`''', '''`n - 1` is the last valid index, so this reads the final character.'''],
+]
+
+[[mcq]]
+id = "substring-middle"
+after = "Cutting out pieces"
+ask = '''What does this print?'''
+code = '''
+String code = "KEYBOARD";
+System.out.println(code.substring(3, 6));
+'''
+verify = "output"
+right = ['''`BOA`''', '''Index 3 is `B`. The copy stops just before index 6, so it takes indices 3, 4 and 5, which is 6 - 3 = 3 characters.''']
+wrong = [
+  ['''`BOAR`''', '''This includes the character at index 6. The second number of `substring` is the first index left out.'''],
+  ['''`BOARD`''', '''This reads 6 as a count of characters. It is an end index, not a length.'''],
+  ['''`YBO`''', '''This counts from 1. Index 3 is the fourth character, which is `B`.'''],
+]
+
+[[mcq]]
+id = "substring-bounds"
+after = "Cutting out pieces"
+ask = '''`word` is `"lamp"`. Which call stops the program with an exception?'''
+code = '''
+String word = "lamp";
+'''
+verify = "compiles"
+right = ['''`word.substring(2, 5)`''', '''The end index may be at most the length, which is 4. An end of 5 is outside the string.''']
+wrong = [
+  ['''`word.substring(2, 4)`''', '''An end equal to the length is allowed, because the character at `end` is never read. This gives `"mp"`.'''],
+  ['''`word.substring(4)`''', '''Starting at the length is allowed and gives the empty string.'''],
+  ['''`word.substring(2, 2)`''', '''When begin equals end there is nothing to copy, so the result is the empty string.'''],
+]
+
+[[mcq]]
+id = "indexof-cut"
+after = "Searching inside a string"
+ask = '''What does this print?'''
+code = '''
+String path = "a/bc/def";
+int slash = path.indexOf("/");
+System.out.println(path.substring(slash + 1));
+'''
+verify = "output"
+right = ['''`bc/def`''', '''`indexOf` finds only the first slash, at index 1. The substring starts one past it and runs to the end.''']
+wrong = [
+  ['''`def`''', '''This uses the last slash. `indexOf` reports the first occurrence.'''],
+  ['''`/bc/def`''', '''This starts at the slash itself. The `+ 1` moves one past it.'''],
+  ['''`bc`''', '''With one argument, `substring` does not stop at the next slash. It copies everything to the end.'''],
+]
+
+[[mcq]]
+id = "discarded-result"
+after = "Changed copies of a string"
+ask = '''What does this print?'''
+code = '''
+String tag = "  new  ";
+tag.trim();
+tag.replace("new", "old");
+System.out.println("<" + tag + ">");
+'''
+verify = "output"
+right = ['''`<  new  >`''', '''Both methods build new strings, and both results are thrown away. `tag` still refers to the original text.''']
+wrong = [
+  ['''`<old>`''', '''This assumes the methods edit `tag`. To keep a result you must assign it, as in `tag = tag.trim();`.'''],
+  ['''`<new>`''', '''`trim` returns a trimmed copy. Nothing stores it, so `tag` keeps its spaces.'''],
+  ['''`<  old  >`''', '''`replace` behaves like `trim`: it returns a new string and leaves this one as it was.'''],
+]
+
+[[mcq]]
+id = "split-double-space"
+after = "Splitting into words"
+ask = '''There are two spaces between `red` and `blue`. What does this print?'''
+code = '''
+String[] parts = "red  blue".split(" ");
+System.out.println(parts.length);
+'''
+verify = "output"
+right = ['''`3`''', '''Each space is a separator, and between two neighboring separators lies an empty string. The pieces are `"red"`, `""` and `"blue"`.''']
+wrong = [
+  ['''`2`''', '''Repeated separators are not merged into one. An empty string appears between them.'''],
+  ['''`4`''', '''The separators are thrown away. Only the text between them is kept.'''],
+  ['''`9`''', '''9 is the number of characters in the original string. `parts.length` counts the pieces.'''],
+]
+
+[[mcq]]
+id = "built-equals"
+after = "Comparing strings"
+ask = '''What does this print?'''
+code = '''
+String full = "snowman";
+String end = full.substring(4);
+System.out.println((end == "man") + " " + end.equals("man"));
+'''
+verify = "output"
+right = ['''`false true`''', '''`substring` built a new string object while the program ran, so it is not the same object as the literal. Its characters are still `man`.''']
+wrong = [
+  ['''`true true`''', '''`==` asks whether both sides are one object. A string cut out at run time is a separate object from the literal.'''],
+  ['''`false false`''', '''`equals` compares the characters, and they match even though the objects differ.'''],
+  ['''`true false`''', '''This has the two the wrong way round. `==` is about the object, `equals` about the text.'''],
+]
+
+[[mcq]]
+id = "missing-separator"
+after = "Searching inside a string"
+ask = '''What happens when this runs?'''
+code = '''
+String entry = "Rivera";
+int comma = entry.indexOf(",");
+System.out.println("[" + entry.substring(comma + 1) + "]");
+'''
+verify = "output"
+right = ['''`[Rivera]`''', '''There is no comma, so `indexOf` returns -1. Adding 1 gives 0, and the substring from 0 is the whole string. No error warns you.''']
+wrong = [
+  ['''`[]`''', '''A missing separator does not give an empty string. `indexOf` returns -1, so the copy starts at index 0.'''],
+  ['''`[ivera]`''', '''This takes `comma` to be 0 when nothing is found. "Not found" is -1, because 0 is a real position.'''],
+  ['''It stops with an exception''', '''`substring(-1)` would, but the code passes `comma + 1`, which is 0 and perfectly valid.'''],
+]
+
+[[mcq]]
+id = "parse-or-join"
+after = "Numbers from text"
+ask = '''What does this print?'''
+code = '''
+String boxes = "3";
+String spare = "4";
+int total = Integer.parseInt(boxes + spare) + 1;
+System.out.println(total);
+'''
+verify = "output"
+right = ['''`35`''', '''The strings are joined first, giving `"34"`. That is parsed to the number 34, and adding 1 is ordinary arithmetic.''']
+wrong = [
+  ['''`8`''', '''This parses each string and adds. Inside the parentheses the `+` is between two strings, so it joins them.'''],
+  ['''`341`''', '''The last `+ 1` is applied to an `int`, so it adds instead of joining.'''],
+  ['''`44`''', '''This adds 1 to `boxes` before the join. The 1 is added once, after the joined string has been parsed.'''],
+]
+
+[[type]]
+id = "substring-answer"
+after = "Cutting out pieces"
+ask = '''What does this print?'''
+code = '''
+String word = "harbor";
+System.out.println(word.substring(1, 4));
+'''
+verify = "output"
+answers = ["arb"]
+why = '''Indices 1, 2 and 3 are copied. Index 4 is left out, and the piece is 4 - 1 = 3 characters long.'''
+
+[[type]]
+id = "equals-call"
+after = "Comparing strings"
+ask = '''Fill in the condition so that it is `true` when the text in `color` is exactly `red`.'''
+code = '''
+String color = "bored".substring(2);
+System.out.println(____);
+'''
+verify = "fill"
+prints = "true"
+answers = ['color.equals("red")', '"red".equals(color)']
+why = '''`equals` compares characters. `==` would give `false` here, because `color` was built while the program ran.'''
+
+[[code]]
+id = "get-domain"
+after = "Searching inside a string"
+title = "Everything after the at sign"
+kind = "function"
+prompt = '''Write `domain`, which returns the part of an email address after the `@`. If there is no `@`, return the empty string.'''
+starter = '''
+String domain(String email) {
+  return email;
+}
+'''
+solution = '''
+String domain(String email) {
+  int at = email.indexOf("@");
+  if (at == -1) {
+    return "";
+  }
+  return email.substring(at + 1);
+}
+'''
+hint = '''`indexOf` tells you where the `@` is, or that there is none.'''
+takeaway = '''`indexOf` returns -1 for "not found", so test for that before using the result as a position.'''
+[[code.tests]]
+run = '''System.out.println(domain("kai@uni.edu"));'''
+expect = "uni.edu"
+[[code.tests]]
+run = '''System.out.println("[" + domain("kai.uni.edu") + "]");'''
+expect = "[]"
+[[code.tests]]
+run = '''System.out.println("[" + domain("kai@") + "]");'''
+expect = "[]"
+
+[[code]]
+id = "sum-list"
+after = "Numbers from text"
+title = "Add up a text list"
+kind = "function"
+prompt = '''`total` receives whole numbers separated by commas, such as `"4, 10,3"`, possibly with spaces around them. Return their sum. The string has at least one number.'''
+starter = '''
+int total(String list) {
+  return 0;
+}
+'''
+solution = '''
+int total(String list) {
+  int sum = 0;
+  for (String piece : list.split(",")) {
+    sum += Integer.parseInt(piece.trim());
+  }
+  return sum;
+}
+'''
+hint = '''Split, then clean up each piece before parsing it.'''
+takeaway = '''Parsing text is usually three steps: split, trim, convert.'''
+[[code.tests]]
+run = '''System.out.println(total("4, 10,3"));'''
+expect = "17"
+[[code.tests]]
+run = '''System.out.println(total(" 8 "));'''
+expect = "8"
+[[code.tests]]
+run = '''System.out.println(total("-2,2 , 5"));'''
+expect = "5"
+
+[[mcq]]
+id = "format-pattern"
+after = "Numbers from text"
+ask = '''What does this print?'''
+code = '''
+double km = 4.0;
+System.out.println(String.format("%s: %.1f km", "Loop", km * 2));
+'''
+verify = "output"
+right = ['''`Loop: 8.0 km`''', '''`%s` is replaced by the first value and `%.1f` by the second, shown with one digit after the point.''']
+wrong = [
+  ['''`Loop: 8 km`''', '''`%.1f` always shows one digit after the point, even when that digit is zero.'''],
+  ['''`Loop: 8.00 km`''', '''The number after the point in `%.1f` is how many decimals to show, which is one.'''],
+  ['''`%s: 8.0 km`''', '''Every placeholder is filled, including `%s`, which takes the string `"Loop"`.'''],
+]
+
+# ---- recall
+
+[[mcq]]
+id = "r-length-loop"
+recall = true
+ask = '''What does this print?'''
+code = '''
+String[] names = {"Jo", "Priya"};
+System.out.println(names.length + names[1].length());
+'''
+verify = "output"
+right = ['''`7`''', '''`names.length` is the array's size, 2. `names[1].length()` is the number of characters in `"Priya"`, 5.''']
+wrong = [
+  ['''`25`''', '''Both sides of `+` are `int` values here, so they are added and not joined.'''],
+  ['''`4`''', '''`names[1]` is the second element, `"Priya"`. `"Jo"` is at index 0.'''],
+  ['''`12`''', '''This takes `names.length` to be the 7 characters in both names together. It is the number of elements, 2.'''],
+]
+
+[[mcq]]
+id = "r-reassign"
+recall = true
+ask = '''What does this print?'''
+code = '''
+String a = "note";
+String b = a;
+a = a.replace("n", "v");
+System.out.println(a + " " + b);
+'''
+verify = "output"
+right = ['''`vote note`''', '''`replace` builds a new string, and `a` is made to refer to it. `b` still refers to the original, which was never changed.''']
+wrong = [
+  ['''`vote vote`''', '''This assumes `replace` edits the string that both share. It makes a new one and leaves the old one alone.'''],
+  ['''`note note`''', '''The result of `replace` is assigned back to `a`, so `a` does change.'''],
+  ['''`note vote`''', '''Only `a` appears on the left of the second assignment. `b` is not reassigned.'''],
+]
+
+[[mcq]]
+id = "r-first-half"
+recall = true
+ask = '''Which expression gives the first half of `s`, when `s` has an even number of characters?'''
+code = '''
+String s = "rainbows";
+String half = ____;
+System.out.println(half);
+'''
+verify = "fill"
+prints = "rain"
+right = ['''`s.substring(0, s.length() / 2)`''', '''The end index is left out, so ending at half the length takes exactly that many characters.''']
+wrong = [
+  ['''`s.substring(0, s.length() / 2 - 1)`''', '''No `- 1` is needed, because the end index is already excluded. This loses the last letter of the half.'''],
+  ['''`s.substring(1, s.length() / 2)`''', '''Strings start at index 0, so starting at 1 skips the first character.'''],
+  ['''`s.substring(s.length() / 2)`''', '''With one argument, `substring` runs from that index to the end. This is the second half.'''],
+]
+
+[[mcq]]
+id = "r-parse-fails"
+recall = true
+ask = '''Which call stops the program with a `NumberFormatException`?'''
+right = ['''`Integer.parseInt("12.0")`''', '''An `int` has no decimal point, and `parseInt` rejects one even when the fraction is zero.''']
+wrong = [
+  ['''`Integer.parseInt("-12")`''', '''A leading sign is part of a whole number, so this gives -12.'''],
+  ['''`Double.parseDouble("12")`''', '''Text without a decimal point is a fine `double`. This gives 12.0.'''],
+  ['''`Integer.parseInt(" 12 ".trim())`''', '''`trim` removes the spaces before the parsing happens, so this gives 12.'''],
+]

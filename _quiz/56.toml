@@ -1,0 +1,429 @@
+[[mcq]]
+id = "which-is-bst"
+after = "The ordering rule"
+ask = '''Which of these is a binary search tree?
+
+```text
+  A:     8         B:     8         C:     8         D:     8
+        / \              / \              / \              / \
+       4   12           4   12           4   12          12   4
+      / \              / \                  /
+     2   6            2   9                7
+```'''
+right = ['''Tree A''', '''Every value on the left of 8 is smaller, every value on the right is larger, and the same holds under the node 4.''']
+wrong = [
+  ['''Tree B''', '''9 is larger than its parent 4, but it lies in the left subtree of 8, where all values must be below 8.'''],
+  ['''Tree C''', '''7 is correctly left of 12, but it is in the right subtree of 8, where all values must be above 8.'''],
+  ['''Tree D''', '''This has the sides swapped. Smaller values belong on the left.'''],
+]
+
+[[mcq]]
+id = "allowed-range"
+after = "The ordering rule"
+ask = '''In this search tree, which values could be stored as the **left** child of 25?
+
+```text
+        40
+       /  \
+     15    60
+       \
+        25
+```'''
+right = ['''Values between 15 and 25''', '''The place is in the right subtree of 15, so above 15, and left of 25, so below 25.''']
+wrong = [
+  ['''Any value that is below 25''', '''A value such as 10 would sit in the right subtree of 15 while being smaller than 15.'''],
+  ['''Values between 25 and 40''', '''These belong on the right of 25. A left child must be smaller than its parent.'''],
+  ['''Any value that is below 40''', '''40 is only one of the limits. The nodes 15 and 25 restrict the place further.'''],
+]
+
+[[mcq]]
+id = "search-path"
+after = "Following one path"
+ask = '''Which values are compared, in order, when searching this search tree for 45?
+
+```text
+          50
+        /    \
+      30      70
+     /  \    /  \
+   20    40 60   80
+```'''
+right = ['''50, 30, 40''', '''45 is below 50, above 30 and above 40. The right child of 40 is missing, so the search ends.''']
+wrong = [
+  ['''50, 30, 20, 40''', '''This searches both sides of 30. Since 45 is larger than 30, the 20 is ruled out.'''],
+  ['''50, 70, 60''', '''45 is smaller than 50, so the first step goes left.'''],
+  ['''50, 30, 40, 60''', '''The search only moves down to a child. There is no step from 40 across to 60.'''],
+]
+
+[[code]]
+id = "find-node-bst"
+after = "Following one path"
+title = "Return the node"
+kind = "function"
+prompt = '''Write `Node find(Node root, int target)` for a binary search tree. It returns the node holding `target`, or `null`. Follow only one path.'''
+given = '''
+public class Node {
+  public int value;
+  public Node left;
+  public Node right;
+
+  public Node(int setValue) {
+    value = setValue;
+  }
+
+  public Node(int setValue, Node setLeft, Node setRight) {
+    value = setValue;
+    left = setLeft;
+    right = setRight;
+  }
+}
+'''
+starter = '''
+Node find(Node root, int target) {
+  return null;
+}
+'''
+solution = '''
+Node find(Node root, int target) {
+  if (root == null || root.value == target) {
+    return root;
+  }
+  if (target < root.value) {
+    return find(root.left, target);
+  }
+  return find(root.right, target);
+}
+'''
+hint = '''Two situations end the search, and in both you can hand back the reference you are holding. Otherwise compare and choose one side.'''
+takeaway = '''In a search tree one comparison decides the direction, so the other side's answer never needs to be checked.'''
+[[code.tests]]
+run = '''Node t = new Node(9, new Node(4, new Node(2), new Node(7)), new Node(12));
+System.out.println(find(t, 7).value);'''
+expect = "7"
+[[code.tests]]
+run = '''Node t = new Node(9, new Node(4), new Node(12, null, new Node(20)));
+System.out.println(find(t, 12).right.value);'''
+expect = "20"
+[[code.tests]]
+run = '''System.out.println(find(new Node(9), 3));'''
+expect = "null"
+
+[[type]]
+id = "loop-step"
+after = "Following one path"
+ask = '''Fill in the statement so that the loop searches a search tree.'''
+code = '''
+class Node {
+  int value;
+  Node left, right;
+  Node(int v, Node l, Node r) {
+    value = v;
+    left = l;
+    right = r;
+  }
+}
+boolean has(Node c, int t) {
+  while (c != null && c.value != t) {
+    if (t < c.value) {
+      c = c.left;
+    } else {
+      ____;
+    }
+  }
+  return c != null;
+}
+System.out.println(has(new Node(5, null, new Node(9, null, null)), 9));
+'''
+verify = "fill"
+prints = "true"
+answers = ["c = c.right"]
+why = '''The target is larger than the current value, so only the right subtree can hold it. Replacing `c` with that child moves down one level.'''
+
+[[mcq]]
+id = "lost-insert"
+after = "Inserting a value"
+ask = '''The return value is ignored on one line. What does this print?'''
+code = '''
+class Node {
+  int value;
+  Node left, right;
+  Node(int v, Node l, Node r) {
+    value = v;
+    left = l;
+    right = r;
+  }
+}
+Node insert(Node n, int v) {
+  if (n == null) {
+    return new Node(v, null, null);
+  }
+  if (v < n.value) {
+    insert(n.left, v);
+  }
+  return n;
+}
+Node root = insert(null, 5);
+insert(root, 3);
+System.out.println(root.left);
+'''
+verify = "output"
+right = ['''`null`''', '''The call on the missing left child creates a node and returns it, but nothing stores it in `n.left`.''']
+wrong = [
+  ['''`3`''', '''The node with 3 is never linked in. Printing a node would not show its value either.'''],
+  ['''It throws an exception''', '''The recursive call gets `null`, which the first test handles. Nothing dereferences it.'''],
+  ['''It does not compile''', '''Java allows a method's result to be ignored, which is why this bug is silent.'''],
+]
+
+[[mcq]]
+id = "insert-place"
+after = "Inserting a value"
+ask = '''The values 20, 10, 30, 25 are inserted, in that order, into an empty search tree. Where is 25?'''
+right = ['''Left child of 30''', '''25 is above 20, so it goes right to 30, and below 30, so it goes left, into an empty place.''']
+wrong = [
+  ['''Right child of 10''', '''This would put a value above 20 in the left subtree of 20, which breaks the rule.'''],
+  ['''Right child of 30''', '''25 is smaller than 30, so at that node it goes to the left.'''],
+  ['''Between 20 and 30''', '''Insert never moves existing nodes apart. A new value always becomes a leaf.'''],
+]
+
+[[code]]
+id = "insert-count"
+after = "Inserting a value"
+title = "Say whether it was added"
+kind = "function"
+prompt = '''`root` is a non-empty search tree. Write `boolean add(Node root, int v)`, which inserts `v` and returns `true`, or returns `false` and changes nothing if `v` is already there.'''
+given = '''
+public class Node {
+  public int value;
+  public Node left;
+  public Node right;
+
+  public Node(int setValue) {
+    value = setValue;
+  }
+
+  public Node(int setValue, Node setLeft, Node setRight) {
+    value = setValue;
+    left = setLeft;
+    right = setRight;
+  }
+}
+'''
+starter = '''
+boolean add(Node root, int v) {
+  return false;
+}
+'''
+solution = '''
+boolean add(Node root, int v) {
+  if (v == root.value) {
+    return false;
+  }
+  if (v < root.value) {
+    if (root.left == null) {
+      root.left = new Node(v);
+      return true;
+    }
+    return add(root.left, v);
+  }
+  if (root.right == null) {
+    root.right = new Node(v);
+    return true;
+  }
+  return add(root.right, v);
+}
+'''
+hint = '''The tree is never empty, so look one step ahead: if the side you need is missing, attach the new node there. Otherwise let the child handle it.'''
+takeaway = '''A new value is attached to the node whose child is missing where the search wants to go.'''
+[[code.tests]]
+run = '''Node t = new Node(5);
+System.out.println(add(t, 8) + " " + t.right.value);'''
+expect = "true 8"
+[[code.tests]]
+run = '''Node t = new Node(5);
+add(t, 3);
+add(t, 4);
+System.out.println(t.left.right.value);'''
+expect = "4"
+[[code.tests]]
+run = '''Node t = new Node(5, new Node(2), null);
+System.out.println(add(t, 2));'''
+expect = "false"
+
+[[mcq]]
+id = "leftmost-not-leaf"
+after = "Smallest, largest and order"
+ask = '''This should return the smallest value of a non-empty search tree. What does it print?'''
+code = '''
+class Node {
+  int value;
+  Node left, right;
+  Node(int v, Node l, Node r) {
+    value = v;
+    left = l;
+    right = r;
+  }
+}
+int min(Node n) {
+  if (n.left == null && n.right == null) {
+    return n.value;
+  }
+  if (n.left != null) {
+    return min(n.left);
+  }
+  return min(n.right);
+}
+Node a = new Node(3, null, new Node(4, null, null));
+System.out.println(min(new Node(8, a, null)));
+'''
+verify = "output"
+right = ['''`4`''', '''The method insists on reaching a leaf. The smallest value, 3, has a right child, so it moves past it. The stop should be `n.left == null`.''']
+wrong = [
+  ['''`3`''', '''That is the smallest value, but 3 is not a leaf, so the method does not return it.'''],
+  ['''`8`''', '''The root has a left child, so the method moves down to it.'''],
+  ['''It throws an exception''', '''`min(n.right)` is reached only for a node that is not a leaf and has no left child, so the right child exists.'''],
+]
+
+[[mcq]]
+id = "reverse-walk"
+after = "Smallest, largest and order"
+ask = '''What does this print for a search tree?'''
+code = '''
+class Node {
+  int value;
+  Node left, right;
+  Node(int v, Node l, Node r) {
+    value = v;
+    left = l;
+    right = r;
+  }
+}
+void walk(Node n) {
+  if (n != null) {
+    walk(n.right);
+    System.out.print(n.value + " ");
+    walk(n.left);
+  }
+}
+Node a = new Node(2, new Node(1, null, null), new Node(3, null, null));
+walk(new Node(4, a, new Node(6, null, null)));
+'''
+verify = "output"
+prints = "6 4 3 2 1"
+right = ['''`6 4 3 2 1`''', '''The larger side is visited first, then the node, then the smaller side, which gives decreasing order.''']
+wrong = [
+  ['''`1 2 3 4 6`''', '''This is what visiting `left` first would give. Here the calls are swapped.'''],
+  ['''`4 6 2 3 1`''', '''This would need the print before both calls. It comes between them.'''],
+  ['''`6 4 2 3 1`''', '''The node 2 also visits its right side first, so 3 comes before 2.'''],
+]
+
+[[mcq]]
+id = "sorted-input"
+after = "Balanced against lopsided"
+ask = '''Which insertion order into an empty search tree gives the **tallest** tree?'''
+right = ['''`9, 7, 5, 3, 1`''', '''Each value is smaller than all before it, so each goes left and the tree is a chain of height 4.''']
+wrong = [
+  ['''`5, 3, 7, 1, 9`''', '''5 takes the middle as the root and the others spread over both sides, giving height 2.'''],
+  ['''`3, 1, 7, 5, 9`''', '''1 goes left and 7 goes right with two children, so the height is only 2.'''],
+  ['''`5, 9, 1, 7, 3`''', '''The first three values give the root two children, and the last two sit at depth 2.'''],
+]
+
+[[mcq]]
+id = "build-from-sorted"
+after = "Balanced against lopsided"
+ask = '''A program inserts the numbers 1 to `n` in increasing order into an empty search tree with the usual `insert`. What is the total running time?'''
+right = ['''`O(n^2)`''', '''The tree becomes a chain, so the k-th insert walks past k - 1 nodes. Adding those up gives about half of `n` squared.''']
+wrong = [
+  ['''`O(n log n)`''', '''This is the total when the tree stays balanced. Increasing input makes every value go right.'''],
+  ['''`O(n)`''', '''This assumes each insert costs a fixed amount, but the path gets longer with every value.'''],
+  ['''`O(log n)`''', '''That is the cost of one operation in a balanced tree, not of `n` inserts into a chain.'''],
+]
+
+# ---- recall
+
+[[mcq]]
+id = "r-neighbour-check"
+recall = true
+ask = '''This checks each node against its children. What does it print?'''
+code = '''
+class Node {
+  int value;
+  Node left, right;
+  Node(int v, Node l, Node r) {
+    value = v;
+    left = l;
+    right = r;
+  }
+}
+boolean ok(Node n) {
+  if (n == null) {
+    return true;
+  }
+  if (n.left != null && n.left.value >= n.value
+      || n.right != null && n.right.value <= n.value) {
+    return false;
+  }
+  return ok(n.left) && ok(n.right);
+}
+Node a = new Node(5, null, new Node(20, null, null));
+System.out.println(ok(new Node(10, a, null)));
+'''
+verify = "output"
+right = ['''`true`''', '''Each parent and child pair is in order, so the method accepts it, although 20 is on the left of 10 and the tree is not a search tree.''']
+wrong = [
+  ['''`false`''', '''This is the right verdict on the tree, but this method never compares 20 with 10.'''],
+  ['''It throws an exception''', '''Each child is tested for `null` before its value is read.'''],
+  ['''It does not compile''', '''`&&` binds more tightly than `||`, so the condition groups as intended.'''],
+]
+
+[[mcq]]
+id = "r-empty-root"
+recall = true
+ask = '''What does this print?'''
+code = '''
+class Node {
+  int value;
+  Node left, right;
+  Node(int v, Node l, Node r) {
+    value = v;
+    left = l;
+    right = r;
+  }
+}
+void put(Node n, int v) {
+  if (n == null) {
+    n = new Node(v, null, null);
+  }
+}
+Node root = null;
+put(root, 7);
+System.out.println(root);
+'''
+verify = "output"
+right = ['''`null`''', '''The assignment changes only the method's copy of the reference. An insert has to return the node so that the caller can store it.''']
+wrong = [
+  ['''`7`''', '''`root` is never reassigned, and printing a node would not show its value in any case.'''],
+  ['''It throws an exception''', '''No field is read through `null`, and printing a `null` reference is allowed.'''],
+  ['''It does not compile''', '''A parameter may be assigned like any local variable. The change just does not reach the caller.'''],
+]
+
+[[mcq]]
+id = "r-same-values"
+recall = true
+ask = '''Two search trees hold exactly the same values but have different shapes. What is certainly the same?'''
+right = ['''The order of an in-order traversal''', '''An in-order traversal of any search tree lists its values from smallest to largest, whatever the shape.''']
+wrong = [
+  ['''The value stored at the root''', '''The root is the first value inserted, and different orders start with different values.'''],
+  ['''The cost of finding each value''', '''The cost is the depth of the value, which depends on the shape.'''],
+  ['''The height of the whole tree''', '''One tree may be balanced and the other a chain.'''],
+]
+
+[[mcq]]
+id = "r-unordered-vs-bst"
+recall = true
+ask = '''A balanced tree of 4,000 nodes is searched for a missing value. About how many nodes are examined if the tree is a search tree, and if it is unordered?'''
+right = ['''About 12, against all 4,000''', '''The search tree follows one path of about 12 levels. Without an ordering rule no subtree can be skipped.''']
+wrong = [
+  ['''About 12 in both kinds of tree''', '''Balance alone does not say which way to go. An unordered tree must be searched completely.'''],
+  ['''About 2,000, against all 4,000''', '''A comparison discards a whole subtree at every level, so halving repeats until the path ends.'''],
+  ['''About 4,000 in both kinds of tree''', '''A search tree never needs both sides of a node.'''],
+]

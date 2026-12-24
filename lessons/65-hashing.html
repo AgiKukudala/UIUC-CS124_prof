@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="cs124-token" content="__CS124_TOKEN__">
+<title>Hashing: Java lesson and practice | CS 124 UIUC</title>
+<meta name="description" content="Understand hash functions, write a hashCode that agrees with equals, and see what goes wrong in a HashSet when the two disagree.">
+<link rel="canonical" href="https://agikukudala.github.io/UIUC-CS124_prof/lessons/65-hashing.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Hashing: Java lesson and practice | CS 124 UIUC">
+<meta property="og:url" content="https://agikukudala.github.io/UIUC-CS124_prof/lessons/65-hashing.html">
+<meta property="og:image" content="https://agikukudala.github.io/UIUC-CS124_prof/docs/question.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="Understand hash functions, write a hashCode that agrees with equals, and see what goes wrong in a HashSet when the two disagree.">
+<script>try{var t=localStorage.getItem('cs124:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body class="lesson" data-lesson="65">
+<header class="topbar">
+  <a class="brand" href="../index.html"><strong>CS 124</strong><span>Study site</span></a>
+  <nav aria-label="Site">
+    <a href="../index.html">Lessons</a>
+    <a href="../review.html">Review<span class="badge" data-due hidden></span></a>
+    <a href="../playground.html">Playground</a>
+    <a href="../proficiency-exam.html">Prof exam</a>
+  </nav>
+  <div class="tools">
+    <span class="compiler" data-compiler><i></i><span>Compiler</span></span>
+    <button class="theme" type="button" data-theme-toggle aria-label="Switch between light and dark mode"><i aria-hidden="true"></i></button>
+  </div>
+</header>
+<div class="offline" data-offline hidden></div>
+
+<div class="layout">
+  <aside class="toc" aria-label="On this page">
+    <p class="tag">Reading</p><ol><li><a href="#fingerprints-for-data" data-marks="q:65.deterministic"><span>Fingerprints for data</span></a></li><li><a href="#how-hashcode-computes" data-marks="q:65.thirty-one q:65.default-hash"><span>How hashCode computes</span></a></li><li><a href="#the-contract-with-equals" data-marks="q:65.contract-direction q:65.which-breaks"><span>The contract with equals</span></a></li><li><a href="#what-breaks-in-a-hashset" data-marks="q:65.hashmap-get"><span>What breaks in a HashSet</span></a></li><li><a href="#writing-hashcode" data-marks="q:65.library-hash c:65.pair-contract q:65.mutated-key"><span>Writing hashCode</span></a></li><li><a href="#collisions" data-marks="q:65.same-hash-both-stored q:65.collide-early c:65.count-collisions"><span>Collisions</span></a></li><li><a href="#other-uses-of-hashing" data-marks="q:65.not-secure"><span>Other uses of hashing</span></a></li><li><a href="#recap" data-marks=""><span>Recap</span></a></li></ol>
+    <p class="tag">Then</p><ol><li><a href="#drill" data-marks="q:65.r-guarantee q:65.r-case q:65.r-record q:65.r-filter"><span>Drill</span></a></li></ol>
+    <p class="tag">In VS Code</p><ol><li><a href="#problem-1" data-pmark="65-1"><span>Label Checksum</span></a></li><li><a href="#problem-2" data-pmark="65-2"><span>Same Spot Pins</span></a></li><li><a href="#problem-3" data-pmark="65-3"><span>Guest List Mismatch</span></a></li><li><a href="#problem-4" data-pmark="65-4"><span>Copied Notes</span></a></li></ol>
+  </aside>
+  <main>
+    <header class="lesson-head">
+      <p class="eyebrow">Week 15, lesson 65 of 70</p>
+      <h1>Hashing</h1>
+      <p class="lede">Understand hash functions, write a hashCode that agrees with equals, and see what goes wrong in a HashSet when the two disagree.</p>
+    </header>
+    <section class="warmup" data-warmup hidden></section>
+    <article class="prose tutorial">
+<h2 id="fingerprints-for-data">Fingerprints for data</h2>
+<p>A hash table needs to turn a key into a number before it can choose a bucket. The same trick is useful far beyond maps. Suppose you want to know whether two large files are identical, or whether a download arrived undamaged. Comparing them byte by byte means having both of them in front of you. It would be handy if each file had a short number that acted as its fingerprint.</p>
+<p>A <strong>hash function</strong> provides one. It takes data of any size and computes a number of a fixed size, called the <strong>hash</strong> of the data. A useful hash function has two properties:</p>
+<ul>
+<li>It is <strong>deterministic</strong>: the same input always gives the same result.</li>
+<li>It <strong>spreads</strong> its results, so that different inputs, even very similar ones, usually get different numbers.</li>
+</ul>
+<p>Here is a tiny one for strings that adds up the character codes:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="nf">sumHash</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">text</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">total</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">text</span><span class="p">.</span><span class="na">length</span><span class="p">();</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">total</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">text</span><span class="p">.</span><span class="na">charAt</span><span class="p">(</span><span class="n">i</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">total</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">sumHash</span><span class="p">(</span><span class="s">"tea"</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">sumHash</span><span class="p">(</span><span class="s">"tea"</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">sumHash</span><span class="p">(</span><span class="s">"eat"</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>314
+314
+314</pre></div>
+<p>It is deterministic, but it spreads badly: any two words made of the same letters get the same number, because addition ignores order.</p>
+<section class="deck" data-deck="65.deterministic" aria-label="Check yourself"></section>
+<h2 id="how-hashcode-computes">How <code>hashCode</code> computes</h2>
+<p>In Java the hash function of an object is its method <code>int hashCode()</code>. A <code>String</code> uses a better recipe than adding. For each character it multiplies the total so far by 31 and then adds the character, so that the position of a letter matters.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="nf">textHash</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">text</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">hash</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">text</span><span class="p">.</span><span class="na">length</span><span class="p">();</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">hash</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">31</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">hash</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">text</span><span class="p">.</span><span class="na">charAt</span><span class="p">(</span><span class="n">i</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">hash</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">textHash</span><span class="p">(</span><span class="s">"tea"</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"tea"</span><span class="p">.</span><span class="na">hashCode</span><span class="p">());</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"eat"</span><span class="p">.</span><span class="na">hashCode</span><span class="p">());</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>114704
+114704
+100184</pre></div>
+<p>Java's documentation specifies this formula for <code>String</code>, so your loop and the built-in method agree on every computer. For long strings the total goes past the largest <code>int</code> and wraps around. That is harmless here: the calculation still gives the same result every time, and it is the reason a hash code can be negative.</p>
+<p>The other wrapper classes have specified hash codes too. An <code>Integer</code> simply returns its own value.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="n">Integer</span><span class="w"> </span><span class="n">count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">-</span><span class="mi">8</span><span class="p">;</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">count</span><span class="p">.</span><span class="na">hashCode</span><span class="p">());</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>-8</pre></div>
+<p>Your own classes get <code>hashCode</code> from <code>Object</code>. That default is based on <strong>which object</strong> it is, not on what its fields hold. Two objects with identical fields will usually have different numbers, and the number can change from one run of the program to the next, so never write code that expects a particular value.</p>
+<section class="deck" data-deck="65.thirty-one 65.default-hash" aria-label="Check yourself"></section>
+<h2 id="the-contract-with-equals">The contract with <code>equals</code></h2>
+<p>A hash table finds a key in two steps: <code>hashCode</code> picks the place to look, and <code>equals</code> confirms the match. The two methods therefore have to agree. Java states the rules for <code>hashCode</code> as a <strong>contract</strong>, a promise every class is expected to keep:</p>
+<ol>
+<li>Calling <code>hashCode</code> repeatedly on the same object during one run of a program must return the same <code>int</code>, as long as nothing that <code>equals</code> uses has changed.</li>
+<li>If <code>a.equals(b)</code> is <code>true</code>, then <code>a.hashCode()</code> and <code>b.hashCode()</code> must be equal.</li>
+<li>If <code>a.equals(b)</code> is <code>false</code>, the two hash codes are <strong>not</strong> required to differ. Differing codes do make hash tables faster.</li>
+</ol>
+<p>Rule 2 only works in one direction. Equal objects must have equal hash codes, but equal hash codes do not make objects equal.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>You know</th>
+<th>You can conclude</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>a.equals(b)</code> is <code>true</code></td>
+<td>The hash codes are the same</td>
+</tr>
+<tr>
+<td>The hash codes differ</td>
+<td><code>a.equals(b)</code> is <code>false</code></td>
+</tr>
+<tr>
+<td>The hash codes are the same</td>
+<td>Nothing: call <code>equals</code> to find out</td>
+</tr>
+</tbody>
+</table></div>
+<p>The compiler does not check any of this. A class that breaks the contract compiles and runs, and then behaves strangely.</p>
+<section class="deck" data-deck="65.contract-direction 65.which-breaks" aria-label="Check yourself"></section>
+<h2 id="what-breaks-in-a-hashset">What breaks in a <code>HashSet</code></h2>
+<p>A <code>HashSet</code> is a hash table that holds keys without values. It compares hash codes first, and only objects with matching codes are compared with <code>equals</code>.</p>
+<p>The class below says that two tickets are equal when they have the same seat. Its <code>hashCode</code>, however, uses a serial number that <code>equals</code> ignores. That breaks rule 2.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.HashSet</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.Set</span><span class="p">;</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Ticket</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">seat</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">serial</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">Ticket</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">setSeat</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">setSerial</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">seat</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setSeat</span><span class="p">;</span>
+<span class="w">    </span><span class="n">serial</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setSerial</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">equals</span><span class="p">(</span><span class="n">Object</span><span class="w"> </span><span class="n">other</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="p">(</span><span class="n">other</span><span class="w"> </span><span class="k">instanceof</span><span class="w"> </span><span class="n">Ticket</span><span class="w"> </span><span class="n">t</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">seat</span><span class="p">.</span><span class="na">equals</span><span class="p">(</span><span class="n">t</span><span class="p">.</span><span class="na">seat</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">hashCode</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">serial</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">Ticket</span><span class="w"> </span><span class="n">first</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Ticket</span><span class="p">(</span><span class="s">"B7"</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span>
+<span class="n">Ticket</span><span class="w"> </span><span class="n">again</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Ticket</span><span class="p">(</span><span class="s">"B7"</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">);</span>
+<span class="n">Set</span><span class="o">&lt;</span><span class="n">Ticket</span><span class="o">&gt;</span><span class="w"> </span><span class="n">sold</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">HashSet</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+<span class="n">sold</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="n">first</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">first</span><span class="p">.</span><span class="na">equals</span><span class="p">(</span><span class="n">again</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">sold</span><span class="p">.</span><span class="na">contains</span><span class="p">(</span><span class="n">again</span><span class="p">));</span>
+<span class="n">sold</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="n">again</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">sold</span><span class="p">.</span><span class="na">size</span><span class="p">());</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>true
+false
+2</pre></div>
+<p>The two tickets are equal, yet the set says it does not contain the second one, and then stores both. A set that holds duplicates has stopped being a set. <code>equals</code> was never consulted, because the hash codes already differed.</p>
+<div class="admonition warning">
+<p class="admonition-title">Common mistake: overriding only <code>equals</code></p>
+<p>If you override <code>equals</code> and leave out <code>hashCode</code>, you inherit the version from <code>Object</code>, which gives equal objects different numbers almost every time. Lookups in a <code>HashSet</code> or <code>HashMap</code> then fail. Always override the two methods <strong>together</strong>.</p>
+</div>
+<section class="deck" data-deck="65.hashmap-get" aria-label="Check yourself"></section>
+<h2 id="writing-hashcode">Writing <code>hashCode</code></h2>
+<p>The safest way to keep the contract is to compute the hash from the same fields that <code>equals</code> compares, or from some of them. Never use a field that <code>equals</code> ignores.</p>
+<p>To combine several fields, use the same multiply-and-add idea as <code>String</code>:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.HashSet</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.Set</span><span class="p">;</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Square</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">file</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">rank</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">Square</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">setFile</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">setRank</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">file</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setFile</span><span class="p">;</span>
+<span class="w">    </span><span class="n">rank</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setRank</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">equals</span><span class="p">(</span><span class="n">Object</span><span class="w"> </span><span class="n">other</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="p">(</span><span class="n">other</span><span class="w"> </span><span class="k">instanceof</span><span class="w"> </span><span class="n">Square</span><span class="w"> </span><span class="n">s</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">file</span><span class="p">.</span><span class="na">equals</span><span class="p">(</span><span class="n">s</span><span class="p">.</span><span class="na">file</span><span class="p">)</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">rank</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="na">rank</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">hashCode</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">31</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">file</span><span class="p">.</span><span class="na">hashCode</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">rank</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">Set</span><span class="o">&lt;</span><span class="n">Square</span><span class="o">&gt;</span><span class="w"> </span><span class="n">visited</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">HashSet</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+<span class="n">visited</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">Square</span><span class="p">(</span><span class="s">"e"</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">));</span>
+<span class="n">visited</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">Square</span><span class="p">(</span><span class="s">"e"</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">visited</span><span class="p">.</span><span class="na">size</span><span class="p">());</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">visited</span><span class="p">.</span><span class="na">contains</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">Square</span><span class="p">(</span><span class="s">"e"</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">)));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>1
+true</pre></div>
+<p>The library can do the combining for you. <code>Objects.hash(file, rank)</code>, imported from <code>java.util.Objects</code>, takes any number of values and returns one hash for them. And a <code>record</code> gets matching <code>equals</code> and <code>hashCode</code> methods automatically, which is one more reason to use one for plain data.</p>
+<p>Writing <code>return 1;</code> also keeps the contract: equal objects certainly get equal codes. It is a terrible hash all the same, because every object lands in one bucket.</p>
+<section class="deck" data-deck="65.library-hash" aria-label="Check yourself"></section><section class="exercise" id="ex-pair-contract" data-exercise="65.pair-contract" aria-label="Exercise"></section>
+<h3 id="keys-that-change">Keys that change</h3>
+<p>The fields <code>file</code> and <code>rank</code> above are <code>final</code>, and that is deliberate. A set files each object according to its hash code at the moment you add it. If a field used by <code>hashCode</code> changes afterwards, the object stays where it was, but lookups now search somewhere else.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.ArrayList</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.HashSet</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.List</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.Set</span><span class="p">;</span>
+
+<span class="n">List</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">tags</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ArrayList</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+<span class="n">tags</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="s">"red"</span><span class="p">);</span>
+<span class="n">Set</span><span class="o">&lt;</span><span class="n">List</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="n">seen</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">HashSet</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+<span class="n">seen</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="n">tags</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">seen</span><span class="p">.</span><span class="na">contains</span><span class="p">(</span><span class="n">tags</span><span class="p">));</span>
+<span class="n">tags</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="s">"blue"</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">seen</span><span class="p">.</span><span class="na">contains</span><span class="p">(</span><span class="n">tags</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">seen</span><span class="p">.</span><span class="na">size</span><span class="p">());</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>true
+false
+1</pre></div>
+<p>A list computes its hash code from its elements, so adding an element changed it. The object is still in the set, and the set can no longer find it. Do not change a key while it is inside a <code>HashSet</code> or <code>HashMap</code>.</p>
+<section class="deck" data-deck="65.mutated-key" aria-label="Check yourself"></section>
+<h2 id="collisions">Collisions</h2>
+<p>Two different inputs with the same hash are called a <strong>collision</strong>. Collisions are not a bug. There are only about four billion <code>int</code> values and far more possible strings, so some strings have to share. Short examples exist:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"Aa"</span><span class="p">.</span><span class="na">hashCode</span><span class="p">());</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"BB"</span><span class="p">.</span><span class="na">hashCode</span><span class="p">());</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"Aa"</span><span class="p">.</span><span class="na">equals</span><span class="p">(</span><span class="s">"BB"</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>2112
+2112
+false</pre></div>
+<p>Collisions also arrive sooner than people expect. A few thousand keys will rarely collide, but among about 77,000 random <code>int</code> hash codes, the chance that <strong>some</strong> two are equal is already about one half, although that is a tiny part of the four billion possible values. The reason is that every new key can match any of the earlier ones, so the number of pairs grows much faster than the number of keys. The same effect makes it likely that in a room of 23 people, two share a birthday.</p>
+<p>A hash table handles this by keeping several keys in a bucket and asking <code>equals</code> which one you meant. Code of your own must do the same: matching hashes mean "possibly equal", never "certainly equal".</p>
+<p>Separately, two keys with different hash codes can still share a bucket, since the code is reduced to the size of the array.</p>
+<section class="deck" data-deck="65.same-hash-both-stored 65.collide-early" aria-label="Check yourself"></section><section class="exercise" id="ex-count-collisions" data-exercise="65.count-collisions" aria-label="Exercise"></section>
+<h2 id="other-uses-of-hashing">Other uses of hashing</h2>
+<p><strong>Checking a download.</strong> A publisher computes a hash of a file and lists it next to the download link. After downloading, you compute the hash of your copy. If the two differ, your copy is certainly not the same file. If they match, it is almost certainly intact.</p>
+<p><strong>Fingerprinting content.</strong> A photo library can store a hash for each picture. To find duplicates, it compares the short hashes and looks closely only at pictures whose hashes match. Version control tools such as Git go further and name each piece of stored content by its hash, so identical content is stored only once and any change produces a new name.</p>
+<p><strong>Proof of work.</strong> Some systems ask a computer to find extra text which, added to a message, gives a hash with a special form, such as starting with many zeros. With a cryptographic hash, the only known way is to try one value after another, which takes a great deal of computing. Anyone can check the answer by hashing once. Cryptocurrencies such as Bitcoin rely on this idea.</p>
+<p>Some of these jobs need protection against someone who <strong>wants</strong> a collision, for example to swap a harmful file for a real one. <code>hashCode</code> gives none. As <code>"Aa"</code> and <code>"BB"</code> show, inputs with the same code are easy to construct. It exists to fill hash tables, and it is not a security tool. Security work uses <strong>cryptographic</strong> hash functions such as SHA-256, which are designed so that finding a collision is not practical.</p>
+<section class="deck" data-deck="65.not-secure" aria-label="Check yourself"></section>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>A hash function turns data of any size into a number of fixed size, the same one every time for the same input.</li>
+<li><code>String</code> and <code>Integer</code> have hash codes that Java specifies. The default from <code>Object</code> depends on which object it is.</li>
+<li>The contract: equal objects must have equal hash codes. Unequal objects may share one.</li>
+<li>Override <code>equals</code> and <code>hashCode</code> together, using the same fields.</li>
+<li>Changing a key while it is in a <code>HashSet</code> or <code>HashMap</code> makes it impossible to find.</li>
+<li>Collisions are normal, so confirm with <code>equals</code>. <code>hashCode</code> is not secure.</li>
+</ul>
+    </article>
+    <section class="drill-section" id="drill">
+      <h2>Drill</h2>
+      <p>New questions on what you just read, plus anything you missed on the way and a few from earlier lessons. Misses come back at the end.</p>
+      <div data-drill="65.r-guarantee 65.r-case 65.r-record 65.r-filter"></div>
+    </section>
+    <section class="problems" id="problems">
+      <h2>Four problems</h2>
+      <p>Do these in VS Code. <strong>Open in VS Code</strong> creates the file with the starting code and both examples, and <strong>Check my file</strong> compiles what you saved and compares the output.</p>
+      
+<article class="problem" id="problem-1" data-key="65-1">
+  <header><p class="eyebrow">Problem 1 <span class="pill easy">Easy</span></p>
+    <h3>Label Checksum</h3>
+    <label class="solved"><input type="checkbox" data-solved="65-1"><span>Solved</span></label></header>
+  <div class="prose"><p>A warehouse prints a small check number on each parcel label. Write <code>checkNumber(String label, int limit)</code>. Start with 0, and for every character of the label, in order, multiply the number so far by 7, add the character, and keep only the remainder after dividing by <code>limit</code>.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>label</code>: the text on the label, never <code>null</code>, possibly empty.</li>
+<li><code>limit</code>: at least 2 and at most 10000.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>An <code>int</code> from 0 to <code>limit - 1</code>.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(checkNumber(&quot;AB&quot;, 1000));
+System.out.println(checkNumber(&quot;BA&quot;, 1000));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>521
+527</pre></div></div></div><div class="why"><p>The character codes of <code>A</code> and <code>B</code> are 65 and 66. For <code>"AB"</code> the steps give 65 and then 65 * 7 + 66 = 521. Swapping the letters changes the result.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(checkNumber(&quot;&quot;, 50));
+System.out.println(checkNumber(&quot;z&quot;, 100));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>0
+22</pre></div></div></div><div class="why"><p>An empty label has no characters, so the number stays 0. The code of <code>z</code> is 122, and the remainder after dividing by 100 is 22.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Do not call <code>hashCode</code>.</li>
+<li>Take the remainder at every step.</li>
+</ul></div>
+  <div class="vs" data-vs="65-1"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>This is the shape of the string hash with two changes: the multiplier, and one extra operation inside the loop.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="nf">checkNumber</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">label</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">limit</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">number</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">label</span><span class="p">.</span><span class="na">length</span><span class="p">();</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">number</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">number</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">7</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">label</span><span class="p">.</span><span class="na">charAt</span><span class="p">(</span><span class="n">i</span><span class="p">))</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="n">limit</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">number</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p>Multiplying before adding makes the order of characters matter. Taking the remainder inside the loop keeps the number small, so it never overflows or turns negative.</p></div></details>
+</article>
+<article class="problem" id="problem-2" data-key="65-2">
+  <header><p class="eyebrow">Problem 2 <span class="pill medium">Medium</span></p>
+    <h3>Same Spot Pins</h3>
+    <label class="solved"><input type="checkbox" data-solved="65-2"><span>Solved</span></label></header>
+  <div class="prose"><p>A hiking map lets people drop pins, and several people often drop one on the same spot. The method <code>countPlaces</code> puts all pins into a <code>HashSet</code> and returns its size. It gives the wrong answer, because <code>Pin</code> treats every object as different.</p>
+<p>Give <code>Pin</code> an <code>equals</code> and a <code>hashCode</code>, so that two pins with the same <code>x</code> and the same <code>y</code> count as one place.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>pins</code>: an array of pins, none of them <code>null</code>.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>The number of different positions among the pins.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Pin[] pins = {new Pin(2, 5), new Pin(7, 1), new Pin(2, 5)};
+System.out.println(countPlaces(pins));
+System.out.println(new Pin(7, 1).equals(new Pin(7, 1)));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>2
+true</pre></div></div></div><div class="why"><p>The first and third pins mark the same spot, so there are two places.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Pin[] pins = {new Pin(3, 4), new Pin(4, 3), new Pin(-1, -1), new Pin(-1, -1)};
+System.out.println(countPlaces(pins));
+System.out.println(new Pin(3, 4).hashCode() == new Pin(3, 4).hashCode());</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>3
+true</pre></div></div></div><div class="why"><p>Swapping <code>x</code> and <code>y</code> names a different place, while the two pins at (-1, -1) are one place.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Do not change <code>countPlaces</code>.</li>
+<li><code>equals</code> must take an <code>Object</code> and return <code>false</code> for anything that is not a <code>Pin</code>.</li>
+<li>Equal pins must have equal hash codes.</li>
+</ul></div>
+  <div class="vs" data-vs="65-2"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>A set asks two questions, in this order: do the hash codes match, and does <code>equals</code> agree? Each method should use both fields.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.HashSet</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.Set</span><span class="p">;</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Pin</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">x</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">y</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">Pin</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">setX</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">setY</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setX</span><span class="p">;</span>
+<span class="w">    </span><span class="n">y</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setY</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">equals</span><span class="p">(</span><span class="n">Object</span><span class="w"> </span><span class="n">other</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="p">(</span><span class="n">other</span><span class="w"> </span><span class="k">instanceof</span><span class="w"> </span><span class="n">Pin</span><span class="w"> </span><span class="n">p</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="na">x</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">y</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="na">y</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">hashCode</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">31</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">y</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">countPlaces</span><span class="p">(</span><span class="n">Pin</span><span class="o">[]</span><span class="w"> </span><span class="n">pins</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">Set</span><span class="o">&lt;</span><span class="n">Pin</span><span class="o">&gt;</span><span class="w"> </span><span class="n">places</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">HashSet</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">Pin</span><span class="w"> </span><span class="n">pin</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">pins</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">places</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="n">pin</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">places</span><span class="p">.</span><span class="na">size</span><span class="p">();</span>
+<span class="p">}</span></code></pre></div>
+<p><code>instanceof</code> with a pattern checks the type and gives you a <code>Pin</code> to read in one step. Both methods use exactly <code>x</code> and <code>y</code>. With only <code>equals</code>, the set would still keep duplicates, because the inherited hash codes differ.</p></div></details>
+</article>
+<article class="problem" id="problem-3" data-key="65-3">
+  <header><p class="eyebrow">Problem 3 <span class="pill medium">Medium</span></p>
+    <h3>Guest List Mismatch</h3>
+    <label class="solved"><input type="checkbox" data-solved="65-3"><span>Solved</span></label></header>
+  <div class="prose"><p>A party planner treats email addresses as equal when they differ only in capital letters, so <code>Email.equals</code> ignores case. Yet the guest list, a <code>HashSet&lt;Email&gt;</code>, says that some invited people were never invited.</p>
+<p>Find and fix the method that breaks the contract.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>invited</code>: the set of addresses already invited.</li>
+<li><code>address</code>: the address to look up, never <code>null</code>.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>Whether the set holds an address equal to this one, ignoring case.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Set&lt;Email&gt; invited = new HashSet&lt;&gt;();
+invited.add(new Email(&quot;Sam@example.com&quot;));
+System.out.println(alreadyInvited(invited, &quot;sam@example.com&quot;));
+System.out.println(alreadyInvited(invited, &quot;kim@example.com&quot;));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>true
+false</pre></div></div></div><div class="why"><p>The first address differs from the stored one only in its capital S. The second was never added.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Set&lt;Email&gt; invited = new HashSet&lt;&gt;();
+invited.add(new Email(&quot;lee@example.com&quot;));
+invited.add(new Email(&quot;LEE@EXAMPLE.COM&quot;));
+System.out.println(invited.size());
+System.out.println(alreadyInvited(invited, &quot;Lee@Example.com&quot;));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>1
+true</pre></div></div></div><div class="why"><p>The two additions are equal, so the set keeps one, and any capitalization finds it.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Do not change <code>equals</code> or <code>alreadyInvited</code>.</li>
+<li>Do not return a constant from <code>hashCode</code>.</li>
+</ul></div>
+  <div class="vs" data-vs="65-3"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Take two addresses that <code>equals</code> calls equal. Does your <code>hashCode</code> see the same characters for both?</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.HashSet</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.Set</span><span class="p">;</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Email</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">address</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">Email</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">setAddress</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">address</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setAddress</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">equals</span><span class="p">(</span><span class="n">Object</span><span class="w"> </span><span class="n">other</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="p">(</span><span class="n">other</span><span class="w"> </span><span class="k">instanceof</span><span class="w"> </span><span class="n">Email</span><span class="w"> </span><span class="n">e</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">address</span><span class="p">.</span><span class="na">toLowerCase</span><span class="p">().</span><span class="na">equals</span><span class="p">(</span><span class="n">e</span><span class="p">.</span><span class="na">address</span><span class="p">.</span><span class="na">toLowerCase</span><span class="p">());</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">hashCode</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">address</span><span class="p">.</span><span class="na">toLowerCase</span><span class="p">().</span><span class="na">hashCode</span><span class="p">();</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kt">boolean</span><span class="w"> </span><span class="nf">alreadyInvited</span><span class="p">(</span><span class="n">Set</span><span class="o">&lt;</span><span class="n">Email</span><span class="o">&gt;</span><span class="w"> </span><span class="n">invited</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">address</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">invited</span><span class="p">.</span><span class="na">contains</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">Email</span><span class="p">(</span><span class="n">address</span><span class="p">));</span>
+<span class="p">}</span></code></pre></div>
+<p><code>equals</code> compares lower-case forms, so <code>hashCode</code> has to be computed from the lower-case form too. The rule is general: whatever <code>equals</code> ignores, <code>hashCode</code> must ignore as well.</p></div></details>
+</article>
+<article class="problem" id="problem-4" data-key="65-4">
+  <header><p class="eyebrow">Problem 4 <span class="pill hard">Hard</span></p>
+    <h3>Copied Notes</h3>
+    <label class="solved"><input type="checkbox" data-solved="65-4"><span>Solved</span></label></header>
+  <div class="prose"><p>A note-taking app wants to find notes that were saved more than once. Write <code>repeats(String[] notes)</code>. It returns, in order, every note whose text already appeared earlier in the array.</p>
+<p>Do it by fingerprint: keep a <code>Map&lt;Integer, List&lt;String&gt;&gt;</code> from a hash code to the <strong>different</strong> texts seen with that hash code. Different texts can share a fingerprint, so a matching hash alone does not make a note a repeat.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>notes</code>: the saved texts, none of them <code>null</code>.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>A list of the repeated occurrences. A text that appears three times is listed twice.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>String[] notes = {&quot;milk&quot;, &quot;eggs&quot;, &quot;milk&quot;, &quot;tea&quot;, &quot;milk&quot;};
+System.out.println(repeats(notes));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>[milk, milk]</pre></div></div></div><div class="why"><p>The third and fifth notes repeat an earlier one.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>String[] notes = {&quot;Aa&quot;, &quot;BB&quot;, &quot;BB&quot;, &quot;Cc&quot;};
+System.out.println(repeats(notes));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>[BB]</pre></div></div></div><div class="why"><p><code>"Aa"</code> and <code>"BB"</code> have the same hash code but are different texts, so only the second <code>"BB"</code> is a repeat.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Do not compare each note with every earlier note.</li>
+<li>Do not use a <code>Set</code> of the note texts: practise the fingerprint map.</li>
+</ul></div>
+  <div class="vs" data-vs="65-4"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Each map value is a short list, much like a bucket. When a note arrives, what do you look up first, and what do you then check inside the list?</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.ArrayList</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.HashMap</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.List</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.Map</span><span class="p">;</span>
+
+<span class="n">List</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">repeats</span><span class="p">(</span><span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="n">notes</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">Map</span><span class="o">&lt;</span><span class="n">Integer</span><span class="p">,</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="n">seen</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">HashMap</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+<span class="w">  </span><span class="n">List</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ArrayList</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">note</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">notes</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">print</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">note</span><span class="p">.</span><span class="na">hashCode</span><span class="p">();</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">seen</span><span class="p">.</span><span class="na">containsKey</span><span class="p">(</span><span class="n">print</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">seen</span><span class="p">.</span><span class="na">put</span><span class="p">(</span><span class="n">print</span><span class="p">,</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ArrayList</span><span class="o">&lt;&gt;</span><span class="p">());</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="n">List</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">sharing</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">seen</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="n">print</span><span class="p">);</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">sharing</span><span class="p">.</span><span class="na">contains</span><span class="p">(</span><span class="n">note</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">result</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="n">note</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">sharing</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="n">note</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">result</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p>The hash code narrows the search to a short list, and <code>contains</code>, which uses <code>equals</code>, gives the final answer. This is what a hash table does inside: the hash chooses where to look, and equality decides. A version that trusted the hash alone would report <code>"BB"</code> twice in the second example.</p></div></details>
+</article>
+    </section>
+    <nav class="pager" aria-label="Previous and next lesson"><a class="prev" href="64-implementing-a-map.html"><span>Previous</span><strong>Implementing a Map</strong></a><a class="next" href="66-using-generics.html"><span>Next lesson</span><strong>Using Generics</strong></a></nav>
+  </main>
+</div>
+<script src="../assets/manifest.js"></script>
+<script src="../assets/core.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/editor.js"></script>
+<script src="../assets/code.js"></script>
+<script src="../assets/bank/65.js"></script>
+<script src="../assets/lesson.js"></script>
+</body>
+</html>

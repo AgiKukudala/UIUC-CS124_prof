@@ -1,0 +1,323 @@
+[[mcq]]
+id = "weigh-the-reason"
+after = "Bring the idea and the reason"
+ask = '''Your flash card app feels slow to get started with: you must pick a deck, then a mode, then a length. You think a "start" button that repeats your last choices would help. Which message gives your agent the most to work with?'''
+right = ['''Setup takes too long before I can practise. Would a button that repeats my last choices help?''', '''It states the problem and offers your idea as an idea. The agent can build it, improve it or point to something simpler.''']
+wrong = [
+  ['''Add a start button on the first screen that runs a mixed quiz of twenty cards, placed at the top.''', '''This is precise about the button and silent about why you want it. The agent cannot suggest another way, and it replaced your habits with numbers of its own choosing.'''],
+  ['''The app is annoying to start. Please improve the first screens however you think is best for users.''', '''The problem is vague and your own idea is missing. The agent has to guess what bothers you and may change screens you like.'''],
+  ['''Could you make the whole app quicker? I want it to feel fast and simple every time I open it.''', '''"Quicker" could mean loading time or the number of taps. Neither your observation nor your idea is in the message.'''],
+]
+
+[[mcq]]
+id = "idea-is-guess"
+after = "Bring the idea and the reason"
+ask = '''You asked your agent to "cache the whole timetable" so that your bus-time page works on the train. It replies that the timetable is large, and that keeping only your two usual stops would also work on the train. Why could it suggest that?'''
+right = ['''You told it the goal, so it could weigh another way to reach it''', '''The train says what the caching is for. With that known, your idea is one route to the goal and can be compared with others.''']
+wrong = [
+  ['''Agents prefer small changes to whatever the request had named''', '''A shorter route is only a fair suggestion if it still does what you need. It takes the goal to know that.'''],
+  ['''You asked for caching, and caching always means a part of the data''', '''"Cache the whole timetable" asked for all of it. The smaller idea came from knowing why you wanted it.'''],
+  ['''It had already built your version and found that it was too big''', '''Nothing has to be built to compare the two. A size estimate and your purpose are enough.'''],
+]
+
+[[mcq]]
+id = "best-ask"
+after = "Ask before it builds"
+ask = '''Your grocery list is shared with two flatmates. You want items to be grouped by shop. What is the best thing to send next?'''
+right = ['''What would change and what might break if we group by shop? Don't edit yet.''', '''It asks for the size and the risks while nothing has been touched, so choosing differently costs nothing.''']
+wrong = [
+  ['''Group the list by shop, and afterwards tell me which things you ended up changing.''', '''The report arrives after the work. If the answer is worrying, you now have to undo changes or live with them.'''],
+  ['''Group the list by shop, and please be careful not to break anything else in it.''', '''"Be careful" names nothing and gives you no information. The building starts at once.'''],
+  ['''Is grouping a list by shop a good idea in general, for apps of this kind?''', '''This asks about lists in general. The risk is in your program and your flatmates' data, and the question never mentions them.'''],
+]
+
+[[mcq]]
+id = "which-needs-ask"
+after = "Ask before it builds"
+ask = '''You have four ideas for your workout log. Which one most deserves a "what would this affect?" before anything is built?'''
+right = ['''Rename "run" to "jog" in the saved file and everywhere else''', '''It sounds like wording, but it changes stored data and whatever compares against that word. Old entries may stop being counted.''']
+wrong = [
+  ['''Give every screen a new color scheme with larger rounded text''', '''This touches many lines but only how things look. You can see the result at once and undo it.'''],
+  ['''Add a friendly message that appears after you save a workout''', '''It adds something on top. No stored data and no existing behaviour depends on it.'''],
+  ['''Write a longer help page that explains each of the buttons''', '''A long task is not a risky one. A new page of text changes nothing that the program relies on.'''],
+]
+
+[[mcq]]
+id = "hidden-unique"
+after = "What could break"
+ask = '''You ask your agent to let two friends on your leaderboard have the same name. Scores are stored like this. What is the main thing that will go wrong if nothing else changes?'''
+code = '''
+Map<String, Integer> scores = new HashMap<>();
+scores.put("Sam", 40);
+scores.put("Sam", 25);
+System.out.println(scores.size() + " " + scores.get("Sam"));
+'''
+verify = "output"
+prints = "1 25"
+right = ['''The second Sam silently replaces the first one''', '''A map holds one value per key. The code relies on names being unique without ever saying so, and it prints `1 25`.''']
+wrong = [
+  ['''The second `put` stops the program with an error''', '''`put` accepts an existing key and overwrites its value. No exception is thrown, which is why the loss is easy to miss.'''],
+  ['''The two scores are added into one total of 65''', '''`put` replaces the old value. Adding would need code that reads the old score first.'''],
+  ['''The map keeps both entries but `get` finds neither''', '''There is only ever one entry for `"Sam"`, and `get` returns its latest value.'''],
+]
+
+[[mcq]]
+id = "vague-safe"
+after = "Reading the answer"
+ask = '''You asked what would break if streaks counted rest days. The reply is: "This is a small, safe change." What do you say next?'''
+right = ['''Which methods and saved values use the streak? List them with the effect on each.''', '''A list of places can be checked against your own knowledge. A verdict with no places in it cannot.''']
+wrong = [
+  ['''Great, thanks for checking it. Please go ahead and build the rest days feature.''', '''Nothing shows that anything was checked. "Safe" is a claim with no detail behind it.'''],
+  ['''Are you completely sure? Please think hard and confirm again that it is safe.''', '''You will likely get the same verdict with more confidence. Asking for places gets you evidence.'''],
+  ['''Then I will read every file in the project myself to find out what uses it.''', '''Reading everything is slow and you can still miss things. Have the agent search and report, then check the report.'''],
+]
+
+[[mcq]]
+id = "you-know-more"
+after = "Reading the answer"
+ask = '''The reply lists the places a change to your grocery list would touch: the item class, the screen and the save file. You remember that your flatmate prints the list before shopping. What should you do?'''
+right = ['''Ask how the printed list would look after the change''', '''You know about a use that the reply did not mention. Raising it now costs one sentence.''']
+wrong = [
+  ['''Trust the list, since the agent has seen the code''', '''Seeing the code does not mean every use was considered, and how people use the output may not be in the code at all.'''],
+  ['''Wait and see whether your flatmate complains later''', '''That finds the breakage through the person it hurts, after the change is built and harder to rethink.'''],
+  ['''Drop the idea, because something might be missed''', '''One open question is a reason to ask it, not to give up. The answer may well be that printing is fine.'''],
+]
+
+[[mcq]]
+id = "compile-after-rename"
+after = "Let the compiler find callers"
+ask = '''The method in an interface was renamed, but the class was not updated. Which line does **not** compile?'''
+code = '''
+interface Card {
+  String front();
+}
+class WordCard implements Card {
+  public String wordShownFirst() {
+    return "a tree in the park";
+  }
+}
+'''
+verify = "error"
+error_line = 4
+right = ['''`class WordCard implements Card {`''', '''The class claims to implement `Card` but has no `front` method, so the compiler reports the class.''']
+wrong = [
+  ['''`String front();`''', '''The interface is valid on its own. It only states what implementing classes must have.'''],
+  ['''`public String wordShownFirst() {`''', '''A class may have any extra methods it likes. The problem is the one that is missing.'''],
+  ['''`return "a tree in the park";`''', '''Returning a string from a `String` method is fine.'''],
+]
+
+[[mcq]]
+id = "silent-meaning"
+after = "Let the compiler find callers"
+ask = '''`price()` used to return dollars. It was changed to return cents. What does this code, written for dollars, now print?'''
+code = '''
+int price() {
+  return 300;
+}
+System.out.println("Total: $" + price() * 2);
+'''
+verify = "output"
+right = ['''`Total: $600`''', '''The name and type are unchanged, so the code compiles and runs. It treats 300 cents as 300 dollars.''']
+wrong = [
+  ['''`Total: $6`''', '''Java knows nothing about units. It cannot convert cents to dollars unless the code divides by 100.'''],
+  ['''`Total: $300300`''', '''Multiplication happens before the string is joined, so the two numbers are not glued together.'''],
+  ['''Nothing, as it no longer compiles''', '''The compiler checks names and types, and both are the same as before. Only the meaning changed.'''],
+]
+
+[[mcq]]
+id = "conditions"
+after = "Decide, then say so"
+ask = '''You asked what tagging your flash cards would change. The reply warned that your 300 saved cards have no tags. You decide to go ahead. Which message is best?'''
+right = ['''Add tags. My saved cards must still load, and they start with no tags.''', '''The risk you learned about becomes a condition of the work, with the behaviour you want stated.''']
+wrong = [
+  ['''Go ahead and add the tags in whatever way you think is the cleanest.''', '''The warning about saved cards is dropped. A clean design may still refuse to read your 300 cards.'''],
+  ['''Add tags, and if the old cards do not load I will type them in again.''', '''You knew about the risk in advance and chose to pay the highest price for it. Ask for them to load.'''],
+  ['''Add tags, but please make sure that nothing at all goes wrong anywhere.''', '''This names no behaviour, so neither of you can tell whether it was met.'''],
+]
+
+[[mcq]]
+id = "use-as-checklist"
+after = "Decide, then say so"
+ask = '''Before adding tags to your grocery list, the agent named three risks: old saved items, the printed list and the search box. The change is now built and runs. What is the best use of that reply?'''
+right = ['''Go through the three and try each one in the program''', '''The reply is a ready checklist. A program that starts has not shown that old items load, printing works or search still finds things.''']
+wrong = [
+  ['''Set it aside, since the program now runs with tags''', '''Running shows very little. Each named risk can still have come true without any error.'''],
+  ['''Check only old saved items, as it was listed first''', '''The order of a list does not make the other two safe. All three were named for a reason.'''],
+  ['''Ask the agent to say again that all three are fine''', '''A repeated assurance tries nothing. Each risk is settled by exercising that part.'''],
+]
+
+# ---- recall
+
+[[mcq]]
+id = "r-state-choice"
+recall = true
+ask = '''Your agent says that storing quiz results per card would change the save file, and offers to store one total per day instead. You only care about your daily progress. What do you reply?'''
+right = ['''Store the daily total, and keep my existing cards loading as they do now.''', '''You choose the smaller option and name what must survive, so the agent has a clear job and a condition to meet.''']
+wrong = [
+  ['''Sounds good to me, whichever you think is the better one of the two options.''', '''You know that daily progress is what you care about. Leaving the choice open throws that knowledge away.'''],
+  ['''Do the per card version anyway, since it is what I first asked you to build.''', '''Your first idea was a means to an end. Holding on to it now costs more and gives you nothing you need.'''],
+  ['''Do the daily total, and also reorganise the save file while you are at it.''', '''Adding an unrequested change to stored data brings back the risk you just avoided.'''],
+]
+
+[[mcq]]
+id = "r-removed-enum"
+recall = true
+ask = '''A lambda is used to filter your reminders. You plan to add a second method to the interface `Rule`. What should you expect?'''
+code = '''
+interface Rule {
+  boolean matches(int minutes);
+  String describe();
+}
+Rule longOnes = m -> m > 60;
+'''
+verify = "error"
+error_line = 5
+right = ['''The lambda line stops compiling''', '''A lambda can stand only for an interface with exactly one abstract method. Every lambda used as a `Rule` breaks.''']
+wrong = [
+  ['''The lambda also answers `describe()`''', '''A lambda supplies one method body. It cannot provide a second method.'''],
+  ['''It works until `describe()` is called''', '''The mismatch is found by the compiler, so the program never runs.'''],
+  ['''Only the interface fails to compile''', '''An interface with two methods is perfectly legal. The lambda that targets it is not.'''],
+]
+
+[[mcq]]
+id = "r-sources"
+recall = true
+ask = '''All tests pass after a change to your bus-time page, but the page now lists times in 24-hour form and your grandmother reads only 12-hour times. Which source of breakage was missed?'''
+right = ['''People who rely on how it behaves''', '''The program is correct by its tests, yet a person can no longer use it as before. Ask who else reads the output.''']
+wrong = [
+  ['''Callers of a changed method''', '''No code failed to call anything. The problem is met by a person looking at the page.'''],
+  ['''Data saved in the old shape''', '''Nothing stored had to be read differently. Only the display changed.'''],
+  ['''A change of types in an interface''', '''A changed type would stop compilation. This program compiles and passes.'''],
+]
+
+[[mcq]]
+id = "r-surprise-size"
+recall = true
+ask = '''You expected your idea to touch one method. The answer lists ten places, including the saved file. What is the sensible reaction?'''
+right = ['''Ask for a smaller version or smaller steps, then decide''', '''A surprisingly large list is useful information. You can still shrink, split, accept or drop the idea.''']
+wrong = [
+  ['''Say yes quickly, as the agent will handle all ten of them''', '''Ten places including stored data mean more to verify and more that can go wrong. That deserves a decision.'''],
+  ['''Assume the list is wrong and repeat the request without it''', '''The list may be accurate. If you doubt it, ask about particular entries.'''],
+  ['''Make the change yourself in the one method you expected''', '''The other nine places still depend on the old behaviour, so changing one leaves the program inconsistent.'''],
+]
+
+[[type]]
+id = "who-checks-shape"
+after = "Let the compiler find callers"
+ask = '''A method now returns meters where it used to return kilometers, with the same name and the type `double`. How many compile errors do its callers get? Type a number.'''
+answers = ["0", "zero"]
+why = '''The compiler checks names and types, and neither changed. A change of meaning has to be found by asking who reads the value.'''
+
+[[code]]
+id = "add-to-interface"
+after = "Let the compiler find callers"
+title = "Keep both cards compiling"
+kind = "function"
+prompt = '''
+The interface `Card` has gained a method, `String hint()`, and the two classes no longer compile. Add it to both:
+
+- `WordCard` hints with the first letter of its word.
+- `SumCard` hints with `"add"`.
+'''
+starter = '''
+interface Card {
+  String answer();
+  String hint();
+}
+
+class WordCard implements Card {
+  private String word = "river";
+
+  public String answer() {
+    return word;
+  }
+}
+
+class SumCard implements Card {
+  public String answer() {
+    return "12";
+  }
+}
+'''
+solution = '''
+interface Card {
+  String answer();
+  String hint();
+}
+
+class WordCard implements Card {
+  private String word = "river";
+
+  public String answer() {
+    return word;
+  }
+
+  public String hint() {
+    return word.substring(0, 1);
+  }
+}
+
+class SumCard implements Card {
+  public String answer() {
+    return "12";
+  }
+
+  public String hint() {
+    return "add";
+  }
+}
+'''
+starter_broken = true
+hint = '''Every class that implements the interface needs a `public` method with exactly that name and type.'''
+takeaway = '''Adding a method to an interface is a change to every class that implements it, and the compiler lists them.'''
+[[code.tests]]
+run = '''Card c = new WordCard();
+System.out.println(c.hint() + " " + c.answer());'''
+expect = "r river"
+[[code.tests]]
+run = '''Card c = new SumCard();
+System.out.println(c.hint() + " " + c.answer());'''
+expect = "add 12"
+
+[[code]]
+id = "old-meaning"
+after = "Let the compiler find callers"
+title = "Find the silent break"
+kind = "function"
+prompt = '''
+`distance()` used to return kilometers and now returns **meters**. `totalKilometers` was not updated. It compiles and gives wrong answers. Fix `totalKilometers` so that it returns kilometers again. Do not change `distance`.
+'''
+starter = '''
+int distance(int[] meters, int i) {
+  return meters[i];
+}
+
+double totalKilometers(int[] meters) {
+  double total = 0;
+  for (int i = 0; i < meters.length; i++) {
+    total += distance(meters, i);
+  }
+  return total;
+}
+'''
+solution = '''
+int distance(int[] meters, int i) {
+  return meters[i];
+}
+
+double totalKilometers(int[] meters) {
+  double total = 0;
+  for (int i = 0; i < meters.length; i++) {
+    total += distance(meters, i);
+  }
+  return total / 1000;
+}
+'''
+hint = '''There are 1000 meters in a kilometer. Convert the total, keeping the part after the decimal point.'''
+takeaway = '''When the meaning of a value changes, you have to visit its readers yourself.'''
+[[code.tests]]
+run = '''System.out.println(totalKilometers(new int[] {1500, 2500}));'''
+expect = "4.0"
+[[code.tests]]
+run = '''System.out.println(totalKilometers(new int[] {250}));'''
+expect = "0.25"

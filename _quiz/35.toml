@@ -1,0 +1,368 @@
+[[mcq]]
+id = "primitive-copy"
+after = "What a variable holds"
+ask = '''What does this print?'''
+code = '''
+int[] box = {4};
+int kept = box[0];
+box[0] = 9;
+System.out.println(kept + " " + box[0]);
+'''
+verify = "output"
+right = ['''`4 9`''', '''`box[0]` is an `int`, so `kept` receives the number 4 itself. Changing the element later does not touch it.''']
+wrong = [
+  ['''`9 9`''', '''This treats `kept` as a second name for the element. An `int` variable holds its own value.'''],
+  ['''`4 4`''', '''The assignment to `box[0]` does change the array.'''],
+  ['''`9 4`''', '''The roles are swapped: `kept` is the old value and `box[0]` is the new one.'''],
+]
+
+[[mcq]]
+id = "object-count"
+after = "What assignment copies"
+ask = '''How many array objects do these lines create?'''
+code = '''
+int[] a = new int[2];
+int[] b = a;
+int[] c = new int[2];
+int[] d = c;
+a = c;
+'''
+verify = "compiles"
+right = ['''2''', '''Only `new` creates an array, and it appears twice. The other lines copy references.''']
+wrong = [
+  ['''4''', '''Declaring a variable creates no object. `b` and `d` receive copies of references.'''],
+  ['''5''', '''No assignment statement copies an array, including `a = c`.'''],
+  ['''1''', '''The two `new int[2]` expressions make two arrays even though they look identical.'''],
+]
+
+[[mcq]]
+id = "move-vs-change"
+after = "What assignment copies"
+ask = '''What does this print?'''
+code = '''
+int[] p = {1};
+int[] q = p;
+int[] r = q;
+q = new int[] {5};
+r[0] = 3;
+System.out.println(p[0] + " " + q[0]);
+'''
+verify = "output"
+right = ['''`3 5`''', '''`q` is moved to a new array. `r` still refers to the first one, the same as `p`, so `p` shows 3.''']
+wrong = [
+  ['''`1 5`''', '''`r` is not a copy of the array. It points at the same one as `p`, so writing through `r` is seen.'''],
+  ['''`3 3`''', '''After `q = new int[] {5}`, `q` has its own array, which the later write never reaches.'''],
+  ['''`5 5`''', '''Moving `q` does not move `p`. Each variable holds its own reference.'''],
+]
+
+[[mcq]]
+id = "mutate-then-reassign"
+after = "Passing arguments to methods"
+ask = '''What does this print?'''
+code = '''
+void work(int[] data) {
+  data[0] = 2;
+  data = new int[] {8};
+  data[0] = 9;
+}
+int[] nums = {1};
+work(nums);
+System.out.println(nums[0]);
+'''
+verify = "output"
+right = ['''`2`''', '''The first write reaches the caller's array. Then the parameter moves to a new array, so later writes stay there.''']
+wrong = [
+  ['''`1`''', '''The parameter starts out referring to the caller's array, so the first assignment changes it.'''],
+  ['''`9`''', '''Reassigning `data` does not move `nums`. The 9 goes into an array that the caller never sees.'''],
+  ['''`8`''', '''This expects the caller to receive the new array. That would require returning it.'''],
+]
+
+[[mcq]]
+id = "fix-the-clear"
+after = "Passing arguments to methods"
+ask = '''Which body for `empty` makes this print `0`?'''
+code = '''
+void empty(List<String> list) {
+  ____
+}
+List<String> todo = new ArrayList<>();
+todo.add("mop");
+empty(todo);
+System.out.println(todo.size());
+'''
+verify = "fill"
+prints = "0"
+right = ['''`list.clear();`''', '''`clear` changes the list object, which the caller's variable also refers to.''']
+wrong = [
+  ['''`list = new ArrayList<>();`''', '''This points the parameter at a new list. The caller's list still has its item.'''],
+  ['''`list = null;`''', '''Only the parameter becomes `null`. `todo` keeps referring to the list.'''],
+  ['''`List<String> copy = list; copy = null;`''', '''Another variable is made and then changed. The list itself is never touched.'''],
+]
+
+[[mcq]]
+id = "swap-fields"
+after = "Why you cannot just swap"
+ask = '''What does this print?'''
+code = '''
+public class Cup { public String drink; }
+void mix(Cup x, Cup y) {
+  String t = x.drink;
+  x.drink = y.drink;
+  y.drink = t;
+  x = y;
+}
+Cup a = new Cup();
+Cup b = new Cup();
+a.drink = "tea";
+b.drink = "cocoa";
+mix(a, b);
+System.out.println(a.drink + " " + b.drink);
+'''
+verify = "output"
+right = ['''`cocoa tea`''', '''The field swap changes both caller objects. `x = y` afterwards only moves a parameter.''']
+wrong = [
+  ['''`tea cocoa`''', '''Assigning fields through a parameter changes the real objects, so the swap is visible.'''],
+  ['''`tea tea`''', '''`x = y` does not make `a` refer to the second cup.'''],
+  ['''`cocoa cocoa`''', '''The temporary `t` keeps the first drink, so it is not lost when `x.drink` is overwritten.'''],
+]
+
+[[mcq]]
+id = "loop-variable"
+after = "References in arrays and fields"
+ask = '''What does this print?'''
+code = '''
+public class Tag { public int n = 1; }
+Tag[] tags = {new Tag(), new Tag()};
+for (Tag t : tags) {
+  t.n = 5;
+  t = new Tag();
+  t.n = 7;
+}
+System.out.println(tags[0].n + tags[1].n);
+'''
+verify = "output"
+right = ['''`10`''', '''Each `t.n = 5` changes the stored object. Then `t` moves to a new one that the array never refers to.''']
+wrong = [
+  ['''`14`''', '''Assigning to the loop variable does not replace the array element, so the 7s are lost.'''],
+  ['''`2`''', '''The first write happens while `t` still refers to the element's own object.'''],
+  ['''`12`''', '''Every element is treated the same way, so both end at the same value.'''],
+]
+
+[[mcq]]
+id = "which-true"
+after = "`==` compares references"
+ask = '''What does this print?'''
+code = '''
+int[] a = {6};
+int[] b = {6};
+int[] c = b;
+System.out.println((a == b) + " " + (b == c) + " " + (a[0] == c[0]));
+'''
+verify = "output"
+right = ['''`false true true`''', '''`a` and `b` are two arrays, `c` is an alias of `b`, and the two elements are both the `int` 6.''']
+wrong = [
+  ['''`true true true`''', '''Equal contents do not make `a == b`. It asks whether both refer to one array.'''],
+  ['''`false false true`''', '''`int[] c = b` copies the reference, so `b` and `c` are identical.'''],
+  ['''`false true false`''', '''`a[0]` and `c[0]` are primitives, so `==` compares the numbers.'''],
+]
+
+[[mcq]]
+id = "safe-simplify"
+after = "Simplifying tangled code"
+ask = '''A shorter version of `keep` drops the copy and writes `saved = data;`. What does that version print?'''
+code = '''
+int[] data = {1, 2};
+int[] saved = new int[0];
+saved = Arrays.copyOf(data, data.length);  // keep
+data[0] = 50;
+System.out.println(saved[0]);
+'''
+verify = "output"
+prints = "1"
+right = ['''`50`, so the change is unsafe''', '''Without the copy, `saved` is an alias of `data` and sees the later write. Only the empty array on line 2 was wasted.''']
+wrong = [
+  ['''`1`, so the change is safe''', '''`saved = data;` copies only the reference, so the old value 1 is not kept anywhere.'''],
+  ['''`0`, the value of a new array''', '''`saved` no longer refers to the array made by `new int[0]`, which has no elements at all.'''],
+  ['''`2`, the second element''', '''The index is still 0, and aliasing does not shift positions.'''],
+]
+
+[[type]]
+id = "what-after-call"
+after = "Passing arguments to methods"
+ask = '''What does this print?'''
+code = '''
+void add(int n) {
+  n = n + 1;
+}
+int k = 3;
+add(k);
+System.out.println(k);
+'''
+verify = "output"
+answers = ["3"]
+why = '''The parameter `n` is a copy of the number. Adding to it leaves `k` as it was.'''
+
+[[code]]
+id = "return-the-new"
+after = "Passing arguments to methods"
+title = "Hand back a new array"
+kind = "function"
+prompt = '''
+Write `doubled(int[] values)`: it returns a **new** array with every element doubled, and leaves the given array unchanged.
+'''
+starter = '''
+public int[] doubled(int[] values) {
+  return values;
+}
+'''
+solution = '''
+public int[] doubled(int[] values) {
+  int[] result = new int[values.length];
+  for (int i = 0; i < values.length; i++) {
+    result[i] = values[i] * 2;
+  }
+  return result;
+}
+'''
+hint = '''Create a second array of the same length and write into that one.'''
+takeaway = '''To give the caller a new object, create it and return it.'''
+[[code.tests]]
+run = '''int[] a = {1, 2};
+int[] b = doubled(a);
+System.out.println(Arrays.toString(a) + Arrays.toString(b));'''
+expect = "[1, 2][2, 4]"
+[[code.tests]]
+run = '''System.out.println(doubled(new int[0]).length);'''
+expect = "0"
+
+[[code]]
+id = "reverse-in-place"
+after = "Why you cannot just swap"
+title = "Flip it in place"
+kind = "function"
+prompt = '''
+Write `flipEnds(int[] a)`: it exchanges the first and last elements of the array itself. An empty array is left alone.
+'''
+starter = '''
+public void flipEnds(int[] a) {
+  int[] copy = {0};
+  a = copy;
+}
+'''
+solution = '''
+public void flipEnds(int[] a) {
+  if (a.length == 0) {
+    return;
+  }
+  int last = a.length - 1;
+  int held = a[0];
+  a[0] = a[last];
+  a[last] = held;
+}
+'''
+hint = '''Write into the elements, and keep one value in a temporary variable.'''
+takeaway = '''A method changes the caller's array by assigning to its elements, not to the parameter.'''
+[[code.tests]]
+run = '''int[] a = {1, 2, 3};
+flipEnds(a);
+System.out.println(Arrays.toString(a));'''
+expect = "[3, 2, 1]"
+[[code.tests]]
+run = '''int[] a = {7, 8, 9, 4};
+flipEnds(a);
+System.out.println(Arrays.toString(a));'''
+expect = "[4, 8, 9, 7]"
+[[code.tests]]
+run = '''int[] a = {};
+flipEnds(a);
+System.out.println(a.length);'''
+expect = "0"
+
+# ---- recall
+
+[[mcq]]
+id = "r-field-alias"
+recall = true
+ask = '''What does this print?'''
+code = '''
+public class Team {
+  public int[] wins;
+  public Team(int[] w) { wins = w; }
+}
+int[] start = {0};
+Team red = new Team(start);
+Team blue = new Team(start);
+red.wins[0]++;
+System.out.println(blue.wins[0] + " " + start[0]);
+'''
+verify = "output"
+right = ['''`1 1`''', '''Both fields and `start` hold references to one array, so an increment through any of them shows everywhere.''']
+wrong = [
+  ['''`0 0`''', '''The constructor stores the reference it receives. No array is copied for either team.'''],
+  ['''`0 1`''', '''The two teams received the same reference, so `blue` shares the change too.'''],
+  ['''`1 0`''', '''`start` refers to that very array. It is not left behind as an original.'''],
+]
+
+[[mcq]]
+id = "r-return-assign"
+recall = true
+ask = '''What does this print?'''
+code = '''
+String grow(String s) {
+  s = s + "s";
+  return s + "!";
+}
+String word = "cat";
+String loud = grow(word);
+System.out.println(word + " " + loud);
+'''
+verify = "output"
+right = ['''`cat cats!`''', '''The parameter moves to a new, longer string. `word` still refers to the original, and the result comes back by `return`.''']
+wrong = [
+  ['''`cats cats!`''', '''Strings cannot change, and reassigning the parameter does not move `word`.'''],
+  ['''`cats! cats!`''', '''Returning a value does not store it in the argument variable.'''],
+  ['''`cat cat!`''', '''`s` is assigned the longer string before the exclamation mark is added to it.'''],
+]
+
+[[mcq]]
+id = "r-list-of-arrays"
+recall = true
+ask = '''What does this print?'''
+code = '''
+int[] row = {0};
+List<int[]> grid = new ArrayList<>();
+grid.add(row);
+grid.add(row);
+row = new int[] {4};
+grid.get(0)[0] = 1;
+System.out.println(grid.get(1)[0] + " " + row[0]);
+'''
+verify = "output"
+right = ['''`1 4`''', '''The list holds the first array twice. Moving `row` to a new array does not change what the list holds.''']
+wrong = [
+  ['''`4 4`''', '''The list stored the reference that `row` had at the time, not the variable itself.'''],
+  ['''`0 4`''', '''Both list elements are one array, so a write through index 0 shows at index 1.'''],
+  ['''`1 1`''', '''`row` now refers to a different array, which the write never reached.'''],
+]
+
+[[mcq]]
+id = "r-which-method-works"
+recall = true
+ask = '''What does this print?'''
+code = '''
+void wipe(int[] a, int[] b) {
+  a = b;
+  a[0] = 0;
+}
+int[] x = {3};
+int[] y = {4};
+wipe(x, y);
+System.out.println(x[0] + " " + y[0]);
+'''
+verify = "output"
+right = ['''`3 0`''', '''`a = b` moves the parameter to the second array, so the write lands in `y`'s array. The first is never written.''']
+wrong = [
+  ['''`0 4`''', '''This ignores `a = b`. By the time of the write, `a` no longer refers to `x`'s array.'''],
+  ['''`0 0`''', '''`a = b` does not merge the arrays or copy elements. Only one element is written.'''],
+  ['''`3 4`''', '''The parameter refers to the caller's array `y`, so writing an element is visible outside.'''],
+]

@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="cs124-token" content="__CS124_TOKEN__">
+<title>Algorithms: Java lesson and practice | CS 124 UIUC</title>
+<meta name="description" content="An algorithm is a precise plan for solving a problem; learn to design one first, then search an array and find its largest or smallest value.">
+<link rel="canonical" href="https://agikukudala.github.io/UIUC-CS124_prof/lessons/08-algorithms.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Algorithms: Java lesson and practice | CS 124 UIUC">
+<meta property="og:url" content="https://agikukudala.github.io/UIUC-CS124_prof/lessons/08-algorithms.html">
+<meta property="og:image" content="https://agikukudala.github.io/UIUC-CS124_prof/docs/question.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="An algorithm is a precise plan for solving a problem; learn to design one first, then search an array and find its largest or smallest value.">
+<script>try{var t=localStorage.getItem('cs124:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body class="lesson" data-lesson="08">
+<header class="topbar">
+  <a class="brand" href="../index.html"><strong>CS 124</strong><span>Study site</span></a>
+  <nav aria-label="Site">
+    <a href="../index.html">Lessons</a>
+    <a href="../review.html">Review<span class="badge" data-due hidden></span></a>
+    <a href="../playground.html">Playground</a>
+    <a href="../proficiency-exam.html">Prof exam</a>
+  </nav>
+  <div class="tools">
+    <span class="compiler" data-compiler><i></i><span>Compiler</span></span>
+    <button class="theme" type="button" data-theme-toggle aria-label="Switch between light and dark mode"><i aria-hidden="true"></i></button>
+  </div>
+</header>
+<div class="offline" data-offline hidden></div>
+
+<div class="layout">
+  <aside class="toc" aria-label="On this page">
+    <p class="tag">Reading</p><ol><li><a href="#a-plan-before-code" data-marks="q:08.plan-or-code"><span>A plan before code</span></a></li><li><a href="#design-before-you-code" data-marks="q:08.plan-flaw"><span>Design before you code</span></a></li><li><a href="#asking-an-array-its-length" data-marks="q:08.length-last q:08.length-header"><span>Asking an array its length</span></a></li><li><a href="#linear-search" data-marks="q:08.else-erases q:08.not-found-start"><span>Linear search</span></a></li><li><a href="#stopping-early-with-break" data-marks="q:08.break-first-or-last q:08.break-misplaced q:08.leave-loop c:08.first-equal-neighbors"><span>Stopping early with break</span></a></li><li><a href="#keeping-the-best-so-far" data-marks="q:08.wrong-start-min c:08.shortest-time"><span>Keeping the best so far</span></a></li><li><a href="#remembering-where-it-was" data-marks="q:08.tie-keeps-last q:08.index-vs-value"><span>Remembering where it was</span></a></li><li><a href="#recap" data-marks=""><span>Recap</span></a></li></ol>
+    <p class="tag">Then</p><ol><li><a href="#drill" data-marks="q:08.r-zero-length q:08.r-only-last q:08.r-all-above q:08.r-second-loop"><span>Drill</span></a></li></ol>
+    <p class="tag">In VS Code</p><ol><li><a href="#problem-1" data-pmark="08-1"><span>Guest List</span></a></li><li><a href="#problem-2" data-pmark="08-2"><span>First Frost</span></a></li><li><a href="#problem-3" data-pmark="08-3"><span>Rival Bakeries</span></a></li><li><a href="#problem-4" data-pmark="08-4"><span>Closest Shoe Size</span></a></li></ol>
+  </aside>
+  <main>
+    <header class="lesson-head">
+      <p class="eyebrow">Week 2, lesson 8 of 70</p>
+      <h1>Algorithms</h1>
+      <p class="lede">An algorithm is a precise plan for solving a problem; learn to design one first, then search an array and find its largest or smallest value.</p>
+    </header>
+    <section class="warmup" data-warmup hidden></section>
+    <article class="prose tutorial">
+<h2 id="a-plan-before-code">A plan before code</h2>
+<p>You have a stack of exam papers and you want to know whether yours is in it. You would not need a computer to know what to do: pick up the first paper, read the name, and if it is not yours, move to the next. Stop when you find your name or run out of papers.</p>
+<p>That description is an <strong>algorithm</strong>: a finite list of clear steps that solves a problem. It says nothing about Java. You could follow it with your hands, or explain it to a friend who has never programmed.</p>
+<p>An <strong>implementation</strong> is one way of writing an algorithm down so that a computer can carry it out. One algorithm has many implementations. You could write the paper search with a <code>for</code> loop or a <code>while</code> loop, with different variable names, in Java or in another language. The idea stays the same.</p>
+<p>The difference matters when something goes wrong. A program can fail because the plan is wrong, such as a search that gives up after the first paper. It can also fail because the plan is fine and the code does not say what the plan says, such as a <code>&lt;=</code> where <code>&lt;</code> was meant. You fix the first by thinking and the second by reading your code.</p>
+<p>An algorithm also has to be exact. "Find the big one" is not a step a computer can follow. "Compare this value with the biggest seen so far, and keep the larger" is.</p>
+<section class="deck" data-deck="08.plan-or-code" aria-label="Check yourself"></section>
+<h2 id="design-before-you-code">Design before you code</h2>
+<p>When a problem is new, typing Java immediately means solving two problems at once: what to do, and how to say it. Separate them.</p>
+<ol>
+<li><strong>State the problem.</strong> What are you given, and what should come out?</li>
+<li><strong>Solve a small case by hand.</strong> Notice what you look at and what you remember.</li>
+<li><strong>Write the steps in plain language.</strong> These are your plan.</li>
+<li><strong>Test the plan on awkward cases.</strong> What if there is nothing to look at, or only one thing, or the answer is at the very end?</li>
+<li><strong>Translate each step into Java.</strong></li>
+</ol>
+<p>Here is step 3 for finding the longest of several song lengths:</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>remember the first length as the longest so far
+for each of the other lengths:
+    if it is longer than the longest so far:
+        remember it instead
+report the longest so far</code></pre></div>
+<p>Now step 4. With one song, the middle lines never run, and that song is correctly reported. With no songs, the first line has nothing to remember, so the plan needs a decision about that case before any code is written. If the longest song is the last one, the plan still reaches it, because it looks at every length.</p>
+<p>Writing like this is often called <strong>pseudocode</strong>. It has no rules of grammar. Its job is to let you check the logic before braces and semicolons get in the way.</p>
+<section class="deck" data-deck="08.plan-flaw" aria-label="Check yourself"></section>
+<h2 id="asking-an-array-its-length">Asking an array its length</h2>
+<p>Algorithms on arrays need to know where the array ends. Every array can tell you: write the array's name, a dot, and <code>length</code>.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">laps</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mi">62</span><span class="p">,</span><span class="w"> </span><span class="mi">59</span><span class="p">,</span><span class="w"> </span><span class="mi">61</span><span class="p">,</span><span class="w"> </span><span class="mi">58</span><span class="p">};</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">laps</span><span class="p">.</span><span class="na">length</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">laps</span><span class="o">[</span><span class="n">laps</span><span class="p">.</span><span class="na">length</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="o">]</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>4
+58</pre></div>
+<p><code>length</code> is the number of elements, so the last index is <code>length - 1</code>. There are no parentheses after it: it is <code>laps.length</code>, not <code>laps.length()</code>. You can read it but not assign to it, because an array's size is fixed.</p>
+<p>It gives you a loop header that is correct for an array of any size:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">laps</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mi">62</span><span class="p">,</span><span class="w"> </span><span class="mi">59</span><span class="p">,</span><span class="w"> </span><span class="mi">61</span><span class="p">,</span><span class="w"> </span><span class="mi">58</span><span class="p">};</span>
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">laps</span><span class="p">.</span><span class="na">length</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">print</span><span class="p">(</span><span class="n">laps</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" "</span><span class="p">);</span>
+<span class="p">}</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">();</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>62 59 61 58 </pre></div>
+<p>Add a fifth value to the braces and the loop needs no change. An array can even have length 0, as in <code>new int[0]</code>. The loop above then runs zero times.</p>
+<section class="deck" data-deck="08.length-last 08.length-header" aria-label="Check yourself"></section>
+<h2 id="linear-search">Linear search</h2>
+<p><strong>Linear search</strong> checks the elements one at a time, from one end, looking for a value. It is the exam paper algorithm.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">bibs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mi">41</span><span class="p">,</span><span class="w"> </span><span class="mi">7</span><span class="p">,</span><span class="w"> </span><span class="mi">93</span><span class="p">,</span><span class="w"> </span><span class="mi">18</span><span class="p">};</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">wanted</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">93</span><span class="p">;</span>
+<span class="kt">boolean</span><span class="w"> </span><span class="n">found</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">bibs</span><span class="p">.</span><span class="na">length</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">bibs</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">wanted</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">found</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">found</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>true</pre></div>
+<p>The variable <code>found</code> starts as <code>false</code>, meaning "not seen yet". A match changes it to <code>true</code>, and nothing changes it back.</p>
+<div class="admonition warning">
+<p class="admonition-title">Common mistake: deciding too soon</p>
+<p>Adding <code>else { found = false; }</code> inside the loop breaks the search. Every later element that does not match would erase the earlier success, so <code>found</code> would only describe the <strong>last</strong> element. One mismatch tells you nothing about the rest of the array. You know a value is absent only after you have looked everywhere.</p>
+</div>
+<p>Often you want to know <strong>where</strong> the value is. Store the index instead of a <code>boolean</code>, and start with a number that cannot be an index:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">bibs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mi">41</span><span class="p">,</span><span class="w"> </span><span class="mi">7</span><span class="p">,</span><span class="w"> </span><span class="mi">93</span><span class="p">,</span><span class="w"> </span><span class="mi">18</span><span class="p">};</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">wanted</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">55</span><span class="p">;</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">position</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span><span class="p">;</span>
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">bibs</span><span class="p">.</span><span class="na">length</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">bibs</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">wanted</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">position</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">i</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">position</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>-1</pre></div>
+<p>No index is negative, so <code>-1</code> is a safe way to say "not found". Starting at 0 would not work, because 0 would also mean "found at the front".</p>
+<section class="deck" data-deck="08.else-erases 08.not-found-start" aria-label="Check yourself"></section>
+<h2 id="stopping-early-with-break">Stopping early with <code>break</code></h2>
+<p>Once you find your paper, you stop looking. The statement <code>break;</code> does that: it leaves the loop immediately and carries on with the code after it.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">rolls</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">6</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">6</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">};</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">position</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span><span class="p">;</span>
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">rolls</span><span class="p">.</span><span class="na">length</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">rolls</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">6</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">position</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">i</span><span class="p">;</span>
+<span class="w">    </span><span class="k">break</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"first six at "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">position</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>first six at 1</pre></div>
+<p>There are two sixes. With <code>break</code>, the loop stops at the first one and <code>position</code> is 1. Without it, the loop would carry on, find the second six, and leave <code>position</code> at 3. So <code>break</code> can change the answer, not only the time taken.</p>
+<p>Notice where <code>break</code> sits: <strong>inside</strong> the <code>if</code>. Placed after the <code>if</code>'s closing brace, it would end the loop during the first run whether or not anything matched.</p>
+<p><code>break</code> leaves the loop, not just the <code>if</code>. Any statements left in the body are skipped, and so is the <code>for</code> loop's update. In a loop inside another loop, it leaves only the inner one.</p>
+<section class="deck" data-deck="08.break-first-or-last 08.break-misplaced 08.leave-loop" aria-label="Check yourself"></section><section class="exercise" id="ex-first-equal-neighbors" data-exercise="08.first-equal-neighbors" aria-label="Exercise"></section>
+<h2 id="keeping-the-best-so-far">Keeping the best so far</h2>
+<p>To find the largest value in an array, you cannot stop early: the largest might be last. Walk through every element, and keep one variable holding the <strong>best so far</strong>.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">depths</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mi">14</span><span class="p">,</span><span class="w"> </span><span class="mi">31</span><span class="p">,</span><span class="w"> </span><span class="mi">9</span><span class="p">,</span><span class="w"> </span><span class="mi">27</span><span class="p">};</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">deepest</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">depths</span><span class="o">[</span><span class="mi">0</span><span class="o">]</span><span class="p">;</span>
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">depths</span><span class="p">.</span><span class="na">length</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">depths</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">deepest</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">deepest</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">depths</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">deepest</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>31</pre></div>
+<p>Before each run, <code>deepest</code> is the largest of the elements looked at so far. After the last run you have looked at all of them, so it is the largest of all.</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>looked at     14   31    9   27
+deepest       14   31   31   31</code></pre></div>
+<p>The starting value is where this usually goes wrong. Starting at 0 looks natural, but try it on values that are all negative:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">temps</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="o">-</span><span class="mi">8</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="mi">11</span><span class="p">};</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">warmest</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">temps</span><span class="p">.</span><span class="na">length</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">temps</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">warmest</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">warmest</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">temps</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">warmest</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>0</pre></div>
+<p>No element beats 0, so the program reports a temperature that is not in the array. Start with the first element, <code>temps[0]</code>, and the answer is -3. For the <strong>smallest</strong> value, start the same way and use <code>&lt;</code>. Both need at least one element, since an empty array has no <code>temps[0]</code> and no largest value.</p>
+<section class="deck" data-deck="08.wrong-start-min" aria-label="Check yourself"></section><section class="exercise" id="ex-shortest-time" data-exercise="08.shortest-time" aria-label="Exercise"></section>
+<h2 id="remembering-where-it-was">Remembering where it was</h2>
+<p>Sometimes the question is which element wins: the day with the most rain, not only the amount. Keep the index of the best element. The value is then always available from the array.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">rain</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">12</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">12</span><span class="p">,</span><span class="w"> </span><span class="mi">7</span><span class="p">};</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">wettest</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">rain</span><span class="p">.</span><span class="na">length</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">rain</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">rain</span><span class="o">[</span><span class="n">wettest</span><span class="o">]</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">wettest</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">i</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"day "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">wettest</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" had "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">rain</span><span class="o">[</span><span class="n">wettest</span><span class="o">]</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>day 1 had 12</pre></div>
+<p>Two days had 12. Because the test uses <code>&gt;</code>, a tie does not replace the holder, so the <strong>first</strong> of them wins. With <code>&gt;=</code>, each tie would take over, and the answer would be day 3. Neither is wrong in itself. Decide which the problem asks for.</p>
+<p>Do not mix up the two kinds of variable. <code>wettest</code> is a position, so it is compared through the array: <code>rain[i] &gt; rain[wettest]</code>. Writing <code>rain[i] &gt; wettest</code> compares millimeters with a day number, and it compiles without complaint.</p>
+<section class="deck" data-deck="08.tie-keeps-last 08.index-vs-value" aria-label="Check yourself"></section>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>An algorithm is the step-by-step plan. An implementation is that plan written in code.</li>
+<li>Design first: state the problem, try a small case, write the steps, check awkward cases, then translate.</li>
+<li><code>a.length</code> is the number of elements, with no parentheses. Loop with <code>i &lt; a.length</code>.</li>
+<li>Linear search checks elements one at a time. Conclude "not there" only after the loop.</li>
+<li><code>-1</code> is the usual way to say that no index was found.</li>
+<li><code>break</code> leaves the loop at once. Put it inside the <code>if</code> that found what you wanted.</li>
+<li>For a largest or smallest value, start with the first element, not 0.</li>
+<li>Keep an index when you need to know where. <code>&gt;</code> keeps the first of equal values and <code>&gt;=</code> keeps the last.</li>
+</ul>
+    </article>
+    <section class="drill-section" id="drill">
+      <h2>Drill</h2>
+      <p>New questions on what you just read, plus anything you missed on the way and a few from earlier lessons. Misses come back at the end.</p>
+      <div data-drill="08.r-zero-length 08.r-only-last 08.r-all-above 08.r-second-loop"></div>
+    </section>
+    <section class="problems" id="problems">
+      <h2>Four problems</h2>
+      <p>Do these in VS Code. <strong>Open in VS Code</strong> creates the file with the starting code and both examples, and <strong>Check my file</strong> compiles what you saved and compares the output.</p>
+      
+<article class="problem" id="problem-1" data-key="08-1">
+  <header><p class="eyebrow">Problem 1 <span class="pill easy">Easy</span></p>
+    <h3>Guest List</h3>
+    <label class="solved"><input type="checkbox" data-solved="08-1"><span>Solved</span></label></header>
+  <div class="prose"><p>A club keeps the member numbers of tonight's guests in the array <code>guests</code>. Someone at the door shows the number <code>card</code>. Print <code>Welcome</code> if that number is on the list, and <code>Sorry</code> if it is not. Print exactly one line.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>guests</code>: an array of <code>int</code> member numbers, in no particular order. It may be empty.</li>
+<li><code>card</code>: the number to look for.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>One line, either <code>Welcome</code> or <code>Sorry</code>.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>int[] guests = {104, 221, 87, 350};
+int card = 87;</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>Welcome</pre></div></div></div><div class="why"><p>87 is the third number on the list.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>int[] guests = {104, 221};
+int card = 99;</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>Sorry</pre></div></div></div><div class="why"><p>Neither number matches, so the person is not on the list.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li><code>0 &lt;= guests.length &lt;= 1000</code></li>
+<li>Your code must work for any length. Print only one line, even if the list is long.</li>
+</ul></div>
+  <div class="vs" data-vs="08-1"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Do the searching in a loop and the printing after it. What should you remember while you search?</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">boolean</span><span class="w"> </span><span class="n">invited</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">guests</span><span class="p">.</span><span class="na">length</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">guests</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">card</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">invited</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
+<span class="w">    </span><span class="k">break</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">invited</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"Welcome"</span><span class="p">);</span>
+<span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"Sorry"</span><span class="p">);</span>
+<span class="p">}</span></code></pre></div>
+<p>The <code>boolean</code> records whether a match has turned up. Printing inside the loop would produce a line for every guest, so the decision is printed only after the search is over. The <code>break</code> is not needed for a correct answer here, but there is no reason to keep looking. With an empty list the loop does not run and the answer is <code>Sorry</code>.</p></div></details>
+</article>
+<article class="problem" id="problem-2" data-key="08-2">
+  <header><p class="eyebrow">Problem 2 <span class="pill medium">Medium</span></p>
+    <h3>First Frost</h3>
+    <label class="solved"><input type="checkbox" data-solved="08-2"><span>Solved</span></label></header>
+  <div class="prose"><p>A gardener records the lowest temperature of each night in <code>lows</code>, starting with night 1. Frost happens when a temperature is 0 or below.</p>
+<p>Find the first night with frost and print <code>Frost on night</code> followed by the night number. If there is no frost at all, print <code>No frost</code>. In both cases, then print how many nights passed <strong>before</strong> the first frost. If there was none, that is all of them.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>lows</code>: an array of <code>int</code> temperatures, one per night.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>Two lines: the message, then the number of frost-free nights at the start.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>int[] lows = {6, 2, -1, 3, -4};</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>Frost on night 3
+2</pre></div></div></div><div class="why"><p>The third value is the first that is 0 or below. The later -4 does not matter.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>int[] lows = {5, 8, 1};</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>No frost
+3</pre></div></div></div><div class="why"><p>Every night stayed above 0, so all three nights count.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li><code>0 &lt;= lows.length &lt;= 365</code></li>
+<li><code>-50 &lt;= lows[i] &lt;= 50</code></li>
+<li>Nights are numbered from 1, but array indices start at 0.</li>
+</ul></div>
+  <div class="vs" data-vs="08-2"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Store the index of the first frosty night, starting with <code>-1</code>. Once you have it, stop looking. Both lines of output can be worked out from that one number.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="n">index</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span><span class="p">;</span>
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">lows</span><span class="p">.</span><span class="na">length</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">lows</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">index</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">i</span><span class="p">;</span>
+<span class="w">    </span><span class="k">break</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">index</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"No frost"</span><span class="p">);</span>
+<span class="w">  </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">lows</span><span class="p">.</span><span class="na">length</span><span class="p">);</span>
+<span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"Frost on night "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="p">(</span><span class="n">index</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">));</span>
+<span class="w">  </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">index</span><span class="p">);</span>
+<span class="p">}</span></code></pre></div>
+<p>The <code>break</code> keeps the first match; without it the last frosty night would be reported. The night number is one more than the index, and the number of nights before index <code>index</code> is exactly <code>index</code>. The parentheses in <code>(index + 1)</code> make Java add before joining the number to the text.</p></div></details>
+</article>
+<article class="problem" id="problem-3" data-key="08-3">
+  <header><p class="eyebrow">Problem 3 <span class="pill medium">Medium</span></p>
+    <h3>Rival Bakeries</h3>
+    <label class="solved"><input type="checkbox" data-solved="08-3"><span>Solved</span></label></header>
+  <div class="prose"><p>A bakery writes down how many loaves it sold on each day, in <code>loaves</code>. The owner wants to know the best day and the worst day.</p>
+<p>Print the number of loaves on the best day, then the number on the worst day, and then the difference between them.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>loaves</code>: an array of <code>int</code> sales, with at least one element.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>Three lines: the largest value, the smallest value, and the largest minus the smallest.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>int[] loaves = {34, 50, 27, 41};</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>50
+27
+23</pre></div></div></div><div class="why"><p>The best day sold 50 and the worst 27.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>int[] loaves = {18};</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>18
+18
+0</pre></div></div></div><div class="why"><p>With one day, that day is both the best and the worst.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li><code>1 &lt;= loaves.length &lt;= 1000</code></li>
+<li><code>0 &lt;= loaves[i] &lt;= 10000</code></li>
+<li>Do not change the array.</li>
+</ul></div>
+  <div class="vs" data-vs="08-3"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>You can track two values in the same loop. Think about what each should be before the loop has looked at anything beyond the first day. One common choice makes the smallest value wrong every time.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="n">best</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">loaves</span><span class="o">[</span><span class="mi">0</span><span class="o">]</span><span class="p">;</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">worst</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">loaves</span><span class="o">[</span><span class="mi">0</span><span class="o">]</span><span class="p">;</span>
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">loaves</span><span class="p">.</span><span class="na">length</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">loaves</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">best</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">best</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">loaves</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">loaves</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">worst</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">worst</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">loaves</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">best</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">worst</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">best</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">worst</span><span class="p">);</span></code></pre></div>
+<p>Both trackers start at the first element, so each is always a value that really occurred. Starting <code>worst</code> at 0 would report 0 for any bakery, since no day sells fewer than that. The loop starts at 1 because element 0 has already been counted.</p></div></details>
+</article>
+<article class="problem" id="problem-4" data-key="08-4">
+  <header><p class="eyebrow">Problem 4 <span class="pill hard">Hard</span></p>
+    <h3>Closest Shoe Size</h3>
+    <label class="solved"><input type="checkbox" data-solved="08-4"><span>Solved</span></label></header>
+  <div class="prose"><p>A shop has some shoe sizes left, listed in <code>stock</code>. A customer wants size <code>wanted</code>. Find the size in stock that is closest to it. If two different sizes are equally close, choose the <strong>smaller</strong> one.</p>
+<p>Print the chosen size, and on the next line the index where it first appears in <code>stock</code>.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>stock</code>: an array of <code>int</code> sizes, in no particular order, with at least one element.</li>
+<li><code>wanted</code>: the size the customer asked for.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>Two lines: the chosen size, then its first index.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>int[] stock = {44, 37, 41, 39};
+int wanted = 40;</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>39
+3</pre></div></div></div><div class="why"><p>41 and 39 are both one size away. The smaller one, 39, wins even though 41 comes first in the array.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>int[] stock = {36, 42, 42};
+int wanted = 45;</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>42
+1</pre></div></div></div><div class="why"><p>42 is three sizes away and is the closest. It appears twice, and the first time is at index 1.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li><code>1 &lt;= stock.length &lt;= 100</code></li>
+<li><code>1 &lt;= stock[i] &lt;= 100</code>, <code>1 &lt;= wanted &lt;= 100</code></li>
+<li>The distance between two sizes is never negative.</li>
+</ul></div>
+  <div class="vs" data-vs="08-4"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>This is a best-so-far search where "better" means a smaller distance, or the same distance and a smaller size. To get a distance, subtract, and if the result is below zero, flip its sign.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="n">best</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">stock</span><span class="p">.</span><span class="na">length</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">distance</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">stock</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">wanted</span><span class="p">;</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">distance</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">distance</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">-</span><span class="n">distance</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">bestDistance</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">stock</span><span class="o">[</span><span class="n">best</span><span class="o">]</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">wanted</span><span class="p">;</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">bestDistance</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">bestDistance</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">-</span><span class="n">bestDistance</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="kt">boolean</span><span class="w"> </span><span class="n">closer</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">distance</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">bestDistance</span><span class="p">;</span>
+<span class="w">  </span><span class="kt">boolean</span><span class="w"> </span><span class="n">tiedButSmaller</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">distance</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">bestDistance</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">stock</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">stock</span><span class="o">[</span><span class="n">best</span><span class="o">]</span><span class="p">;</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">closer</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">tiedButSmaller</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">best</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">i</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">stock</span><span class="o">[</span><span class="n">best</span><span class="o">]</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">best</span><span class="p">);</span></code></pre></div>
+<p>The plan is the same as for a largest value; only the meaning of "better" changed. Keeping the index gives both lines of output at the end. A size equal to the current best is neither closer nor smaller, so the first copy keeps its place. Naming the two conditions makes the tie rule easy to check.</p></div></details>
+</article>
+    </section>
+    <nav class="pager" aria-label="Previous and next lesson"><a class="prev" href="07-loops.html"><span>Previous</span><strong>Loops</strong></a><a class="next" href="09-practice-with-loops-and-algorithms.html"><span>Next lesson</span><strong>Practice with Loops and Algorithms</strong></a></nav>
+  </main>
+</div>
+<script src="../assets/manifest.js"></script>
+<script src="../assets/core.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/editor.js"></script>
+<script src="../assets/code.js"></script>
+<script src="../assets/bank/08.js"></script>
+<script src="../assets/lesson.js"></script>
+</body>
+</html>

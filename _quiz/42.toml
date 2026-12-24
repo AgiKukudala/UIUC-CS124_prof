@@ -1,0 +1,352 @@
+[[mcq]]
+id = "compareto-descending"
+after = "`Comparable` on your own class"
+ask = '''`Song implements Comparable<Song>` and has a field `int plays`. Which body makes the **most** played song sort first?'''
+right = ['''`return Integer.compare(other.plays, plays);`''', '''Swapping the arguments reverses the order: a song with more plays than `other` now gets a negative result.''']
+wrong = [
+  ['''`return Integer.compare(plays, other.plays);`''', '''This is the ascending order. The least played song would come first.'''],
+  ['''`return Math.max(plays, other.plays);`''', '''The result has to say which side comes first through its sign. A maximum is positive whenever either song has plays.'''],
+  ['''`return Integer.compare(other.plays, other.plays);`''', '''This compares `other` with itself, so every pair comes out level.'''],
+]
+
+[[mcq]]
+id = "subtraction-overflow"
+after = "`Comparable` on your own class"
+ask = '''A `compareTo` does `return value - other.value;`. What does this print?'''
+code = '''
+int value = 2_000_000_000;
+int other = -2_000_000_000;
+System.out.println(value - other > 0);
+System.out.println(Integer.compare(value, other) > 0);
+'''
+verify = "output"
+right = ['''
+false
+true''', '''The true difference, four billion, does not fit in an `int` and wraps to a negative number. `Integer.compare` does not subtract.''']
+wrong = [
+  ['''
+true
+true''', '''This is ordinary arithmetic. An `int` stops near 2.1 billion, and the difference here overflows.'''],
+  ['''
+false
+false''', '''Only the subtraction is affected. `Integer.compare` gives a positive result, since `value` is larger.'''],
+  ['''
+true
+false''', '''This has the two lines swapped: the subtraction is the one that loses the sign.'''],
+]
+
+[[mcq]]
+id = "tie-break-order"
+after = "Ties and sorting"
+ask = '''A `Pet` orders by `age`, youngest first, then alphabetically by `name` when ages match. After sorting Zed (2), Amy (5) and Kit (2), which order results?'''
+right = ['''Kit, Zed, Amy''', '''Both two-year-olds come before Amy. Between them the names decide, and Kit comes before Zed.''']
+wrong = [
+  ['''Amy, Kit, Zed''', '''This sorts by name alone. The name is consulted only when the ages are level.'''],
+  ['''Zed, Kit, Amy''', '''This keeps the original order of the tied pair. The tie-break puts Kit first.'''],
+  ['''Amy, Zed, Kit''', '''This is the reverse order. A smaller age comes first here.'''],
+]
+
+[[mcq]]
+id = "not-comparable-list"
+after = "Ties and sorting"
+ask = '''`Gem` is a class that implements no interfaces. What happens with `Collections.sort(gems)`, where `gems` is a `List<Gem>`?'''
+right = ['''The call does not compile''', '''`Collections.sort` requires elements that are `Comparable`, and the compiler can see that `Gem` is not.''']
+wrong = [
+  ['''It sorts them by their first field''', '''Java has no default ordering for a class. You have to define one.'''],
+  ['''It leaves the list in its old order''', '''The problem is not ignored. The program is rejected before it can run.'''],
+  ['''It sorts them by when they were made''', '''Objects carry no record of creation order that sorting could use.'''],
+]
+
+[[mcq]]
+id = "next-advances"
+after = "Handing out values with `Iterator`"
+ask = '''What does this print?'''
+code = '''
+class Steps implements Iterator<Integer> {
+  private int n = 1;
+  public boolean hasNext() {
+    return n < 20;
+  }
+  public Integer next() {
+    n = n * 3;
+    return n;
+  }
+}
+Iterator<Integer> it = new Steps();
+while (it.hasNext()) {
+  System.out.print(it.next() + " ");
+}
+'''
+verify = "output"
+right = ['''`3 9 27`''', '''`next` changes `n` before returning it, so 1 never appears. `hasNext` checks the old value, so 27 is still produced from 9.''']
+wrong = [
+  ['''`1 3 9`''', '''This returns the value from before the change. Here the multiplication happens first.'''],
+  ['''`3 9`''', '''When `n` is 9, `hasNext` is still `true`, so one more call to `next` is made.'''],
+  ['''`1 3 9 27`''', '''The starting value is never returned: the first call already triples it.'''],
+]
+
+[[mcq]]
+id = "iterator-exhausted"
+after = "Handing out values with `Iterator`"
+ask = '''What does this print before anything goes wrong?'''
+code = '''
+List<String> one = List.of("a");
+Iterator<String> it = one.iterator();
+System.out.println(it.hasNext());
+System.out.println(it.next());
+System.out.println(it.hasNext());
+System.out.println(it.next());
+'''
+verify = "throws"
+throws = "NoSuchElementException"
+prints = '''
+true
+a
+false'''
+right = ['''`true`, `a`, `false`, then an exception''', '''The only value has been used, so `hasNext` answers `false`. Calling `next` anyway throws `NoSuchElementException`.''']
+wrong = [
+  ['''`true`, `a`, `false`, then `null`''', '''A library iterator does not signal the end with `null`. It throws.'''],
+  ['''`true`, `a`, `false`, then `a` again''', '''An iterator does not start over. A new one is needed for that.'''],
+  ['''`true`, `a`, `true`, then `a` again''', '''`next` used up the only value, so the second `hasNext` cannot be `true`.'''],
+]
+
+[[mcq]]
+id = "what-foreach-needs"
+after = "`Iterable` and the `for` loop"
+ask = '''A class `Deck` implements `Iterator<String>` and nothing else. What happens to `for (String card : new Deck())`?'''
+right = ['''It does not compile''', '''The enhanced `for` loop needs an array or an `Iterable`. An iterator alone is neither.''']
+wrong = [
+  ['''It calls `hasNext` and `next` directly''', '''The loop starts by calling `iterator()`, which `Deck` does not have.'''],
+  ['''It runs once with the first card''', '''The loop never starts, since the compiler rejects it.'''],
+  ['''It throws when the loop begins''', '''The type of the expression is checked at compile time, so nothing runs.'''],
+]
+
+[[mcq]]
+id = "shared-position"
+after = "Why two objects"
+ask = '''A class is both the collection and its own iterator: `iterator()` returns `this`, and `index` is a field. What does a **second** `for` loop over the same object do?'''
+right = ['''It runs zero times''', '''The first loop left `index` at the end, and nothing resets it, so `hasNext` is immediately `false`.''']
+wrong = [
+  ['''It repeats all the elements''', '''That needs a new position for each loop, which returning `this` does not give.'''],
+  ['''It fails to compile''', '''Returning `this` is legal when the class implements `Iterator`. The fault shows up only in behaviour.'''],
+  ['''It goes out of bounds at once''', '''`hasNext` is checked before `next`, so no element is read.'''],
+]
+
+[[mcq]]
+id = "honest-hasnext"
+after = "Why two objects"
+ask = '''An iterator should give only the positive numbers of `{4, -1, -2}`. Its `hasNext` returns `index < data.length`. After 4 has been taken, what is the flaw?'''
+right = ['''It promises a value that is not there''', '''Two elements remain, both negative. `hasNext` must look ahead past them and report `false`.''']
+wrong = [
+  ['''It reports `false` one step too early''', '''`index` is 1 and the length is 3, so it reports `true`.'''],
+  ['''It moves `index` as a side effect''', '''A comparison changes nothing. The position stays where it was.'''],
+  ['''It cannot be used with negative data''', '''Negative numbers are fine to store. The iterator just has to skip them before answering.'''],
+]
+
+[[type]]
+id = "iterable-method"
+after = "`Iterable` and the `for` loop"
+ask = '''What is the name of the one method you must write to implement `Iterable`? Give only the name.'''
+answers = ["iterator", "iterator()"]
+why = '''`iterator()` returns a new `Iterator` for the loop to use.'''
+
+[[code]]
+id = "compare-by-length"
+after = "Ties and sorting"
+title = "Shortest first"
+kind = "function"
+prompt = '''Write `compareTo` for `Tag` so that tags with shorter text come first, and tags of equal length are in alphabetical order.'''
+starter = '''
+class Tag implements Comparable<Tag> {
+  String text;
+
+  Tag(String setText) {
+    text = setText;
+  }
+
+  public int compareTo(Tag other) {
+    return 0;
+  }
+}
+'''
+solution = '''
+class Tag implements Comparable<Tag> {
+  String text;
+
+  Tag(String setText) {
+    text = setText;
+  }
+
+  public int compareTo(Tag other) {
+    if (text.length() != other.text.length()) {
+      return Integer.compare(text.length(), other.text.length());
+    }
+    return text.compareTo(other.text);
+  }
+}
+'''
+hint = '''Handle different lengths first. Strings can compare themselves.'''
+takeaway = '''Compare the main key first, and the tie-break only when the main key is level.'''
+[[code.tests]]
+run = '''System.out.println(new Tag("zz").compareTo(new Tag("abc")) < 0);'''
+expect = "true"
+[[code.tests]]
+run = '''System.out.println(new Tag("bat").compareTo(new Tag("ant")) > 0);'''
+expect = "true"
+[[code.tests]]
+run = '''System.out.println(new Tag("ox").compareTo(new Tag("ox")));'''
+expect = "0"
+
+[[code]]
+id = "finish-iterator"
+after = "Handing out values with `Iterator`"
+title = "Walk the letters"
+kind = "function"
+prompt = '''Finish `Letters`, an iterator that produces the characters of a string one at a time, in order.'''
+starter = '''
+class Letters implements Iterator<Character> {
+  private String word;
+  private int index = 0;
+
+  Letters(String setWord) {
+    word = setWord;
+  }
+
+  public boolean hasNext() {
+    return false;
+  }
+
+  public Character next() {
+    return ' ';
+  }
+}
+'''
+solution = '''
+class Letters implements Iterator<Character> {
+  private String word;
+  private int index = 0;
+
+  Letters(String setWord) {
+    word = setWord;
+  }
+
+  public boolean hasNext() {
+    return index < word.length();
+  }
+
+  public Character next() {
+    char letter = word.charAt(index);
+    index++;
+    return letter;
+  }
+}
+'''
+hint = '''`hasNext` only compares. `next` reads, moves, then returns what it read.'''
+takeaway = '''`hasNext` looks; `next` takes and advances.'''
+[[code.tests]]
+run = '''Letters a = new Letters("hi");
+while (a.hasNext()) {
+  System.out.print(a.next());
+}'''
+expect = "hi"
+[[code.tests]]
+run = '''System.out.println(new Letters("").hasNext());'''
+expect = "false"
+[[code.tests]]
+run = '''Letters a = new Letters("q");
+System.out.println(a.hasNext() + " " + a.hasNext() + " " + a.next());'''
+expect = "true true q"
+
+[[mcq]]
+id = "test-catches-level"
+after = "Checking your work"
+ask = '''A broken `compareTo` returns 1 when `value > other.value` and -1 in every other case. Which pair of test values exposes the bug?'''
+right = ['''Two equal values''', '''The result should be 0, but this method answers -1 whenever `value` is not larger, so level pairs look smaller.''']
+wrong = [
+  ['''A small value, then a large one''', '''This gives -1, which has the correct sign, so the test passes.'''],
+  ['''A large value, then a small one''', '''This gives 1, which is also correct.'''],
+  ['''Two negative values that differ''', '''`>` orders negative numbers correctly, so the sign is right for them too.'''],
+]
+
+# ---- recall
+
+[[mcq]]
+id = "r-loop-calls"
+recall = true
+ask = '''An `Iterable` produces three values. During one complete enhanced `for` loop over it, how often are `iterator()`, `hasNext()` and `next()` called?'''
+right = ['''1, 4 and 3 times''', '''One iterator is fetched. `hasNext` answers `true` three times and then `false` once, and each `true` leads to one `next`.''']
+wrong = [
+  ['''3, 3 and 3 times''', '''The iterator is fetched once per loop, not per value, and a final check ends the loop.'''],
+  ['''1, 3 and 3 times''', '''The loop only learns it is finished from a fourth `hasNext` that returns `false`.'''],
+  ['''1, 4 and 4 times''', '''When `hasNext` returns `false`, `next` is not called.'''],
+]
+
+[[mcq]]
+id = "r-compare-strings-field"
+recall = true
+ask = '''What does this print?'''
+code = '''
+class City implements Comparable<City> {
+  String name;
+  City(String setName) {
+    name = setName;
+  }
+  public int compareTo(City other) {
+    return other.name.compareTo(name);
+  }
+}
+City[] all = {new City("Lima"), new City("Oslo"), new City("Bern")};
+Arrays.sort(all);
+System.out.println(all[0].name);
+'''
+verify = "output"
+right = ['''`Oslo`''', '''The comparison is written backwards, `other` first, so the sort is reverse alphabetical.''']
+wrong = [
+  ['''`Bern`''', '''This would be the first with `name.compareTo(other.name)`. The two sides are swapped here.'''],
+  ['''`Lima`''', '''This is the element that was first before sorting. `Arrays.sort` rearranges the array.'''],
+  ['''It does not compile''', '''A `City` is `Comparable<City>` with the right `compareTo` header, and `String` has its own `compareTo` for the body to call.'''],
+]
+
+[[mcq]]
+id = "r-two-iterators"
+recall = true
+ask = '''`nums` is an `Iterable<Integer>` over 5 and 8 that returns a new iterator each time. What does this print?'''
+code = '''
+List<Integer> nums = List.of(5, 8);
+Iterator<Integer> a = nums.iterator();
+Iterator<Integer> b = nums.iterator();
+a.next();
+System.out.println(a.next() + " " + b.next());
+'''
+verify = "output"
+right = ['''`8 5`''', '''`a` has already handed out 5. `b` has its own position and is still at the start.''']
+wrong = [
+  ['''`8 8`''', '''This treats `a` and `b` as sharing one position.'''],
+  ['''`5 5`''', '''The earlier `a.next()` did advance `a`, although its value was thrown away.'''],
+  ['''`5 8`''', '''The order in the output follows `a` then `b`, and `a` is the one that has moved.'''],
+]
+
+[[mcq]]
+id = "r-which-interface"
+recall = true
+ask = '''A class `Recipe` is written as below. Which line does **not** compile?'''
+code = '''
+class Recipe implements Comparable<Recipe> {
+  int minutes;
+  public int compareTo(Recipe other) {
+    return Integer.compare(minutes, other.minutes);
+  }
+}
+Recipe soup = new Recipe();
+System.out.println(soup.compareTo(new Recipe()));
+System.out.println(soup.compareTo(30));
+'''
+verify = "error"
+error_line = 9
+right = ['''`System.out.println(soup.compareTo(30));`''', '''`Comparable<Recipe>` means the argument must be a `Recipe`, so the compiler rejects an `int`.''']
+wrong = [
+  ['''`return Integer.compare(minutes, other.minutes);`''', '''This is the usual way to compare two `int` fields.'''],
+  ['''`System.out.println(soup.compareTo(new Recipe()));`''', '''Two recipes can be compared. Both have 0 minutes, so this prints `0`.'''],
+  ['''`Recipe soup = new Recipe();`''', '''The class has no constructor of its own, so the default one is available.'''],
+]
+

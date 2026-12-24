@@ -1,0 +1,304 @@
+[[mcq]]
+id = "map-shape"
+after = "Looking things up by name"
+ask = '''A program looks up each student's locker number by the student's name. Which line completes it?'''
+code = '''
+____
+lockers.put("Ines", 40);
+System.out.println(lockers.get("Ines") + 1);
+'''
+verify = "fill"
+prints = "41"
+right = ['''`Map<String, Integer> lockers = new HashMap<>();`''', '''The key is what you look up with, the name, and comes first. The value is the number you get back.''']
+wrong = [
+  ['''`Map<Integer, String> lockers = new HashMap<>();`''', '''This declares lookup from a number to a name, so putting a name as the key is rejected.'''],
+  ['''`Map<String, int> lockers = new HashMap<>();`''', '''A type parameter must be a class, so `int` is rejected. Use `Integer`.'''],
+  ['''`Map<String, String> lockers = new HashMap<>();`''', '''The value 40 is a number, and this map accepts only strings as values.'''],
+]
+
+[[mcq]]
+id = "put-twice"
+after = "Putting and getting"
+ask = '''What does this print?'''
+code = '''
+Map<String, Integer> m = new HashMap<>();
+m.put("a", 1);
+m.put("b", 2);
+m.put("a", 5);
+System.out.println(m.size() + " " + m.get("a"));
+'''
+verify = "output"
+right = ['''`2 5`''', '''A key appears once. The third `put` replaces the value of "a" and adds no entry.''']
+wrong = [
+  ['''`3 5`''', '''Putting an existing key does not create a second entry for it.'''],
+  ['''`2 1`''', '''`put` overwrites. The first value of "a" is not kept.'''],
+  ['''`2 6`''', '''`put` stores the value given. It does not add to the old one.'''],
+]
+
+[[mcq]]
+id = "missing-unbox"
+after = "Putting and getting"
+ask = '''What happens when this runs?'''
+code = '''
+Map<String, Integer> wins = new HashMap<>();
+wins.put("red", 3);
+System.out.println(wins.get("blue"));
+int total = wins.get("blue") + 1;
+System.out.println(total);
+'''
+verify = "throws"
+throws = "NullPointerException"
+prints = "null"
+right = ['''It prints `null`, then throws''', '''`get` returns `null` for a missing key. Printing that is fine, but adding 1 forces unboxing, which fails.''']
+wrong = [
+  ['''It throws on the first `get`''', '''A missing key is not an error for `get`. It just returns `null`.'''],
+  ['''It prints `0`, then `1`''', '''A map does not supply 0 for a missing number. `getOrDefault` would have to ask for it.'''],
+  ['''It prints `null`, then `null1`''', '''`total` is an `int`, so this is arithmetic and not string joining.'''],
+]
+
+[[type]]
+id = "default-call"
+after = "Putting and getting"
+ask = '''`scores` is a `Map<String, Integer>`. Fill in the method name so that a missing player counts as 0.'''
+code = '''
+Map<String, Integer> scores = new HashMap<>();
+int s = scores.____("Ren", 0);
+System.out.println(s);
+'''
+verify = "fill"
+prints = "0"
+answers = ["getOrDefault"]
+why = '''`getOrDefault(key, fallback)` returns the stored value, or the fallback when the key is absent. It does not add anything.'''
+
+[[mcq]]
+id = "count-line"
+after = "Counting with a map"
+ask = '''Which line correctly counts one more occurrence of `word`?'''
+code = '''
+Map<String, Integer> count = new HashMap<>();
+for (String word : new String[] {"go", "go"}) {
+  ____
+}
+System.out.println(count.get("go"));
+'''
+verify = "fill"
+prints = "2"
+right = ['''`count.put(word, count.getOrDefault(word, 0) + 1);`''', '''It reads the old count, or 0 the first time, and stores the number one higher.''']
+wrong = [
+  ['''`count.put(word, count.get(word) + 1);`''', '''On the first word `get` returns `null`, and adding 1 to it throws.'''],
+  ['''`count.put(count.getOrDefault(word, 0), 1);`''', '''This swaps key and value around: the count is used as the key. It does not compile for a `String` map.'''],
+  ['''`count.put(word, count.getOrDefault(word, 0));`''', '''This stores the old count back without adding, so it stays at 0.'''],
+]
+
+[[mcq]]
+id = "tree-order"
+after = "Walking through a map"
+ask = '''What does this print?'''
+code = '''
+Map<String, Integer> m = new TreeMap<>();
+m.put("fig", 2);
+m.put("date", 9);
+m.put("kiwi", 1);
+for (String k : m.keySet()) {
+  System.out.print(k + " ");
+}
+'''
+verify = "output"
+right = ['''`date fig kiwi`''', '''A `TreeMap` visits its keys in sorted order, here alphabetical, whatever order they were put in.''']
+wrong = [
+  ['''`fig date kiwi`''', '''This is the order of the `put` calls, which a `TreeMap` does not remember.'''],
+  ['''`kiwi fig date`''', '''This is sorted by value, 1, 2, 9. A `TreeMap` sorts by key only.'''],
+  ['''`2 9 1`''', '''`keySet` gives the keys. The numbers are the values.'''],
+]
+
+[[mcq]]
+id = "entry-loop"
+after = "Walking through a map"
+ask = '''What does this print?'''
+code = '''
+Map<String, Integer> m = new TreeMap<>();
+m.put("x", 4);
+m.put("y", 10);
+int sum = 0;
+for (Map.Entry<String, Integer> e : m.entrySet()) {
+  if (e.getKey().equals("y")) {
+    sum += e.getValue();
+  }
+}
+System.out.println(sum);
+'''
+verify = "output"
+right = ['''`10`''', '''Each entry is one pair. Only the pair with key "y" adds its value.''']
+wrong = [
+  ['''`14`''', '''The `if` lets through only one of the two entries, so 4 is not added.'''],
+  ['''`4`''', '''The key "y" is paired with 10, not with 4.'''],
+  ['''`0`''', '''`equals` compares the text of the key, so the entry for "y" does match.'''],
+]
+
+[[mcq]]
+id = "add-returns"
+after = "Sets"
+ask = '''What does this print?'''
+code = '''
+Set<String> s = new HashSet<>();
+s.add("m");
+boolean again = s.add("m");
+s.add("n");
+System.out.println(again + " " + s.size());
+'''
+verify = "output"
+right = ['''`false 2`''', '''The second `add` of "m" changes nothing and returns `false`. The set holds "m" and "n".''']
+wrong = [
+  ['''`true 3`''', '''A set never holds the same value twice, so the repeat is refused.'''],
+  ['''`false 3`''', '''If `add` returns `false`, nothing was added, so the size cannot include that call.'''],
+  ['''`true 2`''', '''`add` reports whether the set changed. The repeat changed nothing.'''],
+]
+
+[[code]]
+id = "shared-items"
+after = "Sets"
+title = "What do they share?"
+kind = "function"
+prompt = '''Write `shared`, which returns the values that appear in both lists, each once, in increasing order.'''
+starter = '''
+Set<Integer> shared(List<Integer> a, List<Integer> b) {
+  return new TreeSet<>();
+}
+'''
+solution = '''
+Set<Integer> shared(List<Integer> a, List<Integer> b) {
+  Set<Integer> inB = new HashSet<>(b);
+  Set<Integer> result = new TreeSet<>();
+  for (int value : a) {
+    if (inB.contains(value)) {
+      result.add(value);
+    }
+  }
+  return result;
+}
+'''
+hint = '''Go through one list and ask whether the other has each value. A set keeps duplicates out for you.'''
+takeaway = '''Sets remove duplicates and answer membership questions quickly; `TreeSet` also sorts.'''
+[[code.tests]]
+run = '''System.out.println(shared(List.of(5, 1, 3, 5), List.of(5, 3, 8)));'''
+expect = "[3, 5]"
+[[code.tests]]
+run = '''System.out.println(shared(List.of(1, 2), List.of(4)));'''
+expect = "[]"
+
+[[mcq]]
+id = "which-collection"
+after = "Choosing a collection"
+ask = '''A website must reject a username that has already been taken, and needs nothing else about names. What fits best?'''
+right = ['''A `HashSet<String>`''', '''Only membership matters, and a hash set answers that quickly without storing duplicates.''']
+wrong = [
+  ['''An `ArrayList<String>`''', '''It works, but `contains` checks names one after another and gets slower as users join.'''],
+  ['''A `HashMap<String, Integer>`''', '''A map is for attaching a value to each key. There is no value to attach here.'''],
+  ['''A `String[]` of fixed size''', '''The number of users keeps growing, and an array cannot grow.'''],
+]
+
+[[code]]
+id = "invert-map"
+after = "Walking through a map"
+title = "Who sits where?"
+kind = "function"
+prompt = '''`seats` maps each name to a seat number, and no two names share a seat. Write `bySeat`, which returns a map from seat number to name, ordered by seat.'''
+starter = '''
+Map<Integer, String> bySeat(Map<String, Integer> seats) {
+  return new TreeMap<>();
+}
+'''
+solution = '''
+Map<Integer, String> bySeat(Map<String, Integer> seats) {
+  Map<Integer, String> result = new TreeMap<>();
+  for (Map.Entry<String, Integer> entry : seats.entrySet()) {
+    result.put(entry.getValue(), entry.getKey());
+  }
+  return result;
+}
+'''
+hint = '''Walk the entries and put each one into the new map the other way round.'''
+takeaway = '''`entrySet` hands you key and value together.'''
+[[code.tests]]
+run = '''System.out.println(bySeat(Map.of("Ivy", 9, "Lu", 2)));'''
+expect = "{2=Lu, 9=Ivy}"
+[[code.tests]]
+run = '''System.out.println(bySeat(Map.of()));'''
+expect = "{}"
+
+# ---- recall
+
+[[mcq]]
+id = "r-default-no-insert"
+recall = true
+ask = '''What does this print?'''
+code = '''
+Map<String, Integer> m = new HashMap<>();
+int n = m.getOrDefault("k", 7);
+System.out.println(n + " " + m.size());
+'''
+verify = "output"
+right = ['''`7 0`''', '''`getOrDefault` only reads. It hands back the fallback and leaves the map empty.''']
+wrong = [
+  ['''`7 1`''', '''The fallback is returned but not stored. Only `put` adds an entry.'''],
+  ['''`0 0`''', '''For a missing key the result is the fallback you gave, which is 7.'''],
+  ['''`null 0`''', '''That is what `get` would give. `getOrDefault` replaces the missing value.'''],
+]
+
+[[mcq]]
+id = "r-dedupe"
+recall = true
+ask = '''What does this print?'''
+code = '''
+List<Integer> data = List.of(3, 1, 3, 2, 1);
+Set<Integer> set = new TreeSet<>(data);
+System.out.println(set + " " + data.size());
+'''
+verify = "output"
+right = ['''`[1, 2, 3] 5`''', '''The set gets each value once, sorted. Building it does not alter the list, which still has five elements.''']
+wrong = [
+  ['''`[3, 1, 2] 5`''', '''A `TreeSet` sorts its values. It does not keep the order of first appearance.'''],
+  ['''`[1, 2, 3] 3`''', '''`data` is a separate list and keeps its repeats.'''],
+  ['''`[1, 1, 2, 3, 3] 5`''', '''A set cannot hold the same value twice.'''],
+]
+
+[[mcq]]
+id = "r-no-index"
+recall = true
+ask = '''Which line does **not** compile?'''
+code = '''
+Set<String> tags = new HashSet<>();
+tags.add("new");
+boolean has = tags.contains("new");
+String first = tags.get(0);
+tags.remove("new");
+'''
+verify = "error"
+error_line = 4
+right = ['''`String first = tags.get(0);`''', '''A set has no positions, so it has no `get`. Loop over it or ask with `contains`.''']
+wrong = [
+  ['''`tags.add("new");`''', '''Adding to a set is the normal way to fill it.'''],
+  ['''`boolean has = tags.contains("new");`''', '''`contains` is the main question a set answers, and returns a `boolean`.'''],
+  ['''`tags.remove("new");`''', '''A set can remove a value you name. No position is needed.'''],
+]
+
+[[mcq]]
+id = "r-map-shared"
+recall = true
+ask = '''What does this print?'''
+code = '''
+void bump(Map<String, Integer> m) {
+  m.put("n", m.getOrDefault("n", 0) + 1);
+}
+Map<String, Integer> visits = new HashMap<>();
+bump(visits);
+bump(visits);
+System.out.println(visits.size() + " " + visits.get("n"));
+'''
+verify = "output"
+right = ['''`1 2`''', '''Both calls work on the same map. The first stores 1 under "n", and the second replaces it with 2.''']
+wrong = [
+  ['''`2 2`''', '''The key "n" exists once. The second `put` replaces its value.'''],
+  ['''`0 null`''', '''The method receives a reference to the same map, so its changes are visible outside.'''],
+  ['''`1 1`''', '''The second call reads the stored 1 and writes back 2.'''],
+]

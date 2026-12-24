@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="cs124-token" content="__CS124_TOKEN__">
+<title>Lists and Type Parameters: Java lesson and practice | CS 124 UIUC</title>
+<meta name="description" content="A list holds values in order and grows or shrinks as needed; learn ArrayList, type parameters, wrapper classes, and how to remove items without skipping any.">
+<link rel="canonical" href="https://agikukudala.github.io/UIUC-CS124_prof/lessons/21-lists-and-type-parameters.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Lists and Type Parameters: Java lesson and practice | CS 124 UIUC">
+<meta property="og:url" content="https://agikukudala.github.io/UIUC-CS124_prof/lessons/21-lists-and-type-parameters.html">
+<meta property="og:image" content="https://agikukudala.github.io/UIUC-CS124_prof/docs/question.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="A list holds values in order and grows or shrinks as needed; learn ArrayList, type parameters, wrapper classes, and how to remove items without skipping any.">
+<script>try{var t=localStorage.getItem('cs124:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body class="lesson" data-lesson="21">
+<header class="topbar">
+  <a class="brand" href="../index.html"><strong>CS 124</strong><span>Study site</span></a>
+  <nav aria-label="Site">
+    <a href="../index.html">Lessons</a>
+    <a href="../review.html">Review<span class="badge" data-due hidden></span></a>
+    <a href="../playground.html">Playground</a>
+    <a href="../proficiency-exam.html">Prof exam</a>
+  </nav>
+  <div class="tools">
+    <span class="compiler" data-compiler><i></i><span>Compiler</span></span>
+    <button class="theme" type="button" data-theme-toggle aria-label="Switch between light and dark mode"><i aria-hidden="true"></i></button>
+  </div>
+</header>
+<div class="offline" data-offline hidden></div>
+
+<div class="layout">
+  <aside class="toc" aria-label="On this page">
+    <p class="tag">Reading</p><ol><li><a href="#when-an-array-is-too-rigid" data-marks="q:21.size-changes"><span>When an array is too rigid</span></a></li><li><a href="#type-parameters" data-marks="q:21.declare-list q:21.of-unchangeable"><span>Type parameters</span></a></li><li><a href="#the-basic-operations" data-marks="q:21.add-versus-set"><span>The basic operations</span></a></li><li><a href="#wrapper-classes-and-boxing" data-marks="q:21.boxing-null"><span>Wrapper classes and boxing</span></a></li><li><a href="#comparing-boxed-values" data-marks="q:21.equals-boxed q:21.mixed-compare c:21.count-matches"><span>Comparing boxed values</span></a></li><li><a href="#remove-by-index-or-value" data-marks="q:21.remove-int q:21.remove-value"><span>Remove by index or value</span></a></li><li><a href="#removing-while-looping" data-marks="q:21.skip-neighbor c:21.drop-short"><span>Removing while looping</span></a></li><li><a href="#arrays-or-lists" data-marks="q:21.reassigned-parameter"><span>Arrays or lists</span></a></li><li><a href="#recap" data-marks=""><span>Recap</span></a></li></ol>
+    <p class="tag">Then</p><ol><li><a href="#drill" data-marks="q:21.r-shared-list q:21.r-foreach-remove q:21.r-which-count q:21.r-index-bounds"><span>Drill</span></a></li></ol>
+    <p class="tag">In VS Code</p><ol><li><a href="#problem-1" data-pmark="21-1"><span>Cloakroom Tickets</span></a></li><li><a href="#problem-2" data-pmark="21-2"><span>Temperature Alerts</span></a></li><li><a href="#problem-3" data-pmark="21-3"><span>Clear The Done Tasks</span></a></li><li><a href="#problem-4" data-pmark="21-4"><span>Merge The Queues</span></a></li></ol>
+  </aside>
+  <main>
+    <header class="lesson-head">
+      <p class="eyebrow">Week 5, lesson 21 of 70</p>
+      <h1>Lists and Type Parameters</h1>
+      <p class="lede">A list holds values in order and grows or shrinks as needed; learn ArrayList, type parameters, wrapper classes, and how to remove items without skipping any.</p>
+    </header>
+    <section class="warmup" data-warmup hidden></section>
+    <article class="prose tutorial">
+<h2 id="when-an-array-is-too-rigid">When an array is too rigid</h2>
+<p>Suppose your program keeps the names of people waiting for a table. People arrive, people give up and leave, and nobody knows in advance how many there will be. With an array you would have to guess a size, count how many elements are really in use, copy everything into a bigger array when it fills, and shift elements by hand when someone leaves.</p>
+<p>A <strong>list</strong> does all of that for you. It holds values in order, numbered from 0 like an array, and it changes size as you add and remove them.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.ArrayList</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.List</span><span class="p">;</span>
+
+<span class="n">List</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">queue</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ArrayList</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+<span class="n">queue</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="s">"Mira"</span><span class="p">);</span>
+<span class="n">queue</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="s">"Devon"</span><span class="p">);</span>
+<span class="n">queue</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="s">"Sol"</span><span class="p">);</span>
+<span class="n">queue</span><span class="p">.</span><span class="na">remove</span><span class="p">(</span><span class="s">"Devon"</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">queue</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">queue</span><span class="p">.</span><span class="na">size</span><span class="p">());</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>[Mira, Sol]
+2</pre></div>
+<p>Two names are involved in that declaration. <code>List</code> describes what a list can do. <code>ArrayList</code> is one particular kind of list, built on top of an array that it replaces with a bigger one whenever it runs out of room. Both live in <code>java.util</code>.</p>
+<p>The convention is to declare the variable as <code>List</code> and create it as <code>ArrayList</code>. The rest of your code then only depends on list behavior, so you could switch to another kind of list by changing one line.</p>
+<section class="deck" data-deck="21.size-changes" aria-label="Check yourself"></section>
+<h2 id="type-parameters">Type parameters</h2>
+<p>The <code>&lt;String&gt;</code> in angle brackets is a <strong>type parameter</strong>: it tells the list what type of value it holds. A <code>List&lt;String&gt;</code> holds strings and nothing else.</p>
+<p>On the right side you can write <code>&lt;&gt;</code>, called the <strong>diamond</strong>, and Java fills in the type from the left side.</p>
+<p>The compiler enforces the parameter. This is the main reason it exists: a mistake is reported before the program runs, and values come out with their type already known, so no cast is needed.</p>
+<div class="code bad"><div class="code-bar"><span class="code-lang">Java</span><span class="code-flag">Won't compile</span><button class="run" type="button" data-run>See the error</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.ArrayList</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.List</span><span class="p">;</span>
+
+<span class="n">List</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">words</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ArrayList</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+<span class="n">words</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="mi">42</span><span class="p">);</span><span class="w">   </span><span class="c1">// error: an int is not a String</span></code></pre></div>
+<p>Type parameters must be class types. <code>List&lt;int&gt;</code> does not compile, and you will see how to store numbers shortly.</p>
+<p>If you want a list that already has some values, <code>List.of</code> builds one. That list cannot be changed, so copy it into an <code>ArrayList</code> when you need to add or remove:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.ArrayList</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.List</span><span class="p">;</span>
+
+<span class="n">List</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">days</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ArrayList</span><span class="o">&lt;&gt;</span><span class="p">(</span><span class="n">List</span><span class="p">.</span><span class="na">of</span><span class="p">(</span><span class="s">"Mon"</span><span class="p">,</span><span class="w"> </span><span class="s">"Tue"</span><span class="p">));</span>
+<span class="n">days</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="s">"Wed"</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">days</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>[Mon, Tue, Wed]</pre></div>
+<p>You may also see <code>Arrays.asList</code>, which views an array, or a few values, as a list. Its size cannot change, so wrap it the same way: <code>new ArrayList&lt;&gt;(Arrays.asList("Mon", "Tue"))</code>.</p>
+<p>Leaving the type parameter off altogether gives a <strong>raw</strong> <code>List</code>. It still compiles, with a warning, but it accepts any object, and everything comes back out as <code>Object</code>. The mistake then appears far from where it was made:</p>
+<div class="code bad"><div class="code-bar"><span class="code-lang">Java</span><span class="code-flag">Throws an exception</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.ArrayList</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.List</span><span class="p">;</span>
+
+<span class="n">List</span><span class="w"> </span><span class="n">mixed</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ArrayList</span><span class="p">();</span>
+<span class="n">mixed</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="s">"five"</span><span class="p">);</span>
+<span class="n">mixed</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="mi">5</span><span class="p">);</span>
+<span class="n">String</span><span class="w"> </span><span class="n">text</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">String</span><span class="p">)</span><span class="w"> </span><span class="n">mixed</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="mi">1</span><span class="p">);</span><span class="w">   </span><span class="c1">// an Integer is not a String</span></code></pre></div>
+<p>Always write the type parameter.</p>
+<section class="deck" data-deck="21.declare-list 21.of-unchangeable" aria-label="Check yourself"></section>
+<h2 id="the-basic-operations">The basic operations</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Call</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>add(value)</code></td>
+<td>puts the value at the end</td>
+</tr>
+<tr>
+<td><code>add(index, value)</code></td>
+<td>inserts it there, moving later values up</td>
+</tr>
+<tr>
+<td><code>get(index)</code></td>
+<td>returns the value at that index</td>
+</tr>
+<tr>
+<td><code>set(index, value)</code></td>
+<td>replaces the value at that index</td>
+</tr>
+<tr>
+<td><code>remove(index)</code></td>
+<td>removes it, moving later values down</td>
+</tr>
+<tr>
+<td><code>size()</code></td>
+<td>how many values the list holds</td>
+</tr>
+<tr>
+<td><code>contains(value)</code></td>
+<td>whether an equal value is in the list</td>
+</tr>
+<tr>
+<td><code>indexOf(value)</code></td>
+<td>the first index of an equal value, or -1</td>
+</tr>
+<tr>
+<td><code>isEmpty()</code></td>
+<td>whether the size is 0</td>
+</tr>
+</tbody>
+</table></div>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.ArrayList</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.List</span><span class="p">;</span>
+
+<span class="n">List</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">stops</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ArrayList</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+<span class="n">stops</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="s">"Park"</span><span class="p">);</span>
+<span class="n">stops</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="s">"Mill"</span><span class="p">);</span>
+<span class="n">stops</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="s">"Bank"</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">stops</span><span class="p">);</span>
+<span class="n">stops</span><span class="p">.</span><span class="na">set</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="s">"Zoo"</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">stops</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="mi">0</span><span class="p">));</span>
+<span class="n">stops</span><span class="p">.</span><span class="na">remove</span><span class="p">(</span><span class="mi">1</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">stops</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">stops</span><span class="p">.</span><span class="na">indexOf</span><span class="p">(</span><span class="s">"Mill"</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>[Park, Bank, Mill]
+Zoo
+[Zoo, Mill]
+1</pre></div>
+<p>Notice the difference between <code>add(1, "Bank")</code> and <code>set(1, "Bank")</code>. The first makes the list longer. The second overwrites what was there.</p>
+<p>Three ways to ask "how many" are now in play, and they are easy to mix up: an array has <code>length</code> with no parentheses, a <code>String</code> has <code>length()</code>, and a list has <code>size()</code>.</p>
+<p>Lists use <code>[...]</code> only when printed. To read an element you must call <code>get</code>; <code>stops[0]</code> does not compile. An index outside <code>0</code> to <code>size() - 1</code> stops the program with an <code>IndexOutOfBoundsException</code>, just as an array would.</p>
+<p><code>contains</code>, <code>indexOf</code> and <code>remove(value)</code> compare with <code>equals</code>, so they find a string with the same text even if it is a different object.</p>
+<p>To visit every element, use an enhanced <code>for</code> loop or an indexed one:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.List</span><span class="p">;</span>
+
+<span class="n">List</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">pets</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">List</span><span class="p">.</span><span class="na">of</span><span class="p">(</span><span class="s">"cat"</span><span class="p">,</span><span class="w"> </span><span class="s">"newt"</span><span class="p">,</span><span class="w"> </span><span class="s">"crow"</span><span class="p">);</span>
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">pet</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">pets</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">print</span><span class="p">(</span><span class="n">pet</span><span class="p">.</span><span class="na">length</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" "</span><span class="p">);</span>
+<span class="p">}</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">();</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>3 4 4 </pre></div>
+<section class="deck" data-deck="21.add-versus-set" aria-label="Check yourself"></section>
+<h2 id="wrapper-classes-and-boxing">Wrapper classes and boxing</h2>
+<p>A list can only hold objects, and <code>int</code>, <code>double</code> and <code>boolean</code> are not objects. For each primitive type Java has a matching class, called a <strong>wrapper class</strong>, whose objects each hold one value.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Primitive</th>
+<th>Wrapper</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>int</code></td>
+<td><code>Integer</code></td>
+</tr>
+<tr>
+<td><code>double</code></td>
+<td><code>Double</code></td>
+</tr>
+<tr>
+<td><code>boolean</code></td>
+<td><code>Boolean</code></td>
+</tr>
+<tr>
+<td><code>char</code></td>
+<td><code>Character</code></td>
+</tr>
+<tr>
+<td><code>long</code></td>
+<td><code>Long</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>So a list of whole numbers is a <code>List&lt;Integer&gt;</code>. Java converts for you in both directions. Turning a primitive into its wrapper is called <strong>boxing</strong>, and the reverse is <strong>unboxing</strong>.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.ArrayList</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.List</span><span class="p">;</span>
+
+<span class="n">List</span><span class="o">&lt;</span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">scores</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ArrayList</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+<span class="n">scores</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="mi">70</span><span class="p">);</span><span class="w">            </span><span class="c1">// boxing</span>
+<span class="n">scores</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="mi">85</span><span class="p">);</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">total</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">score</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">scores</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="c1">// unboxing</span>
+<span class="w">  </span><span class="n">total</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">score</span><span class="p">;</span>
+<span class="p">}</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">total</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>155</pre></div>
+<p>Boxing works on single values, not on whole arrays. An <code>int[]</code> never turns into an <code>Integer[]</code>, so <code>Arrays.asList</code> on an <code>int[]</code> gives a list with one element, the array itself. To get a list of its numbers, add them one at a time in a loop.</p>
+<div class="code bad"><div class="code-bar"><span class="code-lang">Java</span><span class="code-flag">Won't compile</span><button class="run" type="button" data-run>See the error</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">raw</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">};</span>
+<span class="n">Integer</span><span class="o">[]</span><span class="w"> </span><span class="n">boxed</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">raw</span><span class="p">;</span><span class="w">   </span><span class="c1">// error: incompatible types</span></code></pre></div>
+<p>One difference from primitives: a wrapper variable can be <code>null</code>, meaning no value at all. Unboxing <code>null</code> stops the program with a <code>NullPointerException</code>, even though no method call is visible:</p>
+<div class="code bad"><div class="code-bar"><span class="code-lang">Java</span><span class="code-flag">Throws an exception</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="n">Integer</span><span class="w"> </span><span class="n">missing</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">null</span><span class="p">;</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">missing</span><span class="p">;</span></code></pre></div>
+<section class="deck" data-deck="21.boxing-null" aria-label="Check yourself"></section>
+<h2 id="comparing-boxed-values">Comparing boxed values</h2>
+<p>Because wrappers are objects, <code>==</code> between two of them asks whether they are the same object, not whether they hold the same number.</p>
+<p>Java keeps one shared object for each small <code>Integer</code> from -128 to 127 and reuses it when boxing. So <code>==</code> happens to give <code>true</code> for small numbers. For larger numbers you generally get two different objects. Code that uses <code>==</code> can therefore pass every test with small numbers and fail later with big ones.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="n">Integer</span><span class="w"> </span><span class="n">small</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">100</span><span class="p">;</span>
+<span class="n">Integer</span><span class="w"> </span><span class="n">alsoSmall</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">100</span><span class="p">;</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">small</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">alsoSmall</span><span class="p">);</span>
+
+<span class="n">Integer</span><span class="w"> </span><span class="n">big</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">5000</span><span class="p">;</span>
+<span class="n">Integer</span><span class="w"> </span><span class="n">alsoBig</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">5000</span><span class="p">;</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">big</span><span class="p">.</span><span class="na">equals</span><span class="p">(</span><span class="n">alsoBig</span><span class="p">));</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">plain</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">5000</span><span class="p">;</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">big</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">plain</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>true
+true
+true</pre></div>
+<p>The last line is safe for a different reason: when one side of <code>==</code> is a primitive, the wrapper is unboxed and the numbers are compared.</p>
+<div class="admonition warning">
+<p class="admonition-title">Common mistake: == between two Integer values</p>
+<p><code>list.get(i) == list.get(j)</code> compares objects. Use <code>list.get(i).equals(list.get(j))</code>, or store one of them in an <code>int</code> first.</p>
+</div>
+<section class="deck" data-deck="21.equals-boxed 21.mixed-compare" aria-label="Check yourself"></section><section class="exercise" id="ex-count-matches" data-exercise="21.count-matches" aria-label="Exercise"></section>
+<h2 id="remove-by-index-or-value">Remove by index or value</h2>
+<p>A list has two methods named <code>remove</code>. One takes an <code>int</code> index. The other takes a value and removes the first element equal to it, returning <code>true</code> if it found one.</p>
+<p>With a list of strings there is no confusion. With a <code>List&lt;Integer&gt;</code> there is, and Java's rule is strict: an <code>int</code> argument means an index.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.ArrayList</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.List</span><span class="p">;</span>
+
+<span class="n">List</span><span class="o">&lt;</span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">numbers</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ArrayList</span><span class="o">&lt;&gt;</span><span class="p">(</span><span class="n">List</span><span class="p">.</span><span class="na">of</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="mi">20</span><span class="p">,</span><span class="w"> </span><span class="mi">30</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">));</span>
+<span class="n">numbers</span><span class="p">.</span><span class="na">remove</span><span class="p">(</span><span class="mi">1</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">numbers</span><span class="p">);</span>
+<span class="n">numbers</span><span class="p">.</span><span class="na">remove</span><span class="p">(</span><span class="n">Integer</span><span class="p">.</span><span class="na">valueOf</span><span class="p">(</span><span class="mi">1</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">numbers</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>[10, 30, 1]
+[10, 30]</pre></div>
+<p>The first call removed the element at index 1, which was 20. <code>Integer.valueOf(1)</code> makes a boxed value, so the second call removed the number 1.</p>
+<section class="deck" data-deck="21.remove-int 21.remove-value" aria-label="Check yourself"></section>
+<h2 id="removing-while-looping">Removing while looping</h2>
+<p>When you remove an element, everything after it moves down one index. A loop that then moves forward skips an element:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.ArrayList</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.List</span><span class="p">;</span>
+
+<span class="n">List</span><span class="o">&lt;</span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">nums</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ArrayList</span><span class="o">&lt;&gt;</span><span class="p">(</span><span class="n">List</span><span class="p">.</span><span class="na">of</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">));</span>
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">nums</span><span class="p">.</span><span class="na">size</span><span class="p">();</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">nums</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="n">i</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">nums</span><span class="p">.</span><span class="na">remove</span><span class="p">(</span><span class="n">i</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">nums</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>[3, -2, 5]</pre></div>
+<p>After -1 was removed at index 1, -2 slid into index 1, and <code>i++</code> moved on to index 2. There are two good fixes. Loop from the end, so that only elements you have already checked move:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.ArrayList</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.List</span><span class="p">;</span>
+
+<span class="n">List</span><span class="o">&lt;</span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">nums</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ArrayList</span><span class="o">&lt;&gt;</span><span class="p">(</span><span class="n">List</span><span class="p">.</span><span class="na">of</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">));</span>
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">nums</span><span class="p">.</span><span class="na">size</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">--</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">nums</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="n">i</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">nums</span><span class="p">.</span><span class="na">remove</span><span class="p">(</span><span class="n">i</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">nums</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>[3, 5]</pre></div>
+<p>Or leave the original alone and build a new list of the values you want to keep. This is often the clearest.</p>
+<p>Removing during an enhanced <code>for</code> loop is worse. The loop notices that the list changed underneath it and, in most cases, throws a <code>ConcurrentModificationException</code>:</p>
+<div class="code bad"><div class="code-bar"><span class="code-lang">Java</span><span class="code-flag">Throws an exception</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.ArrayList</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.List</span><span class="p">;</span>
+
+<span class="n">List</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">tasks</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ArrayList</span><span class="o">&lt;&gt;</span><span class="p">(</span><span class="n">List</span><span class="p">.</span><span class="na">of</span><span class="p">(</span><span class="s">"a"</span><span class="p">,</span><span class="w"> </span><span class="s">"b"</span><span class="p">,</span><span class="w"> </span><span class="s">"c"</span><span class="p">));</span>
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">task</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">tasks</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">task</span><span class="p">.</span><span class="na">equals</span><span class="p">(</span><span class="s">"a"</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">tasks</span><span class="p">.</span><span class="na">remove</span><span class="p">(</span><span class="n">task</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span></code></pre></div>
+<p>Do not rely on the exception to protect you. In a few positions it is not thrown and elements are silently skipped. Never add to or remove from a list inside a for-each loop over that list.</p>
+<section class="deck" data-deck="21.skip-neighbor" aria-label="Check yourself"></section><section class="exercise" id="ex-drop-short" data-exercise="21.drop-short" aria-label="Exercise"></section>
+<h2 id="arrays-or-lists">Arrays or lists</h2>
+<p>Lists do not make arrays obsolete. Choose by what the program needs.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Array</th>
+<th>List</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Can the size change?</td>
+<td>no</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>How do you read position <code>i</code>?</td>
+<td><code>a[i]</code></td>
+<td><code>list.get(i)</code></td>
+</tr>
+<tr>
+<td>Can it hold <code>int</code> directly?</td>
+<td>yes</td>
+<td>no, it holds <code>Integer</code></td>
+</tr>
+<tr>
+<td>What does printing it show?</td>
+<td>not the elements</td>
+<td>the elements</td>
+</tr>
+</tbody>
+</table></div>
+<p>Use an array when the number of values is known and fixed, such as the twelve months, or when you work with a great many primitive values. Use a list when values come and go, or when you cannot count them before you start collecting. Most programs that gather data as they run want a list.</p>
+<p>A list is also an object that methods can share. If you pass a list to a method and the method adds to it, the caller sees the new value, because both refer to the same list. That is the same behavior you saw with arrays, with one difference: the list can also come back longer or shorter than it went in. Say clearly in your code whether a method changes the list it is given or builds a new one, and do not mix the two by accident.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.ArrayList</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.List</span><span class="p">;</span>
+
+<span class="kt">void</span><span class="w"> </span><span class="nf">addTwice</span><span class="p">(</span><span class="n">List</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">list</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">word</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">list</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="n">word</span><span class="p">);</span>
+<span class="w">  </span><span class="n">list</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="n">word</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="n">List</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">echoes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ArrayList</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+<span class="n">addTwice</span><span class="p">(</span><span class="n">echoes</span><span class="p">,</span><span class="w"> </span><span class="s">"hey"</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">echoes</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>[hey, hey]</pre></div>
+<section class="deck" data-deck="21.reassigned-parameter" aria-label="Check yourself"></section>
+<h2 id="recap">Recap</h2>
+<ul>
+<li><code>List&lt;String&gt; names = new ArrayList&lt;&gt;();</code> declares a list that grows and shrinks.</li>
+<li>The type parameter must be a class. Use <code>Integer</code>, <code>Double</code>, <code>Boolean</code> or <code>Character</code> for primitives.</li>
+<li><code>add</code>, <code>get</code>, <code>set</code>, <code>remove</code>, <code>size</code>, <code>contains</code> and <code>indexOf</code> are the everyday methods.</li>
+<li>A list from <code>List.of</code> cannot be changed; copy it into an <code>ArrayList</code>.</li>
+<li>Compare boxed numbers with <code>equals</code>, not <code>==</code>. Unboxing <code>null</code> throws.</li>
+<li>In a <code>List&lt;Integer&gt;</code>, <code>remove(2)</code> removes index 2 and <code>remove(Integer.valueOf(2))</code> removes the value 2.</li>
+<li>Removing shifts later elements. Loop backwards or build a new list, and never remove inside a for-each loop.</li>
+</ul>
+    </article>
+    <section class="drill-section" id="drill">
+      <h2>Drill</h2>
+      <p>New questions on what you just read, plus anything you missed on the way and a few from earlier lessons. Misses come back at the end.</p>
+      <div data-drill="21.r-shared-list 21.r-foreach-remove 21.r-which-count 21.r-index-bounds"></div>
+    </section>
+    <section class="problems" id="problems">
+      <h2>Four problems</h2>
+      <p>Do these in VS Code. <strong>Open in VS Code</strong> creates the file with the starting code and both examples, and <strong>Check my file</strong> compiles what you saved and compares the output.</p>
+      
+<article class="problem" id="problem-1" data-key="21-1">
+  <header><p class="eyebrow">Problem 1 <span class="pill easy">Easy</span></p>
+    <h3>Cloakroom Tickets</h3>
+    <label class="solved"><input type="checkbox" data-solved="21-1"><span>Solved</span></label></header>
+  <div class="prose"><p>A cloakroom keeps the ticket numbers of the coats it is holding, in the order they arrived. Write <code>collect</code>, which hands back a coat: remove the given ticket number from the list, and report whether it was there.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>tickets</code>: a <code>List&lt;Integer&gt;</code> of ticket numbers, which can be changed.</li>
+<li><code>ticket</code>: the number on the slip the customer shows.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p><code>true</code> if the ticket was in the list and has been removed, otherwise <code>false</code>.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>import java.util.ArrayList;
+import java.util.List;
+
+List&lt;Integer&gt; tickets = new ArrayList&lt;&gt;(List.of(14, 2, 9));
+System.out.println(collect(tickets, 2));
+System.out.println(tickets);</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>true
+[14, 9]</pre></div></div></div><div class="why"><p>Ticket 2 is removed. The element at index 2, which is 9, stays.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>List&lt;Integer&gt; tickets = new ArrayList&lt;&gt;(List.of(14, 2));
+System.out.println(collect(tickets, 1));
+System.out.println(tickets);</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>false
+[14, 2]</pre></div></div></div><div class="why"><p>There is no ticket 1, so nothing is removed, even though there is an element at index 1.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Ticket numbers are not repeated.</li>
+<li>Do not write a loop.</li>
+</ul></div>
+  <div class="vs" data-vs="21-1"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>A list has two <code>remove</code> methods. An <code>int</code> argument picks the one you do not want.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.List</span><span class="p">;</span>
+
+<span class="kt">boolean</span><span class="w"> </span><span class="nf">collect</span><span class="p">(</span><span class="n">List</span><span class="o">&lt;</span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">tickets</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">ticket</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">tickets</span><span class="p">.</span><span class="na">remove</span><span class="p">(</span><span class="n">Integer</span><span class="p">.</span><span class="na">valueOf</span><span class="p">(</span><span class="n">ticket</span><span class="p">));</span>
+<span class="p">}</span></code></pre></div>
+<p>Boxing the number with <code>Integer.valueOf</code> selects the <code>remove</code> that takes a value, which already returns whether it found one.</p></div></details>
+</article>
+<article class="problem" id="problem-2" data-key="21-2">
+  <header><p class="eyebrow">Problem 2 <span class="pill medium">Medium</span></p>
+    <h3>Temperature Alerts</h3>
+    <label class="solved"><input type="checkbox" data-solved="21-2"><span>Solved</span></label></header>
+  <div class="prose"><p>A greenhouse records temperatures through the day. Write <code>alerts</code>, which returns a new list holding, in the same order, only the readings that are strictly above a limit.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>readings</code>: an <code>int</code> array of temperatures.</li>
+<li><code>limit</code>: the highest temperature that is still fine.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>A <code>List&lt;Integer&gt;</code> of the readings above <code>limit</code>. It is empty if there are none.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>import java.util.List;
+
+int[] readings = {21, 30, 25, 31};
+System.out.println(alerts(readings, 25));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>[30, 31]</pre></div></div></div><div class="why"><p>25 is not above 25, so it is left out.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(alerts(new int[] {10, 12}, 25));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>[]</pre></div></div></div><div class="why"><p>Nothing is too warm, so the list is empty. It is still a list, not <code>null</code>.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>The array may be empty.</li>
+<li>Do not change the array.</li>
+</ul></div>
+  <div class="vs" data-vs="21-2"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>You cannot know the size of the result before looking at the readings. That is exactly what a list is for.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.ArrayList</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.List</span><span class="p">;</span>
+
+<span class="n">List</span><span class="o">&lt;</span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">alerts</span><span class="p">(</span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">readings</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">limit</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">List</span><span class="o">&lt;</span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ArrayList</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">reading</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">readings</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">reading</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">limit</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">result</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="n">reading</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">result</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p>The list starts empty and grows by one for each reading that qualifies. Each <code>int</code> is boxed as it is added.</p></div></details>
+</article>
+<article class="problem" id="problem-3" data-key="21-3">
+  <header><p class="eyebrow">Problem 3 <span class="pill medium">Medium</span></p>
+    <h3>Clear The Done Tasks</h3>
+    <label class="solved"><input type="checkbox" data-solved="21-3"><span>Solved</span></label></header>
+  <div class="prose"><p>A to-do list marks finished tasks by starting their text with <code>x</code>. Write <code>clearDone</code>, which removes every finished task from the list it is given and returns how many it removed.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>tasks</code>: a <code>List&lt;String&gt;</code> that can be changed.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>The number of tasks removed, as an <code>int</code>. The list keeps the unfinished tasks in their original order.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>import java.util.ArrayList;
+import java.util.List;
+
+List&lt;String&gt; tasks = new ArrayList&lt;&gt;(List.of(&quot;x mail&quot;, &quot;x dishes&quot;, &quot;laundry&quot;, &quot;x rent&quot;));
+System.out.println(clearDone(tasks));
+System.out.println(tasks);</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>3
+[laundry]</pre></div></div></div><div class="why"><p>The first two finished tasks sit next to each other, and both are removed.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>List&lt;String&gt; tasks = new ArrayList&lt;&gt;(List.of(&quot;xylophone practice&quot;));
+System.out.println(clearDone(tasks));
+System.out.println(tasks);</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>0
+[xylophone practice]</pre></div></div></div><div class="why"><p>The mark is an <code>x</code> followed by a space. A word that merely begins with <code>x</code> is not finished.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Change the list in place. Do not return a new one.</li>
+<li>No task is <code>null</code>.</li>
+</ul></div>
+  <div class="vs" data-vs="21-3"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Which direction can you walk so that a removal does not move anything you have not checked? <code>startsWith</code> tells you how a string begins.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.List</span><span class="p">;</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">clearDone</span><span class="p">(</span><span class="n">List</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">tasks</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">removed</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">tasks</span><span class="p">.</span><span class="na">size</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">--</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">tasks</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="n">i</span><span class="p">).</span><span class="na">startsWith</span><span class="p">(</span><span class="s">"x "</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">tasks</span><span class="p">.</span><span class="na">remove</span><span class="p">(</span><span class="n">i</span><span class="p">);</span>
+<span class="w">      </span><span class="n">removed</span><span class="o">++</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">removed</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p>Walking from the last index down means a removal only moves elements that have already been examined. <code>startsWith("x ")</code> includes the space, so other words are safe.</p></div></details>
+</article>
+<article class="problem" id="problem-4" data-key="21-4">
+  <header><p class="eyebrow">Problem 4 <span class="pill hard">Hard</span></p>
+    <h3>Merge The Queues</h3>
+    <label class="solved"><input type="checkbox" data-solved="21-4"><span>Solved</span></label></header>
+  <div class="prose"><p>A ticket office has two queues and is about to close one window. Write <code>zip</code>, which builds a single line by taking people alternately: the first from the left queue, the first from the right queue, the second from the left, and so on. When one queue runs out, the rest of the other follows in order.</p>
+<p>A person who already appears in the merged line (they were holding a place in both queues) must not be added again.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>left</code>, <code>right</code>: two <code>List&lt;String&gt;</code> of names.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>A new <code>List&lt;String&gt;</code>. Neither input list is changed.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>import java.util.List;
+
+System.out.println(zip(List.of(&quot;Ana&quot;, &quot;Ben&quot;), List.of(&quot;Cy&quot;, &quot;Dee&quot;, &quot;Eli&quot;)));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>[Ana, Cy, Ben, Dee, Eli]</pre></div></div></div><div class="why"><p>The queues alternate until the left one is used up, then Eli follows.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(zip(List.of(&quot;Fay&quot;, &quot;Gus&quot;), List.of(&quot;Gus&quot;, &quot;Fay&quot;, &quot;Hal&quot;)));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>[Fay, Gus, Hal]</pre></div></div></div><div class="why"><p>After Fay and Gus have joined, their second places are skipped.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Either list may be empty.</li>
+<li>The input lists cannot be changed (they may come from <code>List.of</code>).</li>
+<li>Names are compared exactly.</li>
+</ul></div>
+  <div class="vs" data-vs="21-4"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>One loop over positions, running as long as either list still has one, is enough. At each position, check the left list and then the right, each only if the position exists. A small helper keeps the "add if new" rule in one place.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.ArrayList</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.List</span><span class="p">;</span>
+
+<span class="kt">void</span><span class="w"> </span><span class="nf">addIfNew</span><span class="p">(</span><span class="n">List</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">line</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">name</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">line</span><span class="p">.</span><span class="na">contains</span><span class="p">(</span><span class="n">name</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">line</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="n">name</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">List</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">zip</span><span class="p">(</span><span class="n">List</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">left</span><span class="p">,</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">right</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">List</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">line</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ArrayList</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">longest</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Math</span><span class="p">.</span><span class="na">max</span><span class="p">(</span><span class="n">left</span><span class="p">.</span><span class="na">size</span><span class="p">(),</span><span class="w"> </span><span class="n">right</span><span class="p">.</span><span class="na">size</span><span class="p">());</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">longest</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">left</span><span class="p">.</span><span class="na">size</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">addIfNew</span><span class="p">(</span><span class="n">line</span><span class="p">,</span><span class="w"> </span><span class="n">left</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="n">i</span><span class="p">));</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">right</span><span class="p">.</span><span class="na">size</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">addIfNew</span><span class="p">(</span><span class="n">line</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="n">i</span><span class="p">));</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">line</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p>The loop runs to the longer size, and each <code>get</code> is guarded so it never goes past the end of the shorter list. <code>contains</code> uses <code>equals</code>, so equal names are recognised.</p></div></details>
+</article>
+    </section>
+    <nav class="pager" aria-label="Previous and next lesson"><a class="prev" href="20-imports-and-libraries.html"><span>Previous</span><strong>Imports and Libraries</strong></a><a class="next" href="22-maps-and-sets.html"><span>Next lesson</span><strong>Maps and Sets</strong></a></nav>
+  </main>
+</div>
+<script src="../assets/manifest.js"></script>
+<script src="../assets/core.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/editor.js"></script>
+<script src="../assets/code.js"></script>
+<script src="../assets/bank/21.js"></script>
+<script src="../assets/lesson.js"></script>
+</body>
+</html>

@@ -1,0 +1,473 @@
+[[mcq]]
+id = "no-override-yet"
+after = "`==` asks which object"
+ask = '''What does this print?'''
+code = '''
+public class Coin {
+  private int cents = 25;
+}
+Coin a = new Coin();
+Coin b = new Coin();
+Coin c = b;
+System.out.println(a.equals(b) + " " + b.equals(c));
+'''
+verify = "output"
+right = ['''`false true`''', '''`Coin` does not override `equals`, so it compares references. `a` and `b` are two objects, while `b` and `c` are one.''']
+wrong = [
+  ['''`true true`''', '''This expects the inherited `equals` to compare fields. It has no way to do that and behaves like `==`.'''],
+  ['''`false false`''', '''`Coin c = b` creates no new object, so `b.equals(c)` compares an object with itself.'''],
+  ['''`true false`''', '''Matching fields do not make `a` and `b` equal here, and assignment does not produce a distinct object for `c`.'''],
+]
+
+[[mcq]]
+id = "equals-body"
+after = "Writing `equals`"
+ask = '''Which line completes `equals` so that the output is `true false`?'''
+code = '''
+public class Seat {
+  private String row;
+  public Seat(String setRow) { row = setRow; }
+  @Override
+  public boolean equals(Object other) {
+    if (!(other instanceof Seat)) { return false; }
+    ____
+  }
+}
+Seat s = new Seat(new String("B"));
+System.out.println(s.equals(new Seat("B")) + " " + s.equals("B"));
+'''
+verify = "fill"
+prints = "true false"
+right = ['''`return row.equals(((Seat) other).row);`''', '''`other` must be cast to `Seat` before its field can be read, and the strings are compared by their characters.''']
+wrong = [
+  ['''`return row == ((Seat) other).row;`''', '''`==` compares string references. These two strings have the same letters but are different objects.'''],
+  ['''`return row.equals(other.row);`''', '''The variable `other` has type `Object`, which has no field `row`. It does not compile without a cast.'''],
+  ['''`return this == other;`''', '''This is what the inherited method already does: two separate seats would never be equal.'''],
+]
+
+[[mcq]]
+id = "guard-purpose"
+after = "Writing `equals`"
+ask = '''What happens when this runs?'''
+code = '''
+public class Pin {
+  private int n = 1;
+  @Override
+  public boolean equals(Object other) {
+    Pin pin = (Pin) other;
+    return n == pin.n;
+  }
+}
+System.out.println(new Pin().equals(new Pin()));
+System.out.println(new Pin().equals("1"));
+'''
+verify = "throws"
+throws = "ClassCastException"
+prints = "true"
+right = ['''`true`, then an error''', '''The first cast succeeds. The second tries to treat a string as a `Pin`, which `instanceof` should have prevented by returning `false`.''']
+wrong = [
+  ['''`true`, then `false`''', '''This is what a proper `equals` prints. With no type test, the cast runs on the string and fails.'''],
+  ['''It does not compile''', '''An `Object` may be cast to `Pin`, so the compiler accepts it. The check happens while running.'''],
+  ['''`false`, then `false`''', '''The first call compares two pins with equal `n`, so it is `true` although they are different objects.'''],
+]
+
+[[mcq]]
+id = "overload-trap"
+after = "An overload is not an override"
+ask = '''What does this print?'''
+code = '''
+public class Dog {
+  private String name = "Bo";
+  public boolean equals(Dog other) {
+    return name.equals(other.name);
+  }
+}
+ArrayList<Dog> pack = new ArrayList<>();
+pack.add(new Dog());
+System.out.println(new Dog().equals(new Dog()));
+System.out.println(pack.contains(new Dog()));
+'''
+verify = "output"
+right = ['''true
+false''', '''The direct call picks your overload for a `Dog` argument. `contains` calls `equals(Object)`, which was never overridden.''']
+wrong = [
+  ['''true
+true''', '''`equals(Dog)` does not replace `equals(Object)`, so the list still compares references.'''],
+  ['''false
+false''', '''The first argument has type `Dog`, so the more specific `equals(Dog)` is chosen and compares names.'''],
+  ['''false
+true''', '''This swaps the two: your method serves the direct call, and the inherited one serves the list.'''],
+]
+
+[[mcq]]
+id = "override-annotation-catches"
+after = "An overload is not an override"
+ask = '''Which line does **not** compile?'''
+code = '''
+public class Key {
+  private int cut = 3;
+  @Override
+  public boolean equals(Key other) {
+    return cut == other.cut;
+  }
+}
+'''
+verify = "error"
+error_line = 3
+right = ['''`@Override`''', '''No inherited method takes a `Key`, so the annotation's claim is false and the compiler says so.''']
+wrong = [
+  ['''`private int cut = 3;`''', '''A private field with a starting value is ordinary.'''],
+  ['''`return cut == other.cut;`''', '''Code inside `Key` may read the private field of another `Key`.'''],
+  ['''`public boolean equals(Key other) {`''', '''An overload with this signature is legal on its own. Only the annotation above it is wrong.'''],
+]
+
+[[mcq]]
+id = "assign-is-not-copy"
+after = "Copy constructors"
+ask = '''What does this print?'''
+code = '''
+public class Tally {
+  private int n;
+  public Tally() { }
+  public Tally(Tally other) { n = other.n; }
+  public void up() { n++; }
+  public int get() { return n; }
+}
+Tally a = new Tally();
+Tally b = a;
+Tally c = new Tally(a);
+a.up();
+System.out.println(b.get() + " " + c.get());
+'''
+verify = "output"
+right = ['''`1 0`''', '''`b` is another reference to the same object as `a`. `c` is a separate object made before the change.''']
+wrong = [
+  ['''`0 0`''', '''`Tally b = a` makes no copy, so a change through `a` is seen through `b`.'''],
+  ['''`1 1`''', '''The copy constructor made a new object with its own `n`. Later changes to `a` do not reach it.'''],
+  ['''`0 1`''', '''This treats `b` as the copy and `c` as the alias. Only `new` creates another object.'''],
+]
+
+[[mcq]]
+id = "shallow-array"
+after = "Shallow and deep copies"
+ask = '''What does this print?'''
+code = '''
+public class Board {
+  private int[] cells;
+  public Board(int[] setCells) { cells = setCells; }
+  public Board(Board other) { cells = other.cells; }
+  public void set(int i, int v) { cells[i] = v; }
+  public int get(int i) { return cells[i]; }
+}
+Board a = new Board(new int[] {1, 2});
+Board b = new Board(a);
+b.set(1, 9);
+System.out.println(a.get(1) + " " + b.get(1));
+'''
+verify = "output"
+right = ['''`9 9`''', '''The copy constructor copies only the reference, so both boards write to and read from one array.''']
+wrong = [
+  ['''`2 9`''', '''This is what a deep copy would give. No second array is created here.'''],
+  ['''`2 2`''', '''`set` really stores 9 in the array. It does not work on a temporary copy.'''],
+  ['''`9 2`''', '''The change was made through `b`, so `b` certainly sees it. So does `a`.'''],
+]
+
+[[mcq]]
+id = "independent-array"
+after = "Shallow and deep copies"
+ask = '''Which line in the copy constructor makes this print `5`?'''
+code = '''
+public class Log {
+  private int[] data;
+  public Log(int[] setData) { data = setData; }
+  public Log(Log other) {
+    ____
+  }
+  public void clear() { data[0] = 0; }
+  public int first() { return data[0]; }
+}
+Log a = new Log(new int[] {5});
+new Log(a).clear();
+System.out.println(a.first());
+'''
+verify = "fill"
+prints = "5"
+right = ['''`data = Arrays.copyOf(other.data, 1);`''', '''A new array gets the same numbers, so clearing the copy leaves the original alone.''']
+wrong = [
+  ['''`data = other.data;`''', '''Both objects then share one array, and `clear` sets the original's element to 0 too.'''],
+  ['''`other.data = Arrays.copyOf(data, 1);`''', '''This runs backwards: `data` in the new object is still `null`, so the call fails.'''],
+  ['''`int[] data = Arrays.copyOf(other.data, 1);`''', '''This declares a new local variable. The field `data` is never assigned and stays `null`, so `clear` fails.'''],
+]
+
+[[type]]
+id = "copy-of-name"
+after = "Shallow and deep copies"
+ask = '''Fill in the method name so that `b` gets its own array with the same values.'''
+code = '''
+int[] a = {3, 4};
+int[] b = Arrays.____(a, a.length);
+b[0] = 8;
+System.out.println(a[0]);
+'''
+verify = "fill"
+prints = "3"
+answers = ["copyOf"]
+why = '''`Arrays.copyOf(array, length)` builds a new array and copies the elements into it, so changing `b` leaves `a` alone.'''
+
+[[mcq]]
+id = "record-array"
+after = "What records give you"
+ask = '''What does this print?'''
+code = '''
+public record Pair(String tag, int[] nums) { }
+int[] shared = {1};
+Pair a = new Pair("x", shared);
+Pair b = new Pair("x", shared);
+Pair c = new Pair("x", new int[] {1});
+System.out.println(a.equals(b) + " " + a.equals(c));
+'''
+verify = "output"
+right = ['''`true false`''', '''A record compares an array component by reference. `a` and `b` hold the same array, while `c` holds another with equal contents.''']
+wrong = [
+  ['''`true true`''', '''This expects the elements to be compared. Arrays do not override `equals`, so only identity counts.'''],
+  ['''`false false`''', '''`a` and `b` are different objects, but a record's `equals` compares components, and theirs match.'''],
+  ['''`false true`''', '''The result is the other way around: sharing one array is what makes two of these records equal.'''],
+]
+
+[[code]]
+id = "write-point-equals"
+after = "Writing `equals`"
+title = "Define equal tiles"
+kind = "function"
+prompt = '''
+Give `Tile` an `equals(Object)` method: two tiles are equal when they have the same row and column. Anything that is not a `Tile` is not equal.
+'''
+starter = '''
+public class Tile {
+  private int row;
+  private int col;
+
+  public Tile(int setRow, int setCol) {
+    row = setRow;
+    col = setCol;
+  }
+}
+'''
+solution = '''
+public class Tile {
+  private int row;
+  private int col;
+
+  public Tile(int setRow, int setCol) {
+    row = setRow;
+    col = setCol;
+  }
+
+  @Override
+  public boolean equals(Object other) {
+    if (!(other instanceof Tile tile)) {
+      return false;
+    }
+    return row == tile.row && col == tile.col;
+  }
+}
+'''
+hint = '''Test the type first, then compare the two numbers of both tiles.'''
+takeaway = '''Override `equals(Object)`: check the type, cast, compare.'''
+[[code.tests]]
+run = '''System.out.println(new Tile(1, 2).equals(new Tile(1, 2)));'''
+expect = "true"
+[[code.tests]]
+run = '''System.out.println(new Tile(1, 2).equals(new Tile(2, 1)));'''
+expect = "false"
+[[code.tests]]
+run = '''System.out.println(new Tile(1, 2).equals("1,2"));'''
+expect = "false"
+[[code.tests]]
+run = '''System.out.println(new Tile(0, 0).equals(null));'''
+expect = "false"
+
+[[code]]
+id = "deep-bookshelf"
+after = "Shallow and deep copies"
+title = "Copy the shelf"
+kind = "function"
+prompt = '''
+Write the copy constructor of `Shelf` so that the new shelf has its own list and its own `Book` objects.
+'''
+given = '''
+public class Book {
+  private int page;
+
+  public Book(int setPage) {
+    page = setPage;
+  }
+
+  public Book(Book other) {
+    page = other.page;
+  }
+
+  public void turn() {
+    page++;
+  }
+
+  public int getPage() {
+    return page;
+  }
+}
+'''
+starter = '''
+public class Shelf {
+  private List<Book> books = new ArrayList<>();
+
+  public Shelf() {
+  }
+
+  public Shelf(Shelf other) {
+    books = other.books;
+  }
+
+  public void add(Book book) {
+    books.add(book);
+  }
+
+  public Book get(int i) {
+    return books.get(i);
+  }
+
+  public int size() {
+    return books.size();
+  }
+}
+'''
+solution = '''
+public class Shelf {
+  private List<Book> books = new ArrayList<>();
+
+  public Shelf() {
+  }
+
+  public Shelf(Shelf other) {
+    for (Book book : other.books) {
+      books.add(new Book(book));
+    }
+  }
+
+  public void add(Book book) {
+    books.add(book);
+  }
+
+  public Book get(int i) {
+    return books.get(i);
+  }
+
+  public int size() {
+    return books.size();
+  }
+}
+'''
+hint = '''Loop over the other shelf's books and add a copy of each to your own list.'''
+takeaway = '''A deep copy duplicates everything that can change, not just the container.'''
+[[code.tests]]
+run = '''Shelf a = new Shelf();
+a.add(new Book(5));
+Shelf b = new Shelf(a);
+b.get(0).turn();
+System.out.println(a.get(0).getPage() + " " + b.get(0).getPage());'''
+expect = "5 6"
+[[code.tests]]
+run = '''Shelf a = new Shelf();
+Shelf b = new Shelf(a);
+b.add(new Book(1));
+System.out.println(a.size() + " " + b.size());'''
+expect = "0 1"
+
+# ---- recall
+
+[[mcq]]
+id = "r-contains"
+recall = true
+ask = '''What does this print?'''
+code = '''
+public record Card(int rank) { }
+List<Card> hand = new ArrayList<>();
+hand.add(new Card(9));
+Card look = new Card(9);
+System.out.println(hand.contains(look) + " " + (hand.get(0) == look));
+'''
+verify = "output"
+right = ['''`true false`''', '''`contains` uses `equals`, which a record bases on its components. `==` sees two separate objects.''']
+wrong = [
+  ['''`false false`''', '''This would be so for a class without its own `equals`. A record writes one.'''],
+  ['''`true true`''', '''Equal contents do not make one object. `look` came from a second `new`.'''],
+  ['''`false true`''', '''`==` cannot be `true` for two `new` expressions, and `contains` looks at equality, not identity.'''],
+]
+
+[[mcq]]
+id = "r-list-copy"
+recall = true
+ask = '''What does this print?'''
+code = '''
+List<int[]> a = new ArrayList<>();
+a.add(new int[] {1});
+List<int[]> b = new ArrayList<>(a);
+b.add(new int[] {2});
+b.get(0)[0] = 7;
+System.out.println(a.size() + " " + a.get(0)[0]);
+'''
+verify = "output"
+right = ['''`1 7`''', '''The lists are separate, so the added element stays in `b`. The first array is shared, so its change shows through `a`.''']
+wrong = [
+  ['''`1 1`''', '''`new ArrayList<>(a)` copies the references, not the arrays they point to.'''],
+  ['''`2 7`''', '''`b` is a new list, so adding to it leaves the size of `a` alone.'''],
+  ['''`2 1`''', '''This has it backwards: the list is copied while the elements inside are shared.'''],
+]
+
+[[mcq]]
+id = "r-rename-copy"
+recall = true
+ask = '''What does this print?'''
+code = '''
+public class Boat {
+  private String name;
+  public Boat(String setName) { name = setName; }
+  public Boat(Boat other) { name = other.name; }
+  public void rename(String next) { name = next; }
+  public String getName() { return name; }
+}
+Boat a = new Boat("Wren");
+Boat b = new Boat(a);
+b.rename("Tern");
+System.out.println(a.getName() + " " + b.getName());
+'''
+verify = "output"
+right = ['''`Wren Tern`''', '''Both fields start at one string. `rename` points the copy's field at another string and leaves the original's field alone.''']
+wrong = [
+  ['''`Tern Tern`''', '''Assigning `name` does not alter the string that was shared. It only changes which string one field refers to.'''],
+  ['''`Wren Wren`''', '''`rename` does store the new reference in the copy's field.'''],
+  ['''`Tern Wren`''', '''The call was made on `b`, so only the field of `b` can change.'''],
+]
+
+[[mcq]]
+id = "r-symmetric-args"
+recall = true
+ask = '''What does this print?'''
+code = '''
+public class Flag {
+  private int id = 1;
+  @Override
+  public boolean equals(Object other) {
+    return other instanceof Flag f && id == f.id;
+  }
+}
+Object x = new Flag();
+Flag y = new Flag();
+System.out.println(x.equals(y) + " " + y.equals(x));
+'''
+verify = "output"
+right = ['''`true true`''', '''`equals(Object)` is a real override, so the object's method runs whatever the types of the variables are.''']
+wrong = [
+  ['''`false true`''', '''The type of `x` does not send the call to the inherited method: an override is chosen by the object.'''],
+  ['''`true false`''', '''`x` holds a `Flag`, so `instanceof` succeeds when it is passed as the argument.'''],
+  ['''`false false`''', '''The two objects are different, but the override compares their `id` fields.'''],
+]

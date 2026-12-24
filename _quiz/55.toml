@@ -1,0 +1,571 @@
+[[mcq]]
+id = "height-base"
+after = "Height, from the bottom up"
+ask = '''This `height` returns 0 for an empty tree. What does it print?'''
+code = '''
+class Node {
+  int value;
+  Node left, right;
+  Node(int v, Node l, Node r) {
+    value = v;
+    left = l;
+    right = r;
+  }
+}
+int height(Node n) {
+  if (n == null) {
+    return 0;
+  }
+  return 1 + Math.max(height(n.left), height(n.right));
+}
+Node leaf = new Node(1, null, null);
+System.out.println(height(new Node(2, leaf, null)));
+'''
+verify = "output"
+right = ['''`2`''', '''With 0 for `null`, the method counts nodes on the longest path, not edges. There are two nodes, so it is one more than the height.''']
+wrong = [
+  ['''`1`''', '''This is the height counted in edges, which would need `-1` in the base case.'''],
+  ['''`3`''', '''This counts the missing children as a level. A `null` call contributes exactly 0.'''],
+  ['''`0`''', '''Only the calls on `null` return 0. Each real node adds 1 on the way back up.'''],
+]
+
+[[mcq]]
+id = "add-instead-of-max"
+after = "Height, from the bottom up"
+ask = '''What does this method really compute?'''
+code = '''
+class Node {
+  int value;
+  Node left, right;
+  Node(int v, Node l, Node r) {
+    value = v;
+    left = l;
+    right = r;
+  }
+}
+int f(Node n) {
+  if (n == null) {
+    return -1;
+  }
+  return 1 + f(n.left) + f(n.right);
+}
+Node a = new Node(1, null, null);
+System.out.println(f(new Node(2, a, new Node(3, null, null))));
+'''
+verify = "output"
+prints = "-1"
+right = ['''It prints `-1`''', '''Each leaf gives 1 + -1 + -1, which is -1, and the root gives 1 + -1 + -1 again. Height needs the larger side, not both added.''']
+wrong = [
+  ['''It prints `1`''', '''This is the true height, which `Math.max` of the two results would give.'''],
+  ['''It prints `3`''', '''This would be the number of nodes, which needs 0 in the base case.'''],
+  ['''It prints `2`''', '''This would be right if each leaf gave 0 and both sides were added. A leaf here already gives -1.'''],
+]
+
+[[mcq]]
+id = "post-increment"
+after = "Passing depth down"
+ask = '''What does this print?'''
+code = '''
+class Node {
+  int value;
+  Node left, right;
+  Node(int v, Node l, Node r) {
+    value = v;
+    left = l;
+    right = r;
+  }
+}
+void show(Node n, int d) {
+  if (n != null) {
+    System.out.print(d);
+    show(n.left, d++);
+    show(n.right, d);
+  }
+}
+Node a = new Node(1, null, null);
+show(new Node(2, a, new Node(3, null, null)), 0);
+'''
+verify = "output"
+right = ['''`001`''', '''`d++` hands the old value 0 to the left child and only then makes this call's `d` equal to 1, which the right child receives.''']
+wrong = [
+  ['''`011`''', '''This is what `d + 1` in both calls would print. `d++` passes the value from before the increase.'''],
+  ['''`012`''', '''Each call has its own `d`, but this would need both children to get a larger number one after the other.'''],
+  ['''`000`''', '''The `++` does change `d` in the root's call, after the left call has been given the old value.'''],
+]
+
+[[mcq]]
+id = "own-copy"
+after = "Passing depth down"
+ask = '''What does this print?'''
+code = '''
+class Node {
+  int value;
+  Node left, right;
+  Node(int v, Node l, Node r) {
+    value = v;
+    left = l;
+    right = r;
+  }
+}
+void show(Node n, int d) {
+  if (n == null) {
+    return;
+  }
+  show(n.left, d + 1);
+  show(n.right, d + 1);
+  System.out.print(d);
+}
+Node a = new Node(1, new Node(4, null, null), null);
+show(new Node(2, a, new Node(3, null, null)), 0);
+'''
+verify = "output"
+right = ['''`2110`''', '''A node prints after both subtrees: 4 at depth 2, then its parent at 1, then the right child at 1, and the root at 0.''']
+wrong = [
+  ['''`0121`''', '''This is the order if the print came before the recursive calls. Here it comes after them.'''],
+  ['''`2130`''', '''The depth keeps no running total: the right child gets `0 + 1`, not one more than the left side reached.'''],
+  ['''`2100`''', '''The right child of the root is one step down, so it prints 1, not 0.'''],
+]
+
+[[type]]
+id = "start-value"
+after = "Passing depth down"
+ask = '''Type what this prints.'''
+code = '''
+class Node {
+  int value;
+  Node left, right;
+  Node(int v, Node l, Node r) {
+    value = v;
+    left = l;
+    right = r;
+  }
+}
+int f(Node n, int d) {
+  if (n == null) {
+    return 0;
+  }
+  return d + f(n.left, d + 1) + f(n.right, d + 1);
+}
+Node a = new Node(5, new Node(5, null, null), null);
+System.out.println(f(new Node(5, a, new Node(5, null, null)), 0));
+'''
+verify = "output"
+answers = ["4"]
+why = '''The method adds the depths of all nodes: 0 for the root, 1 and 1 for its children, and 2 for the grandchild. The values are never used.'''
+
+[[code]]
+id = "depth-of-value"
+after = "Passing depth down"
+title = "How far down is it?"
+kind = "function"
+prompt = '''Write `int depthOf(Node n, int target, int depth)`, which returns the depth of the node holding `target`, or `-1` if there is none. `depth` is the depth of `n`, so the first call passes 0. Values are not repeated.'''
+given = '''
+public class Node {
+  public int value;
+  public Node left;
+  public Node right;
+
+  public Node(int setValue) {
+    value = setValue;
+  }
+
+  public Node(int setValue, Node setLeft, Node setRight) {
+    value = setValue;
+    left = setLeft;
+    right = setRight;
+  }
+}
+'''
+starter = '''
+int depthOf(Node n, int target, int depth) {
+  return 0;
+}
+'''
+solution = '''
+int depthOf(Node n, int target, int depth) {
+  if (n == null) {
+    return -1;
+  }
+  if (n.value == target) {
+    return depth;
+  }
+  int found = depthOf(n.left, target, depth + 1);
+  if (found != -1) {
+    return found;
+  }
+  return depthOf(n.right, target, depth + 1);
+}
+'''
+hint = '''It is a search that returns a number. `-1` plays the part that `false` plays in a yes or no search: check the left answer before settling for the right one.'''
+takeaway = '''Depth goes down as a parameter, and the answer comes back up as the return value.'''
+[[code.tests]]
+run = '''Node t = new Node(8, new Node(3, null, new Node(6)), new Node(9));
+System.out.println(depthOf(t, 6, 0));'''
+expect = "2"
+[[code.tests]]
+run = '''Node t = new Node(8, new Node(3, null, new Node(6)), new Node(9));
+System.out.println(depthOf(t, 9, 0));'''
+expect = "1"
+[[code.tests]]
+run = '''System.out.println(depthOf(new Node(8), 4, 0));'''
+expect = "-1"
+
+[[code]]
+id = "odd-levels"
+after = "Hiding the extra parameter"
+title = "Sum the odd depths"
+kind = "function"
+prompt = '''Write `int oddSum(Node root)`, which adds up the values of the nodes at depths 1, 3, 5 and so on. The root is at depth 0. Write a helper that carries the depth.'''
+given = '''
+public class Node {
+  public int value;
+  public Node left;
+  public Node right;
+
+  public Node(int setValue) {
+    value = setValue;
+  }
+
+  public Node(int setValue, Node setLeft, Node setRight) {
+    value = setValue;
+    left = setLeft;
+    right = setRight;
+  }
+}
+'''
+starter = '''
+int oddSum(Node root) {
+  return -1;
+}
+'''
+solution = '''
+int oddSum(Node root) {
+  return oddSum(root, 0);
+}
+
+int oddSum(Node node, int depth) {
+  if (node == null) {
+    return 0;
+  }
+  int mine = 0;
+  if (depth % 2 == 1) {
+    mine = node.value;
+  }
+  return mine + oddSum(node.left, depth + 1) + oddSum(node.right, depth + 1);
+}
+'''
+hint = '''Each node decides from its depth whether it contributes its value or 0. Both subtrees are asked either way.'''
+takeaway = '''A helper method may take more parameters than the question it answers.'''
+[[code.tests]]
+run = '''System.out.println(oddSum(new Node(1, new Node(2, new Node(4), null), new Node(3))));'''
+expect = "5"
+[[code.tests]]
+run = '''System.out.println(oddSum(new Node(1, new Node(2, new Node(4, new Node(8), null), null), null)));'''
+expect = "10"
+[[code.tests]]
+run = '''System.out.println(oddSum(new Node(9)));'''
+expect = "0"
+
+[[mcq]]
+id = "in-between-order"
+after = "Collecting into a list"
+ask = '''What does this print?'''
+code = '''
+class Node {
+  int value;
+  Node left, right;
+  Node(int v, Node l, Node r) {
+    value = v;
+    left = l;
+    right = r;
+  }
+}
+void walk(Node n, List<Integer> out) {
+  if (n != null) {
+    walk(n.left, out);
+    out.add(n.value);
+    walk(n.right, out);
+  }
+}
+Node a = new Node(2, new Node(4, null, null), new Node(5, null, null));
+List<Integer> out = new ArrayList<>();
+walk(new Node(1, a, new Node(3, null, null)), out);
+System.out.println(out);
+'''
+verify = "output"
+right = ['''`[4, 2, 5, 1, 3]`''', '''Each node is added after its whole left subtree and before its right one, so the root lands between the two halves.''']
+wrong = [
+  ['''`[1, 2, 4, 5, 3]`''', '''This is the order when the `add` comes before both recursive calls.'''],
+  ['''`[4, 5, 2, 3, 1]`''', '''This is the order when the `add` comes after both recursive calls.'''],
+  ['''`[1, 2, 3, 4, 5]`''', '''This goes level by level. Recursion finishes a whole subtree before moving across.'''],
+]
+
+[[mcq]]
+id = "new-list-each-call"
+after = "Collecting into a list"
+ask = '''What does this print?'''
+code = '''
+class Node {
+  int value;
+  Node left, right;
+  Node(int v, Node l, Node r) {
+    value = v;
+    left = l;
+    right = r;
+  }
+}
+List<Integer> all(Node n) {
+  List<Integer> out = new ArrayList<>();
+  if (n != null) {
+    out.add(n.value);
+    all(n.left);
+    all(n.right);
+  }
+  return out;
+}
+System.out.println(all(new Node(6, new Node(7, null, null), null)));
+'''
+verify = "output"
+right = ['''`[6]`''', '''Every call makes its own list. The lists returned by the calls below are never used, so only the root's value remains.''']
+wrong = [
+  ['''`[6, 7]`''', '''This would need one shared list, or an `addAll` with the returned lists.'''],
+  ['''`[7, 6]`''', '''The child's value goes into the child's own list, which is thrown away.'''],
+  ['''`[]`''', '''The root is not `null`, so its value is added to the list it returns.'''],
+]
+
+[[code]]
+id = "collect-evens"
+after = "Collecting into a list"
+title = "Gather the even values"
+kind = "function"
+prompt = '''Write `void collectEvens(Node n, List<Integer> out)`, which adds every even value to `out`. A node's value must come before the values below it, and the left side before the right.'''
+given = '''
+public class Node {
+  public int value;
+  public Node left;
+  public Node right;
+
+  public Node(int setValue) {
+    value = setValue;
+  }
+
+  public Node(int setValue, Node setLeft, Node setRight) {
+    value = setValue;
+    left = setLeft;
+    right = setRight;
+  }
+}
+'''
+starter = '''
+void collectEvens(Node n, List<Integer> out) {
+}
+'''
+solution = '''
+void collectEvens(Node n, List<Integer> out) {
+  if (n == null) {
+    return;
+  }
+  if (n.value % 2 == 0) {
+    out.add(n.value);
+  }
+  collectEvens(n.left, out);
+  collectEvens(n.right, out);
+}
+'''
+hint = '''Pass the same `out` to both calls. Where the `add` stands compared with those calls decides the order.'''
+takeaway = '''Share one list among all the calls, and nothing needs to be returned or merged.'''
+[[code.tests]]
+run = '''List<Integer> out = new ArrayList<>();
+collectEvens(new Node(2, new Node(5, new Node(8), null), new Node(4)), out);
+System.out.println(out);'''
+expect = "[2, 8, 4]"
+[[code.tests]]
+run = '''List<Integer> out = new ArrayList<>();
+collectEvens(new Node(3), out);
+System.out.println(out);'''
+expect = "[]"
+
+[[mcq]]
+id = "missing-list"
+after = "Collecting into a map"
+ask = '''The `if` that creates lists is gone. What happens?'''
+code = '''
+class Node {
+  int value;
+  Node left, right;
+  Node(int v, Node l, Node r) {
+    value = v;
+    left = l;
+    right = r;
+  }
+}
+void group(Node n, int d, Map<Integer, List<Integer>> m) {
+  if (n != null) {
+    m.get(d).add(n.value);
+    group(n.left, d + 1, m);
+    group(n.right, d + 1, m);
+  }
+}
+group(new Node(1, null, null), 0, new HashMap<>());
+'''
+verify = "throws"
+throws = "NullPointerException"
+right = ['''A `NullPointerException` is thrown''', '''The map has no entry for 0, so `get` returns `null`, and `add` is called on it.''']
+wrong = [
+  ['''The map creates an empty list itself''', '''A map never invents values. A missing key gives `null`.'''],
+  ['''The value is silently not stored''', '''Calling a method on `null` stops the program. It is not skipped.'''],
+  ['''It does not compile without `put`''', '''The compiler cannot know which keys a map will hold when the line runs.'''],
+]
+
+[[mcq]]
+id = "count-per-depth"
+after = "Collecting into a map"
+ask = '''Which line completes `tally`, which counts the nodes at each depth?'''
+code = '''
+class Node {
+  int value;
+  Node left, right;
+  Node(int v, Node l, Node r) {
+    value = v;
+    left = l;
+    right = r;
+  }
+}
+void tally(Node n, int d, Map<Integer, Integer> m) {
+  if (n != null) {
+    ____
+    tally(n.left, d + 1, m);
+    tally(n.right, d + 1, m);
+  }
+}
+Node a = new Node(2, null, null);
+Map<Integer, Integer> m = new TreeMap<>();
+tally(new Node(1, a, new Node(3, null, null)), 0, m);
+System.out.println(m);
+'''
+verify = "fill"
+prints = "{0=1, 1=2}"
+right = ['''`m.put(d, m.getOrDefault(d, 0) + 1);`''', '''The old count, or 0 the first time, is read and one more is stored under the same depth.''']
+wrong = [
+  ['''`m.put(d, m.get(d) + 1);`''', '''The first time a key appears, `get` returns `null`, and adding 1 to it throws.'''],
+  ['''`m.put(d, m.getOrDefault(d, 1));`''', '''This never adds anything, so every count stays at 1.'''],
+  ['''`m.put(n.value, m.getOrDefault(d, 0) + 1);`''', '''The key has to be what you group by, the depth, not the value in the node.'''],
+]
+
+[[mcq]]
+id = "which-direction"
+after = "Choosing a direction"
+ask = '''You want, for every node, to know whether its value is larger than **all the values above it** on its route from the root. What should each recursive call receive?'''
+right = ['''The largest value seen on the way down''', '''Everything above a node has to arrive as a parameter. One number, the largest so far, summarizes the whole route.''']
+wrong = [
+  ['''The largest value found in its subtree''', '''That describes what is below the node, which the question does not ask about.'''],
+  ['''The depth of the node below the root''', '''A depth says how far down the node is, but nothing about the values passed on the way.'''],
+  ['''The number of nodes counted so far''', '''A running count does not help decide whether a value beats the ones above it.'''],
+]
+
+[[mcq]]
+id = "height-in-walk"
+after = "What it costs"
+ask = '''A method walks a chain of `n` nodes and calls `height(node)` at every node. `height` walks the whole subtree. What is the total running time?'''
+right = ['''`O(n^2)`''', '''The calls to `height` walk `n`, then `n - 1`, and so on down to 1 node, which adds up to about half of `n` squared.''']
+wrong = [
+  ['''`O(n)`''', '''Each single `height` call is at most linear, but there are `n` of them.'''],
+  ['''`O(n log n)`''', '''That would suit a bushy tree, where subtrees halve in size. In a chain they shrink by only one.'''],
+  ['''`O(2^n)`''', '''Nothing doubles here. Each node starts one walk, and no walk branches into repeated copies.'''],
+]
+
+# ---- recall
+
+[[mcq]]
+id = "r-shared-total"
+recall = true
+ask = '''This tries to count nodes through a parameter. What does it print?'''
+code = '''
+class Node {
+  int value;
+  Node left, right;
+  Node(int v) {
+    value = v;
+  }
+  Node(int v, Node l, Node r) {
+    value = v;
+    left = l;
+    right = r;
+  }
+}
+void count(Node n, int total) {
+  if (n != null) {
+    total++;
+    count(n.left, total);
+    count(n.right, total);
+  }
+}
+int total = 0;
+count(new Node(1, new Node(2), new Node(3)), total);
+System.out.println(total);
+'''
+verify = "output"
+right = ['''`0`''', '''An `int` parameter is a copy. Each call changes its own copy, and the caller's variable is never touched.''']
+wrong = [
+  ['''`3`''', '''This is how a shared list would behave. A primitive is copied into each call.'''],
+  ['''`1`''', '''The root's call does raise its copy to 1, but that copy is not the variable being printed.'''],
+  ['''`2`''', '''No counting reaches the outer variable, whether from one level or two.'''],
+]
+
+[[mcq]]
+id = "r-max-depth-meaning"
+recall = true
+ask = '''A tree holds a single node. With depth and height counted in edges, what are the node's depth and the tree's height?'''
+right = ['''Depth 0 and height 0''', '''No steps are needed to reach the root, and there is no deeper node, so both are 0.''']
+wrong = [
+  ['''Depth 0 and height 1''', '''A height of 1 counts nodes. Counted in edges, there is no edge in this tree.'''],
+  ['''Depth 1 and height 1''', '''These count the node itself. Counting edges, the root is zero steps from itself.'''],
+  ['''Depth 0 and height -1''', '''-1 is the height given to an empty tree. This tree has a node.'''],
+]
+
+[[mcq]]
+id = "r-limit-down"
+recall = true
+ask = '''What does this print?'''
+code = '''
+class Node {
+  int value;
+  Node left, right;
+  Node(int v, Node l, Node r) {
+    value = v;
+    left = l;
+    right = r;
+  }
+}
+int f(Node n, int best) {
+  if (n == null) {
+    return 0;
+  }
+  int mine = 0;
+  if (n.value > best) {
+    mine = 1;
+    best = n.value;
+  }
+  return mine + f(n.left, best) + f(n.right, best);
+}
+Node a = new Node(9, null, null);
+System.out.println(f(new Node(5, a, new Node(7, null, null)), 0));
+'''
+verify = "output"
+right = ['''`3`''', '''`best` carries the largest value on the route only. 7 is compared with 5, not with the 9 in the other branch.''']
+wrong = [
+  ['''`2`''', '''This lets the 9 from the left raise `best` for the right side. Each call has its own copy.'''],
+  ['''`1`''', '''The root counts, and so do children larger than everything above them.'''],
+  ['''`0`''', '''The first call gets 0, and 5 is larger than that.'''],
+]
+
+[[mcq]]
+id = "r-addall-chain"
+recall = true
+ask = '''Two methods list the values of a chain of 10,000 nodes. One passes a single list down. The other has each call copy its child's list into a new one with `addAll`. How do they compare?'''
+right = ['''The copying one does quadratic work''', '''A value at the bottom is copied at every level above it, so the copies add up to about `n` squared over two. The shared list adds each value once.''']
+wrong = [
+  ['''Both take linear time on this tree''', '''`addAll` is not free: it costs one step for each element copied.'''],
+  ['''The shared list is the quadratic one''', '''Adding to the end of an `ArrayList` is cheap, and the same list is never copied by the calls.'''],
+  ['''Both are logarithmic in the nodes''', '''Every value has to be put in a list, so neither can do less than linear work.'''],
+]

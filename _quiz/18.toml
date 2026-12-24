@@ -1,0 +1,283 @@
+[[mcq]]
+id = "what-counts"
+after = "The message and the rules"
+ask = '''A staircase cipher moves the first letter by 2, and each later letter by one more. Spaces are copied and not counted. What is `aa a` encoded as?'''
+right = ['''`cd e`''', '''The letters move by 2, 3 and 4. The space stays where it is and does not raise the shift.''']
+wrong = [
+  ['''`cd f`''', '''This lets the space use up a shift of 4. Only letters make the shift grow.'''],
+  ['''`cc c`''', '''The shift grows with each letter, so equal letters come out different.'''],
+  ['''`bc d`''', '''This starts with a shift of 1. The first letter moves by the starting shift, 2.'''],
+]
+
+[[mcq]]
+id = "helper-signature"
+after = "Planning the pieces"
+ask = '''A helper takes one character and an amount, and hands back the moved character (or the same one if it is not a letter). Which header fits?'''
+right = ['''`char shift(char c, int amount)`''', '''Two inputs, a character and a number, and one character as the result, so the caller can add it to a string.''']
+wrong = [
+  ['''`void shift(char c, int amount)`''', '''A `void` method hands nothing back. Changing `c` inside it would not reach the caller.'''],
+  ['''`char shift(char c)`''', '''The amount differs from letter to letter, so it has to come in as a parameter.'''],
+  ['''`int shift(char c, int amount)`''', '''This hands back a number. Joined to a string, it would appear as digits and not as a letter.'''],
+]
+
+[[mcq]]
+id = "wrap-forward"
+after = "Shifting one letter"
+ask = '''What does this print?'''
+code = '''
+int position = 'w' - 'a';
+int moved = (position + 7) % 26;
+System.out.println(position + " " + moved);
+'''
+verify = "output"
+right = ['''`22 3`''', '''`w` is at position 22. Adding 7 gives 29, and the remainder after 26 is 3, which stands for `d`.''']
+wrong = [
+  ['''`23 4`''', '''This counts `a` as position 1. Subtracting `'a'` from `'a'` gives 0.'''],
+  ['''`22 29`''', '''The remainder is missing. `% 26` brings 29 back into the range 0 to 25.'''],
+  ['''`22 1`''', '''`%` gives the remainder, 29 - 26 = 3, not the number of times 26 fits, which is 1.'''],
+]
+
+[[mcq]]
+id = "case-start"
+after = "Capitals and everything else"
+ask = '''This should move capitals as well as small letters. What does it print?'''
+code = '''
+char move(char c) {
+  if (Character.isLetter(c)) {
+    return (char) ('a' + (c - 'a' + 1) % 26);
+  }
+  return c;
+}
+System.out.println("" + move('b') + move('B'));
+'''
+verify = "output"
+right = ['''It prints `c` and then a character that is not `C`''', '''For `'B'`, `c - 'a'` is negative, because capitals have smaller codes. Capitals need `'A'` as their starting point.''']
+wrong = [
+  ['''It prints `cC`, so the method is fine as it is''', '''Nothing in the method keeps track of case. The arithmetic always starts from `'a'`.'''],
+  ['''It prints `cc`, turning the capital small''', '''The result for `'B'` falls outside the small letters, since `c - 'a' + 1` is negative.'''],
+  ['''It prints `cB`, leaving the capital alone''', '''`isLetter` is `true` for capitals, so `'B'` goes through the arithmetic too.'''],
+]
+prints = "c]"
+
+[[mcq]]
+id = "counter-place"
+after = "Walking through the message"
+ask = '''Here the shift grows after **every** character. What does it print?'''
+code = '''
+String result = "";
+int amount = 1;
+for (char c : "a-a".toCharArray()) {
+  if (c >= 'a' && c <= 'z') {
+    result += (char) ('a' + (c - 'a' + amount) % 26);
+  } else {
+    result += c;
+  }
+  amount++;
+}
+System.out.println(result);
+'''
+verify = "output"
+right = ['''`b-d`''', '''The amounts are 1, 2 and 3 for the three characters. The dash uses up 2 although nothing is moved.''']
+wrong = [
+  ['''`b-c`''', '''That is what you get if only letters raise `amount`. Here `amount++` is outside the `if`.'''],
+  ['''`b-b`''', '''`amount` changes on each turn of the loop, so the second letter does not move by 1.'''],
+  ['''`b.d`''', '''The dash is not a small letter, so it goes to the `else` branch and is copied.'''],
+]
+
+[[mcq]]
+id = "index-shift-bug"
+after = "Walking through the message"
+ask = '''A cipher should raise the shift once per letter, but uses `shift + i` with the loop index `i`. Which message would reveal the bug?'''
+right = ['''`"hi there"`''', '''The space takes up an index, so every letter after it is shifted one place too far.''']
+wrong = [
+  ['''`"hithere"`''', '''With only letters, the index and the letter count are always equal.'''],
+  ['''`"there!"`''', '''The only other character comes last, so no letter is affected.'''],
+  ['''`"THERE"`''', '''Capitals are still letters. Index and letter count stay the same.'''],
+]
+
+[[mcq]]
+id = "negative-remainder"
+after = "Going backwards"
+ask = '''What does this print?'''
+code = '''
+int a = (2 - 5) % 26;
+int b = (a + 26) % 26;
+System.out.println(a + " " + b);
+'''
+verify = "output"
+right = ['''`-3 23`''', '''In Java the remainder keeps the sign of the number being divided. Adding 26 and reducing again gives a position from 0 to 25.''']
+wrong = [
+  ['''`23 23`''', '''Java does not turn a negative remainder into a positive one. `-3 % 26` is -3.'''],
+  ['''`3 29`''', '''The minus sign is not dropped, and `b` is reduced by `% 26`.'''],
+  ['''`-3 -3`''', '''`a + 26` is 23, which is already below 26, so `b` is 23.'''],
+]
+
+[[mcq]]
+id = "identity-passes"
+after = "Testing the pair"
+ask = '''`encode` and `decode` both return their input unchanged. Which check fails?'''
+code = '''
+String encode(String s) {
+  return s;
+}
+String decode(String s) {
+  return s;
+}
+'''
+verify = "compiles"
+right = ['''`encode("abc").equals("bcd")`''', '''It compares with a result worked out by hand, so an encoder that does nothing is caught.''']
+wrong = [
+  ['''`decode(encode("abc")).equals("abc")`''', '''A round trip passes when neither function changes anything.'''],
+  ['''`encode("abc").length() == 3`''', '''The unchanged text has the right length, so this passes.'''],
+  ['''`decode(encode("")).equals("")`''', '''The empty string comes back empty whatever the functions do to letters.'''],
+]
+
+[[type]]
+id = "wrap-expression"
+after = "Shifting one letter"
+ask = '''`position` is from 0 to 25. Fill in the expression that moves it 9 places forward around the alphabet.'''
+code = '''
+int position = 20;
+System.out.println(____);
+'''
+verify = "fill"
+prints = "3"
+answers = ["(position + 9) % 26", "(9 + position) % 26"]
+why = '''The parentheses make the addition happen first. The remainder then wraps 29 around to 3.'''
+
+[[code]]
+id = "move-capital"
+after = "Capitals and everything else"
+title = "Wrap a capital"
+kind = "function"
+prompt = '''Write `nextCapital`, which returns the capital letter after `c`, with `'A'` following `'Z'`. Any character that is not a capital is returned unchanged.'''
+starter = '''
+char nextCapital(char c) {
+  return c;
+}
+'''
+solution = '''
+char nextCapital(char c) {
+  if (c < 'A' || c > 'Z') {
+    return c;
+  }
+  return (char) ('A' + (c - 'A' + 1) % 26);
+}
+'''
+hint = '''Deal with the characters that are not capitals first, then use positions from 0 to 25.'''
+takeaway = '''Position, step, remainder, back to a character: that is every wrap-around.'''
+[[code.tests]]
+run = '''System.out.println(nextCapital('M'));'''
+expect = "N"
+[[code.tests]]
+run = '''System.out.println(nextCapital('Z'));'''
+expect = "A"
+[[code.tests]]
+run = '''System.out.println(nextCapital('z'));'''
+expect = "z"
+
+[[code]]
+id = "back-one"
+after = "Going backwards"
+title = "Step backwards safely"
+kind = "function"
+prompt = '''Write `back`, which moves a small letter `amount` places backwards, wrapping from `a` to `z`. `amount` is 0 or more and may be larger than 26.'''
+starter = '''
+char back(char c, int amount) {
+  return (char) (c - amount);
+}
+'''
+solution = '''
+char back(char c, int amount) {
+  int moved = ((c - 'a' - amount) % 26 + 26) % 26;
+  return (char) ('a' + moved);
+}
+'''
+hint = '''The remainder of a negative number is not yet a position. What makes it one?'''
+takeaway = '''`((x % 26) + 26) % 26` is always from 0 to 25.'''
+[[code.tests]]
+run = '''System.out.println(back('d', 2));'''
+expect = "b"
+[[code.tests]]
+run = '''System.out.println(back('a', 1));'''
+expect = "z"
+[[code.tests]]
+run = '''System.out.println(back('c', 55));'''
+expect = "z"
+
+# ---- recall
+
+[[mcq]]
+id = "r-wrap-line"
+recall = true
+ask = '''Which line turns a clock hour from 0 to 23 into the hour `n` hours **earlier**, for any `n` that is 0 or more?'''
+code = '''
+int hour = 2;
+int n = 29;
+int earlier = ____;
+System.out.println(earlier);
+'''
+verify = "fill"
+prints = "21"
+right = ['''`((hour - n) % 24 + 24) % 24`''', '''The first remainder is between -23 and 23. Adding 24 and reducing again gives a valid hour.''']
+wrong = [
+  ['''`(hour - n) % 24`''', '''Here this is -3. A remainder of a negative number is not a valid hour.'''],
+  ['''`(hour - n + 24) % 24`''', '''One extra 24 is not enough when `n` is larger than a day: the result is still negative.'''],
+  ['''`(hour + n) % 24`''', '''This finds the hour `n` hours later, not earlier.'''],
+]
+
+[[mcq]]
+id = "r-decode-direction"
+recall = true
+ask = '''An encoder moved letters forward by 1, then 2, then 3. The secret is `bdf`. What was the message?'''
+right = ['''`abc`''', '''Undo each letter with its own amount: `b` back 1, `d` back 2 and `f` back 3.''']
+wrong = [
+  ['''`ceg`''', '''This moves every letter forward by 1. Decoding goes backwards, by a growing amount.'''],
+  ['''`ace`''', '''This moves every letter back by 1. The amount grows with each letter.'''],
+  ['''`ybz`''', '''This undoes the amounts in reverse order, 3 then 2 then 1. The first letter used 1.'''],
+]
+
+[[mcq]]
+id = "r-result-reset"
+recall = true
+ask = '''What does this print?'''
+code = '''
+String[] words = {"go", "up"};
+String out = "";
+for (String w : words) {
+  out = "";
+  for (char c : w.toCharArray()) {
+    out += (char) (c + 1);
+  }
+}
+System.out.println(out);
+'''
+verify = "output"
+right = ['''`vq`''', '''`out` is emptied at the start of each word, so only the shifted form of the last word survives.''']
+wrong = [
+  ['''`hpvq`''', '''That needs `out` to be kept between words, but it is reset inside the outer loop.'''],
+  ['''`hp`''', '''The loop goes on to the second word, which replaces the first result.'''],
+  ['''`up`''', '''Each character is moved one place before being added.'''],
+]
+
+[[mcq]]
+id = "r-wrong-counter"
+recall = true
+ask = '''This decoder lets the amount go **down** instead of up. What does it print?'''
+code = '''
+String out = "";
+int amount = 1;
+for (char c : "bdf".toCharArray()) {
+  int moved = ((c - 'a' - amount) % 26 + 26) % 26;
+  out += (char) ('a' + moved);
+  amount--;
+}
+System.out.println(out);
+'''
+verify = "output"
+right = ['''`adg`''', '''The amounts are 1, 0 and -1. So `b` moves back to `a`, `d` stays, and subtracting -1 moves `f` forward to `g`. Only the first letter is decoded correctly.''']
+wrong = [
+  ['''`abc`''', '''This is what the correct decoder gives, with amounts 1, 2 and 3. Here the amount shrinks.'''],
+  ['''`ace`''', '''This keeps the amount at 1. `amount--` changes it after every letter.'''],
+  ['''`ade`''', '''This moves `f` back 1 to `e`. The third amount is -1, and subtracting -1 adds 1, so `f` moves forward to `g`.'''],
+]

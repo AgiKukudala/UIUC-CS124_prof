@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="cs124-token" content="__CS124_TOKEN__">
+<title>Arrays: Java lesson and practice | CS 124 UIUC</title>
+<meta name="description" content="An array keeps many values of one type in order under a single name; learn to create one, read and change its elements by index, and avoid stepping outside…">
+<link rel="canonical" href="https://agikukudala.github.io/UIUC-CS124_prof/lessons/06-arrays.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Arrays: Java lesson and practice | CS 124 UIUC">
+<meta property="og:url" content="https://agikukudala.github.io/UIUC-CS124_prof/lessons/06-arrays.html">
+<meta property="og:image" content="https://agikukudala.github.io/UIUC-CS124_prof/docs/question.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="An array keeps many values of one type in order under a single name; learn to create one, read and change its elements by index, and avoid stepping outside…">
+<script>try{var t=localStorage.getItem('cs124:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body class="lesson" data-lesson="06">
+<header class="topbar">
+  <a class="brand" href="../index.html"><strong>CS 124</strong><span>Study site</span></a>
+  <nav aria-label="Site">
+    <a href="../index.html">Lessons</a>
+    <a href="../review.html">Review<span class="badge" data-due hidden></span></a>
+    <a href="../playground.html">Playground</a>
+    <a href="../proficiency-exam.html">Prof exam</a>
+  </nav>
+  <div class="tools">
+    <span class="compiler" data-compiler><i></i><span>Compiler</span></span>
+    <button class="theme" type="button" data-theme-toggle aria-label="Switch between light and dark mode"><i aria-hidden="true"></i></button>
+  </div>
+</header>
+<div class="offline" data-offline hidden></div>
+
+<div class="layout">
+  <aside class="toc" aria-label="On this page">
+    <p class="tag">Reading</p><ol><li><a href="#one-name-for-many-values" data-marks=""><span>One name for many values</span></a></li><li><a href="#creating-an-array" data-marks="q:06.which-declaration q:06.fixed-size"><span>Creating an array</span></a></li><li><a href="#using-an-index" data-marks="q:06.index-shift q:06.index-expression q:06.last-element"><span>Using an index</span></a></li><li><a href="#array-literals" data-marks="q:06.literal-again c:06.record-score"><span>Array literals</span></a></li><li><a href="#what-a-new-array-contains" data-marks="q:06.defaults"><span>What a new array contains</span></a></li><li><a href="#stepping-outside-the-array" data-marks="q:06.crash-point q:06.read-the-error c:06.first-and-last"><span>Stepping outside the array</span></a></li><li><a href="#two-things-that-surprise-people" data-marks="q:06.size-or-index"><span>Two things that surprise people</span></a></li><li><a href="#where-ordered-data-comes-from" data-marks="q:06.why-order"><span>Where ordered data comes from</span></a></li><li><a href="#recap" data-marks=""><span>Recap</span></a></li></ol>
+    <p class="tag">Then</p><ol><li><a href="#drill" data-marks="q:06.r-swap-bug q:06.r-numbered-lockers q:06.r-variable-vs-element q:06.r-last-valid"><span>Drill</span></a></li></ol>
+    <p class="tag">In VS Code</p><ol><li><a href="#problem-1" data-pmark="06-1"><span>Podium Swap</span></a></li><li><a href="#problem-2" data-pmark="06-2"><span>Seat Lookup</span></a></li><li><a href="#problem-3" data-pmark="06-3"><span>Shuttle Stops</span></a></li><li><a href="#problem-4" data-pmark="06-4"><span>Drop the Lowest</span></a></li></ol>
+  </aside>
+  <main>
+    <header class="lesson-head">
+      <p class="eyebrow">Week 2, lesson 6 of 70</p>
+      <h1>Arrays</h1>
+      <p class="lede">An array keeps many values of one type in order under a single name; learn to create one, read and change its elements by index, and avoid stepping outside it.</p>
+    </header>
+    <section class="warmup" data-warmup hidden></section>
+    <article class="prose tutorial">
+<h2 id="one-name-for-many-values">One name for many values</h2>
+<p>Suppose a program has to remember the high temperature for each day of a week. With what you know so far, that takes seven variables:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="n">monday</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">61</span><span class="p">;</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">tuesday</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">58</span><span class="p">;</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">wednesday</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">64</span><span class="p">;</span>
+<span class="c1">// ...and four more</span></code></pre></div>
+<p>This gets painful quickly. A month needs thirty variables, and a year needs 365. Worse, the program has no idea that these variables belong together or that Tuesday comes after Monday. That order is information too, and it is lost.</p>
+<p>An <strong>array</strong> solves both problems. It stores any number of values of the same type, in order, under one name. It is your first <strong>data structure</strong>: a way of organizing data so that the arrangement itself means something. In an array, what the arrangement tells you is each value's position.</p>
+<h2 id="creating-an-array">Creating an array</h2>
+<p>An array variable is declared by putting square brackets after the type of the values it will hold. <code>int[]</code> is read "int array", and <code>double[]</code> is "double array".</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">temperatures</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="kt">int</span><span class="o">[</span><span class="mi">7</span><span class="o">]</span><span class="p">;</span>
+<span class="kt">double</span><span class="o">[]</span><span class="w"> </span><span class="n">prices</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="kt">double</span><span class="o">[</span><span class="mi">3</span><span class="o">]</span><span class="p">;</span>
+<span class="kt">boolean</span><span class="o">[]</span><span class="w"> </span><span class="n">lightsOn</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="kt">boolean</span><span class="o">[</span><span class="mi">4</span><span class="o">]</span><span class="p">;</span></code></pre></div>
+<p>Look at the first line in two halves:</p>
+<ul>
+<li>On the left, <code>int[] temperatures</code> declares a variable that can refer to an array of <code>int</code> values.</li>
+<li>On the right, <code>new int[7]</code> creates the array itself, with room for seven values. The number in the brackets is the array's <strong>size</strong>.</li>
+</ul>
+<p>Each value stored in an array is called an <strong>element</strong>. All the elements have the same type: an <code>int[]</code> holds only <code>int</code> values, and trying to put a <code>boolean</code> in one is a compile error.</p>
+<p>The size is fixed at the moment the array is created. You can choose it with a variable, as in <code>new int[days]</code>, but once the array exists it can never grow or shrink. If you need eight elements instead of seven, you have to create a new array.</p>
+<section class="deck" data-deck="06.which-declaration 06.fixed-size" aria-label="Check yourself"></section>
+<h2 id="using-an-index">Using an index</h2>
+<p>To work with one element, write the array's name followed by a position in square brackets. The position is called an <strong>index</strong>. An element used this way behaves just like an ordinary variable: you can read it, assign to it, or use it in a calculation.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">temperatures</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="kt">int</span><span class="o">[</span><span class="mi">3</span><span class="o">]</span><span class="p">;</span>
+<span class="n">temperatures</span><span class="o">[</span><span class="mi">0</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">61</span><span class="p">;</span>
+<span class="n">temperatures</span><span class="o">[</span><span class="mi">1</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">58</span><span class="p">;</span>
+<span class="n">temperatures</span><span class="o">[</span><span class="mi">2</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">64</span><span class="p">;</span>
+
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">temperatures</span><span class="o">[</span><span class="mi">1</span><span class="o">]</span><span class="p">);</span>
+<span class="n">temperatures</span><span class="o">[</span><span class="mi">1</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">temperatures</span><span class="o">[</span><span class="mi">1</span><span class="o">]</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">5</span><span class="p">;</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">temperatures</span><span class="o">[</span><span class="mi">1</span><span class="o">]</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">temperatures</span><span class="o">[</span><span class="mi">0</span><span class="o">]</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">temperatures</span><span class="o">[</span><span class="mi">2</span><span class="o">]</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>58
+63
+125</pre></div>
+<p>The first index is <strong>0</strong>, not 1. That surprises nearly everyone at first. It helps to read an index as "how many elements to skip": skip none and you are at the first element, skip one and you are at the second.</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>int[] temperatures, size 3
+
+  index       0      1      2
+           +------+------+------+
+  value    |  61  |  63  |  64  |
+           +------+------+------+
+           first  second  third (and last)</code></pre></div>
+<p>This has a consequence worth memorizing. In an array of size 3, the valid indices are 0, 1 and 2. The last index is always <strong>the size minus one</strong>.</p>
+<p>The index does not have to be a literal. Any <code>int</code> expression works, and this is where arrays become powerful, because the program can work out which element it wants:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">temperatures</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mi">61</span><span class="p">,</span><span class="w"> </span><span class="mi">58</span><span class="p">,</span><span class="w"> </span><span class="mi">64</span><span class="p">};</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">today</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">temperatures</span><span class="o">[</span><span class="n">today</span><span class="o">]</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">temperatures</span><span class="o">[</span><span class="n">today</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="o">]</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>58
+64</pre></div>
+<p>Keep the index and the value apart in your mind. <code>today</code> is 1, which is a position. <code>temperatures[today]</code> is 58, which is what is stored there.</p>
+<section class="deck" data-deck="06.index-shift 06.index-expression 06.last-element" aria-label="Check yourself"></section>
+<h2 id="array-literals">Array literals</h2>
+<p>The last example created its array in a shorter way. When you already know the values, list them in braces:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">scores</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mi">90</span><span class="p">,</span><span class="w"> </span><span class="mi">72</span><span class="p">,</span><span class="w"> </span><span class="mi">85</span><span class="p">,</span><span class="w"> </span><span class="mi">100</span><span class="p">};</span>
+<span class="kt">char</span><span class="o">[]</span><span class="w"> </span><span class="n">grades</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="sc">'A'</span><span class="p">,</span><span class="w"> </span><span class="sc">'C'</span><span class="p">,</span><span class="w"> </span><span class="sc">'B'</span><span class="p">,</span><span class="w"> </span><span class="sc">'A'</span><span class="p">};</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">scores</span><span class="o">[</span><span class="mi">3</span><span class="o">]</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">grades</span><span class="o">[</span><span class="mi">1</span><span class="o">]</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>100
+C</pre></div>
+<p>This is an <strong>array literal</strong>. There is no <code>new</code> and no size, because Java counts the values for you. The array <code>scores</code> has size 4 because four values are listed.</p>
+<p>The braces alone work only in the statement that declares the variable. To give an existing variable a new array later, you have to name the type as well:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">scores</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mi">90</span><span class="p">,</span><span class="w"> </span><span class="mi">72</span><span class="p">};</span>
+<span class="n">scores</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="p">{</span><span class="mi">90</span><span class="p">,</span><span class="w"> </span><span class="mi">72</span><span class="p">,</span><span class="w"> </span><span class="mi">85</span><span class="p">};</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">scores</span><span class="o">[</span><span class="mi">2</span><span class="o">]</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>85</pre></div>
+<p>Notice what the second line does. It does not add an element to the old array. It creates a second, bigger array and makes <code>scores</code> refer to that one instead.</p>
+<section class="deck" data-deck="06.literal-again" aria-label="Check yourself"></section><section class="exercise" id="ex-record-score" data-exercise="06.record-score" aria-label="Exercise"></section>
+<h2 id="what-a-new-array-contains">What a new array contains</h2>
+<p>After <code>new int[7]</code>, before you have stored anything, the elements already have values. Java fills every new array with a <strong>default value</strong> that depends on the type:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Type of element</th>
+<th>Default value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>int</code>, <code>long</code>, <code>short</code>, <code>byte</code></td>
+<td><code>0</code></td>
+</tr>
+<tr>
+<td><code>double</code>, <code>float</code></td>
+<td><code>0.0</code></td>
+</tr>
+<tr>
+<td><code>boolean</code></td>
+<td><code>false</code></td>
+</tr>
+<tr>
+<td><code>char</code></td>
+<td>the character with code 0, which is invisible when printed</td>
+</tr>
+</tbody>
+</table></div>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">counts</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="kt">int</span><span class="o">[</span><span class="mi">2</span><span class="o">]</span><span class="p">;</span>
+<span class="kt">double</span><span class="o">[]</span><span class="w"> </span><span class="n">totals</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="kt">double</span><span class="o">[</span><span class="mi">2</span><span class="o">]</span><span class="p">;</span>
+<span class="kt">boolean</span><span class="o">[]</span><span class="w"> </span><span class="n">finished</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="kt">boolean</span><span class="o">[</span><span class="mi">2</span><span class="o">]</span><span class="p">;</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">counts</span><span class="o">[</span><span class="mi">0</span><span class="o">]</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">totals</span><span class="o">[</span><span class="mi">1</span><span class="o">]</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">finished</span><span class="o">[</span><span class="mi">1</span><span class="o">]</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>0
+0.0
+false</pre></div>
+<p>This is different from an ordinary variable. If you write <code>int count;</code> and then try to print <code>count</code> before assigning it, your code does not compile. An array's elements never have that problem, which is handy when zero is the starting value you wanted. It can also hide a mistake: if you forget to store a score, the array will not complain. It will quietly report a score of 0.</p>
+<section class="deck" data-deck="06.defaults" aria-label="Check yourself"></section>
+<h2 id="stepping-outside-the-array">Stepping outside the array</h2>
+<p>What happens if you use an index that does not exist? The code compiles, because in general the compiler cannot know what an index will be. The problem appears when the line runs:</p>
+<div class="code bad"><div class="code-bar"><span class="code-lang">Java</span><span class="code-flag">Throws an exception</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">scores</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mi">90</span><span class="p">,</span><span class="w"> </span><span class="mi">72</span><span class="p">,</span><span class="w"> </span><span class="mi">85</span><span class="p">,</span><span class="w"> </span><span class="mi">100</span><span class="p">};</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">scores</span><span class="o">[</span><span class="mi">0</span><span class="o">]</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">scores</span><span class="o">[</span><span class="mi">4</span><span class="o">]</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"finished"</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>90</pre></div>
+<p>Java checks every index before it uses it. Index 4 is outside 0 to 3, so the program stops with an error message like this one:</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>Exception in thread "main" java.lang.ArrayIndexOutOfBoundsException:
+Index 4 out of bounds for length 4</code></pre></div>
+<p>The program ends right there. The first line was printed, and <code>finished</code> never was. Get used to reading this message closely, since it tells you both the index you used and the size of the array (its "length"). When the two numbers are equal, as they are here, you have almost certainly forgotten that the last index is the size minus one.</p>
+<div class="admonition warning">
+<p class="admonition-title">Common mistake: counting from one</p>
+<p>To get the last element of a four-element array, it is tempting to write <code>scores[4]</code>, because it is the fourth element. The fourth element is at index 3. Negative indices do not work either: <code>scores[-1]</code> stops the program in the same way.</p>
+</div>
+<section class="deck" data-deck="06.crash-point 06.read-the-error" aria-label="Check yourself"></section><section class="exercise" id="ex-first-and-last" data-exercise="06.first-and-last" aria-label="Exercise"></section>
+<h2 id="two-things-that-surprise-people">Two things that surprise people</h2>
+<p><strong>Printing the array itself.</strong> <code>System.out.println(scores)</code> does not print the values. It prints something like <code>[I@1b6d3586</code>, which is Java's way of saying "an int array", followed by a number that identifies this particular one. To see what is inside, print the elements one at a time:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">scores</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mi">90</span><span class="p">,</span><span class="w"> </span><span class="mi">72</span><span class="p">,</span><span class="w"> </span><span class="mi">85</span><span class="p">};</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">print</span><span class="p">(</span><span class="n">scores</span><span class="o">[</span><span class="mi">0</span><span class="o">]</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">print</span><span class="p">(</span><span class="s">" "</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">print</span><span class="p">(</span><span class="n">scores</span><span class="o">[</span><span class="mi">1</span><span class="o">]</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">print</span><span class="p">(</span><span class="s">" "</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">scores</span><span class="o">[</span><span class="mi">2</span><span class="o">]</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>90 72 85</pre></div>
+<p>Writing a line for every element is tedious, and it only works if you know the size in advance. The next lesson fixes that with loops.</p>
+<p><strong>Confusing the two uses of brackets.</strong> Square brackets do two different jobs. In <code>new int[4]</code>, the 4 is a size: how many elements to make. In <code>scores[4]</code>, the 4 is an index: which element to use. The same number means "four elements" in the first case and "the fifth element" in the second.</p>
+<div class="code bad"><div class="code-bar"><span class="code-lang">Java</span><span class="code-flag">Won't compile</span><button class="run" type="button" data-run>See the error</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">scores</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="kt">int</span><span class="o">[</span><span class="mi">4</span><span class="o">]</span><span class="p">;</span>
+<span class="n">scores</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">95</span><span class="p">;</span><span class="w">   </span><span class="c1">// error: which element?</span></code></pre></div>
+<p>Forgetting the brackets altogether is an error the compiler does catch. The variable <code>scores</code> refers to a whole array, so it cannot be given a single <code>int</code>. You have to say which element you mean: <code>scores[0] = 95;</code>.</p>
+<section class="deck" data-deck="06.size-or-index" aria-label="Check yourself"></section>
+<h2 id="where-ordered-data-comes-from">Where ordered data comes from</h2>
+<p>Arrays are worth the effort because so much of the world can be written as a list of numbers. Turning something into numbers so that a computer can work with it is called <strong>digitization</strong>, and the result is very often an array:</p>
+<ul>
+<li><strong>Sound</strong> is a long series of measurements of air pressure. Music is usually stored with 44,100 of them for every second.</li>
+<li><strong>A grayscale image</strong> is a series of brightness values, one for each dot, read left to right and top to bottom.</li>
+<li><strong>Text</strong> is a series of characters.</li>
+<li><strong>A heart monitor</strong> produces one voltage after another.</li>
+</ul>
+<p>In every case the order matters as much as the values. Play the same sound measurements in a different order and you get noise. That is exactly the kind of information an array keeps and separate variables lose.</p>
+<section class="deck" data-deck="06.why-order" aria-label="Check yourself"></section>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>An array holds a fixed number of values of one type, in order. <code>int[] a = new int[5];</code> makes one with five elements.</li>
+<li>An array literal lists the values: <code>int[] a = {4, 8, 15};</code>. Java works out the size.</li>
+<li><code>a[i]</code> is the element at index <code>i</code>. You can read it and assign to it like any variable.</li>
+<li>Indices start at 0, so the last one is the size minus one.</li>
+<li>The elements of a new array start at <code>0</code>, <code>0.0</code> or <code>false</code>.</li>
+<li>An index outside the array compiles but stops the program with an <code>ArrayIndexOutOfBoundsException</code>.</li>
+<li>The size never changes. Printing the array variable itself does not show its elements.</li>
+</ul>
+    </article>
+    <section class="drill-section" id="drill">
+      <h2>Drill</h2>
+      <p>New questions on what you just read, plus anything you missed on the way and a few from earlier lessons. Misses come back at the end.</p>
+      <div data-drill="06.r-swap-bug 06.r-numbered-lockers 06.r-variable-vs-element 06.r-last-valid"></div>
+    </section>
+    <section class="problems" id="problems">
+      <h2>Four problems</h2>
+      <p>Do these in VS Code. <strong>Open in VS Code</strong> creates the file with the starting code and both examples, and <strong>Check my file</strong> compiles what you saved and compares the output.</p>
+      
+<article class="problem" id="problem-1" data-key="06-1">
+  <header><p class="eyebrow">Problem 1 <span class="pill easy">Easy</span></p>
+    <h3>Podium Swap</h3>
+    <label class="solved"><input type="checkbox" data-solved="06-1"><span>Solved</span></label></header>
+  <div class="prose"><p>A race has just finished, and the array <code>runners</code> holds the bib numbers of the three medal winners in order: gold first, then silver, then bronze. A video replay shows that the gold and silver runners were recorded the wrong way round.</p>
+<p>Swap the first two elements of <code>runners</code>. Then print all three bib numbers, one per line, from gold to bronze.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>runners</code>: an array of exactly three <code>int</code> bib numbers, already created for you.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>Three lines: the corrected gold, silver and bronze bib numbers.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>int[] runners = {12, 7, 31};</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>7
+12
+31</pre></div></div></div><div class="why"><p>Runner 7 really won and runner 12 came second, so they trade places. Runner 31 stays third.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>int[] runners = {5, 5, 9};</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>5
+5
+9</pre></div></div></div><div class="why"><p>Swapping two equal values changes nothing that you can see, but the same code still has to work.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li><code>runners</code> always has exactly three elements.</li>
+<li>Change the array itself. Printing the values in a different order without changing the array is not a swap.</li>
+</ul></div>
+  <div class="vs" data-vs="06-1"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>If you write <code>runners[0] = runners[1];</code> first, the old gold number is gone. Where could you keep it before you overwrite it?</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="n">oldGold</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">runners</span><span class="o">[</span><span class="mi">0</span><span class="o">]</span><span class="p">;</span>
+<span class="n">runners</span><span class="o">[</span><span class="mi">0</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">runners</span><span class="o">[</span><span class="mi">1</span><span class="o">]</span><span class="p">;</span>
+<span class="n">runners</span><span class="o">[</span><span class="mi">1</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">oldGold</span><span class="p">;</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">runners</span><span class="o">[</span><span class="mi">0</span><span class="o">]</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">runners</span><span class="o">[</span><span class="mi">1</span><span class="o">]</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">runners</span><span class="o">[</span><span class="mi">2</span><span class="o">]</span><span class="p">);</span></code></pre></div>
+<p>A swap needs a third place to stand. <code>oldGold</code> saves the first value before it is overwritten, and the last assignment puts it into the second position. Without that variable, both elements would end up holding the silver number.</p></div></details>
+</article>
+<article class="problem" id="problem-2" data-key="06-2">
+  <header><p class="eyebrow">Problem 2 <span class="pill medium">Medium</span></p>
+    <h3>Seat Lookup</h3>
+    <label class="solved"><input type="checkbox" data-solved="06-2"><span>Solved</span></label></header>
+  <div class="prose"><p>A small theater has one row of four seats. The array <code>taken</code> says which seats are sold: <code>taken[0]</code> is about the first seat, <code>taken[1]</code> about the second, and so on. Customers do not count from zero, though. They ask for seats 1 to 4.</p>
+<p>A customer wants seat number <code>seat</code>. If it is free, mark it as taken in the array and print <code>Booked seat</code> followed by the seat number. If it is already taken, print <code>Seat</code> followed by the number and <code>is taken</code>. On the next line, print the value the array now holds for that seat.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>taken</code>: an array of four <code>boolean</code> values, <code>true</code> for a sold seat.</li>
+<li><code>seat</code>: the seat number the customer asked for, counted from 1.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>Two lines: the message, and then the array's value for that seat.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>boolean[] taken = {true, false, false, true};
+int seat = 2;</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>Booked seat 2
+true</pre></div></div></div><div class="why"><p>Seat 2 is at index 1, which holds <code>false</code>, so it is free. After booking it, that element is <code>true</code>.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>boolean[] taken = {true, false, false, true};
+int seat = 4;</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>Seat 4 is taken
+true</pre></div></div></div><div class="why"><p>Seat 4 is the last seat, at index 3, and it is already sold. Using <code>seat</code> itself as the index would step outside the array.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li><code>taken</code> has exactly four elements.</li>
+<li><code>1 &lt;= seat &lt;= 4</code></li>
+</ul></div>
+  <div class="vs" data-vs="06-2"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Work out the index once and store it in its own variable. Then use that variable everywhere you touch the array, and <code>seat</code> everywhere you print.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="n">index</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">seat</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">taken</span><span class="o">[</span><span class="n">index</span><span class="o">]</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"Seat "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">seat</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" is taken"</span><span class="p">);</span>
+<span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">taken</span><span class="o">[</span><span class="n">index</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
+<span class="w">  </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"Booked seat "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">seat</span><span class="p">);</span>
+<span class="p">}</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">taken</span><span class="o">[</span><span class="n">index</span><span class="o">]</span><span class="p">);</span></code></pre></div>
+<p>People count from one and arrays count from zero, so the seat number has to be shifted by one before it can be used as an index. An element of a <code>boolean[]</code> is already a <code>boolean</code>, so it can go straight into the <code>if</code> without comparing it to <code>true</code>.</p></div></details>
+</article>
+<article class="problem" id="problem-3" data-key="06-3">
+  <header><p class="eyebrow">Problem 3 <span class="pill medium">Medium</span></p>
+    <h3>Shuttle Stops</h3>
+    <label class="solved"><input type="checkbox" data-solved="06-3"><span>Solved</span></label></header>
+  <div class="prose"><p>A campus shuttle drives in a circle with five stops. The array <code>waiting</code> holds how many people are waiting at each stop, in the order the shuttle reaches them. After the last stop it goes back to the first one.</p>
+<p>The shuttle is at index <code>stop</code> right now. Everybody waiting there gets on, so that element becomes 0. Print how many people got on, and on the next line how many are waiting at the <strong>next</strong> stop.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>waiting</code>: an array of five <code>int</code> counts.</li>
+<li><code>stop</code>: the index of the stop where the shuttle is now.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>Two lines: the number of people who got on, then the number waiting at the next stop.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>int[] waiting = {4, 0, 7, 2, 5};
+int stop = 2;</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>7
+2</pre></div></div></div><div class="why"><p>Seven people were waiting at index 2. The next stop is index 3, where two people are waiting.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>int[] waiting = {4, 0, 7, 2, 5};
+int stop = 4;</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>5
+4</pre></div></div></div><div class="why"><p>Index 4 is the last stop, so the next one is index 0, where four people are waiting.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li><code>waiting</code> has exactly five elements, and <code>0 &lt;= stop &lt;= 4</code>.</li>
+<li>The element at <code>stop</code> must be 0 when your code ends.</li>
+<li>Do not write a separate case for each of the five stops.</li>
+</ul></div>
+  <div class="vs" data-vs="06-3"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p><code>stop + 1</code> is the next index except in one situation. You can handle that one with an <code>if</code>, or with the remainder operator <code>%</code>: what is <code>5 % 5</code>?</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="n">boarded</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">waiting</span><span class="o">[</span><span class="n">stop</span><span class="o">]</span><span class="p">;</span>
+<span class="n">waiting</span><span class="o">[</span><span class="n">stop</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">next</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">stop</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">5</span><span class="p">;</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">boarded</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">waiting</span><span class="o">[</span><span class="n">next</span><span class="o">]</span><span class="p">);</span></code></pre></div>
+<p>The count has to be saved before the element is set to 0, for the same reason a swap needs an extra variable. The remainder when dividing by 5 is always between 0 and 4, so <code>(stop + 1) % 5</code> is a valid index for every stop: 5 becomes 0 and smaller numbers are left alone. An <code>if (next == 5)</code> that resets <code>next</code> to 0 is just as good.</p></div></details>
+</article>
+<article class="problem" id="problem-4" data-key="06-4">
+  <header><p class="eyebrow">Problem 4 <span class="pill hard">Hard</span></p>
+    <h3>Drop the Lowest</h3>
+    <label class="solved"><input type="checkbox" data-solved="06-4"><span>Solved</span></label></header>
+  <div class="prose"><p>A teacher gives three quizzes and drops each student's lowest score. Given one student's three scores in the array <code>scores</code>, build a <strong>new</strong> array called <code>kept</code> that holds the other two scores in their original order. If two or three scores tie for lowest, drop the one that comes first.</p>
+<p>Then print three lines: the two elements of <code>kept</code>, and their average as a <code>double</code>.</p>
+<p>You have not met loops yet, and you do not need them here.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>scores</code>: an array of exactly three <code>int</code> scores.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>The first kept score, the second kept score, and the average of the two, one per line.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>int[] scores = {88, 71, 93};</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>88
+93
+90.5</pre></div></div></div><div class="why"><p>71 is the lowest. The other two stay in order, and their average is 181 divided by 2, which is 90.5.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>int[] scores = {70, 95, 70};</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>95
+70
+82.5</pre></div></div></div><div class="why"><p>The first and last scores tie for lowest, so the first 70 is dropped and the last one is kept.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li><code>scores</code> has exactly three elements, each from 0 to 100.</li>
+<li><code>scores</code> itself must not change.</li>
+<li><code>kept</code> must be an array of size 2.</li>
+</ul></div>
+  <div class="vs" data-vs="06-4"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>First decide which <strong>index</strong> to drop, using comparisons with <code>&lt;=</code> so that ties go to the earlier score. Once you know that index, there are only three cases for what goes into <code>kept</code>. For the average, remember what dividing one <code>int</code> by another does.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">kept</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="kt">int</span><span class="o">[</span><span class="mi">2</span><span class="o">]</span><span class="p">;</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">scores</span><span class="o">[</span><span class="mi">0</span><span class="o">]</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">scores</span><span class="o">[</span><span class="mi">1</span><span class="o">]</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">scores</span><span class="o">[</span><span class="mi">0</span><span class="o">]</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">scores</span><span class="o">[</span><span class="mi">2</span><span class="o">]</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">kept</span><span class="o">[</span><span class="mi">0</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">scores</span><span class="o">[</span><span class="mi">1</span><span class="o">]</span><span class="p">;</span>
+<span class="w">  </span><span class="n">kept</span><span class="o">[</span><span class="mi">1</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">scores</span><span class="o">[</span><span class="mi">2</span><span class="o">]</span><span class="p">;</span>
+<span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">scores</span><span class="o">[</span><span class="mi">1</span><span class="o">]</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">scores</span><span class="o">[</span><span class="mi">2</span><span class="o">]</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">kept</span><span class="o">[</span><span class="mi">0</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">scores</span><span class="o">[</span><span class="mi">0</span><span class="o">]</span><span class="p">;</span>
+<span class="w">  </span><span class="n">kept</span><span class="o">[</span><span class="mi">1</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">scores</span><span class="o">[</span><span class="mi">2</span><span class="o">]</span><span class="p">;</span>
+<span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">kept</span><span class="o">[</span><span class="mi">0</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">scores</span><span class="o">[</span><span class="mi">0</span><span class="o">]</span><span class="p">;</span>
+<span class="w">  </span><span class="n">kept</span><span class="o">[</span><span class="mi">1</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">scores</span><span class="o">[</span><span class="mi">1</span><span class="o">]</span><span class="p">;</span>
+<span class="p">}</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">kept</span><span class="o">[</span><span class="mi">0</span><span class="o">]</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">kept</span><span class="o">[</span><span class="mi">1</span><span class="o">]</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">((</span><span class="n">kept</span><span class="o">[</span><span class="mi">0</span><span class="o">]</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">kept</span><span class="o">[</span><span class="mi">1</span><span class="o">]</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mf">2.0</span><span class="p">);</span></code></pre></div>
+<p>The first test asks whether the first score is the lowest, and <code>&lt;=</code> makes it win ties. If it is not, the lowest must be one of the other two, so a single comparison settles it. Dividing by <code>2.0</code> instead of <code>2</code> keeps the half: with two <code>int</code> values, 181 / 2 would be 90.</p></div></details>
+</article>
+    </section>
+    <nav class="pager" aria-label="Previous and next lesson"><a class="prev" href="05-compound-conditionals.html"><span>Previous</span><strong>Compound Conditionals</strong></a><a class="next" href="07-loops.html"><span>Next lesson</span><strong>Loops</strong></a></nav>
+  </main>
+</div>
+<script src="../assets/manifest.js"></script>
+<script src="../assets/core.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/editor.js"></script>
+<script src="../assets/code.js"></script>
+<script src="../assets/bank/06.js"></script>
+<script src="../assets/lesson.js"></script>
+</body>
+</html>

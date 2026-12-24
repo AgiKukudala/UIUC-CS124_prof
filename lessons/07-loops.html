@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="cs124-token" content="__CS124_TOKEN__">
+<title>Loops: Java lesson and practice | CS 124 UIUC</title>
+<meta name="description" content="Loops run the same statements again and again; learn while and for, how to trace them by hand, and how to avoid running one time too many.">
+<link rel="canonical" href="https://agikukudala.github.io/UIUC-CS124_prof/lessons/07-loops.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Loops: Java lesson and practice | CS 124 UIUC">
+<meta property="og:url" content="https://agikukudala.github.io/UIUC-CS124_prof/lessons/07-loops.html">
+<meta property="og:image" content="https://agikukudala.github.io/UIUC-CS124_prof/docs/question.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="Loops run the same statements again and again; learn while and for, how to trace them by hand, and how to avoid running one time too many.">
+<script>try{var t=localStorage.getItem('cs124:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body class="lesson" data-lesson="07">
+<header class="topbar">
+  <a class="brand" href="../index.html"><strong>CS 124</strong><span>Study site</span></a>
+  <nav aria-label="Site">
+    <a href="../index.html">Lessons</a>
+    <a href="../review.html">Review<span class="badge" data-due hidden></span></a>
+    <a href="../playground.html">Playground</a>
+    <a href="../proficiency-exam.html">Prof exam</a>
+  </nav>
+  <div class="tools">
+    <span class="compiler" data-compiler><i></i><span>Compiler</span></span>
+    <button class="theme" type="button" data-theme-toggle aria-label="Switch between light and dark mode"><i aria-hidden="true"></i></button>
+  </div>
+</header>
+<div class="offline" data-offline hidden></div>
+
+<div class="layout">
+  <aside class="toc" aria-label="On this page">
+    <p class="tag">Reading</p><ol><li><a href="#saying-it-once" data-marks=""><span>Saying it once</span></a></li><li><a href="#the-while-loop" data-marks="q:07.false-at-start q:07.mid-body-change"><span>The while loop</span></a></li><li><a href="#tracing-a-loop" data-marks="q:07.trace-doubling q:07.trace-countdown"><span>Tracing a loop</span></a></li><li><a href="#the-for-loop" data-marks="q:07.for-order q:07.which-counts-down"><span>The for loop</span></a></li><li><a href="#variables-and-scope" data-marks="q:07.total-inside q:07.value-after-loop c:07.sum-evens-up-to"><span>Variables and scope</span></a></li><li><a href="#off-by-one" data-marks="q:07.neighbor-bound q:07.header-n-times c:07.fix-array-walk"><span>Off by one</span></a></li><li><a href="#loops-that-never-end" data-marks="q:07.never-ends"><span>Loops that never end</span></a></li><li><a href="#choosing-a-loop" data-marks="q:07.while-like-for c:07.digit-halving"><span>Choosing a loop</span></a></li><li><a href="#recap" data-marks=""><span>Recap</span></a></li></ol>
+    <p class="tag">Then</p><ol><li><a href="#drill" data-marks="q:07.r-two-counters q:07.r-array-backwards q:07.r-semicolon q:07.r-scope-error q:07.r-zero-size"><span>Drill</span></a></li></ol>
+    <p class="tag">In VS Code</p><ol><li><a href="#problem-1" data-pmark="07-1"><span>Oven Timer</span></a></li><li><a href="#problem-2" data-pmark="07-2"><span>Bike Fund</span></a></li><li><a href="#problem-3" data-pmark="07-3"><span>Fence Drawing</span></a></li><li><a href="#problem-4" data-pmark="07-4"><span>Leaky Tank</span></a></li></ol>
+  </aside>
+  <main>
+    <header class="lesson-head">
+      <p class="eyebrow">Week 2, lesson 7 of 70</p>
+      <h1>Loops</h1>
+      <p class="lede">Loops run the same statements again and again; learn <code>while</code> and <code>for</code>, how to trace them by hand, and how to avoid running one time too many.</p>
+    </header>
+    <section class="warmup" data-warmup hidden></section>
+    <article class="prose tutorial">
+<h2 id="saying-it-once">Saying it once</h2>
+<p>Suppose you want to print the numbers from 1 to 5. With what you know so far, you write five statements:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="mi">1</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="mi">2</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="mi">3</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="mi">4</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="mi">5</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>1
+2
+3
+4
+5</pre></div>
+<p>For five numbers that is bearable. For five thousand it is not. It gets worse when the count is only known while the program runs: if a variable says how many lines to print, no fixed list of statements can be right for every value.</p>
+<p>A <strong>loop</strong> is a statement that runs a block of code repeatedly. You write the step once and describe when to keep going. Computers are very good at doing one small thing millions of times, and loops are how you ask for that.</p>
+<h2 id="the-while-loop">The <code>while</code> loop</h2>
+<p>A <code>while</code> loop has a condition in parentheses and a <strong>body</strong> in braces. Java checks the condition. If it is <code>true</code>, the body runs, and then Java goes back and checks the condition again. When the condition is <code>false</code>, Java skips past the closing brace and carries on.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="n">number</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="n">number</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">3</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">number</span><span class="p">);</span>
+<span class="w">  </span><span class="n">number</span><span class="o">++</span><span class="p">;</span>
+<span class="p">}</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"done"</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>1
+2
+3
+done</pre></div>
+<p>It looks much like an <code>if</code> statement. The difference is what happens after the body: an <code>if</code> moves on, while a <code>while</code> asks the question again.</p>
+<p>Three things make this loop work, and nearly every loop needs all three:</p>
+<ul>
+<li><strong>A starting point.</strong> <code>number</code> is 1 before the loop begins.</li>
+<li><strong>A condition.</strong> <code>number &lt;= 3</code> says when to keep going.</li>
+<li><strong>A change.</strong> <code>number++</code> adds 1, so the condition eventually becomes <code>false</code>.</li>
+</ul>
+<p>The condition is checked <strong>before</strong> each run of the body, including the first. If it is <code>false</code> at the start, the body runs zero times:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="n">battery</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="n">battery</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"still running"</span><span class="p">);</span>
+<span class="w">  </span><span class="n">battery</span><span class="o">--</span><span class="p">;</span>
+<span class="p">}</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"off"</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>off</pre></div>
+<p>The condition is also not watched continuously. If it becomes <code>false</code> halfway through the body, the rest of the body still runs. Java only looks again when it reaches the end.</p>
+<section class="deck" data-deck="07.false-at-start 07.mid-body-change" aria-label="Check yourself"></section>
+<h2 id="tracing-a-loop">Tracing a loop</h2>
+<p>To <strong>trace</strong> code is to run it by hand, writing down the value of each variable as it changes. It is the most useful skill in this lesson, because a loop is short on the page and long when it runs.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="n">total</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">step</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="n">step</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">8</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">total</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">step</span><span class="p">;</span>
+<span class="w">  </span><span class="n">step</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">step</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">2</span><span class="p">;</span>
+<span class="p">}</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">total</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">step</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>7 8</pre></div>
+<p>Make one row for each time the condition is checked:</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>check   step   step &lt; 8?   total after body   step after body
+  1       1      true             1                  2
+  2       2      true             3                  4
+  3       4      true             7                  8
+  4       8      false       (body does not run)</code></pre></div>
+<p>The body ran three times, but the condition was checked four times. The last check is the one that fails. Notice also that <code>step</code> ends at 8, the first value that does <strong>not</strong> pass the test. A loop variable almost never ends on the last value the body used.</p>
+<div class="admonition tip">
+<p class="admonition-title">Trace, do not guess</p>
+<p>When a loop surprises you, make the table. Guessing what a loop "should" do is how a wrong loop keeps looking right.</p>
+</div>
+<section class="deck" data-deck="07.trace-doubling 07.trace-countdown" aria-label="Check yourself"></section>
+<h2 id="the-for-loop">The <code>for</code> loop</h2>
+<p>The starting point, the condition and the change appear so often that Java has a loop that puts all three on one line:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">4</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"lap "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">i</span><span class="p">);</span>
+<span class="p">}</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>lap 0
+lap 1
+lap 2
+lap 3</pre></div>
+<p>The parentheses hold three parts, separated by semicolons:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Example</th>
+<th>When it runs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Initialization</td>
+<td><code>int i = 0</code></td>
+<td>Once, before anything else</td>
+</tr>
+<tr>
+<td>Condition</td>
+<td><code>i &lt; 4</code></td>
+<td>Before every run of the body</td>
+</tr>
+<tr>
+<td>Update</td>
+<td><code>i++</code></td>
+<td>After every run of the body</td>
+</tr>
+</tbody>
+</table></div>
+<p>So the order is: initialize, check, body, update, check, body, update, and so on until a check fails. The update happens after the body even though it is written above it.</p>
+<p>The variable <code>i</code> is a traditional name for a counter. The loop above runs four times, with <code>i</code> taking the values 0, 1, 2 and 3. Starting at 0 and using <code>&lt;</code> is the usual pattern in Java: <code>for (int i = 0; i &lt; n; i++)</code> runs exactly <code>n</code> times.</p>
+<p>The three parts are flexible. A loop can count down, or move in larger steps:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">10</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">-=</span><span class="w"> </span><span class="mi">3</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">print</span><span class="p">(</span><span class="n">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" "</span><span class="p">);</span>
+<span class="p">}</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">();</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>10 7 4 1 </pre></div>
+<p><code>System.out.print</code> stays on the same line, and the empty <code>println</code> ends it.</p>
+<p>Any of the three parts may also be left out, as long as both semicolons stay. This header has no initialization, because the variable already has its value, and no update, because the body makes the change itself:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="n">left</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">3</span><span class="p">;</span>
+<span class="k">for</span><span class="w"> </span><span class="p">(;</span><span class="w"> </span><span class="n">left</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p">;)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">print</span><span class="p">(</span><span class="n">left</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" "</span><span class="p">);</span>
+<span class="w">  </span><span class="n">left</span><span class="o">--</span><span class="p">;</span>
+<span class="p">}</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">();</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>3 2 1 </pre></div>
+<p>A loop like this reads better as a <code>while</code>. A missing condition counts as <code>true</code>, so <code>for (;;)</code> never stops on its own.</p>
+<section class="deck" data-deck="07.for-order 07.which-counts-down" aria-label="Check yourself"></section>
+<h2 id="variables-and-scope">Variables and scope</h2>
+<p>A variable declared inside braces exists only inside them. That rule applies to loops too. A variable declared in a loop body is created fresh on every run, and a variable declared in a <code>for</code> loop's parentheses disappears when the loop ends.</p>
+<div class="code bad"><div class="code-bar"><span class="code-lang">Java</span><span class="code-flag">Won't compile</span><button class="run" type="button" data-run>See the error</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">3</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">i</span><span class="p">);</span>
+<span class="p">}</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">i</span><span class="p">);</span><span class="w">   </span><span class="c1">// error: i no longer exists</span></code></pre></div>
+<p>So anything you want to use <strong>after</strong> a loop has to be declared <strong>before</strong> it. This matters most for a running total:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="n">sum</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">4</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">sum</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">i</span><span class="p">;</span>
+<span class="p">}</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">sum</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>10</pre></div>
+<p>If <code>int sum = 0;</code> were moved inside the body, every run would start again from 0, and the line after the loop would not compile.</p>
+<p>If you do need the counter afterwards, declare it before the loop and leave the type out of the parentheses:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="p">;</span>
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">3</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"tick"</span><span class="p">);</span>
+<span class="p">}</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">i</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>tick
+tick
+tick
+3</pre></div>
+<p>The loop ended because <code>i</code> reached 3, and 3 is what it still holds.</p>
+<section class="deck" data-deck="07.total-inside 07.value-after-loop" aria-label="Check yourself"></section><section class="exercise" id="ex-sum-evens-up-to" data-exercise="07.sum-evens-up-to" aria-label="Exercise"></section>
+<h2 id="off-by-one">Off by one</h2>
+<p>An <strong>off-by-one error</strong> is a loop that runs one time too many or one time too few. It is probably the most common loop bug, and it usually comes from the start value or from the choice between <code>&lt;</code> and <code>&lt;=</code>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Loop header</th>
+<th>Values of <code>i</code></th>
+<th>Runs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>for (int i = 0; i &lt; 5; i++)</code></td>
+<td>0 1 2 3 4</td>
+<td>5</td>
+</tr>
+<tr>
+<td><code>for (int i = 0; i &lt;= 5; i++)</code></td>
+<td>0 1 2 3 4 5</td>
+<td>6</td>
+</tr>
+<tr>
+<td><code>for (int i = 1; i &lt; 5; i++)</code></td>
+<td>1 2 3 4</td>
+<td>4</td>
+</tr>
+<tr>
+<td><code>for (int i = 1; i &lt;= 5; i++)</code></td>
+<td>1 2 3 4 5</td>
+<td>5</td>
+</tr>
+</tbody>
+</table></div>
+<p>The quickest check is to ask two questions: what is the <strong>first</strong> value the body sees, and what is the <strong>last</strong>? Then try a tiny case. If the loop is meant to run <code>n</code> times, what does it do when <code>n</code> is 1? When <code>n</code> is 0?</p>
+<p>Arrays make this mistake visible. An array of size 3 has indices 0, 1 and 2, so the condition must use <code>&lt;</code>:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">pages</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mi">12</span><span class="p">,</span><span class="w"> </span><span class="mi">30</span><span class="p">,</span><span class="w"> </span><span class="mi">8</span><span class="p">};</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">3</span><span class="p">;</span>
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">count</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"day "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="p">(</span><span class="n">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">": "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">pages</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="p">);</span>
+<span class="p">}</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>day 1: 12
+day 2: 30
+day 3: 8</pre></div>
+<p>The counter <code>i</code> is used as the index, so one statement handles every element. With <code>i &lt;= count</code>, the loop would print all three lines and then stop with an <code>ArrayIndexOutOfBoundsException</code> at <code>pages[3]</code>. Here the size is kept in its own variable, <code>count</code>. The next lesson shows how to ask an array for its size.</p>
+<section class="deck" data-deck="07.neighbor-bound 07.header-n-times" aria-label="Check yourself"></section><section class="exercise" id="ex-fix-array-walk" data-exercise="07.fix-array-walk" aria-label="Exercise"></section>
+<h2 id="loops-that-never-end">Loops that never end</h2>
+<p>If a condition never becomes <code>false</code>, the loop never ends. This is an <strong>infinite loop</strong>. The code compiles, and there may be no error message at all. The program just stays busy, or prints forever, until something stops it.</p>
+<p>The usual cause is a missing change:</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>int count = 1;
+while (count &lt;= 5) {
+  System.out.println(count);   // prints 1 again and again
+}</code></pre></div>
+<p>Nothing in the body changes <code>count</code>, so <code>count &lt;= 5</code> stays <code>true</code>. Other causes are a change in the wrong direction (<code>count--</code> here) and a condition that steps over its target. In the loop below, <code>n</code> takes the values 1, 3, 5, 7, 9, 11 and so on, and is never exactly 10:</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>for (int n = 1; n != 10; n += 2) { ... }</code></pre></div>
+<p>Writing <code>n &lt; 10</code> fixes it, because a "less than" test still fails after a jump past the limit.</p>
+<div class="admonition warning">
+<p class="admonition-title">Common mistake: a stray semicolon</p>
+<p>In <code>while (count &lt;= 5); { count++; }</code> the semicolon right after the condition is an empty body. The loop repeats nothing forever, and the braces that follow are never reached.</p>
+</div>
+<section class="deck" data-deck="07.never-ends" aria-label="Check yourself"></section>
+<h2 id="choosing-a-loop">Choosing a loop</h2>
+<p>Both loops can do the same jobs. Pick the one that says what you mean.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Use</th>
+<th>When</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>for</code></td>
+<td>You know how many times, or you are walking through positions</td>
+<td>every index of an array</td>
+</tr>
+<tr>
+<td><code>while</code></td>
+<td>You repeat until something happens, and cannot say in advance how many times</td>
+<td>keep saving until you can afford it</td>
+</tr>
+</tbody>
+</table></div>
+<p>Here is a job that suits <code>while</code>. How many times can 100 be halved, using integer division, before it reaches 0?</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="n">value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">100</span><span class="p">;</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">halvings</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="n">value</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">value</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">2</span><span class="p">;</span>
+<span class="w">  </span><span class="n">halvings</span><span class="o">++</span><span class="p">;</span>
+<span class="p">}</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">halvings</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>7</pre></div>
+<p>The values are 50, 25, 12, 6, 3, 1 and 0. You did not need to know the answer to write the loop. That is the point of <code>while</code>.</p>
+<section class="deck" data-deck="07.while-like-for" aria-label="Check yourself"></section><section class="exercise" id="ex-digit-halving" data-exercise="07.digit-halving" aria-label="Exercise"></section>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>A loop repeats its body while a condition is <code>true</code>. The condition is checked before every run, so the body can run zero times.</li>
+<li>A loop usually needs a starting value, a condition, and a change that moves toward making the condition <code>false</code>.</li>
+<li><code>for (initialization; condition; update)</code> runs the initialization once, then repeats check, body, update.</li>
+<li><code>for (int i = 0; i &lt; n; i++)</code> runs <code>n</code> times. <code>i</code> goes from 0 to <code>n - 1</code>.</li>
+<li>A variable declared in a loop's parentheses or body is gone after the loop. Declare totals before it.</li>
+<li>Off-by-one errors come from the start value and from <code>&lt;</code> against <code>&lt;=</code>. Check the first and last values.</li>
+<li>A condition that never becomes <code>false</code> gives an infinite loop.</li>
+<li>Use <code>for</code> to count and <code>while</code> to repeat until something happens.</li>
+</ul>
+    </article>
+    <section class="drill-section" id="drill">
+      <h2>Drill</h2>
+      <p>New questions on what you just read, plus anything you missed on the way and a few from earlier lessons. Misses come back at the end.</p>
+      <div data-drill="07.r-two-counters 07.r-array-backwards 07.r-semicolon 07.r-scope-error 07.r-zero-size"></div>
+    </section>
+    <section class="problems" id="problems">
+      <h2>Four problems</h2>
+      <p>Do these in VS Code. <strong>Open in VS Code</strong> creates the file with the starting code and both examples, and <strong>Check my file</strong> compiles what you saved and compares the output.</p>
+      
+<article class="problem" id="problem-1" data-key="07-1">
+  <header><p class="eyebrow">Problem 1 <span class="pill easy">Easy</span></p>
+    <h3>Oven Timer</h3>
+    <label class="solved"><input type="checkbox" data-solved="07-1"><span>Solved</span></label></header>
+  <div class="prose"><p>A kitchen timer shows the seconds that are left, one line at a time, and rings when there are none. Given <code>seconds</code>, print every number from <code>seconds</code> down to 1, each on its own line. Then print <code>Ding</code>.</p>
+<p>If <code>seconds</code> is 0, print only <code>Ding</code>.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>seconds</code>: the number of seconds on the timer.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>The countdown, one number per line, followed by the line <code>Ding</code>. The number 0 is never printed.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>int seconds = 4;</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>4
+3
+2
+1
+Ding</pre></div></div></div><div class="why"><p>The countdown starts at the given value and stops at 1.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>int seconds = 0;</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>Ding</pre></div></div></div><div class="why"><p>There is nothing to count, so the body of the loop must not run at all.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li><code>0 &lt;= seconds &lt;= 1000</code></li>
+<li>Use a loop. The same code must work for every value of <code>seconds</code>.</li>
+</ul></div>
+  <div class="vs" data-vs="07-1"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Which value should the counter start at, and what has to be true of it for one more line to be printed? Check your condition with <code>seconds</code> equal to 0.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">left</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">seconds</span><span class="p">;</span><span class="w"> </span><span class="n">left</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="n">left</span><span class="o">--</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">left</span><span class="p">);</span>
+<span class="p">}</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"Ding"</span><span class="p">);</span></code></pre></div>
+<p>The counter starts at <code>seconds</code> and goes down by one. The condition <code>left &gt;= 1</code> lets 1 be printed and stops before 0. When <code>seconds</code> is 0 the condition is <code>false</code> at the first check, so only <code>Ding</code> appears, with no special case needed.</p></div></details>
+</article>
+<article class="problem" id="problem-2" data-key="07-2">
+  <header><p class="eyebrow">Problem 2 <span class="pill medium">Medium</span></p>
+    <h3>Bike Fund</h3>
+    <label class="solved"><input type="checkbox" data-solved="07-2"><span>Solved</span></label></header>
+  <div class="prose"><p>You are saving for a used bike that costs <code>price</code> dollars. You already have <code>saved</code> dollars, and at the end of every week you add <code>weekly</code> dollars.</p>
+<p>Find out how many weeks it takes until you have at least <code>price</code>. Print the number of weeks, and on the next line the money you will have then.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>price</code>: the cost of the bike.</li>
+<li><code>saved</code>: what you have before the first week.</li>
+<li><code>weekly</code>: the amount added each week.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>Two lines: the number of weeks, then the total amount saved after those weeks.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>int price = 100;
+int saved = 30;
+int weekly = 20;</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>4
+110</pre></div></div></div><div class="why"><p>The total goes 50, 70, 90, 110. After three weeks you are still short, so it takes four.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>int price = 60;
+int saved = 75;
+int weekly = 10;</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>0
+75</pre></div></div></div><div class="why"><p>You can already afford it, so you wait no weeks and nothing is added.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li><code>0 &lt;= price &lt;= 10000</code>, <code>0 &lt;= saved &lt;= 10000</code>, <code>1 &lt;= weekly &lt;= 1000</code></li>
+<li>Use a loop.</li>
+</ul></div>
+  <div class="vs" data-vs="07-2"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>You do not know in advance how many times to repeat, which suggests one kind of loop. Keep a second variable that counts the runs, and declare it before the loop so you can print it afterwards.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="n">weeks</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="n">saved</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">price</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">saved</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">weekly</span><span class="p">;</span>
+<span class="w">  </span><span class="n">weeks</span><span class="o">++</span><span class="p">;</span>
+<span class="p">}</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">weeks</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">saved</span><span class="p">);</span></code></pre></div>
+<p>The condition asks whether you are still short. Using <code>saved &lt; price</code> means an exact match ends the loop, since having exactly the price is enough. Because the check comes before the body, someone who can already afford the bike adds nothing.</p></div></details>
+</article>
+<article class="problem" id="problem-3" data-key="07-3">
+  <header><p class="eyebrow">Problem 3 <span class="pill medium">Medium</span></p>
+    <h3>Fence Drawing</h3>
+    <label class="solved"><input type="checkbox" data-solved="07-3"><span>Solved</span></label></header>
+  <div class="prose"><p>Draw a fence on one line using text. A post is the character <code>|</code>, and between two neighboring posts there is one rail section, written <code>--</code>. A fence with <code>posts</code> posts starts with a post, ends with a post, and never has a rail hanging off either end.</p>
+<p>Print the fence, and on the next line print how many rail sections it has.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>posts</code>: the number of posts.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>The fence on one line, then the number of rail sections on the next.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>int posts = 4;</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>|--|--|--|
+3</pre></div></div></div><div class="why"><p>Four posts have three gaps between them.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>int posts = 1;</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>|
+0</pre></div></div></div><div class="why"><p>A single post has no neighbor, so there is no rail at all.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li><code>1 &lt;= posts &lt;= 50</code></li>
+<li>Build the fence with a loop, using <code>System.out.print</code> to stay on the same line.</li>
+</ul></div>
+  <div class="vs" data-vs="07-3"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>There is one more post than there are rails. Print one of the posts outside the loop, and then decide what each run of the loop should add.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">print</span><span class="p">(</span><span class="s">"|"</span><span class="p">);</span>
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">posts</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">print</span><span class="p">(</span><span class="s">"--|"</span><span class="p">);</span>
+<span class="p">}</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">();</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">posts</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span></code></pre></div>
+<p>The first post is printed before the loop, and each run adds a rail and the post that closes it. The loop starts at 1 and uses <code>&lt;</code>, so it runs <code>posts - 1</code> times: once for each gap. With one post it does not run at all.</p></div></details>
+</article>
+<article class="problem" id="problem-4" data-key="07-4">
+  <header><p class="eyebrow">Problem 4 <span class="pill hard">Hard</span></p>
+    <h3>Leaky Tank</h3>
+    <label class="solved"><input type="checkbox" data-solved="07-4"><span>Solved</span></label></header>
+  <div class="prose"><p>An empty water tank holds <code>capacity</code> liters. Every minute a pump adds <code>fill</code> liters. The tank also has a faulty valve that opens at the end of every third minute (minutes 3, 6, 9 and so on) and lets out <code>leak</code> liters, after the pump has added its water for that minute.</p>
+<p>The tank can never hold more than <code>capacity</code>: extra water spills over. After the pumping and any leaking for a minute, print the amount in the tank, with anything above <code>capacity</code> cut off. Stop after the first minute that ends with a full tank, and then print <code>Full after</code> followed by the number of minutes and <code>min</code>.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>capacity</code>: the size of the tank in liters.</li>
+<li><code>fill</code>: liters added each minute.</li>
+<li><code>leak</code>: liters lost at the end of every third minute.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>One line per minute with the water level, then the summary line.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>int capacity = 10;
+int fill = 4;
+int leak = 3;</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>4
+8
+9
+10
+Full after 4 min</pre></div></div></div><div class="why"><p>In minute 3 the pump brings the level to 12 and the valve takes 3, leaving 9. In minute 4 the level would be 13, so it is cut to 10 and the tank is full.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>int capacity = 8;
+int fill = 4;
+int leak = 2;</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>4
+8
+Full after 2 min</pre></div></div></div><div class="why"><p>The tank is exactly full after two minutes, before the valve ever opens.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li><code>1 &lt;= capacity &lt;= 1000</code>, <code>1 &lt;= fill &lt;= 100</code>, <code>0 &lt;= leak &lt;= fill</code></li>
+<li>The capping happens once per minute, after the leak.</li>
+<li>Use a loop.</li>
+</ul></div>
+  <div class="vs" data-vs="07-4"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Keep two variables: the level and the minute number. The remainder operator can tell you whether a minute is a multiple of 3. Do the steps of one minute in the same order as the description.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="n">level</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">minute</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="n">level</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">capacity</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">minute</span><span class="o">++</span><span class="p">;</span>
+<span class="w">  </span><span class="n">level</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">fill</span><span class="p">;</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">minute</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">3</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">level</span><span class="w"> </span><span class="o">-=</span><span class="w"> </span><span class="n">leak</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">level</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">capacity</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">level</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">capacity</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">level</span><span class="p">);</span>
+<span class="p">}</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"Full after "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">minute</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" min"</span><span class="p">);</span></code></pre></div>
+<p>The number of minutes is not known in advance, so a <code>while</code> loop fits. <code>minute++</code> comes first so that the first pass is minute 1, which makes <code>minute % 3 == 0</code> pick out minutes 3, 6 and 9. The cap is applied after the leak, because in the story the water is only cut off once the minute's changes are done. The loop always ends, since over any three minutes more water goes in than comes out.</p></div></details>
+</article>
+    </section>
+    <nav class="pager" aria-label="Previous and next lesson"><a class="prev" href="06-arrays.html"><span>Previous</span><strong>Arrays</strong></a><a class="next" href="08-algorithms.html"><span>Next lesson</span><strong>Algorithms</strong></a></nav>
+  </main>
+</div>
+<script src="../assets/manifest.js"></script>
+<script src="../assets/core.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/editor.js"></script>
+<script src="../assets/code.js"></script>
+<script src="../assets/bank/07.js"></script>
+<script src="../assets/lesson.js"></script>
+</body>
+</html>

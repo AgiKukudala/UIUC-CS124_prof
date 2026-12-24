@@ -1,0 +1,503 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="cs124-token" content="__CS124_TOKEN__">
+<title>Using Interfaces: Java lesson and practice | CS 124 UIUC</title>
+<meta name="description" content="Abstract classes and interfaces let you write code that works with many kinds of objects by stating what they can do, with Comparable as the main example.">
+<link rel="canonical" href="https://agikukudala.github.io/UIUC-CS124_prof/lessons/40-using-interfaces.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Using Interfaces: Java lesson and practice | CS 124 UIUC">
+<meta property="og:url" content="https://agikukudala.github.io/UIUC-CS124_prof/lessons/40-using-interfaces.html">
+<meta property="og:image" content="https://agikukudala.github.io/UIUC-CS124_prof/docs/question.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="Abstract classes and interfaces let you write code that works with many kinds of objects by stating what they can do, with Comparable as the main example.">
+<script>try{var t=localStorage.getItem('cs124:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body class="lesson" data-lesson="40">
+<header class="topbar">
+  <a class="brand" href="../index.html"><strong>CS 124</strong><span>Study site</span></a>
+  <nav aria-label="Site">
+    <a href="../index.html">Lessons</a>
+    <a href="../review.html">Review<span class="badge" data-due hidden></span></a>
+    <a href="../playground.html">Playground</a>
+    <a href="../proficiency-exam.html">Prof exam</a>
+  </nav>
+  <div class="tools">
+    <span class="compiler" data-compiler><i></i><span>Compiler</span></span>
+    <button class="theme" type="button" data-theme-toggle aria-label="Switch between light and dark mode"><i aria-hidden="true"></i></button>
+  </div>
+</header>
+<div class="offline" data-offline hidden></div>
+
+<div class="layout">
+  <aside class="toc" aria-label="On this page">
+    <p class="tag">Reading</p><ol><li><a href="#a-superclass-with-nothing-to-say" data-marks=""><span>A superclass with nothing to say</span></a></li><li><a href="#abstract-classes" data-marks="q:40.abstract-new q:40.abstract-missing-override q:40.abstract-constructor c:40.finish-abstract"><span>Abstract classes</span></a></li><li><a href="#what-an-object-can-do" data-marks="q:40.what-interface-fits q:40.interface-new"><span>What an object can do</span></a></li><li><a href="#an-interface-as-a-type" data-marks="q:40.declared-type-limit q:40.interface-alias"><span>An interface as a type</span></a></li><li><a href="#interfaces-you-already-use" data-marks="q:40.list-interface"><span>Interfaces you already use</span></a></li><li><a href="#ordering-with-comparable" data-marks="q:40.compare-sign q:40.compare-strings-case q:40.compare-zero"><span>Ordering with Comparable</span></a></li><li><a href="#one-method-for-many-types" data-marks="q:40.raw-mismatch c:40.count-above"><span>One method for many types</span></a></li><li><a href="#recap" data-marks=""><span>Recap</span></a></li></ol>
+    <p class="tag">Then</p><ol><li><a href="#drill" data-marks="q:40.r-compare-test q:40.r-abstract-or-interface q:40.r-interface-param q:40.r-sort-natural"><span>Drill</span></a></li></ol>
+    <p class="tag">In VS Code</p><ol><li><a href="#problem-1" data-pmark="40-1"><span>Front Of The Line</span></a></li><li><a href="#problem-2" data-pmark="40-2"><span>Museum Tickets</span></a></li><li><a href="#problem-3" data-pmark="40-3"><span>Charging Station</span></a></li><li><a href="#problem-4" data-pmark="40-4"><span>Runner Up</span></a></li></ol>
+  </aside>
+  <main>
+    <header class="lesson-head">
+      <p class="eyebrow">Week 9, lesson 40 of 70</p>
+      <h1>Using Interfaces</h1>
+      <p class="lede">Abstract classes and interfaces let you write code that works with many kinds of objects by stating what they can do, with <code>Comparable</code> as the main example.</p>
+    </header>
+    <section class="warmup" data-warmup hidden></section>
+    <article class="prose tutorial">
+<h2 id="a-superclass-with-nothing-to-say">A superclass with nothing to say</h2>
+<p>Suppose a city recycling centre charges for what people drop off. Appliances are priced one way, paint cans another way, and every kind of item has a fee. Inheritance lets you handle them together: make a superclass <code>DropOff</code>, give it a method <code>feeCents</code>, and override that method in each subclass.</p>
+<p>The trouble is the superclass itself. What should <code>DropOff.feeCents</code> return?</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">DropOff</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">feeCents</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">PaintCans</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">DropOff</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">feeCents</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">howMany</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">howMany</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">50</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">DropOff</span><span class="w"> </span><span class="n">item</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">PaintCans</span><span class="p">();</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">item</span><span class="p">.</span><span class="na">feeCents</span><span class="p">());</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>0</pre></div>
+<p>The 0 is a made-up answer. Worse, the author of <code>PaintCans</code> tried to override the method but gave it a parameter, which makes it a different method. Nothing complained, and paint is now free. A superclass should be able to say "every subclass has this method, and I have no sensible version of my own". Java has two tools for saying that.</p>
+<h2 id="abstract-classes">Abstract classes</h2>
+<p>An <strong>abstract method</strong> is a method with a header and no body: it ends with a semicolon where the braces would be. A class that has one must itself be declared <code>abstract</code>, and an <strong>abstract class</strong> is one that cannot be used to create objects.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">public</span><span class="w"> </span><span class="kd">abstract</span><span class="w"> </span><span class="kd">class</span> <span class="nc">DropOff</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kd">abstract</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">feeCents</span><span class="p">();</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">receipt</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="s">"Fee: "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">feeCents</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" cents"</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">PaintCans</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">DropOff</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">cans</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">PaintCans</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">setCans</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">cans</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setCans</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">feeCents</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">cans</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">50</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">DropOff</span><span class="w"> </span><span class="n">item</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">PaintCans</span><span class="p">(</span><span class="mi">3</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">item</span><span class="p">.</span><span class="na">receipt</span><span class="p">());</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>Fee: 150 cents</pre></div>
+<p>Three things changed:</p>
+<ul>
+<li><code>new DropOff()</code> is now a compile error. There is no such thing as a drop-off that is not some particular kind.</li>
+<li>A subclass that can be instantiated <strong>must</strong> override <code>feeCents</code>. If <code>PaintCans</code> forgets, or gets the parameters wrong, the class does not compile.</li>
+<li><code>receipt</code> can call <code>feeCents</code> even though <code>DropOff</code> has no body for it. Whatever object <code>receipt</code> runs on is from a concrete subclass, so there is always a real version to run.</li>
+</ul>
+<p>An abstract class can still have fields, constructors and ordinary methods. Its subclasses inherit them as usual, and a subclass calls the constructor with <code>super(...)</code>. You can also declare variables, parameters and arrays of the abstract type. You just cannot write <code>new</code> followed by its name.</p>
+<section class="deck" data-deck="40.abstract-new 40.abstract-missing-override 40.abstract-constructor" aria-label="Check yourself"></section><section class="exercise" id="ex-finish-abstract" data-exercise="40.finish-abstract" aria-label="Exercise"></section>
+<h2 id="what-an-object-can-do">What an object can do</h2>
+<p>An abstract class says what something <strong>is</strong>: a <code>PaintCans</code> is a <code>DropOff</code>. A class can extend only one superclass, so this works for one family at a time.</p>
+<p>Often you care about something narrower: what an object <strong>can do</strong>. A door, a suitcase and a phone have nothing in common as things, but each can be locked. An <strong>interface</strong> is a named list of methods that a class promises to provide. Here is one:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">interface</span> <span class="nc">Lockable</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">void</span><span class="w"> </span><span class="nf">lock</span><span class="p">();</span>
+
+<span class="w">  </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">isLocked</span><span class="p">();</span>
+<span class="p">}</span></code></pre></div>
+<p>It has method headers and no bodies, and no fields that hold an object's state. It describes an ability and does not say how the ability works. The methods in an interface are public without your writing the word.</p>
+<p>A class can extend only one superclass, but it can implement many interfaces.</p>
+<p>A class that makes the promise says so with <code>implements</code> in its header, and then provides every method. Writing such classes is the subject of the next lesson. Here the job is <strong>using</strong> them, which is something you can do knowing only the interface.</p>
+<div class="admonition note">
+<p class="admonition-title">You cannot create an interface</p>
+<p><code>new Lockable()</code> is a compile error. An interface has no method bodies and no constructor, so there is nothing to build. You create an object of a class that implements it.</p>
+</div>
+<section class="deck" data-deck="40.what-interface-fits 40.interface-new" aria-label="Check yourself"></section>
+<h2 id="an-interface-as-a-type">An interface as a type</h2>
+<p>An interface name is a type. You can use it for a variable, a parameter, a return type, or the elements of an array, and the variable can refer to an object of <strong>any</strong> class that implements the interface.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">interface</span> <span class="nc">Lockable</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">void</span><span class="w"> </span><span class="nf">lock</span><span class="p">();</span>
+
+<span class="w">  </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">isLocked</span><span class="p">();</span>
+<span class="p">}</span>
+
+<span class="kd">class</span> <span class="nc">Door</span><span class="w"> </span><span class="kd">implements</span><span class="w"> </span><span class="n">Lockable</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="n">locked</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">lock</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">locked</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">isLocked</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">locked</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">knock</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"Knock knock"</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kd">class</span> <span class="nc">Suitcase</span><span class="w"> </span><span class="kd">implements</span><span class="w"> </span><span class="n">Lockable</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="n">locked</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">lock</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">locked</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">isLocked</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">locked</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kt">void</span><span class="w"> </span><span class="nf">lockAll</span><span class="p">(</span><span class="n">Lockable</span><span class="o">[]</span><span class="w"> </span><span class="n">things</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">Lockable</span><span class="w"> </span><span class="n">thing</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">things</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">thing</span><span class="p">.</span><span class="na">lock</span><span class="p">();</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">Door</span><span class="w"> </span><span class="n">front</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Door</span><span class="p">();</span>
+<span class="n">Suitcase</span><span class="w"> </span><span class="n">bag</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Suitcase</span><span class="p">();</span>
+<span class="n">lockAll</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">Lockable</span><span class="o">[]</span><span class="w"> </span><span class="p">{</span><span class="n">front</span><span class="p">,</span><span class="w"> </span><span class="n">bag</span><span class="p">});</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">front</span><span class="p">.</span><span class="na">isLocked</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">bag</span><span class="p">.</span><span class="na">isLocked</span><span class="p">());</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>true true</pre></div>
+<p><code>lockAll</code> has never heard of doors or suitcases. It works today, and it will work for a bicycle class that somebody writes next year, as long as that class implements <code>Lockable</code>. This is polymorphism again: the variable's type is the interface, and the method that runs belongs to the object.</p>
+<p>The type of the variable also limits what you may call. Through a <code>Lockable</code> variable you can call only the methods of <code>Lockable</code> (and those every object has, such as <code>toString</code> and <code>equals</code>):</p>
+<div class="code bad"><div class="code-bar"><span class="code-lang">Java</span><span class="code-flag">Won't compile</span><button class="run" type="button" data-run>See the error</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">interface</span> <span class="nc">Lockable</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">void</span><span class="w"> </span><span class="nf">lock</span><span class="p">();</span>
+<span class="p">}</span>
+
+<span class="kd">class</span> <span class="nc">Door</span><span class="w"> </span><span class="kd">implements</span><span class="w"> </span><span class="n">Lockable</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">lock</span><span class="p">()</span><span class="w"> </span><span class="p">{}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">knock</span><span class="p">()</span><span class="w"> </span><span class="p">{}</span>
+<span class="p">}</span>
+
+<span class="n">Lockable</span><span class="w"> </span><span class="n">thing</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Door</span><span class="p">();</span>
+<span class="n">thing</span><span class="p">.</span><span class="na">knock</span><span class="p">();</span><span class="w">   </span><span class="c1">// error: cannot find symbol</span></code></pre></div>
+<p>The object really is a <code>Door</code>, but the compiler checks calls against the type of the variable. If you need <code>knock</code>, you have to know that it is a door and say so with a cast or <code>instanceof</code>, as with superclasses.</p>
+<p>The practical gain is that the set of classes can grow without the code that uses them changing. Each new class only has to keep the promise in the interface.</p>
+<section class="deck" data-deck="40.declared-type-limit 40.interface-alias" aria-label="Check yourself"></section>
+<h2 id="interfaces-you-already-use">Interfaces you already use</h2>
+<p>You have been using interfaces since lists. <code>List</code> is an interface, and <code>ArrayList</code> is one class that implements it. That is why you write:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.ArrayList</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.List</span><span class="p">;</span>
+
+<span class="n">List</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">names</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ArrayList</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+<span class="n">names</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="s">"Noor"</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">names</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>[Noor]</pre></div>
+<p>The left side says what the code needs: something that behaves like a list. The right side chooses which class does the work. <code>new List&lt;&gt;()</code> would not compile. <code>Map</code> and <code>Set</code> are interfaces too, with <code>HashMap</code> and <code>HashSet</code> as classes that implement them.</p>
+<p>A method that takes a <code>List&lt;String&gt;</code> accepts any kind of list, which is why parameters are usually declared with the interface and not with <code>ArrayList</code>.</p>
+<section class="deck" data-deck="40.list-interface" aria-label="Check yourself"></section>
+<h2 id="ordering-with-comparable">Ordering with <code>Comparable</code></h2>
+<p>Java cannot use <code>&lt;</code> on objects. <code>"ant" &lt; "bee"</code> does not compile. Objects that have a <strong>natural ordering</strong>, one obvious way to be sorted such as smallest to largest for numbers, say so by implementing the interface <code>Comparable</code>, which has one method:</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>int compareTo(other)</code></pre></div>
+<p><code>a.compareTo(b)</code> answers "where does <code>a</code> stand compared with <code>b</code>?" with the <strong>sign</strong> of an <code>int</code>:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Result</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Negative</td>
+<td><code>a</code> comes before <code>b</code> (<code>a</code> is smaller)</td>
+</tr>
+<tr>
+<td>Zero</td>
+<td>Neither comes first</td>
+</tr>
+<tr>
+<td>Positive</td>
+<td><code>a</code> comes after <code>b</code> (<code>a</code> is larger)</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>String</code>, <code>Integer</code>, <code>Double</code> and many other library classes implement it.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"ant"</span><span class="p">.</span><span class="na">compareTo</span><span class="p">(</span><span class="s">"bee"</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"cat"</span><span class="p">.</span><span class="na">compareTo</span><span class="p">(</span><span class="s">"cat"</span><span class="p">));</span>
+<span class="n">Integer</span><span class="w"> </span><span class="n">ten</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">10</span><span class="p">;</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">ten</span><span class="p">.</span><span class="na">compareTo</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>true
+0
+true</pre></div>
+<p>Test the result with <code>&lt; 0</code>, <code>== 0</code> or <code>&gt; 0</code>. Never test for exactly <code>-1</code> or <code>1</code>: a class may return any negative or positive number. <code>"a".compareTo("d")</code> is <code>-3</code>, the distance between the two letters.</p>
+<p>Strings are compared character by character using their numeric codes, so every capital letter comes before every small one: <code>"Zoo"</code> comes before <code>"apple"</code>.</p>
+<section class="deck" data-deck="40.compare-sign 40.compare-strings-case 40.compare-zero" aria-label="Check yourself"></section>
+<h2 id="one-method-for-many-types">One method for many types</h2>
+<p>Because the promise is the same for every class, you can write one method that works for all of them. This one finds the largest value in an array of anything comparable:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="n">Comparable</span><span class="w"> </span><span class="nf">largest</span><span class="p">(</span><span class="n">Comparable</span><span class="o">[]</span><span class="w"> </span><span class="n">values</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">Comparable</span><span class="w"> </span><span class="n">best</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">values</span><span class="o">[</span><span class="mi">0</span><span class="o">]</span><span class="p">;</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">Comparable</span><span class="w"> </span><span class="n">value</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">values</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">value</span><span class="p">.</span><span class="na">compareTo</span><span class="p">(</span><span class="n">best</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">best</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">value</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">best</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="n">words</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="s">"kite"</span><span class="p">,</span><span class="w"> </span><span class="s">"yarn"</span><span class="p">,</span><span class="w"> </span><span class="s">"map"</span><span class="p">};</span>
+<span class="n">Integer</span><span class="o">[]</span><span class="w"> </span><span class="n">numbers</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">19</span><span class="p">,</span><span class="w"> </span><span class="mi">7</span><span class="p">};</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">largest</span><span class="p">(</span><span class="n">words</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">largest</span><span class="p">(</span><span class="n">numbers</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>yarn
+19</pre></div>
+<p>It is the best-so-far pattern, with <code>compareTo(best) &gt; 0</code> in place of <code>&gt;</code>.</p>
+<p>Writing <code>Comparable</code> with no angle brackets is called using the <strong>raw</strong> type. It is fine for now and common in older code, but the compiler cannot check that the two values being compared are the same kind of thing. <code>"ten".compareTo(10)</code> through raw variables compiles and then throws a <code>ClassCastException</code>:</p>
+<div class="code bad"><div class="code-bar"><span class="code-lang">Java</span><span class="code-flag">Throws an exception</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="n">Comparable</span><span class="w"> </span><span class="n">word</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"ten"</span><span class="p">;</span>
+<span class="n">Comparable</span><span class="w"> </span><span class="n">number</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">10</span><span class="p">;</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">word</span><span class="p">.</span><span class="na">compareTo</span><span class="p">(</span><span class="n">number</span><span class="p">));</span></code></pre></div>
+<p>Lesson 42 writes a type in angle brackets, as in <code>Comparable&lt;Book&gt;</code>, so that the compiler catches this, and lessons 66 and 68 explain such generic types in full. The library also uses <code>compareTo</code> itself: <code>Arrays.sort</code> puts an array of strings or numbers into order by asking the elements to compare themselves.</p>
+<section class="deck" data-deck="40.raw-mismatch" aria-label="Check yourself"></section><section class="exercise" id="ex-count-above" data-exercise="40.count-above" aria-label="Exercise"></section>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>An <code>abstract</code> class cannot be instantiated. A concrete subclass must implement all of its abstract methods.</li>
+<li>An interface is a list of methods that a class promises to provide. It describes what objects can do.</li>
+<li>A class extends at most one class and can implement many interfaces.</li>
+<li><code>Comparable</code> gives a class its natural ordering.</li>
+<li>An interface name works as a type. A variable of that type can refer to any object whose class implements it.</li>
+<li>The type of the variable decides which methods you may call; the object decides which version runs.</li>
+<li><code>List</code>, <code>Set</code> and <code>Map</code> are interfaces.</li>
+<li><code>a.compareTo(b)</code> is negative, zero or positive as <code>a</code> is before, level with, or after <code>b</code>. Check the sign, not for <code>1</code> or <code>-1</code>.</li>
+</ul>
+    </article>
+    <section class="drill-section" id="drill">
+      <h2>Drill</h2>
+      <p>New questions on what you just read, plus anything you missed on the way and a few from earlier lessons. Misses come back at the end.</p>
+      <div data-drill="40.r-compare-test 40.r-abstract-or-interface 40.r-interface-param 40.r-sort-natural"></div>
+    </section>
+    <section class="problems" id="problems">
+      <h2>Four problems</h2>
+      <p>Do these in VS Code. <strong>Open in VS Code</strong> creates the file with the starting code and both examples, and <strong>Check my file</strong> compiles what you saved and compares the output.</p>
+      
+<article class="problem" id="problem-1" data-key="40-1">
+  <header><p class="eyebrow">Problem 1 <span class="pill easy">Easy</span></p>
+    <h3>Front Of The Line</h3>
+    <label class="solved"><input type="checkbox" data-solved="40-1"><span>Solved</span></label></header>
+  <div class="prose"><p>Write a method <code>Comparable earlier(Comparable first, Comparable second)</code> that returns whichever of the two values comes first in their natural order. If neither comes first, return <code>first</code>.</p>
+<p>The same method must work for strings, for numbers, and for any other class that implements <code>Comparable</code>.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>first</code>, <code>second</code>: two comparable values of the same kind. Neither is <code>null</code>.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>The method returns one of its two arguments.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(earlier(&quot;plum&quot;, &quot;fig&quot;));
+System.out.println(earlier(8, 15));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>fig
+8</pre></div></div></div><div class="why"><p><code>"fig"</code> comes before <code>"plum"</code> alphabetically, and 8 comes before 15.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(earlier(&quot;Zebra&quot;, &quot;ant&quot;));
+System.out.println(earlier(-2, -2));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>Zebra
+-2</pre></div></div></div><div class="why"><p>Capital letters come before small letters. When the values are level, the first one is returned.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Do not use <code>&lt;</code> or <code>&gt;</code> on the two values themselves.</li>
+<li>Do not test whether the values are strings or numbers.</li>
+</ul></div>
+  <div class="vs" data-vs="40-1"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Call <code>compareTo</code> once and look at the sign of what comes back.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="n">Comparable</span><span class="w"> </span><span class="nf">earlier</span><span class="p">(</span><span class="n">Comparable</span><span class="w"> </span><span class="n">first</span><span class="p">,</span><span class="w"> </span><span class="n">Comparable</span><span class="w"> </span><span class="n">second</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">first</span><span class="p">.</span><span class="na">compareTo</span><span class="p">(</span><span class="n">second</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">first</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">second</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p><code>&lt;= 0</code> covers both "first comes before" and "they are level", which are the two cases where <code>first</code> is the answer. The numbers are boxed into <code>Integer</code> objects, which implement <code>Comparable</code>.</p></div></details>
+</article>
+<article class="problem" id="problem-2" data-key="40-2">
+  <header><p class="eyebrow">Problem 2 <span class="pill medium">Medium</span></p>
+    <h3>Museum Tickets</h3>
+    <label class="solved"><input type="checkbox" data-solved="40-2"><span>Solved</span></label></header>
+  <div class="prose"><p>A museum sells several kinds of ticket. The abstract class <code>Ticket</code> is written for you. It stores a visitor's name, leaves the price to its subclasses, and builds a label from both.</p>
+<p>Write two subclasses:</p>
+<ul>
+<li><code>AdultTicket</code>, which always costs 1800 cents.</li>
+<li><code>GroupTicket</code>, which covers several people. It costs 1200 cents per person.</li>
+</ul>
+<p>Then write the method <code>int totalCents(Ticket[] tickets)</code>, which adds up the prices of all the tickets.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>AdultTicket(String setName)</code></li>
+<li><code>GroupTicket(String setName, int setPeople)</code>, with <code>setPeople</code> at least 1.</li>
+<li><code>tickets</code>: an array of tickets, possibly empty, with no <code>null</code> elements.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p><code>cents()</code> returns the price of one ticket object. <code>totalCents</code> returns the sum.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Ticket[] sold = {new AdultTicket(&quot;Ines&quot;), new GroupTicket(&quot;Okafor&quot;, 3)};
+System.out.println(sold[1].label());
+System.out.println(totalCents(sold));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>Okafor: 3600
+5400</pre></div></div></div><div class="why"><p>Three people at 1200 cents each make 3600, and the adult ticket adds 1800.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(totalCents(new Ticket[0]));
+System.out.println(new AdultTicket(&quot;Bo&quot;).label());</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>0
+Bo: 1800</pre></div></div></div><div class="why"><p>No tickets means no money. <code>label</code> is inherited from <code>Ticket</code> and calls the subclass's <code>cents</code>.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Do not change <code>Ticket</code>.</li>
+<li><code>totalCents</code> must not use <code>instanceof</code>.</li>
+</ul></div>
+  <div class="vs" data-vs="40-2"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Each subclass needs a constructor that passes the name on with <code>super(setName)</code>, and its own <code>cents</code> method.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">public</span><span class="w"> </span><span class="kd">abstract</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Ticket</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">name</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">Ticket</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">setName</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setName</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kd">abstract</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">cents</span><span class="p">();</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">label</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">name</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">": "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">cents</span><span class="p">();</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">AdultTicket</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">Ticket</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">AdultTicket</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">setName</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">super</span><span class="p">(</span><span class="n">setName</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">cents</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">1800</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">GroupTicket</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">Ticket</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">people</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">GroupTicket</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">setName</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">setPeople</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">super</span><span class="p">(</span><span class="n">setName</span><span class="p">);</span>
+<span class="w">    </span><span class="n">people</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setPeople</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">cents</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">people</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">1200</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">totalCents</span><span class="p">(</span><span class="n">Ticket</span><span class="o">[]</span><span class="w"> </span><span class="n">tickets</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">total</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">Ticket</span><span class="w"> </span><span class="n">ticket</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">tickets</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">total</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">total</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">ticket</span><span class="p">.</span><span class="na">cents</span><span class="p">();</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">total</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p><code>totalCents</code> only needs to know that every <code>Ticket</code> has a <code>cents</code> method. A new kind of ticket would be a new subclass, and the loop would not change.</p></div></details>
+</article>
+<article class="problem" id="problem-3" data-key="40-3">
+  <header><p class="eyebrow">Problem 3 <span class="pill medium">Medium</span></p>
+    <h3>Charging Station</h3>
+    <label class="solved"><input type="checkbox" data-solved="40-3"><span>Solved</span></label></header>
+  <div class="prose"><p>A charging cart accepts any device that implements the interface <code>Chargeable</code>. The interface and two device classes are written for you.</p>
+<p>Write <code>int chargeAll(Chargeable[] devices)</code>. For every device that is not full, call <code>charge</code> once. Return how many devices you called <code>charge</code> on. Some slots in the cart may be empty, which means the element is <code>null</code>.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>devices</code>: an array of devices. It may be empty and may contain <code>null</code>.</li>
+<li><code>percent()</code> returns a device's charge, from 0 to 100. A device is full at 100.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>The number of devices that were charged by this call.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Chargeable[] cart = {new Tablet(40), null, new Drone(100)};
+System.out.println(chargeAll(cart));
+System.out.println(cart[0].percent());</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>1
+65</pre></div></div></div><div class="why"><p>Only the tablet needed charging: one slot is empty and the drone is already full. One call to <code>charge</code> adds 25 percent to a tablet.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Chargeable[] cart = {new Drone(95), new Tablet(100), new Drone(0)};
+System.out.println(chargeAll(cart));
+System.out.println(cart[0].percent() + &quot; &quot; + cart[2].percent());</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>2
+100 10</pre></div></div></div><div class="why"><p>A drone gains 10 percent per call and never goes past 100.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Your method must work for any class that implements <code>Chargeable</code>, so do not mention <code>Tablet</code> or <code>Drone</code> in it.</li>
+</ul></div>
+  <div class="vs" data-vs="40-3"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Check for <code>null</code> before you ask a device anything, and combine the two checks in one condition.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">interface</span> <span class="nc">Chargeable</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="nf">percent</span><span class="p">();</span>
+
+<span class="w">  </span><span class="kt">void</span><span class="w"> </span><span class="nf">charge</span><span class="p">();</span>
+<span class="p">}</span>
+
+<span class="kd">class</span> <span class="nc">Tablet</span><span class="w"> </span><span class="kd">implements</span><span class="w"> </span><span class="n">Chargeable</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">level</span><span class="p">;</span>
+
+<span class="w">  </span><span class="n">Tablet</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">setLevel</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">level</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setLevel</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">percent</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">level</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">charge</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">level</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Math</span><span class="p">.</span><span class="na">min</span><span class="p">(</span><span class="mi">100</span><span class="p">,</span><span class="w"> </span><span class="n">level</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">25</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kd">class</span> <span class="nc">Drone</span><span class="w"> </span><span class="kd">implements</span><span class="w"> </span><span class="n">Chargeable</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">level</span><span class="p">;</span>
+
+<span class="w">  </span><span class="n">Drone</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">setLevel</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">level</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setLevel</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">percent</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">level</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">charge</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">level</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Math</span><span class="p">.</span><span class="na">min</span><span class="p">(</span><span class="mi">100</span><span class="p">,</span><span class="w"> </span><span class="n">level</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">10</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">chargeAll</span><span class="p">(</span><span class="n">Chargeable</span><span class="o">[]</span><span class="w"> </span><span class="n">devices</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">charged</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">Chargeable</span><span class="w"> </span><span class="n">device</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">devices</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">device</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="kc">null</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">device</span><span class="p">.</span><span class="na">percent</span><span class="p">()</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">100</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">device</span><span class="p">.</span><span class="na">charge</span><span class="p">();</span>
+<span class="w">      </span><span class="n">charged</span><span class="o">++</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">charged</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p>The loop variable has the interface type, so it can hold either kind of device. <code>&amp;&amp;</code> stops before calling <code>percent</code> when the slot is empty.</p></div></details>
+</article>
+<article class="problem" id="problem-4" data-key="40-4">
+  <header><p class="eyebrow">Problem 4 <span class="pill hard">Hard</span></p>
+    <h3>Runner Up</h3>
+    <label class="solved"><input type="checkbox" data-solved="40-4"><span>Solved</span></label></header>
+  <div class="prose"><p>Write <code>Comparable runnerUp(Comparable[] values)</code>. It returns the second largest <strong>different</strong> value in the array. Values for which <code>compareTo</code> returns 0 count as the same value, so repeats of the largest value do not make it the runner-up.</p>
+<p>If the array has fewer than two different values, return <code>null</code>.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>values</code>: an array of comparable values of one kind. It may be empty. It contains no <code>null</code> elements.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>A value from the array, or <code>null</code>.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Integer[] scores = {70, 95, 95, 88, 40};
+System.out.println(runnerUp(scores));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>88</pre></div></div></div><div class="why"><p>The largest is 95. It appears twice, but the next different value below it is 88.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(runnerUp(new String[] {&quot;oak&quot;, &quot;oak&quot;}));
+System.out.println(runnerUp(new String[] {&quot;oak&quot;, &quot;elm&quot;}));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>null
+elm</pre></div></div></div><div class="why"><p>Two copies of <code>"oak"</code> are only one different value. With <code>"elm"</code> added as the other value, it is the runner-up.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Do not sort the array or change it in any way.</li>
+<li>Do not use <code>Integer.MIN_VALUE</code> or another stand-in value: the array may hold any comparable type.</li>
+</ul></div>
+  <div class="vs" data-vs="40-4"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Keep two best-so-far variables, both starting at <code>null</code>. Think about three cases for each value: a new largest, something equal to the largest, and something below it.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="n">Comparable</span><span class="w"> </span><span class="nf">runnerUp</span><span class="p">(</span><span class="n">Comparable</span><span class="o">[]</span><span class="w"> </span><span class="n">values</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">Comparable</span><span class="w"> </span><span class="n">best</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">null</span><span class="p">;</span>
+<span class="w">  </span><span class="n">Comparable</span><span class="w"> </span><span class="n">second</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">null</span><span class="p">;</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">Comparable</span><span class="w"> </span><span class="n">value</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">values</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">best</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">null</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">value</span><span class="p">.</span><span class="na">compareTo</span><span class="p">(</span><span class="n">best</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">second</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">best</span><span class="p">;</span>
+<span class="w">      </span><span class="n">best</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">value</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">value</span><span class="p">.</span><span class="na">compareTo</span><span class="p">(</span><span class="n">best</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="p">(</span><span class="n">second</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">null</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">value</span><span class="p">.</span><span class="na">compareTo</span><span class="p">(</span><span class="n">second</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">second</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">value</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">second</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p>When a new largest value arrives, the old largest moves down to second place. A value equal to the largest matches neither branch, which is what keeps repeats out. The <code>null</code> checks come first in each condition so that <code>compareTo</code> is never handed <code>null</code>.</p></div></details>
+</article>
+    </section>
+    <nav class="pager" aria-label="Previous and next lesson"><a class="prev" href="39-working-with-exceptions.html"><span>Previous</span><strong>Working with Exceptions</strong></a><a class="next" href="41-implementing-interfaces.html"><span>Next lesson</span><strong>Implementing Interfaces</strong></a></nav>
+  </main>
+</div>
+<script src="../assets/manifest.js"></script>
+<script src="../assets/core.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/editor.js"></script>
+<script src="../assets/code.js"></script>
+<script src="../assets/bank/40.js"></script>
+<script src="../assets/lesson.js"></script>
+</body>
+</html>

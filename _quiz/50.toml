@@ -1,0 +1,265 @@
+[[mcq]]
+id = "what-report-tells"
+after = "Done is a claim"
+ask = '''Your agent says: "The recipe scaler is finished and tested." What do you know now?'''
+right = ['''What the agent believes about its work''', '''The report is a claim. It becomes knowledge when you see results you can compare with what you expected.''']
+wrong = [
+  ['''That the scaler gives correct amounts''', '''Tests can miss cases, and they can share a mistake with the code they test.'''],
+  ['''That it does what you had in your mind''', '''It worked from your words. Whether they said what you meant is still to be checked.'''],
+  ['''Nothing at all, so the reply is useless''', '''It tells you where to look and what to ask about. It just is not proof.'''],
+]
+
+[[mcq]]
+id = "expected-first"
+after = "Try it yourself"
+ask = '''You are about to try a new "total spent" feature. What should you do just before running it?'''
+right = ['''Add up your test amounts by hand''', '''With the expected total settled first, a wrong output cannot pass just by looking plausible.''']
+wrong = [
+  ['''Read what the agent says it will print''', '''If its idea of the answer is wrong, you would take on the same mistake.'''],
+  ['''Pick amounts that are all the same''', '''Equal values hide errors in order and position, such as a skipped or repeated element.'''],
+  ['''Run it once to learn what is normal''', '''Then the program defines what you expect, and a wrong total looks normal.'''],
+]
+
+[[mcq]]
+id = "telling-values"
+after = "Try it yourself"
+ask = '''A method should return the last amount entered. Which input would best show that it returns the largest one instead?'''
+right = ['''`{8, 30, 5}`''', '''The last value is 5 and the largest is 30, so the two behaviors give different answers.''']
+wrong = [
+  ['''`{5, 8, 30}`''', '''The last value is also the largest, so both behaviors return 30.'''],
+  ['''`{9, 9, 9}`''', '''Every choice of element gives 9, so no confusion between them can show.'''],
+  ['''`{12}`''', '''With one element, the last and the largest are the same.'''],
+]
+
+[[mcq]]
+id = "weak-test"
+after = "Read what tests check"
+ask = '''`area` should multiply two sides. The test passes. What does the method print here?'''
+code = '''
+int area(int w, int h) {
+  return w + h;
+}
+assert area(2, 2) == 4;
+System.out.println(area(3, 5));
+'''
+verify = "output"
+right = ['''`8`''', '''The method adds. For 2 and 2 adding and multiplying agree, so the test could not tell them apart.''']
+wrong = [
+  ['''`15`''', '''This trusts the passing test. The method body adds, whatever the test suggests.'''],
+  ['''`35`''', '''With two `int` values, `+` adds numbers. It does not join them as text.'''],
+  ['''Nothing, the `assert` fails''', '''`area(2, 2)` is 4, which is what the assertion expects, so it passes.'''],
+]
+
+[[mcq]]
+id = "copied-expected"
+after = "Read what tests check"
+ask = '''The agent ran its new tax method, got 107, and wrote a test expecting 107. What is that test worth?'''
+right = ['''It only shows the result has not changed''', '''The expected value came from the code, so the test cannot say whether 107 was ever correct.''']
+wrong = [
+  ['''It proves the method computes tax correctly''', '''Nobody compared 107 with a value worked out independently.'''],
+  ['''It is useless and fails on the next run''', '''It passes as long as the method keeps returning 107, right or wrong.'''],
+  ['''It checks the method on every likely input''', '''It runs one input. Other values are never tried.'''],
+]
+
+[[mcq]]
+id = "boundary-pair"
+after = "Choose cases that could fail"
+ask = '''Orders of 50 dollars or more ship free. Which pair of inputs best checks the rule?'''
+right = ['''49 and 50''', '''They sit on each side of the line, so writing `>` where `>=` belongs gives a wrong result.''']
+wrong = [
+  ['''10 and 100''', '''Both are far from 50. Many wrong limits would give the same two answers.'''],
+  ['''50 and 51''', '''Both should ship free, so a rule that always says free would pass.'''],
+  ['''0 and 49''', '''Both should be charged, and the value where behavior changes is never tried.'''],
+]
+
+[[code]]
+id = "catch-broken"
+after = "Choose cases that could fail"
+title = "Write a test with teeth"
+kind = "function"
+prompt = '''
+`remaining(budget, expenses)` should return the budget minus every expense. It can be negative when you overspend.
+
+Write `void testRemaining()` using `assert`. Each test supplies its own `remaining`. Your checks must accept the correct one and catch the broken ones.
+'''
+starter = '''
+void testRemaining() {
+  assert remaining(100, List.of()) == 100;
+}
+'''
+solution = '''
+void testRemaining() {
+  assert remaining(100, List.of()) == 100;
+  assert remaining(100, List.of(10, 20, 30)) == 40;
+  assert remaining(10, List.of(25)) == -15;
+}
+'''
+hint = '''Think of a method that leaves out one expense, and one that never goes below zero. Which inputs expose each?'''
+takeaway = '''A check is worth what it can catch: include several different values and a case past the limit.'''
+[[code.tests]]
+with = '''int remaining(int budget, List<Integer> expenses) { for (int e : expenses) { budget -= e; } return budget; }'''
+run = '''try { testRemaining(); System.out.println("passed"); } catch (AssertionError e) { System.out.println("failed"); }'''
+expect = "passed"
+[[code.tests]]
+with = '''int remaining(int budget, List<Integer> expenses) { for (int i = 0; i < expenses.size() - 1; i++) { budget -= expenses.get(i); } return budget; }'''
+run = '''try { testRemaining(); System.out.println("missed"); } catch (AssertionError e) { System.out.println("caught"); }'''
+expect = "caught"
+[[code.tests]]
+with = '''int remaining(int budget, List<Integer> expenses) { for (int e : expenses) { budget -= e; } return Math.max(budget, 0); }'''
+run = '''try { testRemaining(); System.out.println("missed"); } catch (AssertionError e) { System.out.println("caught"); }'''
+expect = "caught"
+
+[[mcq]]
+id = "ask-for-evidence"
+after = "Make the agent check"
+ask = '''You want the agent to check its duplicate-name handling. Which request gets you the most to look at?'''
+right = ['''`Add "Ana" then "ana" and show me the printed list.`''', '''It names the input and asks for the actual output, which you can judge for yourself.''']
+wrong = [
+  ['''`Please double check duplicates and confirm they work.`''', '''This asks for a confirmation, and one will probably arrive with nothing behind it.'''],
+  ['''`Explain in detail how your duplicate check works.`''', '''An explanation describes the intent. The code may not behave as described.'''],
+  ['''`How confident are you that duplicates are handled?`''', '''A level of confidence is another claim, not a result.'''],
+]
+
+[[code]]
+id = "reference-compare"
+after = "Make the agent check"
+title = "Compare with a simple version"
+kind = "function"
+prompt = '''
+Write `boolean agrees(IntUnaryOperator fast, IntUnaryOperator simple, int limit)`, which returns `true` if the two give the same result for every input from 0 up to and including `limit`. `simple` is an obvious version that you trust.
+'''
+starter = '''
+boolean agrees(IntUnaryOperator fast, IntUnaryOperator simple, int limit) {
+  return true;
+}
+'''
+solution = '''
+boolean agrees(IntUnaryOperator fast, IntUnaryOperator simple, int limit) {
+  for (int n = 0; n <= limit; n++) {
+    if (fast.applyAsInt(n) != simple.applyAsInt(n)) {
+      return false;
+    }
+  }
+  return true;
+}
+'''
+hint = '''Loop over the inputs, call both with `applyAsInt`, and stop at the first difference.'''
+takeaway = '''A slow, obvious version is a good judge of a clever one.'''
+[[code.tests]]
+run = '''System.out.println(agrees(n -> n * 2, n -> n + n, 100));'''
+expect = "true"
+[[code.tests]]
+run = '''System.out.println(agrees(n -> Math.min(n, 9), n -> n, 10));'''
+expect = "false"
+[[code.tests]]
+run = '''System.out.println(agrees(n -> 0, n -> n, 0));'''
+expect = "true"
+
+[[mcq]]
+id = "test-edited"
+after = "Look beyond the request"
+ask = '''A test expected 3 places left. After the agent's change it expects 4, and all tests pass. What should you do?'''
+right = ['''Ask why the expected value was changed''', '''Either the rule really changed or the test was bent to fit a bug. You need to know which.''']
+wrong = [
+  ['''Accept it, as the tests are all passing''', '''A test altered to match the output passes by construction.'''],
+  ['''Delete the test, since it causes trouble''', '''That removes the one thing that noticed a difference.'''],
+  ['''Change it back to 3 and ignore the code''', '''That may be right, but without finding out why, you could undo a wanted change.'''],
+]
+
+[[mcq]]
+id = "which-moment"
+after = "Match effort to stakes"
+ask = '''Your agent is about to add reminder messages that read the new member list. The list feature is untried. What is the best moment to check it?'''
+right = ['''Now, before the reminders are built''', '''The reminders will depend on the list, and they reach other people. A fault is cheapest to find before either.''']
+wrong = [
+  ['''After the reminders, to test both at once''', '''A wrong message could then come from either part, and the reminders may be built around the fault.'''],
+  ['''After the first reminders have gone out''', '''Members would be doing your testing, and a wrong message cannot be taken back.'''],
+  ['''Only if the agent says it is unsure of it''', '''It can be confident and wrong. The moment to check depends on what rests on the work.'''],
+]
+
+[[type]]
+id = "skip-first"
+after = "Match effort to stakes"
+ask = '''You expect 60 from this check of a total. What does it print?'''
+code = '''
+int[] spent = {15, 25, 20};
+int total = 0;
+for (int i = 0; i < spent.length - 1; i++) {
+  total += spent[i];
+}
+System.out.println(total);
+'''
+verify = "output"
+answers = ["40"]
+why = '''The condition stops before the last element, so 20 is never added. Knowing to expect 60 is what reveals it.'''
+
+# ---- recall
+
+[[mcq]]
+id = "r-only-you"
+recall = true
+ask = '''Every test passes, yet your weekly summary starts on Monday and your club's week starts on Sunday. What does this show?'''
+right = ['''Tests cannot tell you what you needed''', '''The code may match what was intended and the intention still be wrong. Only trying it against your real need finds that.''']
+wrong = [
+  ['''The tests must have been run wrongly''', '''They can run correctly and agree with the code, since both assume Monday.'''],
+  ['''More tests of the same kind would help''', '''More tests built on the same assumption would pass as well.'''],
+  ['''The compiler should have reported it''', '''The compiler checks that code is valid Java, not which day your week starts.'''],
+]
+
+[[mcq]]
+id = "r-hardcoded"
+recall = true
+ask = '''The test `assert half(10) == 5;` passes. Which body of `half` shows why one check is not enough?'''
+code = '''
+int half(int n) {
+  ____
+}
+assert half(10) == 5;
+System.out.println(half(20));
+'''
+verify = "fill"
+prints = "5"
+right = ['''`return 5;`''', '''It ignores its parameter and still passes. A second check with another input would catch it.''']
+wrong = [
+  ['''`return n / 2;`''', '''This is a correct body. It gives 10 for an input of 20.'''],
+  ['''`return n - 5;`''', '''This also passes the test by luck, but for 20 it gives 15.'''],
+  ['''`return n * 2;`''', '''This gives 20 for an input of 10, so the existing test already catches it.'''],
+]
+
+[[mcq]]
+id = "r-agent-report"
+recall = true
+ask = '''You asked for checks of a discount rule: "10% off orders over 100". The agent replies with this. What is missing?'''
+lang = "text"
+code = '''
+order 50   charged 50    OK
+order 200  charged 180   OK
+order 300  charged 270   OK
+'''
+right = ['''A case at or right next to 100''', '''The rule changes at 100, and no order tried is near it. A wrong limit such as 150 would pass all three.''']
+wrong = [
+  ['''A second order well above 100''', '''There are two already. Another one far from the limit teaches nothing new.'''],
+  ['''The code that works out the discount''', '''Reading it can help, but the question is what was run, and the line where behavior changes was not.'''],
+  ['''A statement that it is confident''', '''Confidence adds no evidence to the three results.'''],
+]
+
+[[mcq]]
+id = "r-empty"
+recall = true
+ask = '''`mean` passed every check on lists of scores. Which untried input is most likely to crash it?'''
+code = '''
+int mean(List<Integer> scores) {
+  int total = 0;
+  for (int s : scores) {
+    total += s;
+  }
+  return total / scores.size();
+}
+'''
+verify = "compiles"
+right = ['''An empty list''', '''The size is 0, and dividing an `int` by 0 throws an `ArithmeticException`.''']
+wrong = [
+  ['''A list with one score''', '''The loop runs once and divides by 1.'''],
+  ['''A list of all zeros''', '''The total is 0 and the size is not, so the result is 0.'''],
+  ['''A list with repeats''', '''Repeated values are added like any others.'''],
+]

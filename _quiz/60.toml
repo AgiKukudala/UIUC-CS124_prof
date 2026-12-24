@@ -1,0 +1,344 @@
+[[mcq]]
+id = "valid-partition"
+after = "What partitioning means"
+ask = '''The array `{8, 3, 10, 5, 12}` is partitioned around the pivot 8. Which result satisfies what a partition promises?'''
+right = ['''`{5, 3, 8, 12, 10}`''', '''5 and 3 are smaller and on the left, 12 and 10 are not smaller and on the right. Neither group needs to be in order.''']
+wrong = [
+  ['''`{3, 8, 5, 10, 12}`''', '''5 is smaller than the pivot but sits to its right.'''],
+  ['''`{8, 3, 5, 10, 12}`''', '''The smaller values must come before the pivot. Here 8 is still at the front with 3 and 5 after it.'''],
+  ['''`{3, 5, 10, 8, 12}`''', '''10 is larger than the pivot, so it cannot be to the left of it.'''],
+]
+
+[[mcq]]
+id = "one-partition"
+after = "Partitioning in place"
+ask = '''What does this print?'''
+code = '''
+int[] a = {5, 8, 1, 9, 2};
+int boundary = 0;
+for (int i = 1; i < a.length; i++) {
+  if (a[i] < a[0]) {
+    boundary++;
+    int temp = a[boundary];
+    a[boundary] = a[i];
+    a[i] = temp;
+  }
+}
+int temp = a[0];
+a[0] = a[boundary];
+a[boundary] = temp;
+System.out.println(java.util.Arrays.toString(a));
+'''
+verify = "output"
+right = ['''`[2, 1, 5, 9, 8]`''', '''The loop moves 1 and then 2 forward, giving `{5, 1, 2, 9, 8}`. The final swap exchanges 5 with 2, the last small value.''']
+wrong = [
+  ['''`[1, 2, 5, 8, 9]`''', '''This is the sorted array. A single partition does not order the two groups.'''],
+  ['''`[5, 1, 2, 9, 8]`''', '''This is the array when the loop ends. The pivot still has to be swapped into place.'''],
+  ['''`[1, 2, 5, 9, 8]`''', '''The last swap exchanges two elements. It does not slide the small values one step left.'''],
+]
+
+[[mcq]]
+id = "duplicates-side"
+after = "Partitioning in place"
+ask = '''A range is partitioned with its first element as pivot, and the loop moves a value forward only when `a[i] < pivot`. What index is returned for `{4, 4, 4, 4}`, partitioned from 0 to 3?'''
+right = ['''0''', '''No value is smaller than 4, so `boundary` stays at `low`. All the equal values count as the right side.''']
+wrong = [
+  ['''3''', '''This would be so if equal values were moved forward, as with `<=`. The test is strict.'''],
+  ['''2''', '''Equal values are not divided evenly between the sides. The test sends every one of them to the same side.'''],
+  ['''1''', '''`boundary` moves only for a smaller value, and there is none, so it cannot advance even once.'''],
+]
+
+[[mcq]]
+id = "read-the-regions"
+after = "Tracing one partition"
+ask = '''During a partition with pivot 7, the array is `{7, 3, 5, 9, 8, 2}` and `boundary` is 2. The loop has handled indices 1 to 4. What happens at `i = 5`?'''
+right = ['''2 swaps with 9, `boundary` becomes 3''', '''2 is smaller than 7, so `boundary` moves to 3 and the 9 there trades places with the 2.''']
+wrong = [
+  ['''2 swaps with 7, `boundary` becomes 0''', '''The pivot is not touched inside the loop. It is swapped only once, after the loop ends.'''],
+  ['''2 swaps with 5, `boundary` stays at 2''', '''`boundary` is increased before the swap, so index 2, which holds a small value, is not disturbed.'''],
+  ['''2 stays where it is, `boundary` becomes 3''', '''Moving `boundary` alone would leave 9 inside the smaller stretch. The elements must trade places.'''],
+]
+
+[[mcq]]
+id = "pivot-rank"
+after = "The pivot lands for good"
+ask = '''Ten distinct values are partitioned from index 0 to 9, and the method returns 6. What do you now know?'''
+right = ['''The pivot is the 7th smallest value''', '''Index 6 has six values before it, all smaller, and only larger ones after. That is its position in the sorted array.''']
+wrong = [
+  ['''The pivot is the 6th smallest value''', '''Indices start at 0, so index 6 is the seventh position.'''],
+  ['''The first six values are now sorted''', '''They are all smaller than the pivot, but partitioning says nothing about their order.'''],
+  ['''The pivot was at index 6 before this''', '''The returned index is where the pivot ended up. The pivot started at index 0.'''],
+]
+
+[[mcq]]
+id = "base-case-empty"
+after = "Quicksort on a range"
+ask = '''The base case of quicksort is changed from `low >= high` to `low == high`. When does this break?'''
+code = '''
+void quickSort(int[] a, int low, int high) {
+  if (low == high) {
+    return;
+  }
+  int p = partition(a, low, high);
+  quickSort(a, low, p - 1);
+  quickSort(a, p + 1, high);
+}
+'''
+lang = "text"
+right = ['''When a pivot lands at an end of its range''', '''One side is then empty, with `low` greater than `high`. The test misses it, and `partition` is run on a range that does not exist.''']
+wrong = [
+  ['''Only when the array has repeated values''', '''Distinct values break it too. Sorting `{1, 2}` already produces an empty side.'''],
+  ['''Never, since every range shrinks to one''', '''Some ranges shrink to nothing: if the pivot is at `low`, the left call gets `high = low - 1`.'''],
+  ['''Only when the whole array has one value''', '''With a single element `low == high` is true, so that case still works.'''],
+]
+
+[[mcq]]
+id = "which-calls"
+after = "Quicksort on a range"
+ask = '''Which line completes this quicksort?'''
+code = '''
+int partition(int[] a, int low, int high) {
+  int b = low;
+  for (int i = low + 1; i <= high; i++) {
+    if (a[i] < a[low]) { b++; int t = a[b]; a[b] = a[i]; a[i] = t; }
+  }
+  int t = a[low]; a[low] = a[b]; a[b] = t;
+  return b;
+}
+void sort(int[] a, int low, int high) {
+  if (low >= high) { return; }
+  int p = partition(a, low, high);
+  sort(a, low, p - 1);
+  ____
+}
+int[] a = {3, 8, 1, 9, 5};
+sort(a, 0, 4);
+System.out.println(java.util.Arrays.toString(a));
+'''
+verify = "fill"
+prints = "[1, 3, 5, 8, 9]"
+right = ['''`sort(a, p + 1, high);`''', '''The pivot at `p` is finished. The second call takes everything after it, up to the end of this call's range.''']
+wrong = [
+  ['''`sort(a, p + 1, high - 1);`''', '''`high` is included in the range, so this leaves the last element unsorted.'''],
+  ['''`sort(a, p, high - 1);`''', '''This drops the last element and includes the pivot, so part of the range is never partitioned.'''],
+  ['''`sort(a, high, p + 1);`''', '''The arguments are reversed. `low >= high` is then true and the right side is skipped.'''],
+]
+
+[[mcq]]
+id = "after-second-call"
+after = "Tracing quicksort"
+ask = '''The pivot is always the first element of the range, and smaller values are collected after it. Quicksort starts on `{4, 6, 2, 5, 1}`. The first partition gives `{1, 2, 4, 5, 6}`. What does the next call do?'''
+right = ['''Partitions range 0 to 1 around 1''', '''4 landed at index 2, and the left side is handled first. Its first element is 1.''']
+wrong = [
+  ['''Partitions range 3 to 4 around 5''', '''The right side waits until the whole left side, including its own recursion, is finished.'''],
+  ['''Partitions range 0 to 2 around 1''', '''The pivot 4 at index 2 is excluded from the ranges that follow.'''],
+  ['''Merges range 0 to 1 with range 3 to 4''', '''Quicksort has no combining step. The values are already on the correct sides.'''],
+]
+
+[[type]]
+id = "final-swap"
+after = "Partitioning in place"
+ask = '''The loop of a partition has finished. Fill in the statement that puts the pivot, at index `low`, between the two groups.'''
+code = '''
+int[] a = {6, 2, 4, 9};
+int low = 0;
+int boundary = 2;
+int temp = a[low];
+a[low] = a[boundary];
+____
+System.out.println(java.util.Arrays.toString(a));
+'''
+verify = "fill"
+prints = "[4, 2, 6, 9]"
+answers = ["a[boundary] = temp;"]
+why = '''The pivot goes to `boundary`, the last slot of the smaller group, and the value that was there moves to the front.'''
+
+[[code]]
+id = "partition-body"
+after = "Tracing one partition"
+title = "Write the partition loop"
+kind = "function"
+prompt = '''
+Finish `partition` for the whole array: the pivot is `a[0]`, smaller values are collected right after it, and then the pivot is swapped into place. Return the pivot's final index. `swap` is given.
+'''
+given = '''
+void swap(int[] a, int i, int j) {
+  int temp = a[i];
+  a[i] = a[j];
+  a[j] = temp;
+}
+'''
+starter = '''
+int partition(int[] a) {
+  int boundary = 0;
+  // loop, then place the pivot
+  return boundary;
+}
+'''
+solution = '''
+int partition(int[] a) {
+  int boundary = 0;
+  for (int i = 1; i < a.length; i++) {
+    if (a[i] < a[0]) {
+      boundary++;
+      swap(a, boundary, i);
+    }
+  }
+  swap(a, 0, boundary);
+  return boundary;
+}
+'''
+hint = '''For each smaller value, move `boundary` first and then swap. The pivot is swapped once, after the loop.'''
+takeaway = '''`boundary` marks the last value known to be smaller than the pivot.'''
+[[code.tests]]
+run = '''int[] a = {4, 7, 1, 6, 2};
+System.out.println(partition(a) + " " + java.util.Arrays.toString(a));'''
+expect = "2 [2, 1, 4, 6, 7]"
+[[code.tests]]
+run = '''int[] a = {9, 3, 5};
+System.out.println(partition(a) + " " + java.util.Arrays.toString(a));'''
+expect = "2 [5, 3, 9]"
+[[code.tests]]
+run = '''int[] a = {1, 8, 2};
+System.out.println(partition(a) + " " + java.util.Arrays.toString(a));'''
+expect = "0 [1, 8, 2]"
+
+[[code]]
+id = "quicksort-recursion"
+after = "Quicksort on a range"
+title = "Write the recursion"
+kind = "function"
+prompt = '''
+`partition` is given. Write `quickSort`, which sorts the range from `low` to `high`, both included.
+'''
+given = '''
+void swap(int[] a, int i, int j) {
+  int temp = a[i];
+  a[i] = a[j];
+  a[j] = temp;
+}
+
+int partition(int[] a, int low, int high) {
+  int pivot = a[low];
+  int boundary = low;
+  for (int i = low + 1; i <= high; i++) {
+    if (a[i] < pivot) {
+      boundary++;
+      swap(a, boundary, i);
+    }
+  }
+  swap(a, low, boundary);
+  return boundary;
+}
+'''
+starter = '''
+void quickSort(int[] a, int low, int high) {
+  // your code here
+}
+'''
+solution = '''
+void quickSort(int[] a, int low, int high) {
+  if (low >= high) {
+    return;
+  }
+  int p = partition(a, low, high);
+  quickSort(a, low, p - 1);
+  quickSort(a, p + 1, high);
+}
+'''
+hint = '''Stop when the range has fewer than two elements. Otherwise partition, then call yourself on each side of the pivot.'''
+takeaway = '''Partition first, then recurse on both sides without the pivot.'''
+[[code.tests]]
+run = '''int[] a = {5, 2, 8, 1, 4};
+quickSort(a, 0, 4);
+System.out.println(java.util.Arrays.toString(a));'''
+expect = "[1, 2, 4, 5, 8]"
+[[code.tests]]
+run = '''int[] a = {3, 3, 1};
+quickSort(a, 0, 2);
+System.out.println(java.util.Arrays.toString(a));'''
+expect = "[1, 3, 3]"
+[[code.tests]]
+run = '''int[] a = {9, 7, 5, 3};
+quickSort(a, 1, 2);
+System.out.println(java.util.Arrays.toString(a));'''
+expect = "[9, 5, 7, 3]"
+
+# ---- recall
+
+[[mcq]]
+id = "r-which-pivot"
+recall = true
+ask = '''An array has just been partitioned once, giving `{3, 1, 2, 7, 9, 8}`. Which value could have been the pivot?'''
+right = ['''7''', '''Everything left of 7 is smaller and everything right of it is larger. No other listed value splits the array like that.''']
+wrong = [
+  ['''3''', '''1 and 2 are smaller than 3 but sit to its right.'''],
+  ['''2''', '''3 is larger than 2 but sits to its left.'''],
+  ['''9''', '''8 is smaller than 9 but sits to its right.'''],
+]
+
+[[mcq]]
+id = "r-include-pivot"
+recall = true
+ask = '''The second call was written as `quickSort(a, p, high)`, with `partition` using the first element as pivot. What happens when sorting `{1, 2}`?'''
+code = '''
+void quickSort(int[] a, int low, int high) {
+  if (low >= high) {
+    return;
+  }
+  int p = partition(a, low, high);
+  quickSort(a, low, p - 1);
+  quickSort(a, p, high);
+}
+'''
+lang = "text"
+right = ['''It recurses until the stack overflows''', '''1 is the pivot and stays at index 0, so `p` equals `low`. The second call gets exactly the same range again.''']
+wrong = [
+  ['''It sorts correctly with one extra call''', '''The extra call is identical to the current one, so it makes another identical call, without end.'''],
+  ['''It returns at once since it is sorted''', '''Quicksort does not check for order. It only returns early for ranges with fewer than two elements.'''],
+  ['''It throws an array index exception''', '''All the indices stay inside the array. The problem is that the range never shrinks.'''],
+]
+
+[[mcq]]
+id = "r-descending-partition"
+recall = true
+ask = '''`{9, 7, 5, 3}` is partitioned around its first element, collecting smaller values after it and then swapping the pivot into place. What is the result?'''
+right = ['''`{3, 7, 5, 9}`''', '''Every value is smaller, so each swaps with itself and `boundary` reaches 3. The final swap exchanges 9 and 3.''']
+wrong = [
+  ['''`{3, 5, 7, 9}`''', '''Only the two end values move. The values in between keep their places.'''],
+  ['''`{7, 5, 3, 9}`''', '''This slides values left to make room for the pivot. The last step is a single swap of two elements.'''],
+  ['''`{9, 7, 5, 3}`''', '''The pivot is the largest value, so it belongs at the end, not where it started.'''],
+]
+
+[[mcq]]
+id = "r-sorted-partition"
+recall = true
+ask = '''What does this print?'''
+code = '''
+int[] a = {2, 4, 6, 8};
+int boundary = 0;
+for (int i = 1; i < a.length; i++) {
+  if (a[i] < a[0]) {
+    boundary++;
+  }
+}
+System.out.println(boundary + " " + (a.length - 1 - boundary));
+'''
+verify = "output"
+right = ['''`0 3`''', '''These are the sizes of the two sides around the pivot 2. In a sorted range the first element is the smallest, so nothing is on its left.''']
+wrong = [
+  ['''`2 1`''', '''This takes a middle value as the pivot. Here the pivot is `a[0]`, the smallest value.'''],
+  ['''`3 0`''', '''This counts the values larger than the pivot as the smaller side. `boundary` moves only for smaller ones.'''],
+  ['''`0 4`''', '''The pivot is in neither side, so the two sizes add up to 3.'''],
+]
+
+[[mcq]]
+id = "r-partition-cost"
+recall = true
+ask = '''How many times is `a[i] < pivot` evaluated by one partition of the range 3 to 10?'''
+right = ['''7''', '''The loop runs for `i` from 4 to 10, comparing each element except the pivot once.''']
+wrong = [
+  ['''8''', '''The range holds 8 elements, but the pivot is not compared with itself.'''],
+  ['''10''', '''This counts from the start of the array. The loop begins at `low + 1`.'''],
+  ['''28''', '''This compares every pair. Partitioning compares each value only with the pivot.'''],
+]

@@ -1,0 +1,422 @@
+[[mcq]]
+id = "class-alone"
+after = "Classes are templates"
+ask = '''Which line does **not** compile?'''
+code = '''
+class Lamp {
+  int watts;
+  boolean on;
+}
+Lamp desk = new Lamp();
+desk.on = true;
+Lamp.watts = 40;
+System.out.println(desk.watts);
+'''
+verify = "error"
+error_line = 7
+right = ['''`Lamp.watts = 40;`''', '''`Lamp` is the template, not a lamp. A field such as `watts` exists only inside an object, so you must name one.''']
+wrong = [
+  ['''`desk.on = true;`''', '''`desk` refers to an object, so it has its own `on` field that can be assigned.'''],
+  ['''`System.out.println(desk.watts);`''', '''Nothing was stored in this field, but new `int` fields start at 0. This line prints 0.'''],
+  ['''`Lamp desk = new Lamp();`''', '''A class with only fields can be created with `new` straight away.'''],
+]
+
+[[mcq]]
+id = "count-new"
+after = "Creating objects with `new`"
+ask = '''How many `Cup` objects does this code create?'''
+code = '''
+class Cup {
+  int size;
+}
+Cup a = new Cup();
+Cup b = a;
+Cup c = new Cup();
+Cup d;
+'''
+verify = "compiles"
+right = ['''`2`''', '''Count the times `new` runs. `b` is a second name for the first cup, and `d` is a variable that has not been given any object.''']
+wrong = [
+  ['''`4`''', '''This counts variables. A variable only holds a reference, and declaring one creates no object.'''],
+  ['''`3`''', '''This treats `Cup b = a;` as making a copy. It copies the reference, so `a` and `b` lead to the same cup.'''],
+  ['''`1`''', '''Each of the two `new Cup()` expressions builds its own object, even though they look identical.'''],
+]
+
+[[mcq]]
+id = "alias-write"
+after = "Fields and dot notation"
+ask = '''What does this print?'''
+code = '''
+class Counter {
+  int count;
+}
+Counter x = new Counter();
+Counter y = new Counter();
+Counter z = x;
+x.count = 3;
+y.count = 5;
+z.count = z.count + 1;
+System.out.println(x.count + " " + y.count);
+'''
+verify = "output"
+right = ['''`4 5`''', '''`z` and `x` refer to one object, so adding 1 through `z` changes what `x.count` reads. `y` is a separate object.''']
+wrong = [
+  ['''`3 5`''', '''This assumes `z` got its own copy of the counter. No `new` ran for `z`, so it is the same object as `x`.'''],
+  ['''`4 6`''', '''This treats all counters as sharing one `count`. Each object has its own field, and `y` was not touched.'''],
+  ['''`6 5`''', '''`z` was set to refer to `x`'s object, not `y`'s. So `z.count` is 3 before the addition.'''],
+]
+
+[[type]]
+id = "set-field"
+after = "Fields and dot notation"
+ask = '''Fill in the statement that stores 4 in the `wheels` field of `wagon`. Include the semicolon.'''
+code = '''
+class Cart {
+  int wheels;
+}
+Cart wagon = new Cart();
+____
+System.out.println(wagon.wheels);
+'''
+verify = "fill"
+prints = "4"
+answers = ["wagon.wheels = 4;", "wagon.wheels=4;"]
+why = '''Dot notation names the object first and the field second. `Cart.wheels` would not work, because `Cart` is the template and not a particular cart.'''
+
+[[mcq]]
+id = "default-string"
+after = "What a new object starts with"
+ask = '''What happens when this runs?'''
+code = '''
+class Pet {
+  String name;
+  int age;
+}
+Pet p = new Pet();
+System.out.println(p.age);
+System.out.println(p.name.length());
+'''
+verify = "throws"
+throws = "NullPointerException"
+prints = "0"
+right = ['''`0` appears, then it crashes''', '''An `int` field starts at 0, but a `String` field starts as `null`. Calling a method on `null` throws a `NullPointerException`.''']
+wrong = [
+  ['''`0` appears, then another `0`''', '''This expects the name to start as an empty string. It starts as `null`, which has no length.'''],
+  ['''It does not compile at all''', '''Reading an unassigned local variable is a compile error, but fields always have a default value, so this compiles.'''],
+  ['''It crashes before printing''', '''Printing `p.age` is fine because `p` refers to a real object. Only the last line touches `null`.'''],
+]
+
+[[mcq]]
+id = "initial-value"
+after = "What a new object starts with"
+ask = '''What does this print?'''
+code = '''
+class Kettle {
+  int cups = 2;
+  boolean hot;
+}
+Kettle a = new Kettle();
+a.cups = 7;
+Kettle b = new Kettle();
+System.out.println(b.cups + " " + b.hot);
+'''
+verify = "output"
+right = ['''`2 false`''', '''Every new kettle starts with the value written in the class, 2. A `boolean` with no value written starts as `false`.''']
+wrong = [
+  ['''`7 false`''', '''Changing `a.cups` affects only the kettle `a`. It does not change what later objects start with.'''],
+  ['''`0 false`''', '''0 is the default only when the class gives no value. Here the field is declared with `= 2`.'''],
+  ['''`2 true`''', '''A `boolean` field that nobody has assigned is `false`.'''],
+]
+
+[[mcq]]
+id = "param-mutate"
+after = "Passing objects to methods"
+ask = '''What does this print?'''
+code = '''
+class Tank {
+  int fuel;
+}
+void burn(Tank t, int used) {
+  t.fuel = t.fuel - used;
+  used = 0;
+}
+Tank boat = new Tank();
+boat.fuel = 40;
+int trip = 15;
+burn(boat, trip);
+System.out.println(boat.fuel + " " + trip);
+'''
+verify = "output"
+right = ['''`25 15`''', '''The method gets a copy of the reference, so it changes the real tank. It gets a copy of the number, so zeroing `used` leaves `trip` alone.''']
+wrong = [
+  ['''`40 15`''', '''This assumes the method works on a copy of the object. Only the reference is copied, and it leads to the same tank.'''],
+  ['''`25 0`''', '''An `int` argument is copied into the parameter. Assigning to `used` cannot change `trip`.'''],
+  ['''`40 0`''', '''This has the two the wrong way round: the field of the shared object changes, and the caller's `int` does not.'''],
+]
+
+[[mcq]]
+id = "param-reassign"
+after = "Passing objects to methods"
+ask = '''What does this print?'''
+code = '''
+class Sign {
+  String text;
+}
+void repaint(Sign s) {
+  s.text = "open";
+  s = new Sign();
+  s.text = "closed";
+}
+Sign door = new Sign();
+door.text = "new";
+repaint(door);
+System.out.println(door.text);
+'''
+verify = "output"
+right = ['''`open`''', '''The first assignment changes the caller's sign. Then `s` is pointed at a different object, and the last assignment changes only that one.''']
+wrong = [
+  ['''`closed`''', '''This assumes that assigning to `s` also redirects `door`. The parameter is a separate variable.'''],
+  ['''`new`''', '''Before `s` is reassigned, it refers to the same object as `door`, so writing `"open"` does show up.'''],
+  ['''`null`''', '''The new `Sign` inside the method is never connected to `door`, and `door` keeps referring to its own object.'''],
+]
+
+[[code]]
+id = "move-money"
+after = "Passing objects to methods"
+title = "Move money between jars"
+kind = "function"
+prompt = '''
+Write `void pour(Jar from, Jar to)`. It moves every coin in `from` into `to`, so that `from` ends up with 0. The two parameters always refer to different jars.
+'''
+given = '''
+class Jar {
+  int coins;
+}
+'''
+starter = '''
+void pour(Jar from, Jar to) {
+}
+'''
+solution = '''
+void pour(Jar from, Jar to) {
+  to.coins = to.coins + from.coins;
+  from.coins = 0;
+}
+'''
+hint = '''Change the fields of the two jars you were given. The order of your two statements matters.'''
+takeaway = '''A method changes the caller's object by assigning to its fields, not by assigning to the parameter.'''
+[[code.tests]]
+run = '''Jar a = new Jar();
+a.coins = 5;
+Jar b = new Jar();
+b.coins = 2;
+pour(a, b);
+System.out.println(a.coins + " " + b.coins);'''
+expect = "0 7"
+[[code.tests]]
+run = '''Jar a = new Jar();
+Jar b = new Jar();
+b.coins = 9;
+pour(a, b);
+System.out.println(a.coins + " " + b.coins);'''
+expect = "0 9"
+
+[[mcq]]
+id = "which-dead"
+after = "Dead code"
+ask = '''Which line inside `grade` can never run?'''
+code = '''
+String grade(int temp) {
+  if (temp < 30) {
+    return "cold";
+  } else if (temp < 10) {
+    return "freezing";
+  } else if (temp > 80) {
+    return "hot";
+  }
+  return "mild";
+}
+'''
+verify = "compiles"
+right = ['''`return "freezing";`''', '''Any `temp` below 10 is also below 30, so the first branch takes it. The compiler does not notice this.''']
+wrong = [
+  ['''`return "cold";`''', '''Every temperature below 30 reaches this line, for example 20.'''],
+  ['''`return "hot";`''', '''A temperature above 80 fails both earlier tests and reaches this branch.'''],
+  ['''`return "mild";`''', '''Temperatures from 30 to 80 pass none of the tests and end up here.'''],
+]
+
+[[code]]
+id = "revive-branch"
+after = "Dead code"
+title = "Bring a branch back to life"
+kind = "function"
+prompt = '''
+`fare` should return 0 for riders under 5, 1 for other riders under 18, and 3 for everyone else. One of its branches is dead. Fix the method.
+'''
+given = '''
+class Rider {
+  int age;
+}
+'''
+starter = '''
+int fare(Rider rider) {
+  if (rider.age < 18) {
+    return 1;
+  } else if (rider.age < 5) {
+    return 0;
+  }
+  return 3;
+}
+'''
+solution = '''
+int fare(Rider rider) {
+  if (rider.age < 5) {
+    return 0;
+  } else if (rider.age < 18) {
+    return 1;
+  }
+  return 3;
+}
+'''
+hint = '''Which test is stricter? Think about which of the two should be asked first.'''
+takeaway = '''In an `else if` chain, a narrow condition placed after a wider one that contains it is dead code.'''
+[[code.tests]]
+run = '''Rider r = new Rider();
+r.age = 3;
+System.out.println(fare(r));'''
+expect = "0"
+[[code.tests]]
+run = '''Rider r = new Rider();
+r.age = 5;
+System.out.println(fare(r));'''
+expect = "1"
+[[code.tests]]
+run = '''Rider r = new Rider();
+r.age = 18;
+System.out.println(fare(r));'''
+expect = "3"
+
+# ---- recall
+
+[[mcq]]
+id = "r-array-of-objects"
+recall = true
+ask = '''What happens when this runs?'''
+code = '''
+class Seat {
+  int number;
+}
+Seat[] row = new Seat[3];
+System.out.println(row.length);
+row[0].number = 1;
+'''
+verify = "throws"
+throws = "NullPointerException"
+prints = "3"
+right = ['''It prints `3`, then crashes''', '''The array has room for three references, and all of them are `null`. No `Seat` exists until `new Seat()` runs.''']
+wrong = [
+  ['''It prints `3` and ends normally''', '''This assumes `new Seat[3]` creates three seats. It creates only the array.'''],
+  ['''It prints `0`, then crashes''', '''The length is the size asked for, whether or not anything is stored in the slots.'''],
+  ['''It is rejected by the compiler''', '''The compiler does not track which elements are `null`, so the problem appears only when the line runs.'''],
+]
+
+[[mcq]]
+id = "r-pick-one"
+recall = true
+ask = '''What does this print?'''
+code = '''
+class Box {
+  int weight;
+}
+Box heavier(Box a, Box b) {
+  if (a.weight > b.weight) {
+    return a;
+  }
+  return b;
+}
+Box p = new Box();
+p.weight = 8;
+Box q = new Box();
+q.weight = 2;
+heavier(p, q).weight = 1;
+System.out.println(p.weight + " " + q.weight);
+'''
+verify = "output"
+right = ['''`1 2`''', '''The method returns a reference to `p`'s own object, so assigning through the result changes that box.''']
+wrong = [
+  ['''`8 2`''', '''This assumes the method returns a copy. No `new` runs inside it, so it hands back one of the originals.'''],
+  ['''`8 1`''', '''8 is greater than 2, so the method returns `a`, which is `p`.'''],
+  ['''`1 1`''', '''Only one reference comes back, so only one object is changed.'''],
+]
+
+[[mcq]]
+id = "r-two-names"
+recall = true
+ask = '''Which statement, placed in the blank, makes the program print `10`?'''
+code = '''
+class Score {
+  int value;
+}
+Score mine = new Score();
+mine.value = 10;
+Score yours = new Score();
+____
+System.out.println(yours.value);
+'''
+verify = "fill"
+prints = "10"
+right = ['''`yours = mine;`''', '''This makes `yours` refer to the same object as `mine`, whose `value` is 10.''']
+wrong = [
+  ['''`mine = yours;`''', '''Assignment copies from right to left. This redirects `mine` and leaves `yours` referring to its own object, with value 0.'''],
+  ['''`Score = mine;`''', '''`Score` is the name of the class, not a variable, so nothing can be assigned to it.'''],
+  ['''`yours.value = Score.value;`''', '''`Score` is the template. A field has to be read from an object such as `mine`.'''],
+]
+
+[[mcq]]
+id = "r-why-class"
+recall = true
+ask = '''What does this print?'''
+code = '''
+class Crate {
+  int apples;
+}
+Crate restock(Crate old) {
+  Crate fresh = new Crate();
+  fresh.apples = old.apples + 6;
+  return fresh;
+}
+Crate first = new Crate();
+first.apples = 2;
+Crate second = restock(first);
+System.out.println(first.apples + " " + second.apples);
+'''
+verify = "output"
+right = ['''`2 8`''', '''The method creates a second object and writes only to it. It reads from `old` but never assigns to its field.''']
+wrong = [
+  ['''`8 8`''', '''This treats `fresh` as another name for `old`. The `new` inside the method makes a separate crate.'''],
+  ['''`2 6`''', '''The new crate gets `old.apples`, which is 2, plus 6.'''],
+  ['''`2 0`''', '''The returned reference is stored in `second`, so the object made in the method is still there after it ends.'''],
+]
+
+[[mcq]]
+id = "r-wasted-write"
+recall = true
+ask = '''Which statement in this code is dead: removing it changes nothing about the output?'''
+code = '''
+class Door {
+  int code;
+}
+Door d = new Door();
+d.code = 11;
+d.code = 22;
+Door e = d;
+System.out.println(e.code);
+'''
+verify = "output"
+prints = "22"
+right = ['''`d.code = 11;`''', '''The value 11 is overwritten by 22 before anything reads it, so this assignment has no effect.''']
+wrong = [
+  ['''`d.code = 22;`''', '''This is the value that gets printed. Without it the output would be 11.'''],
+  ['''`Door e = d;`''', '''The print statement uses `e`. Without this line the code would not compile.'''],
+  ['''`Door d = new Door();`''', '''Without the object there would be nothing to assign to or print.'''],
+]

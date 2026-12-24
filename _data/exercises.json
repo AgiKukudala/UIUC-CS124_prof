@@ -1,0 +1,2362 @@
+{
+ "01.one-line-countdown": {
+  "kind": "snippet",
+  "tests": [
+   {
+    "expect": "3 2 1 go"
+   }
+  ]
+ },
+ "01.fix-three-errors": {
+  "kind": "snippet",
+  "tests": [
+   {
+    "expect": "Welcome aboard\nFind your seat"
+   }
+  ]
+ },
+ "02.declare-four": {
+  "kind": "snippet",
+  "tests": [
+   {
+    "after": "System.out.println(floors);\nSystem.out.println(height);\nSystem.out.println(exit);\nSystem.out.println(open);",
+    "expect": "12\n40.5\nN\ntrue"
+   }
+  ]
+ },
+ "02.fix-types": {
+  "kind": "snippet",
+  "tests": [
+   {
+    "after": "System.out.println(price);\nSystem.out.println(sold);\nSystem.out.println(grade);",
+    "expect": "4.75\nfalse\nB"
+   }
+  ]
+ },
+ "03.fix-average": {
+  "kind": "snippet",
+  "tests": [
+   {
+    "before": "int distance = 10;\nint trips = 4;",
+    "after": "System.out.println(each);",
+    "expect": "2.5"
+   },
+   {
+    "before": "int distance = 3;\nint trips = 2;",
+    "after": "System.out.println(each);",
+    "expect": "1.5"
+   }
+  ]
+ },
+ "03.last-two-digits": {
+  "kind": "snippet",
+  "tests": [
+   {
+    "before": "int count = 2;\nboolean locked = true;",
+    "after": "System.out.println(count + \" \" + locked);",
+    "expect": "10 false"
+   },
+   {
+    "before": "int count = 0;\nboolean locked = false;",
+    "after": "System.out.println(count + \" \" + locked);",
+    "expect": "6 true"
+   }
+  ]
+ },
+ "04.cap-charge": {
+  "kind": "snippet",
+  "tests": [
+   {
+    "before": "int hours = 2;",
+    "expect": "6"
+   },
+   {
+    "before": "int hours = 9;",
+    "expect": "20"
+   },
+   {
+    "before": "int hours = 7;",
+    "expect": "20"
+   }
+  ]
+ },
+ "04.fix-the-check": {
+  "kind": "snippet",
+  "tests": [
+   {
+    "before": "int smoke = 10;",
+    "expect": ""
+   },
+   {
+    "before": "int smoke = 80;",
+    "expect": "alarm\ncall help"
+   }
+  ]
+ },
+ "05.fix-chain-order": {
+  "kind": "snippet",
+  "tests": [
+   {
+    "before": "int size = 75;",
+    "expect": "large"
+   },
+   {
+    "before": "int size = 50;",
+    "expect": "large"
+   },
+   {
+    "before": "int size = 10;",
+    "expect": "medium"
+   },
+   {
+    "before": "int size = 3;",
+    "expect": "small"
+   }
+  ]
+ },
+ "05.keep-in-scope": {
+  "kind": "snippet",
+  "tests": [
+   {
+    "before": "boolean member = true;",
+    "expect": "0"
+   },
+   {
+    "before": "boolean member = false;",
+    "expect": "15"
+   }
+  ]
+ },
+ "06.record-score": {
+  "kind": "snippet",
+  "tests": [
+   {
+    "after": "System.out.println(points[0] + \" \" + points[1] + \" \" + points[2]);",
+    "expect": "10 26 36"
+   }
+  ]
+ },
+ "06.first-and-last": {
+  "kind": "snippet",
+  "tests": [
+   {
+    "before": "int[] readings = {50, 55, 61, 58};",
+    "expect": "8"
+   },
+   {
+    "before": "int[] readings = {70, 70, 64, 60};",
+    "expect": "-10"
+   }
+  ]
+ },
+ "07.sum-evens-up-to": {
+  "kind": "snippet",
+  "tests": [
+   {
+    "before": "int first = 3; int last = 6;",
+    "after": "System.out.println(sum);",
+    "expect": "18"
+   },
+   {
+    "before": "int first = 5; int last = 5;",
+    "after": "System.out.println(sum);",
+    "expect": "5"
+   },
+   {
+    "before": "int first = -2; int last = 2;",
+    "after": "System.out.println(sum);",
+    "expect": "0"
+   }
+  ]
+ },
+ "07.fix-array-walk": {
+  "kind": "snippet",
+  "tests": [
+   {
+    "before": "int[] steps = {40, 50, 60}; int count = 3;",
+    "expect": "40\n50\n60"
+   },
+   {
+    "before": "int[] steps = {7}; int count = 1;",
+    "expect": "7"
+   }
+  ]
+ },
+ "07.digit-halving": {
+  "kind": "snippet",
+  "tests": [
+   {
+    "before": "int size = 100; int limit = 20;",
+    "after": "System.out.println(rounds);",
+    "expect": "3"
+   },
+   {
+    "before": "int size = 40; int limit = 10;",
+    "after": "System.out.println(rounds);",
+    "expect": "2"
+   },
+   {
+    "before": "int size = 8; int limit = 50;",
+    "after": "System.out.println(rounds);",
+    "expect": "0"
+   }
+  ]
+ },
+ "08.first-equal-neighbors": {
+  "kind": "snippet",
+  "tests": [
+   {
+    "before": "int[] values = {3, 8, 8, 2, 2};",
+    "after": "System.out.println(where);",
+    "expect": "1"
+   },
+   {
+    "before": "int[] values = {4, 9, 4};",
+    "after": "System.out.println(where);",
+    "expect": "-1"
+   },
+   {
+    "before": "int[] values = {7, 1, 5, 5};",
+    "after": "System.out.println(where);",
+    "expect": "2"
+   }
+  ]
+ },
+ "08.shortest-time": {
+  "kind": "snippet",
+  "tests": [
+   {
+    "before": "int[] times = {61, 58, 70};",
+    "after": "System.out.println(fastest);",
+    "expect": "58"
+   },
+   {
+    "before": "int[] times = {45};",
+    "after": "System.out.println(fastest);",
+    "expect": "45"
+   }
+  ]
+ },
+ "09.count-multiples": {
+  "kind": "snippet",
+  "tests": [
+   {
+    "before": "int[] a = {10, 7, 15, 0}; int k = 5;",
+    "after": "System.out.println(count);",
+    "expect": "3"
+   },
+   {
+    "before": "int[] a = {-9, 4, -6}; int k = 3;",
+    "after": "System.out.println(count);",
+    "expect": "2"
+   },
+   {
+    "before": "int[] a = {}; int k = 2;",
+    "after": "System.out.println(count);",
+    "expect": "0"
+   }
+  ]
+ },
+ "09.skip-blanks": {
+  "kind": "snippet",
+  "tests": [
+   {
+    "before": "int[] sales = {5, -2, 0, 8};",
+    "after": "System.out.println(total + \" \" + n);",
+    "expect": "13 2"
+   },
+   {
+    "before": "int[] sales = {-4, 0};",
+    "after": "System.out.println(total + \" \" + n);",
+    "expect": "0 0"
+   }
+  ]
+ },
+ "09.count-sevens": {
+  "kind": "snippet",
+  "tests": [
+   {
+    "before": "int number = 7077;",
+    "after": "System.out.println(sevens);",
+    "expect": "3"
+   },
+   {
+    "before": "int number = 1234;",
+    "after": "System.out.println(sevens);",
+    "expect": "0"
+   },
+   {
+    "before": "int number = 0;",
+    "after": "System.out.println(sevens);",
+    "expect": "0"
+   }
+  ]
+ },
+ "10.cube-it": {
+  "kind": "function",
+  "tests": [
+   {
+    "run": "System.out.println(cube(3));",
+    "expect": "27"
+   },
+   {
+    "run": "System.out.println(cube(-2) + 10);",
+    "expect": "2"
+   },
+   {
+    "run": "System.out.println(cube(0));",
+    "expect": "0"
+   }
+  ]
+ },
+ "10.letter-grade": {
+  "kind": "function",
+  "tests": [
+   {
+    "run": "System.out.println(size(99));",
+    "expect": "small"
+   },
+   {
+    "run": "System.out.println(size(100) + \" \" + size(999));",
+    "expect": "medium medium"
+   },
+   {
+    "run": "System.out.println(size(1000));",
+    "expect": "large"
+   }
+  ]
+ },
+ "10.print-to-return": {
+  "kind": "function",
+  "tests": [
+   {
+    "run": "System.out.println(total(new int[] {4, 5, 6}));",
+    "expect": "15"
+   },
+   {
+    "run": "System.out.println(total(new int[] {}) + 1);",
+    "expect": "1"
+   }
+  ]
+ },
+ "11.require-positive": {
+  "kind": "function",
+  "tests": [
+   {
+    "run": "System.out.println(tripCost(60, 4));",
+    "expect": "15"
+   },
+   {
+    "run": "System.out.println(tripCost(0, 1));",
+    "expect": "0"
+   },
+   {
+    "run": "try {\n  tripCost(30, -3);\n  System.out.println(\"allowed\");\n} catch (AssertionError e) {\n  System.out.println(\"stopped\");\n}",
+    "expect": "stopped"
+   },
+   {
+    "run": "try {\n  tripCost(-10, 2);\n  System.out.println(\"allowed\");\n} catch (AssertionError e) {\n  System.out.println(\"stopped\");\n}",
+    "expect": "stopped"
+   }
+  ]
+ },
+ "11.fix-count-long": {
+  "kind": "function",
+  "tests": [
+   {
+    "run": "int[] m = {30, 2, 45};\nSystem.out.println(countLong(m, 10));",
+    "expect": "2"
+   },
+   {
+    "run": "int[] m = {1, 10, 9};\nSystem.out.println(countLong(m, 10));",
+    "expect": "1"
+   },
+   {
+    "run": "int[] m = new int[0];\nSystem.out.println(countLong(m, 5));",
+    "expect": "0"
+   }
+  ]
+ },
+ "12.cap-all": {
+  "kind": "function",
+  "tests": [
+   {
+    "run": "int[] v = {3, 12, 8};\ncap(v, 10);\nSystem.out.println(v[0] + \" \" + v[1] + \" \" + v[2]);",
+    "expect": "3 10 8"
+   },
+   {
+    "run": "int[] v = {-1, 5};\ncap(v, 0);\nSystem.out.println(v[0] + \" \" + v[1]);",
+    "expect": "-1 0"
+   }
+  ]
+ },
+ "12.last-index": {
+  "kind": "function",
+  "tests": [
+   {
+    "run": "int[] v = {4, 7, 4, 1};\nSystem.out.println(lastIndexOf(v, 4));",
+    "expect": "2"
+   },
+   {
+    "run": "int[] v = {8, 3};\nSystem.out.println(lastIndexOf(v, 8));",
+    "expect": "0"
+   },
+   {
+    "run": "int[] v = new int[0];\nSystem.out.println(lastIndexOf(v, 2));",
+    "expect": "-1"
+   }
+  ]
+ },
+ "13.sum-positive": {
+  "kind": "function",
+  "tests": [
+   {
+    "run": "int[] c = {5, -3, 7};\nSystem.out.println(gains(c));",
+    "expect": "12"
+   },
+   {
+    "run": "int[] c = {-1, -2};\nSystem.out.println(gains(c));",
+    "expect": "0"
+   },
+   {
+    "run": "System.out.println(gains(new int[0]));",
+    "expect": "0"
+   }
+  ]
+ },
+ "13.has-rise": {
+  "kind": "function",
+  "tests": [
+   {
+    "run": "int[] a = {5, 3, 4};\nSystem.out.println(hasRise(a));",
+    "expect": "true"
+   },
+   {
+    "run": "int[] a = {9, 9, 2};\nSystem.out.println(hasRise(a));",
+    "expect": "false"
+   },
+   {
+    "run": "int[] a = {7};\nSystem.out.println(hasRise(a));",
+    "expect": "false"
+   }
+  ]
+ },
+ "14.keep-at-least": {
+  "kind": "function",
+  "tests": [
+   {
+    "run": "int[] r = atLeast(new int[] {2, 9, 5, 1}, 5);\nSystem.out.println(r.length + \" \" + r[0] + \" \" + r[1]);",
+    "expect": "2 9 5"
+   },
+   {
+    "run": "System.out.println(atLeast(new int[] {1, 2}, 10).length);",
+    "expect": "0"
+   }
+  ]
+ },
+ "14.smallest-known": {
+  "kind": "function",
+  "tests": [
+   {
+    "run": "System.out.println(fastest(new int[] {-1, 62, 58, -1}));",
+    "expect": "58"
+   },
+   {
+    "run": "System.out.println(fastest(new int[] {-1, -1}));",
+    "expect": "-1"
+   },
+   {
+    "run": "System.out.println(fastest(new int[] {70}));",
+    "expect": "70"
+   }
+  ]
+ },
+ "15.get-domain": {
+  "kind": "function",
+  "tests": [
+   {
+    "run": "System.out.println(domain(\"kai@uni.edu\"));",
+    "expect": "uni.edu"
+   },
+   {
+    "run": "System.out.println(\"[\" + domain(\"kai.uni.edu\") + \"]\");",
+    "expect": "[]"
+   },
+   {
+    "run": "System.out.println(\"[\" + domain(\"kai@\") + \"]\");",
+    "expect": "[]"
+   }
+  ]
+ },
+ "15.sum-list": {
+  "kind": "function",
+  "tests": [
+   {
+    "run": "System.out.println(total(\"4, 10,3\"));",
+    "expect": "17"
+   },
+   {
+    "run": "System.out.println(total(\" 8 \"));",
+    "expect": "8"
+   },
+   {
+    "run": "System.out.println(total(\"-2,2 , 5\"));",
+    "expect": "5"
+   }
+  ]
+ },
+ "16.count-vowels": {
+  "kind": "function",
+  "tests": [
+   {
+    "run": "System.out.println(vowels(\"banana\"));",
+    "expect": "3"
+   },
+   {
+    "run": "System.out.println(vowels(\"AUDIO!\"));",
+    "expect": "4"
+   },
+   {
+    "run": "System.out.println(vowels(\"\"));",
+    "expect": "0"
+   }
+  ]
+ },
+ "16.swap-case": {
+  "kind": "function",
+  "tests": [
+   {
+    "run": "System.out.println(flip(\"Hello\"));",
+    "expect": "hELLO"
+   },
+   {
+    "run": "System.out.println(flip(\"a-B 2\"));",
+    "expect": "A-b 2"
+   }
+  ]
+ },
+ "17.safe-initial": {
+  "kind": "function",
+  "tests": [
+   {
+    "run": "System.out.println(initial(\"vik\"));",
+    "expect": "V"
+   },
+   {
+    "run": "System.out.println(initial(\"\"));",
+    "expect": "?"
+   },
+   {
+    "run": "System.out.println(initial(null));",
+    "expect": "?"
+   }
+  ]
+ },
+ "17.count-nulls": {
+  "kind": "function",
+  "tests": [
+   {
+    "run": "System.out.println(emptySlots(new String[] {\"a\", null, \"\", null}));",
+    "expect": "2"
+   },
+   {
+    "run": "System.out.println(emptySlots(new String[3]));",
+    "expect": "3"
+   },
+   {
+    "run": "System.out.println(emptySlots(null));",
+    "expect": "-1"
+   }
+  ]
+ },
+ "18.move-capital": {
+  "kind": "function",
+  "tests": [
+   {
+    "run": "System.out.println(nextCapital('M'));",
+    "expect": "N"
+   },
+   {
+    "run": "System.out.println(nextCapital('Z'));",
+    "expect": "A"
+   },
+   {
+    "run": "System.out.println(nextCapital('z'));",
+    "expect": "z"
+   }
+  ]
+ },
+ "18.back-one": {
+  "kind": "function",
+  "tests": [
+   {
+    "run": "System.out.println(back('d', 2));",
+    "expect": "b"
+   },
+   {
+    "run": "System.out.println(back('a', 1));",
+    "expect": "z"
+   },
+   {
+    "run": "System.out.println(back('c', 55));",
+    "expect": "z"
+   }
+  ]
+ },
+ "19.count-value": {
+  "kind": "function",
+  "tests": [
+   {
+    "run": "System.out.println(count(new int[][] {{2, 5}, {2}, {}}, 2));",
+    "expect": "2"
+   },
+   {
+    "run": "System.out.println(count(new int[][] {{1, 1, 1}}, 4));",
+    "expect": "0"
+   }
+  ]
+ },
+ "19.row-sums": {
+  "kind": "function",
+  "tests": [
+   {
+    "run": "for (int s : rowSums(new int[][] {{1, 2}, {7}})) { System.out.print(s + \" \"); }",
+    "expect": "3 7"
+   },
+   {
+    "run": "for (int s : rowSums(new int[][] {null, {4, -4, 2}, {}})) { System.out.print(s + \" \"); }",
+    "expect": "0 2 0"
+   }
+  ]
+ },
+ "20.second-largest": {
+  "kind": "function",
+  "tests": [
+   {
+    "run": "System.out.println(secondLargest(new int[] {3, 11, 7, 2}));",
+    "expect": "7"
+   },
+   {
+    "run": "System.out.println(secondLargest(new int[] {4, 9, 9}));",
+    "expect": "9"
+   },
+   {
+    "run": "int[] s = {5, 1, 3};\nsecondLargest(s);\nSystem.out.println(Arrays.toString(s));",
+    "expect": "[5, 1, 3]"
+   }
+  ]
+ },
+ "20.same-month": {
+  "kind": "function",
+  "given": "import java.time.LocalDate;",
+  "tests": [
+   {
+    "run": "System.out.println(staysInMonth(LocalDate.of(2027, 3, 10), 5));",
+    "expect": "true"
+   },
+   {
+    "run": "System.out.println(staysInMonth(LocalDate.of(2027, 3, 30), 2));",
+    "expect": "false"
+   },
+   {
+    "run": "System.out.println(staysInMonth(LocalDate.of(2027, 3, 10), 365));",
+    "expect": "false"
+   }
+  ]
+ },
+ "21.drop-short": {
+  "kind": "function",
+  "tests": [
+   {
+    "run": "List<String> w = new ArrayList<>(List.of(\"a\", \"of\", \"river\", \"it\"));\ndropShort(w, 3);\nSystem.out.println(w);",
+    "expect": "[river]"
+   },
+   {
+    "run": "List<String> w = new ArrayList<>(List.of(\"sun\", \"sky\"));\ndropShort(w, 3);\nSystem.out.println(w);",
+    "expect": "[sun, sky]"
+   }
+  ]
+ },
+ "21.count-matches": {
+  "kind": "function",
+  "tests": [
+   {
+    "run": "System.out.println(equalNeighbors(List.of(4, 4, 5, 5, 5)));",
+    "expect": "3"
+   },
+   {
+    "run": "System.out.println(equalNeighbors(List.of(900, 900, 1)));",
+    "expect": "1"
+   }
+  ]
+ },
+ "22.shared-items": {
+  "kind": "function",
+  "tests": [
+   {
+    "run": "System.out.println(shared(List.of(5, 1, 3, 5), List.of(5, 3, 8)));",
+    "expect": "[3, 5]"
+   },
+   {
+    "run": "System.out.println(shared(List.of(1, 2), List.of(4)));",
+    "expect": "[]"
+   }
+  ]
+ },
+ "22.invert-map": {
+  "kind": "function",
+  "tests": [
+   {
+    "run": "System.out.println(bySeat(Map.of(\"Ivy\", 9, \"Lu\", 2)));",
+    "expect": "{2=Lu, 9=Ivy}"
+   },
+   {
+    "run": "System.out.println(bySeat(Map.of()));",
+    "expect": "{}"
+   }
+  ]
+ },
+ "23.group-by-first": {
+  "kind": "function",
+  "tests": [
+   {
+    "run": "System.out.println(byInitial(new String[] {\"pea\", \"fig\", \"plum\"}));",
+    "expect": "{f=[fig], p=[pea, plum]}"
+   },
+   {
+    "run": "System.out.println(byInitial(new String[] {}));",
+    "expect": "{}"
+   }
+  ]
+ },
+ "23.biggest-group": {
+  "kind": "function",
+  "tests": [
+   {
+    "run": "System.out.println(largest(new TreeMap<>(Map.of(\"a\", List.of(\"x\"), \"b\", List.of(\"y\", \"z\")))));",
+    "expect": "b"
+   },
+   {
+    "run": "System.out.println(largest(new TreeMap<>(Map.of(\"m\", List.of(\"x\"), \"c\", List.of(\"y\")))));",
+    "expect": "c"
+   },
+   {
+    "run": "System.out.println(largest(new TreeMap<>(Map.of(\"k\", new ArrayList<String>()))));",
+    "expect": "k"
+   }
+  ]
+ },
+ "24.test-max": {
+  "kind": "function",
+  "tests": [
+   {
+    "with": "int larger(int a, int b) { return Math.max(a, b); }",
+    "run": "try { testLarger(); System.out.println(\"passed\"); } catch (AssertionError e) { System.out.println(\"caught\"); }",
+    "expect": "passed"
+   },
+   {
+    "with": "int larger(int a, int b) { return b; }",
+    "run": "try { testLarger(); System.out.println(\"passed\"); } catch (AssertionError e) { System.out.println(\"caught\"); }",
+    "expect": "caught"
+   },
+   {
+    "with": "int larger(int a, int b) { return a; }",
+    "run": "try { testLarger(); System.out.println(\"passed\"); } catch (AssertionError e) { System.out.println(\"caught\"); }",
+    "expect": "caught"
+   },
+   {
+    "with": "int larger(int a, int b) { return Math.max(Math.abs(a), Math.abs(b)); }",
+    "run": "try { testLarger(); System.out.println(\"passed\"); } catch (AssertionError e) { System.out.println(\"caught\"); }",
+    "expect": "caught"
+   }
+  ]
+ },
+ "24.test-contains": {
+  "kind": "function",
+  "tests": [
+   {
+    "with": "boolean has(int[] v, int t) { for (int x : v) { if (x == t) { return true; } } return false; }",
+    "run": "try { testHas(); System.out.println(\"passed\"); } catch (AssertionError e) { System.out.println(\"caught\"); }",
+    "expect": "passed"
+   },
+   {
+    "with": "boolean has(int[] v, int t) { for (int i = 1; i < v.length; i++) { if (v[i] == t) { return true; } } return false; }",
+    "run": "try { testHas(); System.out.println(\"passed\"); } catch (AssertionError e) { System.out.println(\"caught\"); }",
+    "expect": "caught"
+   },
+   {
+    "with": "boolean has(int[] v, int t) { for (int i = 0; i < v.length - 1; i++) { if (v[i] == t) { return true; } } return false; }",
+    "run": "try { testHas(); System.out.println(\"passed\"); } catch (AssertionError e) { System.out.println(\"caught\"); }",
+    "expect": "caught"
+   },
+   {
+    "with": "boolean has(int[] v, int t) { return true; }",
+    "run": "try { testHas(); System.out.println(\"passed\"); } catch (AssertionError e) { System.out.println(\"caught\"); }",
+    "expect": "caught"
+   }
+  ]
+ },
+ "25.move-money": {
+  "kind": "function",
+  "given": "class Jar {\n  int coins;\n}",
+  "tests": [
+   {
+    "run": "Jar a = new Jar();\na.coins = 5;\nJar b = new Jar();\nb.coins = 2;\npour(a, b);\nSystem.out.println(a.coins + \" \" + b.coins);",
+    "expect": "0 7"
+   },
+   {
+    "run": "Jar a = new Jar();\nJar b = new Jar();\nb.coins = 9;\npour(a, b);\nSystem.out.println(a.coins + \" \" + b.coins);",
+    "expect": "0 9"
+   }
+  ]
+ },
+ "25.revive-branch": {
+  "kind": "function",
+  "given": "class Rider {\n  int age;\n}",
+  "tests": [
+   {
+    "run": "Rider r = new Rider();\nr.age = 3;\nSystem.out.println(fare(r));",
+    "expect": "0"
+   },
+   {
+    "run": "Rider r = new Rider();\nr.age = 5;\nSystem.out.println(fare(r));",
+    "expect": "1"
+   },
+   {
+    "run": "Rider r = new Rider();\nr.age = 18;\nSystem.out.println(fare(r));",
+    "expect": "3"
+   }
+  ]
+ },
+ "26.lift-moves": {
+  "kind": "function",
+  "tests": [
+   {
+    "run": "Lift a = new Lift();\na.top = 5;\na.up();\nSystem.out.println(a.floor);",
+    "expect": "1"
+   },
+   {
+    "run": "Lift a = new Lift();\na.top = 5;\na.upMany(3);\nSystem.out.println(a.floor);",
+    "expect": "3"
+   },
+   {
+    "run": "Lift a = new Lift();\na.top = 2;\na.upMany(9);\nSystem.out.println(a.floor);",
+    "expect": "2"
+   }
+  ]
+ },
+ "26.fix-rename": {
+  "kind": "function",
+  "tests": [
+   {
+    "run": "Radio r = new Radio();\nr.setVolume(6);\nSystem.out.println(r.volume);",
+    "expect": "6"
+   },
+   {
+    "run": "Radio r = new Radio();\nr.setVolume(6);\nr.setVolume(2);\nSystem.out.println(r.volume);",
+    "expect": "2"
+   }
+  ]
+ },
+ "27.write-ticket": {
+  "kind": "function",
+  "tests": [
+   {
+    "run": "Pass p = new Pass(\"Ivy\", 3);\nSystem.out.println(p.name + \" \" + p.rides);",
+    "expect": "Ivy 3"
+   },
+   {
+    "run": "Pass p = new Pass(\"Raj\");\nSystem.out.println(p.name + \" \" + p.rides);",
+    "expect": "Raj 10"
+   }
+  ]
+ },
+ "27.guard-constructor": {
+  "kind": "function",
+  "tests": [
+   {
+    "run": "Cup c = new Cup(10, 4);\nSystem.out.println(c.filled);",
+    "expect": "4"
+   },
+   {
+    "run": "Cup c = new Cup(10, 25);\nSystem.out.println(c.filled);",
+    "expect": "10"
+   },
+   {
+    "run": "Cup c = new Cup(10, -3);\nSystem.out.println(c.filled);",
+    "expect": "0"
+   }
+  ]
+ },
+ "28.guard-battery": {
+  "kind": "function",
+  "tests": [
+   {
+    "run": "Battery b = new Battery();\nb.setCharge(80);\nSystem.out.println(b.getCharge());",
+    "expect": "80"
+   },
+   {
+    "run": "Battery b = new Battery();\nb.setCharge(250);\nSystem.out.println(b.getCharge());",
+    "expect": "100"
+   },
+   {
+    "run": "Battery b = new Battery();\nb.setCharge(-1);\nSystem.out.println(b.getCharge());",
+    "expect": "50"
+   },
+   {
+    "run": "Battery b = new Battery();\nb.setCharge(0);\nSystem.out.println(b.getCharge());",
+    "expect": "0"
+   }
+  ]
+ },
+ "28.hide-the-count": {
+  "kind": "function",
+  "tests": [
+   {
+    "run": "Turnstile t = new Turnstile();\nt.push();\nt.push();\nSystem.out.println(t.getVisitors());",
+    "expect": "2"
+   },
+   {
+    "run": "Turnstile t = new Turnstile();\nt.push();\nt.reset(1234);\nSystem.out.println(t.getVisitors());",
+    "expect": "1"
+   },
+   {
+    "run": "Turnstile t = new Turnstile();\nt.push();\nt.reset(4711);\nSystem.out.println(t.getVisitors());",
+    "expect": "0"
+   }
+  ]
+ },
+ "29.shared-ids": {
+  "kind": "function",
+  "tests": [
+   {
+    "run": "System.out.println(new Locker().number);",
+    "expect": "100"
+   },
+   {
+    "run": "Locker a = new Locker();\nLocker b = new Locker();\nLocker c = new Locker();\nSystem.out.println(a.number + \" \" + b.number + \" \" + c.number);",
+    "expect": "100 101 102"
+   }
+  ]
+ },
+ "29.static-compare": {
+  "kind": "function",
+  "tests": [
+   {
+    "run": "System.out.println(Rope.longer(new Rope(3), new Rope(8)).cm);",
+    "expect": "8"
+   },
+   {
+    "run": "System.out.println(Rope.longer(new Rope(9), new Rope(2)).cm);",
+    "expect": "9"
+   },
+   {
+    "run": "Rope a = new Rope(5);\nSystem.out.println(Rope.longer(a, new Rope(5)) == a);",
+    "expect": "true"
+   }
+  ]
+ },
+ "30.cart-full": {
+  "kind": "function",
+  "tests": [
+   {
+    "run": "Cart c = new Cart();\nSystem.out.println(c.add() + \" \" + c.isFull());",
+    "expect": "true false"
+   },
+   {
+    "run": "Cart c = new Cart();\nc.add();\nc.add();\nc.add();\nSystem.out.println(c.isFull() + \" \" + c.add());",
+    "expect": "true false"
+   }
+  ]
+ },
+ "30.record-total": {
+  "kind": "function",
+  "given": "record Line(int quantity, int cents) {\n}",
+  "tests": [
+   {
+    "run": "System.out.println(total(new Line[] {new Line(2, 50), new Line(3, 10)}));",
+    "expect": "130"
+   },
+   {
+    "run": "System.out.println(total(new Line[0]));",
+    "expect": "0"
+   }
+  ]
+ },
+ "31.tip-on-top": {
+  "kind": "function",
+  "given": "public class Order {\n  private int food;\n\n  public Order(int setFood) {\n    food = setFood;\n  }\n\n  public int total() {\n    return food;\n  }\n}",
+  "tests": [
+   {
+    "run": "System.out.println(new DeliveryOrder(500).total());",
+    "expect": "800"
+   },
+   {
+    "run": "System.out.println(new DeliveryOrder(2000).total());",
+    "expect": "2000"
+   },
+   {
+    "run": "System.out.println(new DeliveryOrder(1999).total());",
+    "expect": "2299"
+   }
+  ]
+ },
+ "31.show-the-song": {
+  "kind": "function",
+  "tests": [
+   {
+    "run": "System.out.println(new Song(\"Rain\", 185));",
+    "expect": "Rain (3:05)"
+   },
+   {
+    "run": "System.out.println(new Song(\"Hum\", 59));",
+    "expect": "Hum (0:59)"
+   },
+   {
+    "run": "System.out.println(new Song(\"Tide\", 250));",
+    "expect": "Tide (4:10)"
+   }
+  ]
+ },
+ "32.count-the-cats": {
+  "kind": "function",
+  "given": "public class Animal { }\n\npublic class Cat extends Animal {\n  private int lives;\n\n  public Cat(int setLives) {\n    lives = setLives;\n  }\n\n  public int lives() {\n    return lives;\n  }\n}",
+  "tests": [
+   {
+    "run": "System.out.println(totalLives(new Animal[] {new Cat(9), new Animal(), new Cat(3)}));",
+    "expect": "12"
+   },
+   {
+    "run": "System.out.println(totalLives(new Animal[] {null, new Cat(1)}));",
+    "expect": "1"
+   },
+   {
+    "run": "System.out.println(totalLives(new Animal[0]));",
+    "expect": "0"
+   }
+  ]
+ },
+ "32.override-not-branch": {
+  "kind": "function",
+  "given": "public class Shape {\n  public String name() {\n    return \"shape\";\n  }\n}\n\npublic String describeAll(Shape[] shapes) {\n  String out = \"\";\n  for (Shape s : shapes) {\n    out += s.name() + \";\";\n  }\n  return out;\n}",
+  "tests": [
+   {
+    "run": "System.out.println(describeAll(new Shape[] {new Square(), new Circle()}));",
+    "expect": "square;circle;"
+   },
+   {
+    "run": "System.out.println(describeAll(new Shape[] {new Circle(), new Shape()}));",
+    "expect": "circle;shape;"
+   }
+  ]
+ },
+ "33.write-point-equals": {
+  "kind": "function",
+  "tests": [
+   {
+    "run": "System.out.println(new Tile(1, 2).equals(new Tile(1, 2)));",
+    "expect": "true"
+   },
+   {
+    "run": "System.out.println(new Tile(1, 2).equals(new Tile(2, 1)));",
+    "expect": "false"
+   },
+   {
+    "run": "System.out.println(new Tile(1, 2).equals(\"1,2\"));",
+    "expect": "false"
+   },
+   {
+    "run": "System.out.println(new Tile(0, 0).equals(null));",
+    "expect": "false"
+   }
+  ]
+ },
+ "33.deep-bookshelf": {
+  "kind": "function",
+  "given": "public class Book {\n  private int page;\n\n  public Book(int setPage) {\n    page = setPage;\n  }\n\n  public Book(Book other) {\n    page = other.page;\n  }\n\n  public void turn() {\n    page++;\n  }\n\n  public int getPage() {\n    return page;\n  }\n}",
+  "tests": [
+   {
+    "run": "Shelf a = new Shelf();\na.add(new Book(5));\nShelf b = new Shelf(a);\nb.get(0).turn();\nSystem.out.println(a.get(0).getPage() + \" \" + b.get(0).getPage());",
+    "expect": "5 6"
+   },
+   {
+    "run": "Shelf a = new Shelf();\nShelf b = new Shelf(a);\nb.add(new Book(1));\nSystem.out.println(a.size() + \" \" + b.size());",
+    "expect": "0 1"
+   }
+  ]
+ },
+ "34.parking-rule": {
+  "kind": "function",
+  "given": "public class Car { }",
+  "tests": [
+   {
+    "run": "Lot lot = new Lot(1);\nSystem.out.println(lot.park(new Car()) + \" \" + lot.park(new Car()));",
+    "expect": "true false"
+   },
+   {
+    "run": "Lot lot = new Lot(3);\nCar c = new Car();\nSystem.out.println(lot.park(c) + \" \" + lot.park(c) + \" \" + lot.park(new Car()));",
+    "expect": "true false true"
+   },
+   {
+    "run": "Lot lot = new Lot(0);\nSystem.out.println(lot.park(new Car()));",
+    "expect": "false"
+   }
+  ]
+ },
+ "34.home-area": {
+  "kind": "function",
+  "tests": [
+   {
+    "run": "Home h = new Home();\nh.add(new Room(3, 4));\nh.add(new Room(5, 2));\nSystem.out.println(h.totalArea());",
+    "expect": "22"
+   },
+   {
+    "run": "System.out.println(new Home().totalArea());",
+    "expect": "0"
+   }
+  ]
+ },
+ "35.return-the-new": {
+  "kind": "function",
+  "tests": [
+   {
+    "run": "int[] a = {1, 2};\nint[] b = doubled(a);\nSystem.out.println(Arrays.toString(a) + Arrays.toString(b));",
+    "expect": "[1, 2][2, 4]"
+   },
+   {
+    "run": "System.out.println(doubled(new int[0]).length);",
+    "expect": "0"
+   }
+  ]
+ },
+ "35.reverse-in-place": {
+  "kind": "function",
+  "tests": [
+   {
+    "run": "int[] a = {1, 2, 3};\nflipEnds(a);\nSystem.out.println(Arrays.toString(a));",
+    "expect": "[3, 2, 1]"
+   },
+   {
+    "run": "int[] a = {7, 8, 9, 4};\nflipEnds(a);\nSystem.out.println(Arrays.toString(a));",
+    "expect": "[4, 8, 9, 7]"
+   },
+   {
+    "run": "int[] a = {};\nflipEnds(a);\nSystem.out.println(a.length);",
+    "expect": "0"
+   }
+  ]
+ },
+ "36.copy-pets": {
+  "kind": "function",
+  "given": "class Robot {\n  int charge = 100;\n\n  Robot copy() {\n    Robot r = new Robot();\n    r.charge = charge;\n    return r;\n  }\n\n  String kind() {\n    return \"robot\";\n  }\n}\n\nclass Drone extends Robot {\n  @Override\n  Robot copy() {\n    Drone d = new Drone();\n    d.charge = charge;\n    return d;\n  }\n\n  @Override\n  String kind() {\n    return \"drone\";\n  }\n}",
+  "tests": [
+   {
+    "run": "Robot[] a = {new Drone(), new Robot()};\nRobot[] b = deepCopy(a);\nb[0].charge = 5;\nSystem.out.println(a[0].charge + \" \" + b[0].charge);",
+    "expect": "100 5"
+   },
+   {
+    "run": "Robot[] b = deepCopy(new Robot[] {new Drone(), new Robot()});\nSystem.out.println(b[0].kind() + \" \" + b[1].kind());",
+    "expect": "drone robot"
+   },
+   {
+    "run": "Robot[] b = deepCopy(new Robot[2]);\nSystem.out.println(b.length + \" \" + b[0]);",
+    "expect": "2 null"
+   }
+  ]
+ },
+ "36.widest-banner": {
+  "kind": "function",
+  "given": "class Sign {\n}\n\nclass Banner extends Sign {\n  private int width;\n\n  Banner(int setWidth) {\n    width = setWidth;\n  }\n\n  int getWidth() {\n    return width;\n  }\n}",
+  "tests": [
+   {
+    "run": "System.out.println(widest(new Sign[] {new Banner(4), new Sign(), new Banner(9), new Banner(2)}));",
+    "expect": "9"
+   },
+   {
+    "run": "System.out.println(widest(new Sign[] {new Sign(), null}));",
+    "expect": "0"
+   },
+   {
+    "run": "System.out.println(widest(new Sign[] {null, new Banner(6)}));",
+    "expect": "6"
+   }
+  ]
+ },
+ "37.safe-lookup": {
+  "kind": "function",
+  "tests": [
+   {
+    "run": "System.out.println(nameAt(new String[] {\"Ira\", \"Jo\"}, 1));",
+    "expect": "Jo"
+   },
+   {
+    "run": "System.out.println(nameAt(new String[] {\"Ira\", \"Jo\"}, 2));",
+    "expect": "unknown"
+   },
+   {
+    "run": "System.out.println(nameAt(new String[0], -1));",
+    "expect": "unknown"
+   }
+  ]
+ },
+ "37.first-number": {
+  "kind": "function",
+  "tests": [
+   {
+    "run": "System.out.println(firstNumber(new String[] {\"a\", \"b\", \"42\", \"7\"}));",
+    "expect": "42"
+   },
+   {
+    "run": "System.out.println(firstNumber(new String[] {\"no\"}));",
+    "expect": "-1"
+   },
+   {
+    "run": "System.out.println(firstNumber(new String[] {\"3\", \"x\"}));",
+    "expect": "3"
+   }
+  ]
+ },
+ "38.guard-volume": {
+  "kind": "function",
+  "tests": [
+   {
+    "run": "System.out.println(ticketsLeft(5, 5));",
+    "expect": "0"
+   },
+   {
+    "run": "try {\n  System.out.println(ticketsLeft(5, 0));\n} catch (IllegalArgumentException e) {\n  System.out.println(\"argument\");\n}",
+    "expect": "argument"
+   },
+   {
+    "run": "try {\n  System.out.println(ticketsLeft(2, 3));\n} catch (IllegalStateException e) {\n  System.out.println(\"state\");\n}",
+    "expect": "state"
+   }
+  ]
+ },
+ "38.make-exception": {
+  "kind": "function",
+  "tests": [
+   {
+    "run": "try {\n  throw new LowBatteryException(4);\n} catch (LowBatteryException e) {\n  System.out.println(e.getMessage());\n}",
+    "expect": "battery at 4%"
+   },
+   {
+    "run": "Exception e = new LowBatteryException(15);\nSystem.out.println(e.getMessage() + \" \" + (e instanceof RuntimeException));",
+    "expect": "battery at 15% false"
+   }
+  ]
+ },
+ "39.always-release": {
+  "kind": "function",
+  "given": "class Scale {\n  boolean on = false;\n\n  void start() {\n    on = true;\n  }\n\n  void stop() {\n    on = false;\n  }\n}",
+  "tests": [
+   {
+    "run": "Scale s = new Scale();\nSystem.out.println(measure(s, \"250\") + \" \" + s.on);",
+    "expect": "250 false"
+   },
+   {
+    "run": "Scale s = new Scale();\ntry {\n  measure(s, \"heavy\");\n} catch (NumberFormatException e) {\n  System.out.println(\"failed \" + s.on);\n}",
+    "expect": "failed false"
+   }
+  ]
+ },
+ "39.wrap-it": {
+  "kind": "function",
+  "tests": [
+   {
+    "run": "System.out.println(floorNumber(\"7\"));",
+    "expect": "7"
+   },
+   {
+    "run": "try {\n  floorNumber(\"G\");\n} catch (IllegalArgumentException e) {\n  System.out.println(e.getMessage() + \" \" + (e.getCause() instanceof NumberFormatException));\n}",
+    "expect": "bad floor: G true"
+   }
+  ]
+ },
+ "40.count-above": {
+  "kind": "function",
+  "tests": [
+   {
+    "run": "System.out.println(countAfter(new Integer[] {3, 9, 5, 12}, 5));",
+    "expect": "2"
+   },
+   {
+    "run": "System.out.println(countAfter(new String[] {\"ash\", \"yew\", \"fir\"}, \"elm\"));",
+    "expect": "2"
+   },
+   {
+    "run": "System.out.println(countAfter(new Integer[0], 1));",
+    "expect": "0"
+   }
+  ]
+ },
+ "40.finish-abstract": {
+  "kind": "function",
+  "given": "abstract class Pet {\n  abstract String sound();\n\n  String introduce() {\n    return \"I say \" + sound();\n  }\n}",
+  "tests": [
+   {
+    "run": "Pet p = new Parrot();\nSystem.out.println(p.introduce());",
+    "expect": "I say hello"
+   },
+   {
+    "run": "System.out.println(new Parrot().sound());",
+    "expect": "hello"
+   }
+  ]
+ },
+ "41.implement-counter": {
+  "kind": "function",
+  "given": "interface Counter {\n  void click();\n\n  int count();\n}",
+  "tests": [
+   {
+    "run": "Counter c = new Tally();\nSystem.out.println(c.count());",
+    "expect": "0"
+   },
+   {
+    "run": "Counter c = new Tally();\nc.click();\nc.click();\nSystem.out.println(c.count());",
+    "expect": "2"
+   },
+   {
+    "run": "Counter a = new Tally();\nCounter b = new Tally();\na.click();\nSystem.out.println(a.count() + \" \" + b.count());",
+    "expect": "1 0"
+   }
+  ]
+ },
+ "41.implement-filter": {
+  "kind": "function",
+  "given": "interface WordRule {\n  boolean accepts(String word);\n}",
+  "tests": [
+   {
+    "run": "System.out.println(new LongerThan(3).accepts(\"tree\"));",
+    "expect": "true"
+   },
+   {
+    "run": "System.out.println(new LongerThan(4).accepts(\"tree\"));",
+    "expect": "false"
+   },
+   {
+    "run": "System.out.println(new LongerThan(0).accepts(\"\"));",
+    "expect": "false"
+   }
+  ]
+ },
+ "42.compare-by-length": {
+  "kind": "function",
+  "tests": [
+   {
+    "run": "System.out.println(new Tag(\"zz\").compareTo(new Tag(\"abc\")) < 0);",
+    "expect": "true"
+   },
+   {
+    "run": "System.out.println(new Tag(\"bat\").compareTo(new Tag(\"ant\")) > 0);",
+    "expect": "true"
+   },
+   {
+    "run": "System.out.println(new Tag(\"ox\").compareTo(new Tag(\"ox\")));",
+    "expect": "0"
+   }
+  ]
+ },
+ "42.finish-iterator": {
+  "kind": "function",
+  "tests": [
+   {
+    "run": "Letters a = new Letters(\"hi\");\nwhile (a.hasNext()) {\n  System.out.print(a.next());\n}",
+    "expect": "hi"
+   },
+   {
+    "run": "System.out.println(new Letters(\"\").hasNext());",
+    "expect": "false"
+   },
+   {
+    "run": "Letters a = new Letters(\"q\");\nSystem.out.println(a.hasNext() + \" \" + a.hasNext() + \" \" + a.next());",
+    "expect": "true true q"
+   }
+  ]
+ },
+ "43.anon-even": {
+  "kind": "function",
+  "given": "interface Test {\n  boolean check(int n);\n}",
+  "tests": [
+   {
+    "run": "System.out.println(evenTest().check(8));",
+    "expect": "true"
+   },
+   {
+    "run": "System.out.println(evenTest().check(-3));",
+    "expect": "false"
+   },
+   {
+    "run": "System.out.println(evenTest().check(0));",
+    "expect": "true"
+   }
+  ]
+ },
+ "43.anon-capture": {
+  "kind": "function",
+  "given": "interface Test {\n  boolean check(int n);\n}",
+  "tests": [
+   {
+    "run": "System.out.println(between(1, 5).check(5));",
+    "expect": "true"
+   },
+   {
+    "run": "System.out.println(between(1, 5).check(0));",
+    "expect": "false"
+   },
+   {
+    "run": "Test a = between(0, 1);\nTest b = between(8, 9);\nSystem.out.println(a.check(1) + \" \" + b.check(1));",
+    "expect": "true false"
+   }
+  ]
+ },
+ "44.lambda-filter": {
+  "kind": "function",
+  "given": "interface Check {\n  boolean passes(int value);\n}",
+  "tests": [
+   {
+    "run": "System.out.println(sumIf(new int[] {1, 2, 3, 4}, v -> v % 2 == 0));",
+    "expect": "6"
+   },
+   {
+    "run": "System.out.println(sumIf(new int[] {-5, 8, -1}, v -> v < 0));",
+    "expect": "-6"
+   },
+   {
+    "run": "System.out.println(sumIf(new int[0], v -> true));",
+    "expect": "0"
+   }
+  ]
+ },
+ "44.return-lambda": {
+  "kind": "function",
+  "tests": [
+   {
+    "run": "System.out.println(endsWith(\"ing\").test(\"sing\"));",
+    "expect": "true"
+   },
+   {
+    "run": "System.out.println(endsWith(\"ed\").test(\"edit\"));",
+    "expect": "false"
+   },
+   {
+    "run": "System.out.println(endsWith(\"\").test(\"any\"));",
+    "expect": "true"
+   }
+  ]
+ },
+ "45.done-as-checks": {
+  "kind": "function",
+  "tests": [
+   {
+    "with": "double scale(double amount, int from, int to) { return amount * to / from; }",
+    "run": "try { testScale(); System.out.println(\"passed\"); } catch (AssertionError e) { System.out.println(\"failed\"); }",
+    "expect": "passed"
+   },
+   {
+    "with": "double scale(double amount, int from, int to) { return amount * (to / from); }",
+    "run": "try { testScale(); System.out.println(\"missed\"); } catch (AssertionError e) { System.out.println(\"caught\"); }",
+    "expect": "caught"
+   },
+   {
+    "with": "double scale(double amount, int from, int to) { return amount * from / to; }",
+    "run": "try { testScale(); System.out.println(\"missed\"); } catch (AssertionError e) { System.out.println(\"caught\"); }",
+    "expect": "caught"
+   }
+  ]
+ },
+ "45.two-routes": {
+  "kind": "function",
+  "tests": [
+   {
+    "run": "List<String> names = new ArrayList<>();\nSystem.out.println(signUp(names, \" Ana \"));\nSystem.out.println(names);",
+    "expect": "true\n[Ana]"
+   },
+   {
+    "run": "List<String> names = new ArrayList<>(List.of(\"Ben\"));\nSystem.out.println(signUp(names, \"BEN \"));\nSystem.out.println(names);",
+    "expect": "false\n[Ben]"
+   },
+   {
+    "run": "List<String> names = new ArrayList<>();\nSystem.out.println(signUp(names, \"   \"));\nSystem.out.println(names.size());",
+    "expect": "false\n0"
+   }
+  ]
+ },
+ "46.fix-both": {
+  "kind": "function",
+  "tests": [
+   {
+    "run": "System.out.println(studyMinutes(List.of(\"study 25\", \"break 5\", \"study 30\")));",
+    "expect": "55"
+   },
+   {
+    "run": "System.out.println(sessions(List.of(\"study 25\", \"break 5\", \"study 30\")));",
+    "expect": "2"
+   },
+   {
+    "run": "System.out.println(studyMinutes(List.of(\"break 10\")) + \" \" + sessions(List.of(\"break 10\")));",
+    "expect": "0 0"
+   }
+  ]
+ },
+ "46.root-not-patch": {
+  "kind": "function",
+  "tests": [
+   {
+    "run": "System.out.println(scaled(3, 4, 8));",
+    "expect": "6.0"
+   },
+   {
+    "run": "System.out.println(scaled(3, 4, 6));",
+    "expect": "4.5"
+   },
+   {
+    "run": "System.out.println(scaled(0, 4, 6));",
+    "expect": "0.0"
+   }
+  ]
+ },
+ "47.count-halves": {
+  "kind": "function",
+  "tests": [
+   {
+    "run": "System.out.println(rounds(8));",
+    "expect": "3"
+   },
+   {
+    "run": "System.out.println(rounds(7));",
+    "expect": "3"
+   },
+   {
+    "run": "System.out.println(rounds(1));",
+    "expect": "0"
+   },
+   {
+    "run": "System.out.println(rounds(1000000));",
+    "expect": "20"
+   }
+  ]
+ },
+ "47.close-the-gap": {
+  "kind": "function",
+  "tests": [
+   {
+    "run": "int[] v = {1, 2, 3, 0};\nSystem.out.println(removeAt(v, 3, 0) + \" \" + v[0] + \" \" + v[1]);",
+    "expect": "2 2 3"
+   },
+   {
+    "run": "int[] v = {1, 2, 3};\nSystem.out.println(removeAt(v, 3, 1) + \" \" + v[0] + \" \" + v[1]);",
+    "expect": "2 1 3"
+   },
+   {
+    "run": "int[] v = {8, 9};\nSystem.out.println(removeAt(v, 2, 1) + \" \" + v[0]);",
+    "expect": "1 8"
+   }
+  ]
+ },
+ "48.sum-above": {
+  "kind": "function",
+  "given": "class Node {\n  int value;\n  Node next;\n  Node(int value, Node next) {\n    this.value = value;\n    this.next = next;\n  }\n}",
+  "tests": [
+   {
+    "run": "System.out.println(sumAbove(new Node(3, new Node(8, new Node(5, null))), 4));",
+    "expect": "13"
+   },
+   {
+    "run": "System.out.println(sumAbove(null, 0));",
+    "expect": "0"
+   },
+   {
+    "run": "System.out.println(sumAbove(new Node(7, null), 7));",
+    "expect": "0"
+   }
+  ]
+ },
+ "48.replace-value": {
+  "kind": "function",
+  "given": "class Node {\n  int value;\n  Node next;\n  Node(int value, Node next) {\n    this.value = value;\n    this.next = next;\n  }\n}",
+  "tests": [
+   {
+    "run": "Node h = new Node(1, new Node(2, new Node(1, null)));\nreplaceAll(h, 1, 9);\nSystem.out.println(h.value + \" \" + h.next.value + \" \" + h.next.next.value);",
+    "expect": "9 2 9"
+   },
+   {
+    "run": "Node h = new Node(4, null);\nreplaceAll(h, 3, 0);\nSystem.out.println(h.value);",
+    "expect": "4"
+   },
+   {
+    "run": "replaceAll(null, 1, 2);\nSystem.out.println(\"ok\");",
+    "expect": "ok"
+   }
+  ]
+ },
+ "49.remove-after": {
+  "kind": "function",
+  "given": "class Node {\n  int value;\n  Node next;\n  Node(int value, Node next) {\n    this.value = value;\n    this.next = next;\n  }\n}",
+  "tests": [
+   {
+    "run": "Node h = new Node(1, new Node(2, new Node(3, null)));\nSystem.out.println(removeAfter(h) + \" \" + h.next.value);",
+    "expect": "true 3"
+   },
+   {
+    "run": "Node h = new Node(1, new Node(2, null));\nSystem.out.println(removeAfter(h) + \" \" + (h.next == null));",
+    "expect": "true true"
+   },
+   {
+    "run": "System.out.println(removeAfter(new Node(1, null)) + \" \" + removeAfter(null));",
+    "expect": "false false"
+   }
+  ]
+ },
+ "49.doubly-remove-last": {
+  "kind": "function",
+  "tests": [
+   {
+    "run": "Deck d = new Deck();\nd.add(1);\nd.add(2);\nd.removeLast();\nSystem.out.println(d.tail.value + \" \" + (d.head.next == null));",
+    "expect": "1 true"
+   },
+   {
+    "run": "Deck d = new Deck();\nd.add(1);\nd.removeLast();\nSystem.out.println(d.head + \" \" + d.tail);",
+    "expect": "null null"
+   },
+   {
+    "run": "Deck d = new Deck();\nd.removeLast();\nSystem.out.println(\"ok\");",
+    "expect": "ok"
+   }
+  ]
+ },
+ "50.catch-broken": {
+  "kind": "function",
+  "tests": [
+   {
+    "with": "int remaining(int budget, List<Integer> expenses) { for (int e : expenses) { budget -= e; } return budget; }",
+    "run": "try { testRemaining(); System.out.println(\"passed\"); } catch (AssertionError e) { System.out.println(\"failed\"); }",
+    "expect": "passed"
+   },
+   {
+    "with": "int remaining(int budget, List<Integer> expenses) { for (int i = 0; i < expenses.size() - 1; i++) { budget -= expenses.get(i); } return budget; }",
+    "run": "try { testRemaining(); System.out.println(\"missed\"); } catch (AssertionError e) { System.out.println(\"caught\"); }",
+    "expect": "caught"
+   },
+   {
+    "with": "int remaining(int budget, List<Integer> expenses) { for (int e : expenses) { budget -= e; } return Math.max(budget, 0); }",
+    "run": "try { testRemaining(); System.out.println(\"missed\"); } catch (AssertionError e) { System.out.println(\"caught\"); }",
+    "expect": "caught"
+   }
+  ]
+ },
+ "50.reference-compare": {
+  "kind": "function",
+  "tests": [
+   {
+    "run": "System.out.println(agrees(n -> n * 2, n -> n + n, 100));",
+    "expect": "true"
+   },
+   {
+    "run": "System.out.println(agrees(n -> Math.min(n, 9), n -> n, 10));",
+    "expect": "false"
+   },
+   {
+    "run": "System.out.println(agrees(n -> 0, n -> n, 0));",
+    "expect": "true"
+   }
+  ]
+ },
+ "51.first-failing": {
+  "kind": "function",
+  "given": "int total(List<String> lines) {\n  int sum = 0;\n  for (String line : lines) {\n    sum += Integer.parseInt(line.split(\":\")[1]);\n  }\n  return sum;\n}",
+  "tests": [
+   {
+    "run": "System.out.println(firstFailing(List.of(\"food:12\", \"bus: 3\", \"fun:x\")));",
+    "expect": "bus: 3"
+   },
+   {
+    "run": "System.out.println(firstFailing(List.of(\"food:12\", \"bus:3\")));",
+    "expect": "none"
+   },
+   {
+    "run": "System.out.println(firstFailing(List.of(\"a:1\", \"b:two\")));",
+    "expect": "b:two"
+   }
+  ]
+ },
+ "51.smallest-bad": {
+  "kind": "function",
+  "tests": [
+   {
+    "run": "System.out.println(smallestFailing(n -> n > 30, 100));",
+    "expect": "31"
+   },
+   {
+    "run": "System.out.println(smallestFailing(n -> n == 10, 10));",
+    "expect": "10"
+   },
+   {
+    "run": "System.out.println(smallestFailing(n -> false, 5));",
+    "expect": "-1"
+   }
+  ]
+ },
+ "52.count-evens-from": {
+  "kind": "function",
+  "tests": [
+   {
+    "run": "System.out.println(evens(new int[] {2, 3, 4, 6}, 0));",
+    "expect": "3"
+   },
+   {
+    "run": "System.out.println(evens(new int[] {2, 3, 4, 6}, 2));",
+    "expect": "2"
+   },
+   {
+    "run": "System.out.println(evens(new int[0], 0));",
+    "expect": "0"
+   }
+  ]
+ },
+ "52.memo-steps": {
+  "kind": "function",
+  "tests": [
+   {
+    "run": "System.out.println(trib(5, new long[6]));",
+    "expect": "9"
+   },
+   {
+    "run": "System.out.println(trib(2, new long[3]));",
+    "expect": "1"
+   },
+   {
+    "run": "System.out.println(trib(60, new long[61]));",
+    "expect": "3296634657589821"
+   }
+  ]
+ },
+ "53.build-the-tree": {
+  "kind": "snippet",
+  "given": "public class Node {\n  public int value;\n  public Node left;\n  public Node right;\n\n  public Node(int setValue) {\n    value = setValue;\n  }\n\n  public Node(int setValue, Node setLeft, Node setRight) {\n    value = setValue;\n    left = setLeft;\n    right = setRight;\n  }\n}",
+  "tests": [
+   {
+    "after": "System.out.println(root.value + \" \" + root.left.value + \" \" + root.right.value + \" \" + root.left.right.value);\nSystem.out.println(root.left.left);",
+    "expect": "6 2 9 4\nnull"
+   }
+  ]
+ },
+ "53.tree-product": {
+  "kind": "function",
+  "given": "public class Node {\n  public int value;\n  public Node left;\n  public Node right;\n\n  public Node(int setValue) {\n    value = setValue;\n  }\n\n  public Node(int setValue, Node setLeft, Node setRight) {\n    value = setValue;\n    left = setLeft;\n    right = setRight;\n  }\n}",
+  "tests": [
+   {
+    "run": "System.out.println(product(new Node(2, new Node(3), new Node(5))));",
+    "expect": "30"
+   },
+   {
+    "run": "System.out.println(product(new Node(4, null, new Node(2, new Node(7), null))));",
+    "expect": "56"
+   },
+   {
+    "run": "System.out.println(product(null));",
+    "expect": "1"
+   }
+  ]
+ },
+ "53.count-empty-spots": {
+  "kind": "function",
+  "given": "public class Node {\n  public int value;\n  public Node left;\n  public Node right;\n\n  public Node(int setValue) {\n    value = setValue;\n  }\n\n  public Node(int setValue, Node setLeft, Node setRight) {\n    value = setValue;\n    left = setLeft;\n    right = setRight;\n  }\n}",
+  "tests": [
+   {
+    "run": "System.out.println(emptySpots(new Node(1)));",
+    "expect": "2"
+   },
+   {
+    "run": "System.out.println(emptySpots(new Node(1, new Node(2), new Node(3, new Node(4), null))));",
+    "expect": "5"
+   },
+   {
+    "run": "System.out.println(emptySpots(null));",
+    "expect": "1"
+   }
+  ]
+ },
+ "54.count-two-leaf-children": {
+  "kind": "function",
+  "given": "public class Node {\n  public int value;\n  public Node left;\n  public Node right;\n\n  public Node(int setValue) {\n    value = setValue;\n  }\n\n  public Node(int setValue, Node setLeft, Node setRight) {\n    value = setValue;\n    left = setLeft;\n    right = setRight;\n  }\n}\n\nboolean isLeaf(Node node) {\n  return node != null && node.left == null && node.right == null;\n}",
+  "tests": [
+   {
+    "run": "System.out.println(twigs(new Node(1, new Node(2, new Node(3), new Node(4)), new Node(5, new Node(6), new Node(7)))));",
+    "expect": "2"
+   },
+   {
+    "run": "System.out.println(twigs(new Node(1, new Node(2, new Node(3), null), new Node(5))));",
+    "expect": "0"
+   },
+   {
+    "run": "System.out.println(twigs(null));",
+    "expect": "0"
+   }
+  ]
+ },
+ "54.path-flag": {
+  "kind": "function",
+  "given": "public class Node {\n  public int value;\n  public Node left;\n  public Node right;\n\n  public Node(int setValue) {\n    value = setValue;\n  }\n\n  public Node(int setValue, Node setLeft, Node setRight) {\n    value = setValue;\n    left = setLeft;\n    right = setRight;\n  }\n}",
+  "tests": [
+   {
+    "run": "System.out.println(firstNegative(new Node(1, new Node(2, null, new Node(-3)), new Node(-4))).value);",
+    "expect": "-3"
+   },
+   {
+    "run": "System.out.println(firstNegative(new Node(1, new Node(2), new Node(-4))).value);",
+    "expect": "-4"
+   },
+   {
+    "run": "System.out.println(firstNegative(new Node(1)));",
+    "expect": "null"
+   }
+  ]
+ },
+ "55.depth-of-value": {
+  "kind": "function",
+  "given": "public class Node {\n  public int value;\n  public Node left;\n  public Node right;\n\n  public Node(int setValue) {\n    value = setValue;\n  }\n\n  public Node(int setValue, Node setLeft, Node setRight) {\n    value = setValue;\n    left = setLeft;\n    right = setRight;\n  }\n}",
+  "tests": [
+   {
+    "run": "Node t = new Node(8, new Node(3, null, new Node(6)), new Node(9));\nSystem.out.println(depthOf(t, 6, 0));",
+    "expect": "2"
+   },
+   {
+    "run": "Node t = new Node(8, new Node(3, null, new Node(6)), new Node(9));\nSystem.out.println(depthOf(t, 9, 0));",
+    "expect": "1"
+   },
+   {
+    "run": "System.out.println(depthOf(new Node(8), 4, 0));",
+    "expect": "-1"
+   }
+  ]
+ },
+ "55.odd-levels": {
+  "kind": "function",
+  "given": "public class Node {\n  public int value;\n  public Node left;\n  public Node right;\n\n  public Node(int setValue) {\n    value = setValue;\n  }\n\n  public Node(int setValue, Node setLeft, Node setRight) {\n    value = setValue;\n    left = setLeft;\n    right = setRight;\n  }\n}",
+  "tests": [
+   {
+    "run": "System.out.println(oddSum(new Node(1, new Node(2, new Node(4), null), new Node(3))));",
+    "expect": "5"
+   },
+   {
+    "run": "System.out.println(oddSum(new Node(1, new Node(2, new Node(4, new Node(8), null), null), null)));",
+    "expect": "10"
+   },
+   {
+    "run": "System.out.println(oddSum(new Node(9)));",
+    "expect": "0"
+   }
+  ]
+ },
+ "55.collect-evens": {
+  "kind": "function",
+  "given": "public class Node {\n  public int value;\n  public Node left;\n  public Node right;\n\n  public Node(int setValue) {\n    value = setValue;\n  }\n\n  public Node(int setValue, Node setLeft, Node setRight) {\n    value = setValue;\n    left = setLeft;\n    right = setRight;\n  }\n}",
+  "tests": [
+   {
+    "run": "List<Integer> out = new ArrayList<>();\ncollectEvens(new Node(2, new Node(5, new Node(8), null), new Node(4)), out);\nSystem.out.println(out);",
+    "expect": "[2, 8, 4]"
+   },
+   {
+    "run": "List<Integer> out = new ArrayList<>();\ncollectEvens(new Node(3), out);\nSystem.out.println(out);",
+    "expect": "[]"
+   }
+  ]
+ },
+ "56.find-node-bst": {
+  "kind": "function",
+  "given": "public class Node {\n  public int value;\n  public Node left;\n  public Node right;\n\n  public Node(int setValue) {\n    value = setValue;\n  }\n\n  public Node(int setValue, Node setLeft, Node setRight) {\n    value = setValue;\n    left = setLeft;\n    right = setRight;\n  }\n}",
+  "tests": [
+   {
+    "run": "Node t = new Node(9, new Node(4, new Node(2), new Node(7)), new Node(12));\nSystem.out.println(find(t, 7).value);",
+    "expect": "7"
+   },
+   {
+    "run": "Node t = new Node(9, new Node(4), new Node(12, null, new Node(20)));\nSystem.out.println(find(t, 12).right.value);",
+    "expect": "20"
+   },
+   {
+    "run": "System.out.println(find(new Node(9), 3));",
+    "expect": "null"
+   }
+  ]
+ },
+ "56.insert-count": {
+  "kind": "function",
+  "given": "public class Node {\n  public int value;\n  public Node left;\n  public Node right;\n\n  public Node(int setValue) {\n    value = setValue;\n  }\n\n  public Node(int setValue, Node setLeft, Node setRight) {\n    value = setValue;\n    left = setLeft;\n    right = setRight;\n  }\n}",
+  "tests": [
+   {
+    "run": "Node t = new Node(5);\nSystem.out.println(add(t, 8) + \" \" + t.right.value);",
+    "expect": "true 8"
+   },
+   {
+    "run": "Node t = new Node(5);\nadd(t, 3);\nadd(t, 4);\nSystem.out.println(t.left.right.value);",
+    "expect": "4"
+   },
+   {
+    "run": "Node t = new Node(5, new Node(2), null);\nSystem.out.println(add(t, 2));",
+    "expect": "false"
+   }
+  ]
+ },
+ "57.add-to-interface": {
+  "kind": "function",
+  "tests": [
+   {
+    "run": "Card c = new WordCard();\nSystem.out.println(c.hint() + \" \" + c.answer());",
+    "expect": "r river"
+   },
+   {
+    "run": "Card c = new SumCard();\nSystem.out.println(c.hint() + \" \" + c.answer());",
+    "expect": "add 12"
+   }
+  ]
+ },
+ "57.old-meaning": {
+  "kind": "function",
+  "tests": [
+   {
+    "run": "System.out.println(totalKilometers(new int[] {1500, 2500}));",
+    "expect": "4.0"
+   },
+   {
+    "run": "System.out.println(totalKilometers(new int[] {250}));",
+    "expect": "0.25"
+   }
+  ]
+ },
+ "58.one-bubble-pass": {
+  "kind": "function",
+  "tests": [
+   {
+    "run": "int[] a = {3, 9, 1, 4};\nSystem.out.println(bubblePass(a) + \" \" + java.util.Arrays.toString(a));",
+    "expect": "true [3, 1, 4, 9]"
+   },
+   {
+    "run": "int[] a = {1, 2, 2};\nSystem.out.println(bubblePass(a) + \" \" + java.util.Arrays.toString(a));",
+    "expect": "false [1, 2, 2]"
+   },
+   {
+    "run": "int[] a = {5, 4, 3};\nSystem.out.println(bubblePass(a) + \" \" + java.util.Arrays.toString(a));",
+    "expect": "true [4, 3, 5]"
+   }
+  ]
+ },
+ "58.fix-insertion": {
+  "kind": "function",
+  "tests": [
+   {
+    "run": "int[] a = {5, 2, 4};\ninsertionSort(a);\nSystem.out.println(java.util.Arrays.toString(a));",
+    "expect": "[2, 4, 5]"
+   },
+   {
+    "run": "int[] a = {9, 8, 7, 1};\ninsertionSort(a);\nSystem.out.println(java.util.Arrays.toString(a));",
+    "expect": "[1, 7, 8, 9]"
+   },
+   {
+    "run": "int[] a = {3};\ninsertionSort(a);\nSystem.out.println(java.util.Arrays.toString(a));",
+    "expect": "[3]"
+   }
+  ]
+ },
+ "59.merge-tail": {
+  "kind": "function",
+  "tests": [
+   {
+    "run": "System.out.println(java.util.Arrays.toString(merge(new int[] {1, 9}, new int[] {3})));",
+    "expect": "[1, 3, 9]"
+   },
+   {
+    "run": "System.out.println(java.util.Arrays.toString(merge(new int[] {2}, new int[] {5, 6, 7})));",
+    "expect": "[2, 5, 6, 7]"
+   },
+   {
+    "run": "System.out.println(java.util.Arrays.toString(merge(new int[] {}, new int[] {4, 4})));",
+    "expect": "[4, 4]"
+   }
+  ]
+ },
+ "59.recursive-part": {
+  "kind": "function",
+  "given": "int[] merge(int[] a, int[] b) {\n  int[] r = new int[a.length + b.length];\n  int i = 0;\n  int j = 0;\n  for (int k = 0; k < r.length; k++) {\n    if (j >= b.length || (i < a.length && a[i] <= b[j])) {\n      r[k] = a[i++];\n    } else {\n      r[k] = b[j++];\n    }\n  }\n  return r;\n}",
+  "tests": [
+   {
+    "run": "System.out.println(java.util.Arrays.toString(mergeSort(new int[] {5, 2, 8, 1, 4})));",
+    "expect": "[1, 2, 4, 5, 8]"
+   },
+   {
+    "run": "System.out.println(java.util.Arrays.toString(mergeSort(new int[] {3, -1, 3, 0})));",
+    "expect": "[-1, 0, 3, 3]"
+   },
+   {
+    "run": "System.out.println(java.util.Arrays.toString(mergeSort(new int[] {})));",
+    "expect": "[]"
+   }
+  ]
+ },
+ "60.partition-body": {
+  "kind": "function",
+  "given": "void swap(int[] a, int i, int j) {\n  int temp = a[i];\n  a[i] = a[j];\n  a[j] = temp;\n}",
+  "tests": [
+   {
+    "run": "int[] a = {4, 7, 1, 6, 2};\nSystem.out.println(partition(a) + \" \" + java.util.Arrays.toString(a));",
+    "expect": "2 [2, 1, 4, 6, 7]"
+   },
+   {
+    "run": "int[] a = {9, 3, 5};\nSystem.out.println(partition(a) + \" \" + java.util.Arrays.toString(a));",
+    "expect": "2 [5, 3, 9]"
+   },
+   {
+    "run": "int[] a = {1, 8, 2};\nSystem.out.println(partition(a) + \" \" + java.util.Arrays.toString(a));",
+    "expect": "0 [1, 8, 2]"
+   }
+  ]
+ },
+ "60.quicksort-recursion": {
+  "kind": "function",
+  "given": "void swap(int[] a, int i, int j) {\n  int temp = a[i];\n  a[i] = a[j];\n  a[j] = temp;\n}\n\nint partition(int[] a, int low, int high) {\n  int pivot = a[low];\n  int boundary = low;\n  for (int i = low + 1; i <= high; i++) {\n    if (a[i] < pivot) {\n      boundary++;\n      swap(a, boundary, i);\n    }\n  }\n  swap(a, low, boundary);\n  return boundary;\n}",
+  "tests": [
+   {
+    "run": "int[] a = {5, 2, 8, 1, 4};\nquickSort(a, 0, 4);\nSystem.out.println(java.util.Arrays.toString(a));",
+    "expect": "[1, 2, 4, 5, 8]"
+   },
+   {
+    "run": "int[] a = {3, 3, 1};\nquickSort(a, 0, 2);\nSystem.out.println(java.util.Arrays.toString(a));",
+    "expect": "[1, 3, 3]"
+   },
+   {
+    "run": "int[] a = {9, 7, 5, 3};\nquickSort(a, 1, 2);\nSystem.out.println(java.util.Arrays.toString(a));",
+    "expect": "[9, 5, 7, 3]"
+   }
+  ]
+ },
+ "61.median-of-three": {
+  "kind": "function",
+  "tests": [
+   {
+    "run": "System.out.println(median(9, 6, 2));",
+    "expect": "6"
+   },
+   {
+    "run": "System.out.println(median(3, 1, 2));",
+    "expect": "2"
+   },
+   {
+    "run": "System.out.println(median(4, 8, 8));",
+    "expect": "8"
+   },
+   {
+    "run": "System.out.println(median(5, 1, 5));",
+    "expect": "5"
+   }
+  ]
+ },
+ "61.stable-insertion": {
+  "kind": "function",
+  "tests": [
+   {
+    "run": "String[] w = {\"ox\", \"cat\", \"ab\", \"dog\"};\nsortByLength(w);\nSystem.out.println(java.util.Arrays.toString(w));",
+    "expect": "[ox, ab, cat, dog]"
+   },
+   {
+    "run": "String[] w = {\"pear\", \"fig\", \"a\"};\nsortByLength(w);\nSystem.out.println(java.util.Arrays.toString(w));",
+    "expect": "[a, fig, pear]"
+   }
+  ]
+ },
+ "62.next-or-none": {
+  "kind": "function",
+  "tests": [
+   {
+    "run": "System.out.println(countDue(new int[] {3, 5, 9}, 5));",
+    "expect": "2"
+   },
+   {
+    "run": "System.out.println(countDue(new int[] {7}, 6));",
+    "expect": "0"
+   },
+   {
+    "run": "System.out.println(countDue(new int[] {}, 1));",
+    "expect": "0"
+   }
+  ]
+ },
+ "62.fix-compare": {
+  "kind": "function",
+  "tests": [
+   {
+    "run": "System.out.println(new Card(9).compareTo(new Card(2)) < 0);",
+    "expect": "true"
+   },
+   {
+    "run": "System.out.println(new Card(1).compareTo(new Card(4)) > 0);",
+    "expect": "true"
+   },
+   {
+    "run": "System.out.println(new Card(3).compareTo(new Card(3)));",
+    "expect": "0"
+   }
+  ]
+ },
+ "63.count-steps": {
+  "kind": "function",
+  "tests": [
+   {
+    "run": "System.out.println(looks(new int[] {1, 2, 3, 4, 5, 6, 7}, 4));",
+    "expect": "1"
+   },
+   {
+    "run": "System.out.println(looks(new int[] {1, 2, 3, 4, 5, 6, 7}, 7));",
+    "expect": "3"
+   },
+   {
+    "run": "System.out.println(looks(new int[] {}, 7));",
+    "expect": "0"
+   }
+  ]
+ },
+ "63.fix-bounds": {
+  "kind": "function",
+  "tests": [
+   {
+    "run": "System.out.println(contains(new int[] {2, 4, 6}, 4));",
+    "expect": "true"
+   },
+   {
+    "run": "System.out.println(contains(new int[] {2, 4, 6, 8}, 4));",
+    "expect": "true"
+   },
+   {
+    "run": "System.out.println(contains(new int[] {2, 4, 6}, 9));",
+    "expect": "false"
+   },
+   {
+    "run": "System.out.println(contains(new int[] {5}, 5));",
+    "expect": "true"
+   }
+  ]
+ },
+ "64.value-count": {
+  "kind": "function",
+  "given": "class Node {\n  Object key;\n  Object value;\n  Node next;\n\n  Node(Object setKey, Object setValue, Node setNext) {\n    key = setKey;\n    value = setValue;\n    next = setNext;\n  }\n}",
+  "tests": [
+   {
+    "run": "Node[] t = new Node[3];\nt[2] = new Node(\"a\", \"red\", new Node(\"b\", \"blue\", null));\nSystem.out.println(containsValue(t, \"blue\"));",
+    "expect": "true"
+   },
+   {
+    "run": "Node[] t = new Node[3];\nt[0] = new Node(\"a\", \"red\", null);\nSystem.out.println(containsValue(t, \"green\"));",
+    "expect": "false"
+   },
+   {
+    "run": "Node[] t = new Node[2];\nt[1] = new Node(\"a\", \"xy\", null);\nString x = \"x\";\nSystem.out.println(containsValue(t, x + \"y\"));",
+    "expect": "true"
+   }
+  ]
+ },
+ "64.load-check": {
+  "kind": "function",
+  "tests": [
+   {
+    "run": "System.out.println(bucketsNeeded(7, 8));",
+    "expect": "16"
+   },
+   {
+    "run": "System.out.println(bucketsNeeded(6, 8));",
+    "expect": "8"
+   },
+   {
+    "run": "System.out.println(bucketsNeeded(100, 4));",
+    "expect": "256"
+   }
+  ]
+ },
+ "65.pair-contract": {
+  "kind": "function",
+  "tests": [
+   {
+    "run": "System.out.println(new Course(\"CS\", 124).hashCode() == new Course(\"CS\", 124).hashCode());",
+    "expect": "true"
+   },
+   {
+    "run": "Set<Course> s = new HashSet<>();\ns.add(new Course(\"CS\", 124));\ns.add(new Course(\"CS\", 124));\nSystem.out.println(s.size());",
+    "expect": "1"
+   },
+   {
+    "run": "System.out.println(new Course(\"CS\", 1).hashCode() == new Course(\"CS\", 2).hashCode());\nSystem.out.println(new Course(\"CS\", 1).hashCode() == new Course(\"PHYS\", 1).hashCode());",
+    "expect": "false\nfalse"
+   }
+  ]
+ },
+ "65.count-collisions": {
+  "kind": "function",
+  "tests": [
+   {
+    "run": "System.out.println(crowded(new String[] {\"a\", \"b\", \"c\"}, 10));",
+    "expect": "0"
+   },
+   {
+    "run": "System.out.println(crowded(new String[] {\"a\", \"b\", \"c\"}, 2));",
+    "expect": "1"
+   },
+   {
+    "run": "System.out.println(crowded(new String[] {\"Aa\", \"BB\"}, 16));",
+    "expect": "1"
+   }
+  ]
+ },
+ "66.swap-pair": {
+  "kind": "function",
+  "tests": [
+   {
+    "run": "Pair<String, Integer> p = new Pair<>(\"a\", 1);\nSystem.out.println(p.flipped());",
+    "expect": "(1, a)"
+   },
+   {
+    "run": "Pair<Integer, Boolean> p = new Pair<>(7, false);\nPair<Boolean, Integer> q = p.flipped();\nSystem.out.println(q + \" \" + p);",
+    "expect": "(false, 7) (7, false)"
+   }
+  ]
+ },
+ "66.generic-holder": {
+  "kind": "function",
+  "tests": [
+   {
+    "run": "Latest<String> w = new Latest<>();\nw.add(\"go\");\nw.add(\"stop\");\nSystem.out.println(w.newest().length() + w.previous().length());",
+    "expect": "6"
+   },
+   {
+    "run": "Latest<Integer> n = new Latest<>();\nn.add(5);\nSystem.out.println(n.previous());",
+    "expect": "null"
+   },
+   {
+    "run": "Latest<Integer> n = new Latest<>();\nn.add(5);\nn.add(9);\nint gap = n.newest() - n.previous();\nSystem.out.println(gap);",
+    "expect": "4"
+   }
+  ]
+ },
+ "67.confirm-clear": {
+  "kind": "function",
+  "tests": [
+   {
+    "run": "List<String> a = new ArrayList<>(List.of(\"tea\", \"jam\"));\nSystem.out.println(clear(a, \"yes\") + \" \" + a.size());",
+    "expect": "2 0"
+   },
+   {
+    "run": "List<String> a = new ArrayList<>(List.of(\"tea\"));\nSystem.out.println(clear(a, \"y\") + \" \" + a.size());",
+    "expect": "0 1"
+   },
+   {
+    "run": "List<String> a = new ArrayList<>(List.of(\"tea\"));\nSystem.out.println(clear(a, null) + \" \" + a.size());",
+    "expect": "0 1"
+   }
+  ]
+ },
+ "67.reject-empty": {
+  "kind": "function",
+  "tests": [
+   {
+    "run": "new Card(\"sun\");\nSystem.out.println(\"made\");",
+    "expect": "made"
+   },
+   {
+    "run": "try {\n  new Card(\"\");\n  System.out.println(\"made\");\n} catch (IllegalArgumentException e) {\n  System.out.println(\"refused\");\n}",
+    "expect": "refused"
+   },
+   {
+    "run": "try {\n  new Card(null);\n  System.out.println(\"made\");\n} catch (IllegalArgumentException e) {\n  System.out.println(\"refused\");\n}",
+    "expect": "refused"
+   }
+  ]
+ },
+ "68.bounded-between": {
+  "kind": "function",
+  "tests": [
+   {
+    "run": "System.out.println(between(5, 1, 5));",
+    "expect": "true"
+   },
+   {
+    "run": "System.out.println(between(\"cat\", \"dog\", \"owl\"));",
+    "expect": "false"
+   },
+   {
+    "run": "System.out.println(between(2.5, 2.0, 3.0));",
+    "expect": "true"
+   }
+  ]
+ },
+ "68.comparable-card": {
+  "kind": "function",
+  "tests": [
+   {
+    "run": "System.out.println(new Card(3).compareTo(new Card(9)) < 0);",
+    "expect": "true"
+   },
+   {
+    "run": "System.out.println(new Card(7).compareTo(new Card(7)));",
+    "expect": "0"
+   },
+   {
+    "run": "System.out.println(new Card(12).compareTo(new Card(2)) > 0);",
+    "expect": "true"
+   }
+  ]
+ },
+ "69.squares-of-odds": {
+  "kind": "function",
+  "tests": [
+   {
+    "run": "System.out.println(oddSquares(List.of(1, 2, 3, 4)));",
+    "expect": "[1, 9]"
+   },
+   {
+    "run": "System.out.println(oddSquares(List.of(-5, 0)));",
+    "expect": "[25]"
+   },
+   {
+    "run": "System.out.println(oddSquares(List.of(2, 8)));",
+    "expect": "[]"
+   }
+  ]
+ },
+ "69.loop-to-stream": {
+  "kind": "function",
+  "tests": [
+   {
+    "run": "System.out.println(totalLength(List.of(\"ash\", \"oak\", \"alder\")));",
+    "expect": "8"
+   },
+   {
+    "run": "System.out.println(totalLength(List.of(\"elm\")));",
+    "expect": "0"
+   }
+  ]
+ },
+ "70.rewrite-sum": {
+  "kind": "function",
+  "tests": [
+   {
+    "run": "System.out.println(longTotal(List.of(10, 30, 45)));",
+    "expect": "75"
+   },
+   {
+    "run": "System.out.println(longTotal(List.of(29, 5)));",
+    "expect": "0"
+   }
+  ]
+ },
+ "70.unpack-method": {
+  "kind": "function",
+  "tests": [
+   {
+    "run": "System.out.println(longest(List.of(\"oak\", \"elm\")));",
+    "expect": "oak"
+   },
+   {
+    "run": "System.out.println(longest(List.of(\"fir\", \"maple\", \"beech\")));",
+    "expect": "maple"
+   }
+  ]
+ }
+}

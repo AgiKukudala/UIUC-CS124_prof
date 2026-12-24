@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="cs124-token" content="__CS124_TOKEN__">
+<title>Practice with Interfaces: Java lesson and practice | CS 124 UIUC</title>
+<meta name="description" content="Give your own classes a natural ordering with Comparable, and make them work in an enhanced for loop with Iterable and Iterator.">
+<link rel="canonical" href="https://agikukudala.github.io/UIUC-CS124_prof/lessons/42-practice-with-interfaces.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Practice with Interfaces: Java lesson and practice | CS 124 UIUC">
+<meta property="og:url" content="https://agikukudala.github.io/UIUC-CS124_prof/lessons/42-practice-with-interfaces.html">
+<meta property="og:image" content="https://agikukudala.github.io/UIUC-CS124_prof/docs/question.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="Give your own classes a natural ordering with Comparable, and make them work in an enhanced for loop with Iterable and Iterator.">
+<script>try{var t=localStorage.getItem('cs124:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body class="lesson" data-lesson="42">
+<header class="topbar">
+  <a class="brand" href="../index.html"><strong>CS 124</strong><span>Study site</span></a>
+  <nav aria-label="Site">
+    <a href="../index.html">Lessons</a>
+    <a href="../review.html">Review<span class="badge" data-due hidden></span></a>
+    <a href="../playground.html">Playground</a>
+    <a href="../proficiency-exam.html">Prof exam</a>
+  </nav>
+  <div class="tools">
+    <span class="compiler" data-compiler><i></i><span>Compiler</span></span>
+    <button class="theme" type="button" data-theme-toggle aria-label="Switch between light and dark mode"><i aria-hidden="true"></i></button>
+  </div>
+</header>
+<div class="offline" data-offline hidden></div>
+
+<div class="layout">
+  <aside class="toc" aria-label="On this page">
+    <p class="tag">Reading</p><ol><li><a href="#fitting-into-java" data-marks=""><span>Fitting into Java</span></a></li><li><a href="#comparable-on-your-own-class" data-marks="q:42.compareto-descending q:42.subtraction-overflow"><span>Comparable on your own class</span></a></li><li><a href="#ties-and-sorting" data-marks="q:42.tie-break-order q:42.not-comparable-list c:42.compare-by-length"><span>Ties and sorting</span></a></li><li><a href="#handing-out-values-with-iterator" data-marks="q:42.next-advances q:42.iterator-exhausted c:42.finish-iterator"><span>Handing out values with Iterator</span></a></li><li><a href="#iterable-and-the-for-loop" data-marks="q:42.what-foreach-needs q:42.iterable-method"><span>Iterable and the for loop</span></a></li><li><a href="#why-two-objects" data-marks="q:42.shared-position q:42.honest-hasnext"><span>Why two objects</span></a></li><li><a href="#checking-your-work" data-marks="q:42.test-catches-level"><span>Checking your work</span></a></li><li><a href="#recap" data-marks=""><span>Recap</span></a></li></ol>
+    <p class="tag">Then</p><ol><li><a href="#drill" data-marks="q:42.r-loop-calls q:42.r-compare-strings-field q:42.r-two-iterators q:42.r-which-interface"><span>Drill</span></a></li></ol>
+    <p class="tag">In VS Code</p><ol><li><a href="#problem-1" data-pmark="42-1"><span>Finish Line</span></a></li><li><a href="#problem-2" data-pmark="42-2"><span>Version Numbers</span></a></li><li><a href="#problem-3" data-pmark="42-3"><span>Launch Countdown</span></a></li><li><a href="#problem-4" data-pmark="42-4"><span>Sparse Shelf</span></a></li></ol>
+  </aside>
+  <main>
+    <header class="lesson-head">
+      <p class="eyebrow">Week 9, lesson 42 of 70</p>
+      <h1>Practice with Interfaces</h1>
+      <p class="lede">Give your own classes a natural ordering with <code>Comparable</code>, and make them work in an enhanced <code>for</code> loop with <code>Iterable</code> and <code>Iterator</code>.</p>
+    </header>
+    <section class="warmup" data-warmup hidden></section>
+    <article class="prose tutorial">
+<h2 id="fitting-into-java">Fitting into Java</h2>
+<p>A class you write starts out as a stranger to the rest of Java. Sorting methods do not know which of two of your objects comes first, and an enhanced <code>for</code> loop does not know how to walk through your collection. Both are solved the same way: implement an interface that the library already understands.</p>
+<p>You never call these methods yourself in the usual case. You write them, and Java's own code calls them: the sorting method calls <code>compareTo</code>, and the <code>for</code> loop calls <code>iterator</code>, <code>hasNext</code> and <code>next</code>. That is why the headers must match exactly and why each method has to keep its promise for any object it is given.</p>
+<p>This lesson practises three of them:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Interface</th>
+<th>Methods to write</th>
+<th>What you get</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Comparable</code></td>
+<td><code>compareTo</code></td>
+<td>Objects can be sorted and compared</td>
+</tr>
+<tr>
+<td><code>Iterator</code></td>
+<td><code>hasNext</code>, <code>next</code></td>
+<td>A way to hand out values one at a time</td>
+</tr>
+<tr>
+<td><code>Iterable</code></td>
+<td><code>iterator</code></td>
+<td>Objects work in an enhanced <code>for</code> loop</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="comparable-on-your-own-class"><code>Comparable</code> on your own class</h2>
+<p><code>Comparable</code> takes a <strong>type argument</strong> in angle brackets, as <code>List&lt;String&gt;</code> does. <code>Comparable&lt;Book&gt;</code> means "can be compared with a <code>Book</code>", so <code>compareTo</code> receives a <code>Book</code> and needs no cast. You will also meet older code with the raw <code>Comparable</code>, whose method takes an <code>Object</code>.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">class</span> <span class="nc">Book</span><span class="w"> </span><span class="kd">implements</span><span class="w"> </span><span class="n">Comparable</span><span class="o">&lt;</span><span class="n">Book</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">title</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">year</span><span class="p">;</span>
+
+<span class="w">  </span><span class="n">Book</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">setTitle</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">setYear</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">title</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setTitle</span><span class="p">;</span>
+<span class="w">    </span><span class="n">year</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setYear</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">year</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">year</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">compareTo</span><span class="p">(</span><span class="n">Book</span><span class="w"> </span><span class="n">other</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">Integer</span><span class="p">.</span><span class="na">compare</span><span class="p">(</span><span class="n">year</span><span class="p">,</span><span class="w"> </span><span class="n">other</span><span class="p">.</span><span class="na">year</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">Book</span><span class="w"> </span><span class="n">older</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Book</span><span class="p">(</span><span class="s">"Tides"</span><span class="p">,</span><span class="w"> </span><span class="mi">1998</span><span class="p">);</span>
+<span class="n">Book</span><span class="w"> </span><span class="n">newer</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Book</span><span class="p">(</span><span class="s">"Orbit"</span><span class="p">,</span><span class="w"> </span><span class="mi">2015</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">older</span><span class="p">.</span><span class="na">compareTo</span><span class="p">(</span><span class="n">newer</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">newer</span><span class="p">.</span><span class="na">compareTo</span><span class="p">(</span><span class="n">older</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>true
+true</pre></div>
+<p>The method compares <code>this</code> object with <code>other</code>. It reads <code>other.year</code> directly, which is allowed because <code>private</code> separates classes, not objects of the same class. The method changes neither book; comparing is only asking a question.</p>
+<p><code>Integer.compare(a, b)</code> returns a negative number, zero or a positive number as <code>a</code> is smaller than, equal to or larger than <code>b</code>. To sort the other way round, newest first, swap the arguments.</p>
+<div class="admonition warning">
+<p class="admonition-title">Common mistake: subtracting</p>
+<p><code>return year - other.year;</code> looks like a neat shortcut and works for small numbers. With numbers far apart, such as a large positive and a large negative value, the subtraction overflows and gives the wrong sign. <code>Integer.compare</code> never does.</p>
+</div>
+<section class="deck" data-deck="42.compareto-descending 42.subtraction-overflow" aria-label="Check yourself"></section>
+<h2 id="ties-and-sorting">Ties and sorting</h2>
+<p>Most objects have more than one field worth ordering by. Compare the most important one first, and look at the next only when the first is level. Strings already have <code>compareTo</code>, so you can pass the question on to them.</p>
+<p>Decide on the rule in words before writing it, for example: "higher points first, and names in alphabetical order when the points match". Each part of that sentence becomes one comparison, in the same order. For decimal numbers there is <code>Double.compare</code>, which works like <code>Integer.compare</code>.</p>
+<p>Once a class is comparable, <code>Collections.sort</code> puts a list of its objects in order, and <code>Arrays.sort</code> does the same for an array.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.ArrayList</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.Collections</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.List</span><span class="p">;</span>
+
+<span class="kd">class</span> <span class="nc">Entry</span><span class="w"> </span><span class="kd">implements</span><span class="w"> </span><span class="n">Comparable</span><span class="o">&lt;</span><span class="n">Entry</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">name</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">points</span><span class="p">;</span>
+
+<span class="w">  </span><span class="n">Entry</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">setName</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">setPoints</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setName</span><span class="p">;</span>
+<span class="w">    </span><span class="n">points</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setPoints</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">show</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">name</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">points</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">compareTo</span><span class="p">(</span><span class="n">Entry</span><span class="w"> </span><span class="n">other</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">points</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">other</span><span class="p">.</span><span class="na">points</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="n">Integer</span><span class="p">.</span><span class="na">compare</span><span class="p">(</span><span class="n">other</span><span class="p">.</span><span class="na">points</span><span class="p">,</span><span class="w"> </span><span class="n">points</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">name</span><span class="p">.</span><span class="na">compareTo</span><span class="p">(</span><span class="n">other</span><span class="p">.</span><span class="na">name</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">List</span><span class="o">&lt;</span><span class="n">Entry</span><span class="o">&gt;</span><span class="w"> </span><span class="n">board</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ArrayList</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+<span class="n">board</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">Entry</span><span class="p">(</span><span class="s">"Rui"</span><span class="p">,</span><span class="w"> </span><span class="mi">40</span><span class="p">));</span>
+<span class="n">board</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">Entry</span><span class="p">(</span><span class="s">"Ana"</span><span class="p">,</span><span class="w"> </span><span class="mi">55</span><span class="p">));</span>
+<span class="n">board</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">Entry</span><span class="p">(</span><span class="s">"Bea"</span><span class="p">,</span><span class="w"> </span><span class="mi">40</span><span class="p">));</span>
+<span class="n">Collections</span><span class="p">.</span><span class="na">sort</span><span class="p">(</span><span class="n">board</span><span class="p">);</span>
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">Entry</span><span class="w"> </span><span class="n">entry</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">board</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">entry</span><span class="p">.</span><span class="na">show</span><span class="p">());</span>
+<span class="p">}</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>Ana 55
+Bea 40
+Rui 40</pre></div>
+<p>The points are compared with the arguments swapped, so higher scores come first. The two entries with 40 are level on points, and their names settle the order.</p>
+<p>Sorting never looks at your fields itself. It hands pairs of objects to <code>compareTo</code> and moves them according to the signs that come back. If the order is wrong, the method is the only place to look.</p>
+<p>A <code>compareTo</code> should also be consistent: if <code>a</code> comes before <code>b</code>, then <code>b</code> must come after <code>a</code>. A method that returns 1 for "larger" and 1 again for "level" breaks this, and sorting gives strange results.</p>
+<section class="deck" data-deck="42.tie-break-order 42.not-comparable-list" aria-label="Check yourself"></section><section class="exercise" id="ex-compare-by-length" data-exercise="42.compare-by-length" aria-label="Exercise"></section>
+<h2 id="handing-out-values-with-iterator">Handing out values with <code>Iterator</code></h2>
+<p>An <strong>iterator</strong> is an object that produces a series of values, one per request. The interface <code>Iterator&lt;Integer&gt;</code> promises two methods, with the type argument saying what kind of value comes out:</p>
+<ul>
+<li><code>hasNext()</code> returns <code>true</code> while there is another value. It must not use one up.</li>
+<li><code>next()</code> returns the next value and moves forward.</li>
+</ul>
+<p>The usual way to drive an iterator is a <code>while</code> loop that asks <code>hasNext</code> and, only if the answer is <code>true</code>, calls <code>next</code>. An iterator runs in one direction. Once its values are used up, <code>hasNext</code> stays <code>false</code>, and going through them again takes a new iterator.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.Iterator</span><span class="p">;</span>
+
+<span class="kd">class</span> <span class="nc">Evens</span><span class="w"> </span><span class="kd">implements</span><span class="w"> </span><span class="n">Iterator</span><span class="o">&lt;</span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">upcoming</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">limit</span><span class="p">;</span>
+
+<span class="w">  </span><span class="n">Evens</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">setLimit</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">limit</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setLimit</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">hasNext</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">upcoming</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">limit</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">Integer</span><span class="w"> </span><span class="nf">next</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">upcoming</span><span class="p">;</span>
+<span class="w">    </span><span class="n">upcoming</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">upcoming</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">2</span><span class="p">;</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">result</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">Iterator</span><span class="o">&lt;</span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">evens</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Evens</span><span class="p">(</span><span class="mi">6</span><span class="p">);</span>
+<span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="n">evens</span><span class="p">.</span><span class="na">hasNext</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">evens</span><span class="p">.</span><span class="na">next</span><span class="p">());</span>
+<span class="p">}</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>2
+4
+6</pre></div>
+<p>The field <code>upcoming</code> is how the iterator remembers its place. <code>next</code> saves the current value, moves on, and returns what it saved. Returning after the change would skip the first value.</p>
+<p>By convention, <code>next</code> throws <code>NoSuchElementException</code> when nothing is left. Library iterators do this, and so can yours, with a check at the top of <code>next</code>:</p>
+<div class="code bad"><div class="code-bar"><span class="code-lang">Java</span><span class="code-flag">Throws an exception</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.Iterator</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.NoSuchElementException</span><span class="p">;</span>
+
+<span class="kd">class</span> <span class="nc">Once</span><span class="w"> </span><span class="kd">implements</span><span class="w"> </span><span class="n">Iterator</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="n">used</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">hasNext</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="o">!</span><span class="n">used</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">next</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">hasNext</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">throw</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">NoSuchElementException</span><span class="p">(</span><span class="s">"nothing left"</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="n">used</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="s">"only"</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">Iterator</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">once</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Once</span><span class="p">();</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">once</span><span class="p">.</span><span class="na">next</span><span class="p">());</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">once</span><span class="p">.</span><span class="na">next</span><span class="p">());</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>only</pre></div>
+<p>The first call returns the value. The second finds nothing left and throws, which is far easier to debug than an iterator that quietly repeats a value or returns <code>null</code>. Notice that <code>next</code> asks <code>hasNext</code> instead of repeating the condition, so the two methods cannot disagree.</p>
+<section class="deck" data-deck="42.next-advances 42.iterator-exhausted" aria-label="Check yourself"></section><section class="exercise" id="ex-finish-iterator" data-exercise="42.finish-iterator" aria-label="Exercise"></section>
+<h2 id="iterable-and-the-for-loop"><code>Iterable</code> and the <code>for</code> loop</h2>
+<p>The enhanced <code>for</code> loop does not accept an iterator. It accepts arrays and objects that implement <strong><code>Iterable</code></strong>, an interface with one method, <code>iterator()</code>, which returns a fresh iterator. The loop calls it once, then keeps calling <code>hasNext</code> and <code>next</code>.</p>
+<p>So there are usually two classes: the collection, which is <code>Iterable</code>, and its iterator, which holds a position. A loop written as <code>for (String song : mix)</code> does the same work as this:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="n">Iterator</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">it</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">mix</span><span class="p">.</span><span class="na">iterator</span><span class="p">();</span>
+<span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="n">it</span><span class="p">.</span><span class="na">hasNext</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">String</span><span class="w"> </span><span class="n">song</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">it</span><span class="p">.</span><span class="na">next</span><span class="p">();</span>
+<span class="w">  </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">song</span><span class="p">);</span>
+<span class="p">}</span></code></pre></div>
+<p>The <code>ArrayList</code> you already use works the same way: it is <code>Iterable</code>, and that is why you can loop over it.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.Iterator</span><span class="p">;</span>
+
+<span class="kd">class</span> <span class="nc">Playlist</span><span class="w"> </span><span class="kd">implements</span><span class="w"> </span><span class="n">Iterable</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="n">songs</span><span class="p">;</span>
+
+<span class="w">  </span><span class="n">Playlist</span><span class="p">(</span><span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="n">setSongs</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">songs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setSongs</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">Iterator</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">iterator</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">PlaylistIterator</span><span class="p">(</span><span class="n">songs</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kd">class</span> <span class="nc">PlaylistIterator</span><span class="w"> </span><span class="kd">implements</span><span class="w"> </span><span class="n">Iterator</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="n">songs</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">index</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+
+<span class="w">  </span><span class="n">PlaylistIterator</span><span class="p">(</span><span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="n">setSongs</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">songs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setSongs</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">hasNext</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">index</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">songs</span><span class="p">.</span><span class="na">length</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">next</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">String</span><span class="w"> </span><span class="n">song</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">songs</span><span class="o">[</span><span class="n">index</span><span class="o">]</span><span class="p">;</span>
+<span class="w">    </span><span class="n">index</span><span class="o">++</span><span class="p">;</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">song</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">Playlist</span><span class="w"> </span><span class="n">mix</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Playlist</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="p">{</span><span class="s">"Dawn"</span><span class="p">,</span><span class="w"> </span><span class="s">"Noon"</span><span class="p">});</span>
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">song</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">mix</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">song</span><span class="p">);</span>
+<span class="p">}</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>Dawn
+Noon</pre></div>
+<p><code>Iterable</code> needs no import. <code>Iterator</code> does.</p>
+<p>Writing the loop against <code>Iterable</code> also means that whoever uses your collection does not need to know how it stores things. You could replace an array inside it with a list, and every loop over it would keep working.</p>
+<section class="deck" data-deck="42.what-foreach-needs 42.iterable-method" aria-label="Check yourself"></section>
+<h2 id="why-two-objects">Why two objects</h2>
+<p>You could try to keep the position inside the collection itself and have <code>iterator()</code> return <code>this</code>. Then the collection can be walked only once, because the position never goes back to the start, and two loops over it at the same time would disturb each other.</p>
+<p>This mistake is easy to miss, because the first loop behaves perfectly. It shows up only when some later part of the program loops again and finds nothing.</p>
+<p>With a new iterator on every call, each loop has its own position:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">first</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">mix</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">second</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">mix</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">first</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" then "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">second</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span></code></pre></div>
+<p>With the <code>Playlist</code> above, this prints all four pairs, starting with <code>Dawn then Dawn</code>. The outer and inner loops each asked for their own iterator.</p>
+<p>An iterator also does not have to read from an array. It can calculate its values, as <code>Evens</code> does, or skip over entries it should not show. When it skips, make sure <code>hasNext</code> gives an honest answer: it must return <code>true</code> only if <code>next</code> really has something to return.</p>
+<section class="deck" data-deck="42.shared-position 42.honest-hasnext" aria-label="Check yourself"></section>
+<h2 id="checking-your-work">Checking your work</h2>
+<p>When one of these classes misbehaves, test the interface methods directly before blaming the sort or the loop.</p>
+<p>For <code>compareTo</code>, try three pairs: a smaller value with a larger one, the same two swapped, and two that should be level. The signs should be negative, positive and zero.</p>
+<p>For an iterator, try an empty source first, then a single element, then several. Call <code>hasNext</code> twice in a row somewhere and confirm that nothing was skipped. Finally, loop over the collection two times and check that the second loop prints the same values as the first.</p>
+<section class="deck" data-deck="42.test-catches-level" aria-label="Check yourself"></section>
+<h2 id="recap">Recap</h2>
+<ul>
+<li><code>Comparable&lt;T&gt;</code> requires <code>compareTo</code>, which returns negative, zero or positive. It makes objects sortable.</li>
+<li>Use <code>Integer.compare</code> for numbers and the field's own <code>compareTo</code> for strings. Compare further fields only on a tie.</li>
+<li><code>Iterator&lt;T&gt;</code> requires <code>hasNext</code>, which only looks, and <code>next</code>, which returns a value and advances.</li>
+<li><code>Iterable&lt;T&gt;</code> requires <code>iterator</code>, and is what an enhanced <code>for</code> loop needs.</li>
+<li>Return a new iterator on each call so that every loop starts at the beginning.</li>
+</ul>
+    </article>
+    <section class="drill-section" id="drill">
+      <h2>Drill</h2>
+      <p>New questions on what you just read, plus anything you missed on the way and a few from earlier lessons. Misses come back at the end.</p>
+      <div data-drill="42.r-loop-calls 42.r-compare-strings-field 42.r-two-iterators 42.r-which-interface"></div>
+    </section>
+    <section class="problems" id="problems">
+      <h2>Four problems</h2>
+      <p>Do these in VS Code. <strong>Open in VS Code</strong> creates the file with the starting code and both examples, and <strong>Check my file</strong> compiles what you saved and compares the output.</p>
+      
+<article class="problem" id="problem-1" data-key="42-1">
+  <header><p class="eyebrow">Problem 1 <span class="pill easy">Easy</span></p>
+    <h3>Finish Line</h3>
+    <label class="solved"><input type="checkbox" data-solved="42-1"><span>Solved</span></label></header>
+  <div class="prose"><p>A fun run records each finisher's name and time in seconds. Write the class <code>Finisher</code>, which implements <code>Comparable&lt;Finisher&gt;</code>, so that a faster finisher (fewer seconds) comes first. Two finishers with the same time are level.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>Finisher(String setName, int setSeconds)</code></li>
+<li><code>compareTo(Finisher other)</code>: <code>other</code> is not <code>null</code>.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p><code>compareTo</code> returns a negative number, zero or a positive number. <code>name()</code> returns the name.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Finisher[] race = {new Finisher(&quot;Omar&quot;, 1500), new Finisher(&quot;Lin&quot;, 1320)};
+Arrays.sort(race);
+System.out.println(race[0].name());
+System.out.println(race[1].name());</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>Lin
+Omar</pre></div></div></div><div class="why"><p>Lin took fewer seconds, so Lin is sorted to the front.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Finisher a = new Finisher(&quot;Ash&quot;, 900);
+Finisher b = new Finisher(&quot;Sol&quot;, 900);
+System.out.println(a.compareTo(b));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>0</pre></div></div></div><div class="why"><p>Equal times are level, whatever the names are.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Fields are <code>private</code>.</li>
+<li>Do not subtract one time from the other.</li>
+</ul></div>
+  <div class="vs" data-vs="42-1"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>One library method does the whole comparison.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.Arrays</span><span class="p">;</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Finisher</span><span class="w"> </span><span class="kd">implements</span><span class="w"> </span><span class="n">Comparable</span><span class="o">&lt;</span><span class="n">Finisher</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">name</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">seconds</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">Finisher</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">setName</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">setSeconds</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setName</span><span class="p">;</span>
+<span class="w">    </span><span class="n">seconds</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setSeconds</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">name</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">name</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">compareTo</span><span class="p">(</span><span class="n">Finisher</span><span class="w"> </span><span class="n">other</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">Integer</span><span class="p">.</span><span class="na">compare</span><span class="p">(</span><span class="n">seconds</span><span class="p">,</span><span class="w"> </span><span class="n">other</span><span class="p">.</span><span class="na">seconds</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span></code></pre></div>
+<p>With <code>seconds</code> first and <code>other.seconds</code> second, smaller times sort to the front.</p></div></details>
+</article>
+<article class="problem" id="problem-2" data-key="42-2">
+  <header><p class="eyebrow">Problem 2 <span class="pill medium">Medium</span></p>
+    <h3>Version Numbers</h3>
+    <label class="solved"><input type="checkbox" data-solved="42-2"><span>Solved</span></label></header>
+  <div class="prose"><p>Software versions such as 2.10 have a major part and a minor part. Write the class <code>Version</code>, which implements <code>Comparable&lt;Version&gt;</code>. Order by the major number, and by the minor number only when the majors are equal.</p>
+<p>Then write <code>Version newest(List&lt;Version&gt; versions)</code>, which returns the largest version in the list.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>Version(int setMajor, int setMinor)</code>, both 0 or more.</li>
+<li><code>versions</code> has at least one element.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p><code>compareTo</code> is negative if this version is older, zero if both numbers match, and positive if it is newer. <code>text()</code> is written for you.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>List&lt;Version&gt; list = new ArrayList&lt;&gt;();
+list.add(new Version(2, 9));
+list.add(new Version(2, 10));
+list.add(new Version(1, 30));
+System.out.println(newest(list).text());</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>2.10</pre></div></div></div><div class="why"><p>Both 2.9 and 2.10 beat 1.30 on the major number. Among them, minor 10 is greater than minor 9.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(new Version(3, 0).compareTo(new Version(2, 99)) &gt; 0);
+System.out.println(new Version(4, 4).compareTo(new Version(4, 4)));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>true
+0</pre></div></div></div><div class="why"><p>A higher major number wins however large the other minor number is. Identical versions are level.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li><code>newest</code> must use <code>compareTo</code> and must not change the list.</li>
+</ul></div>
+  <div class="vs" data-vs="42-2"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Return early from <code>compareTo</code> when the major numbers differ.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.ArrayList</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.List</span><span class="p">;</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Version</span><span class="w"> </span><span class="kd">implements</span><span class="w"> </span><span class="n">Comparable</span><span class="o">&lt;</span><span class="n">Version</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">major</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">minor</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">Version</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">setMajor</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">setMinor</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">major</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setMajor</span><span class="p">;</span>
+<span class="w">    </span><span class="n">minor</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setMinor</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">text</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">major</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">"."</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">minor</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">compareTo</span><span class="p">(</span><span class="n">Version</span><span class="w"> </span><span class="n">other</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">major</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">other</span><span class="p">.</span><span class="na">major</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="n">Integer</span><span class="p">.</span><span class="na">compare</span><span class="p">(</span><span class="n">major</span><span class="p">,</span><span class="w"> </span><span class="n">other</span><span class="p">.</span><span class="na">major</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">Integer</span><span class="p">.</span><span class="na">compare</span><span class="p">(</span><span class="n">minor</span><span class="p">,</span><span class="w"> </span><span class="n">other</span><span class="p">.</span><span class="na">minor</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">Version</span><span class="w"> </span><span class="nf">newest</span><span class="p">(</span><span class="n">List</span><span class="o">&lt;</span><span class="n">Version</span><span class="o">&gt;</span><span class="w"> </span><span class="n">versions</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">Version</span><span class="w"> </span><span class="n">best</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">versions</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="mi">0</span><span class="p">);</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">Version</span><span class="w"> </span><span class="n">version</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">versions</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">version</span><span class="p">.</span><span class="na">compareTo</span><span class="p">(</span><span class="n">best</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">best</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">version</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">best</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p>Comparing the numbers separately is what makes 2.10 newer than 2.9. As decimal numbers or as strings they would come out the other way round.</p></div></details>
+</article>
+<article class="problem" id="problem-3" data-key="42-3">
+  <header><p class="eyebrow">Problem 3 <span class="pill medium">Medium</span></p>
+    <h3>Launch Countdown</h3>
+    <label class="solved"><input type="checkbox" data-solved="42-3"><span>Solved</span></label></header>
+  <div class="prose"><p>Write two classes so that a countdown can be used in an enhanced <code>for</code> loop. <code>Countdown</code> implements <code>Iterable&lt;Integer&gt;</code> and is created with a starting number. <code>CountdownIterator</code> implements <code>Iterator&lt;Integer&gt;</code> and produces the numbers from the start down to 1.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>Countdown(int setStart)</code>, with <code>setStart</code> 0 or more.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>Looping over a countdown gives <code>start</code>, <code>start - 1</code>, and so on, ending with 1. A countdown from 0 gives nothing. Every new loop starts again from the top.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>for (int n : new Countdown(3)) {
+  System.out.println(n);
+}</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>3
+2
+1</pre></div></div></div><div class="why"><p>The loop asks the countdown for an iterator and takes values until <code>hasNext</code> is <code>false</code>.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Countdown two = new Countdown(2);
+for (int a : two) {
+  for (int b : two) {
+    System.out.println(a * 10 + b);
+  }
+}
+for (int n : new Countdown(0)) {
+  System.out.println(n);
+}</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>22
+21
+12
+11</pre></div></div></div><div class="why"><p>The two nested loops have separate iterators, so the inner one runs fully for each outer value. The countdown from 0 prints nothing.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li><code>Countdown</code> must not store the current position.</li>
+</ul></div>
+  <div class="vs" data-vs="42-3"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>The iterator needs one field: the next number to hand out.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.Iterator</span><span class="p">;</span>
+
+<span class="kd">class</span> <span class="nc">CountdownIterator</span><span class="w"> </span><span class="kd">implements</span><span class="w"> </span><span class="n">Iterator</span><span class="o">&lt;</span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">current</span><span class="p">;</span>
+
+<span class="w">  </span><span class="n">CountdownIterator</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">setStart</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">current</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setStart</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">hasNext</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">current</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">Integer</span><span class="w"> </span><span class="nf">next</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">current</span><span class="p">;</span>
+<span class="w">    </span><span class="n">current</span><span class="o">--</span><span class="p">;</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">result</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kd">class</span> <span class="nc">Countdown</span><span class="w"> </span><span class="kd">implements</span><span class="w"> </span><span class="n">Iterable</span><span class="o">&lt;</span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">start</span><span class="p">;</span>
+
+<span class="w">  </span><span class="n">Countdown</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">setStart</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">start</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setStart</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">Iterator</span><span class="o">&lt;</span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">iterator</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">CountdownIterator</span><span class="p">(</span><span class="n">start</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span></code></pre></div>
+<p>The collection stores only where to start. The changing position lives in the iterator, and there is a new one for every loop.</p></div></details>
+</article>
+<article class="problem" id="problem-4" data-key="42-4">
+  <header><p class="eyebrow">Problem 4 <span class="pill hard">Hard</span></p>
+    <h3>Sparse Shelf</h3>
+    <label class="solved"><input type="checkbox" data-solved="42-4"><span>Solved</span></label></header>
+  <div class="prose"><p>A shelf has a fixed number of slots, and some are empty (<code>null</code>). Make <code>Shelf</code> work in an enhanced <code>for</code> loop so that it produces only the items that are there, in slot order.</p>
+<p>Write <code>ShelfIterator</code>, which implements <code>Iterator&lt;String&gt;</code>, and complete <code>Shelf</code>, which implements <code>Iterable&lt;String&gt;</code>.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>Shelf(String[] setSlots)</code>: the array may be empty and may contain <code>null</code> anywhere.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>The loop gives every non-<code>null</code> element once. It never gives <code>null</code>.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Shelf shelf = new Shelf(new String[] {null, &quot;jam&quot;, null, &quot;rice&quot;, null});
+for (String item : shelf) {
+  System.out.println(item);
+}</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>jam
+rice</pre></div></div></div><div class="why"><p>The empty slots at the start, in the middle and at the end are all passed over.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>int count = 0;
+for (String item : new Shelf(new String[] {null, null})) {
+  count++;
+}
+System.out.println(count);</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>0</pre></div></div></div><div class="why"><p>With nothing on the shelf, <code>hasNext</code> is <code>false</code> from the start.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Do not copy the items into another array or list.</li>
+<li>Calling <code>hasNext</code> several times in a row must give the same answer and lose nothing.</li>
+</ul></div>
+  <div class="vs" data-vs="42-4"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Keep the index resting on the next real item, or on the length of the array. A private method that moves past empty slots is useful in two places.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.Iterator</span><span class="p">;</span>
+
+<span class="kd">class</span> <span class="nc">ShelfIterator</span><span class="w"> </span><span class="kd">implements</span><span class="w"> </span><span class="n">Iterator</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="n">slots</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">index</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+
+<span class="w">  </span><span class="n">ShelfIterator</span><span class="p">(</span><span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="n">setSlots</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">slots</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setSlots</span><span class="p">;</span>
+<span class="w">    </span><span class="n">skipEmpty</span><span class="p">();</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">skipEmpty</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="n">index</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">slots</span><span class="p">.</span><span class="na">length</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">slots</span><span class="o">[</span><span class="n">index</span><span class="o">]</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">null</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">index</span><span class="o">++</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">hasNext</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">index</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">slots</span><span class="p">.</span><span class="na">length</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">next</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">String</span><span class="w"> </span><span class="n">item</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">slots</span><span class="o">[</span><span class="n">index</span><span class="o">]</span><span class="p">;</span>
+<span class="w">    </span><span class="n">index</span><span class="o">++</span><span class="p">;</span>
+<span class="w">    </span><span class="n">skipEmpty</span><span class="p">();</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">item</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kd">class</span> <span class="nc">Shelf</span><span class="w"> </span><span class="kd">implements</span><span class="w"> </span><span class="n">Iterable</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="n">slots</span><span class="p">;</span>
+
+<span class="w">  </span><span class="n">Shelf</span><span class="p">(</span><span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="n">setSlots</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">slots</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setSlots</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">Iterator</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">iterator</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ShelfIterator</span><span class="p">(</span><span class="n">slots</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span></code></pre></div>
+<p>The iterator skips empty slots in its constructor and again after each item, so <code>hasNext</code> only has to check the index and changes nothing.</p></div></details>
+</article>
+    </section>
+    <nav class="pager" aria-label="Previous and next lesson"><a class="prev" href="41-implementing-interfaces.html"><span>Previous</span><strong>Implementing Interfaces</strong></a><a class="next" href="43-anonymous-classes.html"><span>Next lesson</span><strong>Anonymous Classes</strong></a></nav>
+  </main>
+</div>
+<script src="../assets/manifest.js"></script>
+<script src="../assets/core.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/editor.js"></script>
+<script src="../assets/code.js"></script>
+<script src="../assets/bank/42.js"></script>
+<script src="../assets/lesson.js"></script>
+</body>
+</html>

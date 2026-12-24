@@ -1,0 +1,564 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="cs124-token" content="__CS124_TOKEN__">
+<title>Data Modeling 1: Java lesson and practice | CS 124 UIUC</title>
+<meta name="description" content="Turn a real system into classes by choosing names, state and methods before writing code, then use records for simple bundles of data.">
+<link rel="canonical" href="https://agikukudala.github.io/UIUC-CS124_prof/lessons/30-data-modeling-1.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Data Modeling 1: Java lesson and practice | CS 124 UIUC">
+<meta property="og:url" content="https://agikukudala.github.io/UIUC-CS124_prof/lessons/30-data-modeling-1.html">
+<meta property="og:image" content="https://agikukudala.github.io/UIUC-CS124_prof/docs/question.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="Turn a real system into classes by choosing names, state and methods before writing code, then use records for simple bundles of data.">
+<script>try{var t=localStorage.getItem('cs124:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body class="lesson" data-lesson="30">
+<header class="topbar">
+  <a class="brand" href="../index.html"><strong>CS 124</strong><span>Study site</span></a>
+  <nav aria-label="Site">
+    <a href="../index.html">Lessons</a>
+    <a href="../review.html">Review<span class="badge" data-due hidden></span></a>
+    <a href="../playground.html">Playground</a>
+    <a href="../proficiency-exam.html">Prof exam</a>
+  </nav>
+  <div class="tools">
+    <span class="compiler" data-compiler><i></i><span>Compiler</span></span>
+    <button class="theme" type="button" data-theme-toggle aria-label="Switch between light and dark mode"><i aria-hidden="true"></i></button>
+  </div>
+</header>
+<div class="offline" data-offline hidden></div>
+
+<div class="layout">
+  <aside class="toc" aria-label="On this page">
+    <p class="tag">Reading</p><ol><li><a href="#start-with-sentences" data-marks="q:30.what-to-keep"><span>Start with sentences</span></a></li><li><a href="#classes-and-names" data-marks="q:30.noun-or-field"><span>Classes and names</span></a></li><li><a href="#choosing-the-state" data-marks="q:30.redundant-state q:30.derive-state"><span>Choosing the state</span></a></li><li><a href="#choosing-the-methods" data-marks="q:30.no-setter"><span>Choosing the methods</span></a></li><li><a href="#the-finished-class" data-marks="q:30.owner-check c:30.cart-full"><span>The finished class</span></a></li><li><a href="#objects-working-together" data-marks="q:30.who-is-responsible"><span>Objects working together</span></a></li><li><a href="#records" data-marks="q:30.record-accessor q:30.record-equals q:30.declare-record c:30.record-total"><span>Records</span></a></li><li><a href="#recap" data-marks=""><span>Recap</span></a></li></ol>
+    <p class="tag">Then</p><ol><li><a href="#drill" data-marks="q:30.r-record-immutable q:30.r-record-or-class q:30.r-two-flags q:30.r-first-match"><span>Drill</span></a></li></ol>
+    <p class="tag">In VS Code</p><ol><li><a href="#problem-1" data-pmark="30-1"><span>Locker Fit</span></a></li><li><a href="#problem-2" data-pmark="30-2"><span>Parking Meter</span></a></li><li><a href="#problem-3" data-pmark="30-3"><span>Thirsty Plants</span></a></li><li><a href="#problem-4" data-pmark="30-4"><span>Study Room Bookings</span></a></li></ol>
+  </aside>
+  <main>
+    <header class="lesson-head">
+      <p class="eyebrow">Week 7, lesson 30 of 70</p>
+      <h1>Data Modeling 1</h1>
+      <p class="lede">Turn a real system into classes by choosing names, state and methods before writing code, then use records for simple bundles of data.</p>
+    </header>
+    <section class="warmup" data-warmup hidden></section>
+    <article class="prose tutorial">
+<h2 id="start-with-sentences">Start with sentences</h2>
+<p>You now have the tools to write a class. The harder question is which class to write. Give two people the same task and they can produce very different designs, and one of them will be much easier to work with. Choosing how to represent something from the real world in a program is called <strong>data modeling</strong>.</p>
+<p>Take a dormitory laundry room. Before writing any Java, describe it in plain sentences:</p>
+<ul>
+<li>The room has a few washers, each with a number.</li>
+<li>A student puts clothes in a free washer and starts it. A cycle takes 30 minutes.</li>
+<li>While it runs, nobody else can use it.</li>
+<li>When it finishes, the clothes stay inside until their owner collects them.</li>
+<li>Students want to know which washer is free.</li>
+</ul>
+<p>Writing this down exposes decisions that code would hide. The fourth sentence matters: a finished washer is not a free washer. A design that misses it will happily let a second student start a wash on top of somebody's wet clothes.</p>
+<p>A model also leaves things out. The color of the washer, the price of soap and the noise it makes are all real, and none of them changes what this program has to do. Keep what your questions need.</p>
+<section class="deck" data-deck="30.what-to-keep" aria-label="Check yourself"></section>
+<h2 id="classes-and-names">Classes and names</h2>
+<p>In a description like this, the <strong>nouns</strong> that have their own information and behavior are candidates for classes, and the <strong>verbs</strong> are candidates for methods.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Word</th>
+<th>In the program</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>washer</td>
+<td>class <code>Washer</code></td>
+<td>it has a number, a condition and actions</td>
+</tr>
+<tr>
+<td>room</td>
+<td>class <code>LaundryRoom</code></td>
+<td>it holds washers and answers questions about all of them</td>
+</tr>
+<tr>
+<td>student</td>
+<td>a <code>String</code> name</td>
+<td>the program only needs to tell owners apart</td>
+</tr>
+<tr>
+<td>minutes</td>
+<td>an <code>int</code> field</td>
+<td>a single number with no behavior</td>
+</tr>
+</tbody>
+</table></div>
+<p>Not every noun deserves a class. A student would, if the program had to remember phone numbers or account balances. Here a name is enough, and a class with one field and nothing to do would only add work.</p>
+<p>Names are part of the design. <code>Washer</code> says what one object is, so class names are singular nouns. <code>start</code> and <code>collect</code> say what happens. A class called <code>LaundryManager</code> or a method called <code>process</code> tells a reader almost nothing.</p>
+<section class="deck" data-deck="30.noun-or-field" aria-label="Check yourself"></section>
+<h2 id="choosing-the-state">Choosing the state</h2>
+<p>Now decide what each washer must <strong>remember</strong>. A first attempt often records every word in the description:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">class</span> <span class="nc">Washer</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">boolean</span><span class="w"> </span><span class="n">free</span><span class="p">;</span>
+<span class="w">  </span><span class="kt">boolean</span><span class="w"> </span><span class="n">running</span><span class="p">;</span>
+<span class="w">  </span><span class="kt">boolean</span><span class="w"> </span><span class="n">finished</span><span class="p">;</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">minutesLeft</span><span class="p">;</span>
+<span class="w">  </span><span class="n">String</span><span class="w"> </span><span class="n">owner</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p>This stores the same facts several times. What would <code>free</code> and <code>running</code> both being <code>true</code> mean? What about <code>finished</code> with 12 minutes left? Every method would have to keep all five fields in agreement, and one forgotten line produces a washer that cannot exist.</p>
+<p>Look for the smallest set of facts from which the rest follows. Here two are enough besides the number: who has clothes in the washer, and how many minutes remain.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th><code>owner</code></th>
+<th><code>minutesLeft</code></th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>null</code></td>
+<td>0</td>
+<td>free</td>
+</tr>
+<tr>
+<td>a name</td>
+<td>above 0</td>
+<td>running</td>
+</tr>
+<tr>
+<td>a name</td>
+<td>0</td>
+<td>finished, waiting for collection</td>
+</tr>
+</tbody>
+</table></div>
+<p>The other three "fields" become methods that calculate their answer. A value that is calculated on request can never disagree with the data it comes from.</p>
+<section class="deck" data-deck="30.redundant-state 30.derive-state" aria-label="Check yourself"></section>
+<h2 id="choosing-the-methods">Choosing the methods</h2>
+<p>Fields say what a washer is. Methods say what can happen to it. Go through the verbs, and for each one ask who may do it, when, and what happens otherwise:</p>
+<ul>
+<li><code>start(student)</code> works only on a free washer.</li>
+<li><code>collect(student)</code> works only for the owner, after the cycle is done.</li>
+<li><code>tick(minutes)</code> lets time pass.</li>
+<li><code>isFree()</code> and <code>isDone()</code> answer questions.</li>
+</ul>
+<p>There is no <code>setOwner</code> and no <code>setMinutesLeft</code>. A setter would let other code skip the rules, such as taking over a running washer. Offering actions from the real system keeps the object in one of the three rows of the table. Each rule lives in the class that owns the data.</p>
+<p>Before writing code, test the design on paper by walking through stories. Dee starts a wash and Lou tries to use the same machine: <code>start</code> finds an owner and refuses. The cycle ends and Lou tries to collect: the name does not match. Dee never comes back: the washer stays occupied, which is what really happens, and if the room wants a rule for abandoned clothes, that is a new action to design. A story your methods cannot handle is much cheaper to find now than after the code is written.</p>
+<section class="deck" data-deck="30.no-setter" aria-label="Check yourself"></section>
+<h2 id="the-finished-class">The finished class</h2>
+<p>With the decisions made, the code is short:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Washer</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">CYCLE_MINUTES</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">30</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">number</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">owner</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">minutesLeft</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">Washer</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">number</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">this</span><span class="p">.</span><span class="na">number</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">number</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">getNumber</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">number</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">isFree</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">owner</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">null</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">isDone</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">owner</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="kc">null</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">minutesLeft</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">start</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">student</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">student</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">null</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="o">!</span><span class="n">isFree</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="n">owner</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">student</span><span class="p">;</span>
+<span class="w">    </span><span class="n">minutesLeft</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">CYCLE_MINUTES</span><span class="p">;</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">tick</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">minutes</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">minutesLeft</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Math</span><span class="p">.</span><span class="na">max</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">minutesLeft</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">minutes</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">collect</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">student</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">isDone</span><span class="p">()</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="o">!</span><span class="n">owner</span><span class="p">.</span><span class="na">equals</span><span class="p">(</span><span class="n">student</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="n">owner</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">null</span><span class="p">;</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">Washer</span><span class="w"> </span><span class="n">washer</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Washer</span><span class="p">(</span><span class="mi">1</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">washer</span><span class="p">.</span><span class="na">start</span><span class="p">(</span><span class="s">"Dee"</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">washer</span><span class="p">.</span><span class="na">start</span><span class="p">(</span><span class="s">"Lou"</span><span class="p">));</span>
+<span class="n">washer</span><span class="p">.</span><span class="na">tick</span><span class="p">(</span><span class="mi">45</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">washer</span><span class="p">.</span><span class="na">isFree</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">washer</span><span class="p">.</span><span class="na">isDone</span><span class="p">());</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">washer</span><span class="p">.</span><span class="na">collect</span><span class="p">(</span><span class="s">"Lou"</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">washer</span><span class="p">.</span><span class="na">collect</span><span class="p">(</span><span class="s">"Dee"</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">washer</span><span class="p">.</span><span class="na">isFree</span><span class="p">());</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>true
+false
+false true
+false
+true
+true</pre></div>
+<p>Notice the choices in the details. <code>number</code> is <code>final</code> because a washer is never renumbered. The cycle length is a constant, not a 30 buried in <code>start</code>. <code>Math.max</code> stops the time at 0 without an <code>if</code>; using a library method is better than rewriting it. Each method is a few lines long and does one job, which makes a mistake easy to spot.</p>
+<p>Each row of the state table is also a test. After <code>new</code>, the washer should be free. After <code>start</code>, it should be neither free nor done. After enough time it should be done and still not free. A model with few fields has few combinations to check, which is another reason to store no more than you need.</p>
+<section class="deck" data-deck="30.owner-check" aria-label="Check yourself"></section><section class="exercise" id="ex-cart-full" data-exercise="30.cart-full" aria-label="Exercise"></section>
+<h2 id="objects-working-together">Objects working together</h2>
+<p>The room holds the washers and handles questions that no single washer can answer. It does not reach into their fields. It asks each one:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">LaundryRoom</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="n">Washer</span><span class="o">[]</span><span class="w"> </span><span class="n">washers</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">LaundryRoom</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">count</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">washers</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Washer</span><span class="o">[</span><span class="n">count</span><span class="o">]</span><span class="p">;</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">count</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">washers</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Washer</span><span class="p">(</span><span class="n">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">Washer</span><span class="w"> </span><span class="nf">findFree</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">Washer</span><span class="w"> </span><span class="n">washer</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">washers</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">washer</span><span class="p">.</span><span class="na">isFree</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">washer</span><span class="p">;</span>
+<span class="w">      </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="kc">null</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">tick</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">minutes</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">Washer</span><span class="w"> </span><span class="n">washer</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">washers</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">washer</span><span class="p">.</span><span class="na">tick</span><span class="p">(</span><span class="n">minutes</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span></code></pre></div>
+<p>The room is responsible for the collection, and each washer is responsible for itself. If the rule for being free changes, only <code>Washer</code> changes. <code>findFree</code> returns <code>null</code> when every washer is taken, so its caller has to check for that.</p>
+<p>Notice which questions went where. "Is this washer free?" is about one washer. "Which washer is free?" is about all of them, so it belongs to the room. When you are unsure where a method goes, look at what it needs to read. If it needs one object's fields, it belongs to that object's class. If it needs to compare or search many objects, it belongs to whatever holds them.</p>
+<p>The program that uses the room never sees the array. Tomorrow the washers could be kept in a <code>List</code> instead, and only <code>LaundryRoom</code> would need editing.</p>
+<section class="deck" data-deck="30.who-is-responsible" aria-label="Check yourself"></section>
+<h2 id="records">Records</h2>
+<p>Some types are only a bundle of values: a point, a date, one line of a receipt. They are fixed once made and need no rules to change them. For these, Java has the <strong>record</strong>. One line declares the whole thing:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">record</span> <span class="nc">Wash</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">student</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">washer</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="p">}</span>
+
+<span class="n">Wash</span><span class="w"> </span><span class="n">first</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Wash</span><span class="p">(</span><span class="s">"Dee"</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">);</span>
+<span class="n">Wash</span><span class="w"> </span><span class="n">again</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Wash</span><span class="p">(</span><span class="s">"Dee"</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">first</span><span class="p">.</span><span class="na">student</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" used "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">first</span><span class="p">.</span><span class="na">washer</span><span class="p">());</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">first</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">first</span><span class="p">.</span><span class="na">equals</span><span class="p">(</span><span class="n">again</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>Dee used 2
+Wash[student=Dee, washer=2]
+true</pre></div>
+<p>From the names in parentheses, Java creates private <code>final</code> fields, a constructor that fills them, and an <strong>accessor</strong> method for each, named like the field without <code>get</code>. It also makes printing show the contents, and makes <code>equals</code> compare the contents, so two records with equal values are equal.</p>
+<p>A record cannot be changed. There are no setters, and assigning to a field is a compile error even from inside the record's own methods:</p>
+<div class="code bad"><div class="code-bar"><span class="code-lang">Java</span><span class="code-flag">Won't compile</span><button class="run" type="button" data-run>See the error</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">record</span> <span class="nc">Wash</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">student</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">washer</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">void</span><span class="w"> </span><span class="nf">move</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">washer</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">3</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span></code></pre></div>
+<p>To get a different value, make a new record. You may add methods that compute from the fields inside the braces, such as a <code>describe</code> method that returns a sentence about the wash.</p>
+<p>A record also saves you from writing code that is easy to get wrong. The same <code>Wash</code> as an ordinary class would need two fields, a constructor, two methods to read them, and more for printing and comparing. Use a record for data that never changes, and a class for something like a washer, whose state changes over time under rules.</p>
+<section class="deck" data-deck="30.record-accessor 30.record-equals 30.declare-record" aria-label="Check yourself"></section><section class="exercise" id="ex-record-total" data-exercise="30.record-total" aria-label="Exercise"></section>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Data modeling means choosing classes, state and methods to represent a real system.</li>
+<li>Describe the system in sentences first. Nouns suggest classes and verbs suggest methods.</li>
+<li>Store the fewest facts that determine everything else, and calculate the rest.</li>
+<li>Offer methods for real actions instead of setters, and keep each rule in the class that owns the data.</li>
+<li>Keep methods short, and use library methods instead of rewriting them.</li>
+<li>A record is a short declaration of an unchangeable bundle of data, with a constructor, accessors, printing and <code>equals</code> included.</li>
+</ul>
+    </article>
+    <section class="drill-section" id="drill">
+      <h2>Drill</h2>
+      <p>New questions on what you just read, plus anything you missed on the way and a few from earlier lessons. Misses come back at the end.</p>
+      <div data-drill="30.r-record-immutable 30.r-record-or-class 30.r-two-flags 30.r-first-match"></div>
+    </section>
+    <section class="problems" id="problems">
+      <h2>Four problems</h2>
+      <p>Do these in VS Code. <strong>Open in VS Code</strong> creates the file with the starting code and both examples, and <strong>Check my file</strong> compiles what you saved and compares the output.</p>
+      
+<article class="problem" id="problem-1" data-key="30-1">
+  <header><p class="eyebrow">Problem 1 <span class="pill easy">Easy</span></p>
+    <h3>Locker Fit</h3>
+    <label class="solved"><input type="checkbox" data-solved="30-1"><span>Solved</span></label></header>
+  <div class="prose"><p>A shipping company puts parcels in pickup lockers. Declare a record <code>Box</code> with three <code>int</code> measurements: <code>width</code>, <code>height</code> and <code>depth</code>, in that order. Both parcels and lockers are boxes.</p>
+<p>Then write <code>boolean fits(Box parcel, Box locker)</code>. A parcel fits when each of its measurements is no larger than the same measurement of the locker. Parcels may not be turned.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>parcel</code> and <code>locker</code>: boxes with positive measurements.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>A <code>boolean</code>.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Box locker = new Box(30, 20, 40);
+System.out.println(fits(new Box(30, 10, 25), locker));
+System.out.println(fits(new Box(20, 21, 10), locker));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>true
+false</pre></div></div></div><div class="why"><p>A width exactly equal to the locker's is fine. The second parcel is one too tall.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Box slim = new Box(5, 50, 5);
+System.out.println(slim);
+System.out.println(slim.height());
+System.out.println(fits(slim, new Box(50, 5, 5)));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>Box[width=5, height=50, depth=5]
+50
+false</pre></div></div></div><div class="why"><p>The record prints its contents. The parcel would fit if it could be turned, which is not allowed.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li><code>Box</code> is a record.</li>
+</ul></div>
+  <div class="vs" data-vs="30-1"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>A record declaration is one line followed by empty braces. Read its values with methods named after them.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">record</span> <span class="nc">Box</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">width</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">height</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">depth</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="p">}</span>
+
+<span class="kt">boolean</span><span class="w"> </span><span class="nf">fits</span><span class="p">(</span><span class="n">Box</span><span class="w"> </span><span class="n">parcel</span><span class="p">,</span><span class="w"> </span><span class="n">Box</span><span class="w"> </span><span class="n">locker</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">parcel</span><span class="p">.</span><span class="na">width</span><span class="p">()</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">locker</span><span class="p">.</span><span class="na">width</span><span class="p">()</span>
+<span class="w">      </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">parcel</span><span class="p">.</span><span class="na">height</span><span class="p">()</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">locker</span><span class="p">.</span><span class="na">height</span><span class="p">()</span>
+<span class="w">      </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">parcel</span><span class="p">.</span><span class="na">depth</span><span class="p">()</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">locker</span><span class="p">.</span><span class="na">depth</span><span class="p">();</span>
+<span class="p">}</span></code></pre></div>
+<p>A box is three numbers that do not change, so a record describes it completely. The accessors have the same names as the values. All three comparisons must hold, which is why they are joined with <code>&amp;&amp;</code>.</p></div></details>
+</article>
+<article class="problem" id="problem-2" data-key="30-2">
+  <header><p class="eyebrow">Problem 2 <span class="pill medium">Medium</span></p>
+    <h3>Parking Meter</h3>
+    <label class="solved"><input type="checkbox" data-solved="30-2"><span>Solved</span></label></header>
+  <div class="prose"><p>Model a street parking meter. Each 25 cents buys 10 minutes, and a meter can never show more than 120 minutes. Finish the class <code>Meter</code>:</p>
+<ul>
+<li><code>boolean insert(int cents)</code> accepts only the coins 25 and 100. A quarter adds 10 minutes and a dollar adds 40. It returns <code>false</code> for any other value and changes nothing. Time above 120 is lost.</li>
+<li><code>void tick(int minutes)</code> lets time pass. The time does not go below 0.</li>
+<li><code>int minutesLeft()</code> returns the time shown.</li>
+<li><code>boolean expired()</code> returns whether no time is left.</li>
+</ul></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>insert</code> accepts any <code>int</code>, and <code>tick</code> a value of 0 or more.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>As described above.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Meter meter = new Meter();
+System.out.println(meter.expired());
+System.out.println(meter.insert(100));
+System.out.println(meter.insert(25));
+meter.tick(15);
+System.out.println(meter.minutesLeft() + &quot; &quot; + meter.expired());</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>true
+true
+true
+35 false</pre></div></div></div><div class="why"><p>A new meter has no time. A dollar and a quarter buy 50 minutes, and 15 of them pass.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Meter other = new Meter();
+System.out.println(other.insert(10));
+for (int i = 0; i &lt; 4; i++) {
+  other.insert(100);
+}
+System.out.println(other.minutesLeft());
+other.tick(500);
+System.out.println(other.minutesLeft() + &quot; &quot; + other.expired());</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>false
+120
+0 true</pre></div></div></div><div class="why"><p>A dime is refused. Four dollars would buy 160 minutes, but the meter stops at 120.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Store only one field that changes.</li>
+<li>Name the limit of 120 as a constant.</li>
+</ul></div>
+  <div class="vs" data-vs="30-2"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Is "expired" something to remember, or something to work out? <code>Math.min</code> and <code>Math.max</code> handle the two limits.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Meter</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">MAX_MINUTES</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">120</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">minutes</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">insert</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">cents</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">cents</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="mi">25</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">cents</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="mi">100</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="n">minutes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Math</span><span class="p">.</span><span class="na">min</span><span class="p">(</span><span class="n">MAX_MINUTES</span><span class="p">,</span><span class="w"> </span><span class="n">minutes</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">cents</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">25</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">10</span><span class="p">);</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">tick</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">passed</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">minutes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Math</span><span class="p">.</span><span class="na">max</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">minutes</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">passed</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">minutesLeft</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">minutes</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">expired</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">minutes</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span></code></pre></div>
+<p>One number describes the whole meter. <code>expired</code> is calculated from it, so the two can never disagree. There is no setter: time only arrives through coins and only leaves through <code>tick</code>. The default constructor is enough, because a new meter should start at 0.</p></div></details>
+</article>
+<article class="problem" id="problem-3" data-key="30-3">
+  <header><p class="eyebrow">Problem 3 <span class="pill medium">Medium</span></p>
+    <h3>Thirsty Plants</h3>
+    <label class="solved"><input type="checkbox" data-solved="30-3"><span>Solved</span></label></header>
+  <div class="prose"><p>An app reminds you to water your plants. Model one plant with the class <code>Plant</code>.</p>
+<ul>
+<li>The constructor takes the plant's name and how many days it can go between waterings. A new plant has just been watered.</li>
+<li><code>void newDay()</code> records that one day has passed.</li>
+<li><code>void water()</code> records a watering.</li>
+<li><code>boolean isThirsty()</code> returns whether at least that many days have passed since the last watering.</li>
+</ul>
+<p>Then write the method <code>String thirstyNames(Plant[] plants)</code>, outside the class. It returns the names of the thirsty plants in order, separated by commas with no spaces, or an empty string if none is thirsty.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>Plant(String name, int interval)</code>: a name, and an interval of at least 1.</li>
+<li><code>plants</code>: an array with no <code>null</code> elements, possibly empty.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p><code>thirstyNames</code> returns a <code>String</code>.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Plant fern = new Plant(&quot;fern&quot;, 2);
+Plant aloe = new Plant(&quot;aloe&quot;, 3);
+Plant mint = new Plant(&quot;mint&quot;, 1);
+Plant[] all = {fern, aloe, mint};
+for (Plant p : all) {
+  p.newDay();
+  p.newDay();
+}
+System.out.println(thirstyNames(all));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>fern,mint</pre></div></div></div><div class="why"><p>After two days the fern and the mint are due. The aloe can wait one more day.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Plant basil = new Plant(&quot;basil&quot;, 1);
+basil.newDay();
+System.out.println(basil.isThirsty());
+basil.water();
+System.out.println(basil.isThirsty());
+System.out.println(&quot;[&quot; + thirstyNames(new Plant[] {basil}) + &quot;]&quot;);</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>true
+false
+[]</pre></div></div></div><div class="why"><p>Watering resets the wait, so nothing is left to list.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>All fields are <code>private</code>.</li>
+<li><code>Plant</code> has a <code>getName</code> method and no setters.</li>
+</ul></div>
+  <div class="vs" data-vs="30-3"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Count the days since the last watering. Thirst can be worked out from that count and the interval.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Plant</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">name</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">interval</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">daysDry</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="nf">Plant</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">interval</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">this</span><span class="p">.</span><span class="na">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">name</span><span class="p">;</span>
+<span class="w">    </span><span class="k">this</span><span class="p">.</span><span class="na">interval</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">interval</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">getName</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">name</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">newDay</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">daysDry</span><span class="o">++</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">water</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">daysDry</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">isThirsty</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">daysDry</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="n">interval</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">String</span><span class="w"> </span><span class="nf">thirstyNames</span><span class="p">(</span><span class="n">Plant</span><span class="o">[]</span><span class="w"> </span><span class="n">plants</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">String</span><span class="w"> </span><span class="n">names</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">""</span><span class="p">;</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">Plant</span><span class="w"> </span><span class="n">plant</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">plants</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">plant</span><span class="p">.</span><span class="na">isThirsty</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">names</span><span class="p">.</span><span class="na">isEmpty</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">names</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="s">","</span><span class="p">;</span>
+<span class="w">      </span><span class="p">}</span>
+<span class="w">      </span><span class="n">names</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">plant</span><span class="p">.</span><span class="na">getName</span><span class="p">();</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">names</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p>Only <code>daysDry</code> changes over time. A stored <code>thirsty</code> flag would have to be updated in two places, and calculating it avoids that. The method outside the class asks each plant a question and leaves the rule inside <code>Plant</code>.</p></div></details>
+</article>
+<article class="problem" id="problem-4" data-key="30-4">
+  <header><p class="eyebrow">Problem 4 <span class="pill hard">Hard</span></p>
+    <h3>Study Room Bookings</h3>
+    <label class="solved"><input type="checkbox" data-solved="30-4"><span>Solved</span></label></header>
+  <div class="prose"><p>A library lends out a study room by the hour, from hour 9 up to hour 17. The hours that can be booked are 9, 10 and so on up to 16.</p>
+<p>The record <code>Booking(String name, int start, int hours)</code> is written for you: it covers <code>hours</code> hours in a row beginning at <code>start</code>. Finish the class <code>StudyRoom</code>:</p>
+<ul>
+<li><code>boolean book(Booking booking)</code> reserves the hours if the booking has at least 1 hour, lies completely within the opening times and every hour in it is free. Otherwise it returns <code>false</code> and reserves nothing.</li>
+<li><code>String holder(int hour)</code> returns the name that has that hour, or <code>free</code>. For an hour outside the opening times it returns <code>closed</code>.</li>
+<li><code>int cancel(String name)</code> frees every hour held under that name and returns how many hours were freed.</li>
+</ul></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>booking</code>: never <code>null</code>, with a name that is not <code>null</code>, and any <code>int</code> values for <code>start</code> and <code>hours</code>.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>As described above.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>StudyRoom room = new StudyRoom();
+System.out.println(room.book(new Booking(&quot;Mo&quot;, 10, 3)));
+System.out.println(room.book(new Booking(&quot;Val&quot;, 12, 1)));
+System.out.println(room.book(new Booking(&quot;Val&quot;, 13, 2)));
+System.out.println(room.holder(12) + &quot; &quot; + room.holder(13) + &quot; &quot; + room.holder(15));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>true
+false
+true
+Mo Val free</pre></div></div></div><div class="why"><p>Mo holds hours 10, 11 and 12, so Val cannot have 12 but can start at 13.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>StudyRoom other = new StudyRoom();
+System.out.println(other.book(new Booking(&quot;Ri&quot;, 16, 2)));
+System.out.println(other.holder(16) + &quot; &quot; + other.holder(17));
+System.out.println(other.book(new Booking(&quot;Ri&quot;, 9, 2)));
+System.out.println(other.cancel(&quot;Ri&quot;) + &quot; &quot; + other.holder(9));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>false
+free closed
+true
+2 free</pre></div></div></div><div class="why"><p>Two hours starting at 16 would run past closing, so nothing is reserved, not even hour 16.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>A refused booking changes nothing.</li>
+<li>The state is private, and the numbers 9 and 17 each appear once, as constants.</li>
+</ul></div>
+  <div class="vs" data-vs="30-4"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Decide the state first: what has to be remembered about each hour? Check the whole booking before you store any of it.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">record</span> <span class="nc">Booking</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">start</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">hours</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="p">}</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">StudyRoom</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">OPEN</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">9</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">CLOSE</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">17</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="n">names</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">String</span><span class="o">[</span><span class="n">CLOSE</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">OPEN</span><span class="o">]</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">book</span><span class="p">(</span><span class="n">Booking</span><span class="w"> </span><span class="n">booking</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">isWithinDay</span><span class="p">(</span><span class="n">booking</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">first</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">booking</span><span class="p">.</span><span class="na">start</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">OPEN</span><span class="p">;</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">first</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">first</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">booking</span><span class="p">.</span><span class="na">hours</span><span class="p">();</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">names</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="kc">null</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+<span class="w">      </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">first</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">first</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">booking</span><span class="p">.</span><span class="na">hours</span><span class="p">();</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">names</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">booking</span><span class="p">.</span><span class="na">name</span><span class="p">();</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">isWithinDay</span><span class="p">(</span><span class="n">Booking</span><span class="w"> </span><span class="n">booking</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">booking</span><span class="p">.</span><span class="na">hours</span><span class="p">()</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">booking</span><span class="p">.</span><span class="na">start</span><span class="p">()</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="n">OPEN</span>
+<span class="w">        </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">booking</span><span class="p">.</span><span class="na">start</span><span class="p">()</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">CLOSE</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">booking</span><span class="p">.</span><span class="na">hours</span><span class="p">()</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">CLOSE</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">booking</span><span class="p">.</span><span class="na">start</span><span class="p">();</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">holder</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">hour</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">hour</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">OPEN</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">hour</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="n">CLOSE</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="s">"closed"</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">names</span><span class="o">[</span><span class="n">hour</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">OPEN</span><span class="o">]</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">null</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="s">"free"</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">names</span><span class="o">[</span><span class="n">hour</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">OPEN</span><span class="o">]</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">cancel</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">name</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">freed</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">names</span><span class="p">.</span><span class="na">length</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">name</span><span class="p">.</span><span class="na">equals</span><span class="p">(</span><span class="n">names</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">names</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">null</span><span class="p">;</span>
+<span class="w">        </span><span class="n">freed</span><span class="o">++</span><span class="p">;</span>
+<span class="w">      </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">freed</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span></code></pre></div>
+<p>A request is a fixed bundle of values, so it is a record. The room's state changes, so it is a class, and one name per hour is all it needs: <code>null</code> means free. <code>book</code> checks every hour before it writes any, which keeps a refused booking from leaving half of itself behind. Writing <code>name.equals(names[i])</code> is safe when the element is <code>null</code>.</p></div></details>
+</article>
+    </section>
+    <nav class="pager" aria-label="Previous and next lesson"><a class="prev" href="29-static.html"><span>Previous</span><strong>Static</strong></a><a class="next" href="31-inheritance.html"><span>Next lesson</span><strong>Inheritance</strong></a></nav>
+  </main>
+</div>
+<script src="../assets/manifest.js"></script>
+<script src="../assets/core.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/editor.js"></script>
+<script src="../assets/code.js"></script>
+<script src="../assets/bank/30.js"></script>
+<script src="../assets/lesson.js"></script>
+</body>
+</html>

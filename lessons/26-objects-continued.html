@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="cs124-token" content="__CS124_TOKEN__">
+<title>Objects, Continued: Java lesson and practice | CS 124 UIUC</title>
+<meta name="description" content="Instance methods live inside a class and work on the fields of the object they are called on, so each object carries both data and behavior.">
+<link rel="canonical" href="https://agikukudala.github.io/UIUC-CS124_prof/lessons/26-objects-continued.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Objects, Continued: Java lesson and practice | CS 124 UIUC">
+<meta property="og:url" content="https://agikukudala.github.io/UIUC-CS124_prof/lessons/26-objects-continued.html">
+<meta property="og:image" content="https://agikukudala.github.io/UIUC-CS124_prof/docs/question.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="Instance methods live inside a class and work on the fields of the object they are called on, so each object carries both data and behavior.">
+<script>try{var t=localStorage.getItem('cs124:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body class="lesson" data-lesson="26">
+<header class="topbar">
+  <a class="brand" href="../index.html"><strong>CS 124</strong><span>Study site</span></a>
+  <nav aria-label="Site">
+    <a href="../index.html">Lessons</a>
+    <a href="../review.html">Review<span class="badge" data-due hidden></span></a>
+    <a href="../playground.html">Playground</a>
+    <a href="../proficiency-exam.html">Prof exam</a>
+  </nav>
+  <div class="tools">
+    <span class="compiler" data-compiler><i></i><span>Compiler</span></span>
+    <button class="theme" type="button" data-theme-toggle aria-label="Switch between light and dark mode"><i aria-hidden="true"></i></button>
+  </div>
+</header>
+<div class="offline" data-offline hidden></div>
+
+<div class="layout">
+  <aside class="toc" aria-label="On this page">
+    <p class="tag">Reading</p><ol><li><a href="#data-on-its-own" data-marks=""><span>Data on its own</span></a></li><li><a href="#methods-inside-a-class" data-marks="q:26.call-syntax q:26.no-receiver"><span>Methods inside a class</span></a></li><li><a href="#which-objects-fields" data-marks="q:26.separate-state"><span>Which object's fields</span></a></li><li><a href="#changing-the-state" data-marks="q:26.lasting-or-not"><span>Changing the state</span></a></li><li><a href="#parameters-and-return-values" data-marks="q:26.which-area q:26.receiver-field"><span>Parameters and return values</span></a></li><li><a href="#methods-calling-methods" data-marks="q:26.inner-call c:26.lift-moves"><span>Methods calling methods</span></a></li><li><a href="#mistakes-to-watch-for" data-marks="q:26.local-hides c:26.fix-rename"><span>Mistakes to watch for</span></a></li><li><a href="#recap" data-marks=""><span>Recap</span></a></li></ol>
+    <p class="tag">Then</p><ol><li><a href="#drill" data-marks="q:26.r-alias-call q:26.r-discarded q:26.r-null-receiver q:26.r-why-instance"><span>Drill</span></a></li></ol>
+    <p class="tag">In VS Code</p><ol><li><a href="#problem-1" data-pmark="26-1"><span>Water Bottle</span></a></li><li><a href="#problem-2" data-pmark="26-2"><span>Delivery Drone</span></a></li><li><a href="#problem-3" data-pmark="26-3"><span>Slideshow Controls</span></a></li><li><a href="#problem-4" data-pmark="26-4"><span>Shuttle Transfer</span></a></li></ol>
+  </aside>
+  <main>
+    <header class="lesson-head">
+      <p class="eyebrow">Week 6, lesson 26 of 70</p>
+      <h1>Objects, Continued</h1>
+      <p class="lede">Instance methods live inside a class and work on the fields of the object they are called on, so each object carries both data and behavior.</p>
+    </header>
+    <section class="warmup" data-warmup hidden></section>
+    <article class="prose tutorial">
+<h2 id="data-on-its-own">Data on its own</h2>
+<p>Your classes so far hold information and nothing else. Anything that happens to an object is done by a method written somewhere outside the class, which receives the object as a parameter:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">class</span> <span class="nc">Phone</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">battery</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="kt">void</span><span class="w"> </span><span class="nf">charge</span><span class="p">(</span><span class="n">Phone</span><span class="w"> </span><span class="n">phone</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">amount</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">phone</span><span class="p">.</span><span class="na">battery</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Math</span><span class="p">.</span><span class="na">min</span><span class="p">(</span><span class="mi">100</span><span class="p">,</span><span class="w"> </span><span class="n">phone</span><span class="p">.</span><span class="na">battery</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">amount</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="n">Phone</span><span class="w"> </span><span class="n">mine</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Phone</span><span class="p">();</span>
+<span class="n">mine</span><span class="p">.</span><span class="na">battery</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">40</span><span class="p">;</span>
+<span class="n">charge</span><span class="p">(</span><span class="n">mine</span><span class="p">,</span><span class="w"> </span><span class="mi">25</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">mine</span><span class="p">.</span><span class="na">battery</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>65</pre></div>
+<p>This works. But the rule that a battery stops at 100 is a fact about phones, and it sits apart from the class that says what a phone is. In a large program, someone looking at <code>Phone</code> cannot see what can be done with one, and the methods that work on phones may be scattered across many places.</p>
+<p>It also gets awkward as the program grows. Every one of these methods needs the object as a parameter, and every line inside it has to repeat that parameter's name: <code>phone.battery</code>, <code>phone.owner</code>, <code>phone.screenOn</code>.</p>
+<p>A class can declare methods as well as fields. Then the data and the code that works on it are written together. An object made from such a class does not only hold information; it also comes with the actions that make sense for it.</p>
+<h2 id="methods-inside-a-class">Methods inside a class</h2>
+<p>Here is the same program with <code>charge</code> moved inside the braces of the class:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">class</span> <span class="nc">Phone</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">battery</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kt">void</span><span class="w"> </span><span class="nf">charge</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">amount</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">battery</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Math</span><span class="p">.</span><span class="na">min</span><span class="p">(</span><span class="mi">100</span><span class="p">,</span><span class="w"> </span><span class="n">battery</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">amount</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">Phone</span><span class="w"> </span><span class="n">mine</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Phone</span><span class="p">();</span>
+<span class="n">mine</span><span class="p">.</span><span class="na">battery</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">40</span><span class="p">;</span>
+<span class="n">mine</span><span class="p">.</span><span class="na">charge</span><span class="p">(</span><span class="mi">25</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">mine</span><span class="p">.</span><span class="na">battery</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>65</pre></div>
+<p>A method declared in a class like this is called an <strong>instance method</strong>, because it works on one instance. Two things changed.</p>
+<p>First, the <code>Phone</code> parameter is gone. Inside the method you write <code>battery</code> with no variable and no dot in front of it.</p>
+<p>Second, the call is now <code>mine.charge(25)</code> instead of <code>charge(mine, 25)</code>. The object goes before the dot. It is the object the method works on, often called the <strong>receiver</strong> of the call.</p>
+<p>Read <code>mine.charge(25)</code> as a request to one phone: charge yourself by 25. Which phone is chosen by the variable before the dot, and how much is chosen by the argument inside the parentheses.</p>
+<p>You have written calls like this before. In <code>name.length()</code>, <code>length</code> is an instance method of <code>String</code>, and <code>name</code> is the receiver. In <code>list.add(4)</code>, the receiver is the list.</p>
+<p>Because the method needs an object to work on, you cannot call it on its own. With no receiver, Java has no way of knowing which phone you mean:</p>
+<div class="code bad"><div class="code-bar"><span class="code-lang">Java</span><span class="code-flag">Won't compile</span><button class="run" type="button" data-run>See the error</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">class</span> <span class="nc">Phone</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">battery</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kt">void</span><span class="w"> </span><span class="nf">charge</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">amount</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">battery</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">battery</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">amount</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">charge</span><span class="p">(</span><span class="mi">25</span><span class="p">);</span></code></pre></div>
+<section class="deck" data-deck="26.call-syntax 26.no-receiver" aria-label="Check yourself"></section>
+<h2 id="which-objects-fields">Which object's fields</h2>
+<p>Inside an instance method, a field name means <strong>the field of the receiver</strong>. The method is written once, but each call runs it on a particular object.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">class</span> <span class="nc">Phone</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">String</span><span class="w"> </span><span class="n">owner</span><span class="p">;</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">battery</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kt">void</span><span class="w"> </span><span class="nf">report</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">owner</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">": "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">battery</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">"%"</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">Phone</span><span class="w"> </span><span class="n">first</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Phone</span><span class="p">();</span>
+<span class="n">first</span><span class="p">.</span><span class="na">owner</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Ana"</span><span class="p">;</span>
+<span class="n">first</span><span class="p">.</span><span class="na">battery</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">80</span><span class="p">;</span>
+
+<span class="n">Phone</span><span class="w"> </span><span class="n">second</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Phone</span><span class="p">();</span>
+<span class="n">second</span><span class="p">.</span><span class="na">owner</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Ben"</span><span class="p">;</span>
+<span class="n">second</span><span class="p">.</span><span class="na">battery</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">15</span><span class="p">;</span>
+
+<span class="n">first</span><span class="p">.</span><span class="na">report</span><span class="p">();</span>
+<span class="n">second</span><span class="p">.</span><span class="na">report</span><span class="p">();</span>
+<span class="n">first</span><span class="p">.</span><span class="na">report</span><span class="p">();</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>Ana: 80%
+Ben: 15%
+Ana: 80%</pre></div>
+<p>The first call prints Ana's data because <code>first</code> is the receiver. The second runs the very same lines, but now <code>owner</code> and <code>battery</code> mean Ben's. Calling a method on one object does nothing to the other. The third line shows that <code>first</code> is just as it was.</p>
+<p>The values an object's fields hold at a given moment are called its <strong>state</strong>. Two instances of a class share the method code, and each has its own state.</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>  first  ----&gt;  [ owner: "Ana", battery: 80 ]
+                                               report() is written once,
+  second ----&gt;  [ owner: "Ben", battery: 15 ]  and reads whichever one
+                                               it was called on</code></pre></div>
+<section class="deck" data-deck="26.separate-state" aria-label="Check yourself"></section>
+<h2 id="changing-the-state">Changing the state</h2>
+<p>An instance method can assign to the fields too. The change stays in the object after the method returns, so the next call sees it.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">class</span> <span class="nc">Turnstile</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">entries</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kt">void</span><span class="w"> </span><span class="nf">push</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">entries</span><span class="o">++</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">Turnstile</span><span class="w"> </span><span class="n">north</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Turnstile</span><span class="p">();</span>
+<span class="n">Turnstile</span><span class="w"> </span><span class="n">south</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Turnstile</span><span class="p">();</span>
+<span class="n">north</span><span class="p">.</span><span class="na">push</span><span class="p">();</span>
+<span class="n">north</span><span class="p">.</span><span class="na">push</span><span class="p">();</span>
+<span class="n">south</span><span class="p">.</span><span class="na">push</span><span class="p">();</span>
+<span class="n">north</span><span class="p">.</span><span class="na">push</span><span class="p">();</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">north</span><span class="p">.</span><span class="na">entries</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">south</span><span class="p">.</span><span class="na">entries</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>3 1</pre></div>
+<p>Compare <code>entries</code> with a variable declared inside a method. A local variable is created each time the method is called and disappears when it ends. A field lives as long as its object does.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">class</span> <span class="nc">Turnstile</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">entries</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kt">void</span><span class="w"> </span><span class="nf">push</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">recent</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">    </span><span class="n">recent</span><span class="o">++</span><span class="p">;</span>
+<span class="w">    </span><span class="n">entries</span><span class="o">++</span><span class="p">;</span>
+<span class="w">    </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">recent</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">entries</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">Turnstile</span><span class="w"> </span><span class="n">gate</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Turnstile</span><span class="p">();</span>
+<span class="n">gate</span><span class="p">.</span><span class="na">push</span><span class="p">();</span>
+<span class="n">gate</span><span class="p">.</span><span class="na">push</span><span class="p">();</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>1 1
+1 2</pre></div>
+<p><code>recent</code> starts over at 0 on every call, while <code>entries</code> keeps counting. If you want a value to be remembered from one call to the next, it has to be a field. If it is only needed while one call is working something out, make it a local variable. Turning every temporary value into a field fills the object with leftovers from earlier calls.</p>
+<section class="deck" data-deck="26.lasting-or-not" aria-label="Check yourself"></section>
+<h2 id="parameters-and-return-values">Parameters and return values</h2>
+<p>Instance methods take parameters and return values like any other method. A method that only reads the fields and computes an answer is very common:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">class</span> <span class="nc">Garden</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">width</span><span class="p">;</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">length</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="nf">area</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">width</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">length</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">biggerThan</span><span class="p">(</span><span class="n">Garden</span><span class="w"> </span><span class="n">other</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">area</span><span class="p">()</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">other</span><span class="p">.</span><span class="na">area</span><span class="p">();</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">Garden</span><span class="w"> </span><span class="n">front</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Garden</span><span class="p">();</span>
+<span class="n">front</span><span class="p">.</span><span class="na">width</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">3</span><span class="p">;</span>
+<span class="n">front</span><span class="p">.</span><span class="na">length</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">4</span><span class="p">;</span>
+<span class="n">Garden</span><span class="w"> </span><span class="n">back</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Garden</span><span class="p">();</span>
+<span class="n">back</span><span class="p">.</span><span class="na">width</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">5</span><span class="p">;</span>
+<span class="n">back</span><span class="p">.</span><span class="na">length</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span><span class="p">;</span>
+
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">front</span><span class="p">.</span><span class="na">area</span><span class="p">());</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">front</span><span class="p">.</span><span class="na">biggerThan</span><span class="p">(</span><span class="n">back</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">back</span><span class="p">.</span><span class="na">biggerThan</span><span class="p">(</span><span class="n">front</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>12
+true
+false</pre></div>
+<p><code>biggerThan</code> involves two gardens. One is the receiver, and the other arrives as a parameter. Inside the method, a plain <code>area()</code> is the receiver's, and <code>other.area()</code> is the parameter's. In the first call of <code>biggerThan</code>, <code>front</code> is the receiver and <code>back</code> is <code>other</code>. In the second, they trade roles.</p>
+<p>A method can return an object as well, including a new one. A <code>Garden</code> method could create a second garden with <code>new Garden()</code>, set its fields from its own, and return it, leaving the receiver as it was. So there are two styles to choose between: change the object you were called on, or leave it alone and hand back an answer. A method's name should make it clear which one it does. <code>grow</code> sounds like a change, and <code>area</code> sounds like a question.</p>
+<p>Notice that <code>area</code> is computed every time it is asked for and is not stored in a field. If <code>width</code> changes later, the next call to <code>area()</code> gives the new answer without any extra work.</p>
+<section class="deck" data-deck="26.which-area 26.receiver-field" aria-label="Check yourself"></section>
+<h2 id="methods-calling-methods">Methods calling methods</h2>
+<p>The call to <code>area()</code> above had no dot in front of it. Inside a class, a method can call another method of the same class by name, and it runs on the same object. This lets you write a rule once and reuse it:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">class</span> <span class="nc">Tank</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">liters</span><span class="p">;</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">capacity</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="nf">space</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">capacity</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">liters</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="nf">fill</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">amount</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">accepted</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Math</span><span class="p">.</span><span class="na">min</span><span class="p">(</span><span class="n">amount</span><span class="p">,</span><span class="w"> </span><span class="n">space</span><span class="p">());</span>
+<span class="w">    </span><span class="n">liters</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">accepted</span><span class="p">;</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">accepted</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">Tank</span><span class="w"> </span><span class="n">rain</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Tank</span><span class="p">();</span>
+<span class="n">rain</span><span class="p">.</span><span class="na">capacity</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">50</span><span class="p">;</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">rain</span><span class="p">.</span><span class="na">fill</span><span class="p">(</span><span class="mi">30</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">rain</span><span class="p">.</span><span class="na">fill</span><span class="p">(</span><span class="mi">30</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">rain</span><span class="p">.</span><span class="na">space</span><span class="p">());</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>30
+20
+0</pre></div>
+<p><code>fill</code> asks <code>space()</code> how much room is left in <strong>this</strong> tank, takes no more than that, and reports how much went in. The second call offers 30 liters and only 20 fit.</p>
+<p>Methods also work well with arrays of objects. If <code>tanks</code> is a <code>Tank[]</code>, then a loop can call <code>tanks[i].fill(10)</code> on each element in turn. The same line runs every time, and the element before the dot decides which tank is filled. Nothing in <code>fill</code> has to know that an array is involved.</p>
+<section class="deck" data-deck="26.inner-call" aria-label="Check yourself"></section><section class="exercise" id="ex-lift-moves" data-exercise="26.lift-moves" aria-label="Exercise"></section>
+<h2 id="mistakes-to-watch-for">Mistakes to watch for</h2>
+<p><strong>Using an object that is not there.</strong> A variable or field of a class type may hold <code>null</code>. Calling <code>lamp.dim()</code> when <code>lamp</code> is <code>null</code> has no receiver to work on, and the program stops with a <code>NullPointerException</code>. Check for <code>null</code> before the call when it is possible.</p>
+<p><strong>Declaring a new variable where you meant the field.</strong> Writing a type in front of a name creates a new local variable. The field is left alone.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">class</span> <span class="nc">Lamp</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">level</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kt">void</span><span class="w"> </span><span class="nf">dim</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">level</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">Lamp</span><span class="w"> </span><span class="n">desk</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Lamp</span><span class="p">();</span>
+<span class="n">desk</span><span class="p">.</span><span class="na">level</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">8</span><span class="p">;</span>
+<span class="n">desk</span><span class="p">.</span><span class="na">dim</span><span class="p">();</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">desk</span><span class="p">.</span><span class="na">level</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>8</pre></div>
+<p>The line should be <code>level = 1;</code>.</p>
+<p><strong>Giving a parameter the same name as a field.</strong> Inside the method, the name then means the parameter, and the field is hidden. In <code>void setLevel(int level) { level = level; }</code>, the parameter is assigned to itself. Use a different name, such as <code>newLevel</code>.</p>
+<p><strong>Forgetting to use the return value.</strong> A method such as <code>area()</code> computes an answer and changes nothing. A line that only says <code>front.area();</code> compiles and throws the answer away.</p>
+<div class="admonition tip">
+<p class="admonition-title">Read a call from left to right</p>
+<p>To trace <code>a.method(b)</code>, first note that <code>a</code> is the receiver. Then, while reading the method body, take every plain field name to mean <code>a</code>'s field, and the parameter to mean <code>b</code>.</p>
+</div>
+<section class="deck" data-deck="26.local-hides" aria-label="Check yourself"></section><section class="exercise" id="ex-fix-rename" data-exercise="26.fix-rename" aria-label="Exercise"></section>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>An instance method is declared inside a class and called on an object: <code>object.method()</code>.</li>
+<li>Inside it, a plain field name means the field of the receiver.</li>
+<li>Each instance has its own state. A call on one object leaves the others alone.</li>
+<li>Changes to fields last after the method returns. Local variables do not.</li>
+<li>A method can take another object of the same class as a parameter and read its fields.</li>
+<li>Methods of a class can call each other by name, on the same object.</li>
+<li>A local variable or parameter with a field's name hides the field.</li>
+</ul>
+    </article>
+    <section class="drill-section" id="drill">
+      <h2>Drill</h2>
+      <p>New questions on what you just read, plus anything you missed on the way and a few from earlier lessons. Misses come back at the end.</p>
+      <div data-drill="26.r-alias-call 26.r-discarded 26.r-null-receiver 26.r-why-instance"></div>
+    </section>
+    <section class="problems" id="problems">
+      <h2>Four problems</h2>
+      <p>Do these in VS Code. <strong>Open in VS Code</strong> creates the file with the starting code and both examples, and <strong>Check my file</strong> compiles what you saved and compares the output.</p>
+      
+<article class="problem" id="problem-1" data-key="26-1">
+  <header><p class="eyebrow">Problem 1 <span class="pill easy">Easy</span></p>
+    <h3>Water Bottle</h3>
+    <label class="solved"><input type="checkbox" data-solved="26-1"><span>Solved</span></label></header>
+  <div class="prose"><p>A fitness app tracks a water bottle. The class <code>Bottle</code> has the field <code>ml</code>, the amount of water in the bottle right now. Add two instance methods:</p>
+<ul>
+<li><code>void drink(int amount)</code> removes that much water. The bottle cannot go below 0.</li>
+<li><code>boolean isEmpty()</code> returns whether there is no water left.</li>
+</ul></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>drink(int amount)</code>: a number of milliliters, 0 or more.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p><code>drink</code> returns nothing. <code>isEmpty</code> returns a <code>boolean</code>.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Bottle bottle = new Bottle();
+bottle.ml = 500;
+bottle.drink(200);
+System.out.println(bottle.ml + &quot; &quot; + bottle.isEmpty());</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>300 false</pre></div></div></div><div class="why"><p>200 of the 500 milliliters are gone, and there is still water.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Bottle small = new Bottle();
+small.ml = 100;
+small.drink(250);
+System.out.println(small.ml + &quot; &quot; + small.isEmpty());</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>0 true</pre></div></div></div><div class="why"><p>Drinking more than there is leaves the bottle at 0, not at a negative amount.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Both methods are instance methods of <code>Bottle</code>, so they take no <code>Bottle</code> parameter.</li>
+</ul></div>
+  <div class="vs" data-vs="26-1"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p><code>Math.max</code> can keep a result from dropping below a limit.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">class</span> <span class="nc">Bottle</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">ml</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kt">void</span><span class="w"> </span><span class="nf">drink</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">amount</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">ml</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Math</span><span class="p">.</span><span class="na">max</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">ml</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">amount</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">isEmpty</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">ml</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span></code></pre></div>
+<p>Both methods use <code>ml</code> directly, and it means the amount in whichever bottle they were called on. <code>isEmpty</code> can test for exactly 0 because <code>drink</code> never lets the value go lower.</p></div></details>
+</article>
+<article class="problem" id="problem-2" data-key="26-2">
+  <header><p class="eyebrow">Problem 2 <span class="pill medium">Medium</span></p>
+    <h3>Delivery Drone</h3>
+    <label class="solved"><input type="checkbox" data-solved="26-2"><span>Solved</span></label></header>
+  <div class="prose"><p>A delivery drone runs on a battery measured in percent. The class <code>Drone</code> has the fields <code>battery</code> and <code>flights</code>. Add these instance methods:</p>
+<ul>
+<li><code>boolean fly(int km)</code> makes a flight of that length. Each kilometer uses 4 percent. If the battery holds enough, subtract the cost, count one more flight and return <code>true</code>. If it does not, change nothing and return <code>false</code>.</li>
+<li><code>int range()</code> returns how many whole kilometers the drone can still fly.</li>
+</ul></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>fly(int km)</code>: the length of the flight, at least 1.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p><code>fly</code> returns whether the flight happened, and <code>range</code> returns a number of kilometers.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Drone drone = new Drone();
+drone.battery = 50;
+System.out.println(drone.fly(10));
+System.out.println(drone.fly(5));
+System.out.println(drone.battery + &quot; &quot; + drone.flights + &quot; &quot; + drone.range());</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>true
+false
+10 1 2</pre></div></div></div><div class="why"><p>The first flight costs 40 and leaves 10. The second would cost 20, so it is refused. With 10 percent left, 2 whole kilometers are possible.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Drone other = new Drone();
+other.battery = 24;
+System.out.println(other.fly(6));
+System.out.println(other.range());</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>true
+0</pre></div></div></div><div class="why"><p>A flight that uses the battery down to exactly 0 is allowed.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>A refused flight changes neither field.</li>
+</ul></div>
+  <div class="vs" data-vs="26-2"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Can one of your two methods help the other? Compare the distance asked for with the distance possible.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">class</span> <span class="nc">Drone</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">battery</span><span class="p">;</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">flights</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">fly</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">km</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">km</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">range</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="n">battery</span><span class="w"> </span><span class="o">-=</span><span class="w"> </span><span class="n">km</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">4</span><span class="p">;</span>
+<span class="w">    </span><span class="n">flights</span><span class="o">++</span><span class="p">;</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="nf">range</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">battery</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">4</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span></code></pre></div>
+<p><code>range</code> uses integer division, which rounds down to whole kilometers. <code>fly</code> calls it on the same drone, so the cost rule and the range can be kept in step. The early return guarantees that nothing changes for a refused flight.</p></div></details>
+</article>
+<article class="problem" id="problem-3" data-key="26-3">
+  <header><p class="eyebrow">Problem 3 <span class="pill medium">Medium</span></p>
+    <h3>Slideshow Controls</h3>
+    <label class="solved"><input type="checkbox" data-solved="26-3"><span>Solved</span></label></header>
+  <div class="prose"><p>The class <code>Slideshow</code> has a field <code>slides</code>, an array of slide titles, and a field <code>position</code>, the index of the slide on screen. Add three instance methods:</p>
+<ul>
+<li><code>String current()</code> returns the title on screen.</li>
+<li><code>void forward()</code> moves to the next slide. From the last slide it goes back to the first.</li>
+<li><code>void back()</code> moves to the previous slide. From the first slide it goes to the last.</li>
+</ul></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li>The methods take no parameters.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p><code>current</code> returns a title. The other two change <code>position</code>.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Slideshow talk = new Slideshow();
+talk.slides = new String[] {&quot;Intro&quot;, &quot;Data&quot;, &quot;End&quot;};
+talk.forward();
+System.out.println(talk.current());
+talk.forward();
+talk.forward();
+System.out.println(talk.current());</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>Data
+Intro</pre></div></div></div><div class="why"><p>One step reaches <code>Data</code>. Two more steps pass <code>End</code> and wrap round to the start.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Slideshow deck = new Slideshow();
+deck.slides = new String[] {&quot;A&quot;, &quot;B&quot;, &quot;C&quot;, &quot;D&quot;};
+deck.back();
+System.out.println(deck.position + &quot; &quot; + deck.current());</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>3 D</pre></div></div></div><div class="why"><p>Going back from the first slide lands on the last one.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li><code>slides</code> has at least one element.</li>
+<li><code>position</code> is always a valid index before and after every call.</li>
+</ul></div>
+  <div class="vs" data-vs="26-3"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>The remainder operator wraps a number round. In Java, what is <code>-1 % 4</code>? Make sure the number you divide is never negative.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">class</span> <span class="nc">Slideshow</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="n">slides</span><span class="p">;</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">position</span><span class="p">;</span>
+
+<span class="w">  </span><span class="n">String</span><span class="w"> </span><span class="nf">current</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">slides</span><span class="o">[</span><span class="n">position</span><span class="o">]</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kt">void</span><span class="w"> </span><span class="nf">forward</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">position</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">position</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="n">slides</span><span class="p">.</span><span class="na">length</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kt">void</span><span class="w"> </span><span class="nf">back</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">position</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">position</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">slides</span><span class="p">.</span><span class="na">length</span><span class="p">)</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="n">slides</span><span class="p">.</span><span class="na">length</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span></code></pre></div>
+<p>Each slideshow remembers its own <code>position</code>, which is why the methods need no parameters. In <code>back</code>, adding the length first keeps the left side of <code>%</code> from being negative. In Java, <code>-1 % 4</code> is <code>-1</code>, which is not a valid index.</p></div></details>
+</article>
+<article class="problem" id="problem-4" data-key="26-4">
+  <header><p class="eyebrow">Problem 4 <span class="pill hard">Hard</span></p>
+    <h3>Shuttle Transfer</h3>
+    <label class="solved"><input type="checkbox" data-solved="26-4"><span>Solved</span></label></header>
+  <div class="prose"><p>A campus runs small shuttle buses. The class <code>Shuttle</code> has the fields <code>seats</code> (how many riders fit) and <code>riders</code> (how many are on board). Add these instance methods:</p>
+<ul>
+<li><code>int board(int people)</code> lets as many of the waiting people on as there are free seats, and returns how many got on.</li>
+<li><code>int transferTo(Shuttle other)</code> moves riders from this shuttle to <code>other</code>, as many as <code>other</code> has room for, and returns how many moved.</li>
+</ul></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>board(int people)</code>: 0 or more.</li>
+<li><code>transferTo(Shuttle other)</code>: a different shuttle, never <code>null</code>.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>Both methods return a count of people, and both update the riders.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Shuttle red = new Shuttle();
+red.seats = 10;
+Shuttle blue = new Shuttle();
+blue.seats = 6;
+System.out.println(red.board(8));
+System.out.println(blue.board(3));
+System.out.println(red.transferTo(blue));
+System.out.println(red.riders + &quot; &quot; + blue.riders);</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>8
+3
+3
+5 6</pre></div></div></div><div class="why"><p><code>blue</code> has room for only 3 more, so 3 of the 8 riders move and 5 stay.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Shuttle van = new Shuttle();
+van.seats = 4;
+Shuttle coach = new Shuttle();
+coach.seats = 30;
+System.out.println(van.board(9));
+System.out.println(van.transferTo(coach));
+System.out.println(van.riders + &quot; &quot; + coach.riders);
+System.out.println(van.transferTo(coach));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>4
+4
+0 4
+0</pre></div></div></div><div class="why"><p>Only 4 of the 9 fit in the van. All 4 then move to the coach, and a second transfer finds nobody left to move.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li><code>riders</code> is never more than <code>seats</code> or less than 0.</li>
+<li>No riders may appear or vanish during a transfer.</li>
+</ul></div>
+  <div class="vs" data-vs="26-4"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p><code>other</code> is a shuttle, so it already knows how to take people on. What does that method tell you in return?</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">class</span> <span class="nc">Shuttle</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">seats</span><span class="p">;</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">riders</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="nf">board</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">people</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">boarding</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Math</span><span class="p">.</span><span class="na">min</span><span class="p">(</span><span class="n">people</span><span class="p">,</span><span class="w"> </span><span class="n">seats</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">riders</span><span class="p">);</span>
+<span class="w">    </span><span class="n">riders</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">boarding</span><span class="p">;</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">boarding</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="nf">transferTo</span><span class="p">(</span><span class="n">Shuttle</span><span class="w"> </span><span class="n">other</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">before</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">riders</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">moved</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">other</span><span class="p">.</span><span class="na">board</span><span class="p">(</span><span class="n">before</span><span class="p">);</span>
+<span class="w">    </span><span class="n">riders</span><span class="w"> </span><span class="o">-=</span><span class="w"> </span><span class="n">moved</span><span class="p">;</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">moved</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span></code></pre></div>
+<p><code>board</code> already knows the rule about free seats, so <code>transferTo</code> offers all of its riders to <code>other</code> and lets <code>other</code> decide how many to take. The answer says how many to subtract here. Saving <code>riders</code> in a variable is not strictly needed, but it makes the order of events easy to follow. Because both objects are shuttles, each call to <code>board</code> uses the <code>seats</code> and <code>riders</code> of its own receiver.</p></div></details>
+</article>
+    </section>
+    <nav class="pager" aria-label="Previous and next lesson"><a class="prev" href="25-introduction-to-objects.html"><span>Previous</span><strong>Introduction to Objects</strong></a><a class="next" href="27-constructors.html"><span>Next lesson</span><strong>Constructors</strong></a></nav>
+  </main>
+</div>
+<script src="../assets/manifest.js"></script>
+<script src="../assets/core.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/editor.js"></script>
+<script src="../assets/code.js"></script>
+<script src="../assets/bank/26.js"></script>
+<script src="../assets/lesson.js"></script>
+</body>
+</html>

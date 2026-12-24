@@ -1,0 +1,283 @@
+[[mcq]]
+id = "when-it-shows"
+after = "Ask it to teach"
+ask = '''You want to understand why your agent's loop over your flash cards starts at the last card. Which request will teach you most?'''
+right = ['''I know loops. Why backwards here? Show what breaks going forwards.''', '''It states your starting point, names the puzzle and asks for the case that makes the reason visible.''']
+wrong = [
+  ['''Please explain this whole file to me in detail, from the top down.''', '''It is long and unfocused. The one thing that puzzles you may get a single line.'''],
+  ['''Rewrite this loop to go forwards so that I find it easier to read.''', '''This changes the code without telling you why it was written so, and may bring in a fault.'''],
+  ['''Is this loop correct? Tell me yes or no and then we can continue.''', '''A verdict teaches nothing about the reason for the direction.'''],
+]
+
+[[mcq]]
+id = "have-it-ask"
+after = "Ask it to teach"
+ask = '''You have read an explanation of maps twice and it seems clear. How do you find out whether you understand it?'''
+right = ['''Have the agent question you and correct your answers''', '''Producing an answer shows gaps that reading hides, and the correction is aimed at yours.''']
+wrong = [
+  ['''Read the same explanation a third time, more slowly''', '''It feels more familiar each time, which is not the same as being able to use it.'''],
+  ['''Ask for a longer explanation with more examples in it''', '''More to read still leaves you only reading.'''],
+  ['''Ask the agent whether you seem to have understood it''', '''It has nothing to judge from unless you say or do something.'''],
+]
+
+[[mcq]]
+id = "predict-recursion"
+after = "Predict, then run"
+ask = '''Predict first. What does this print?'''
+code = '''
+int total(int n) {
+  if (n == 0) {
+    return 1;
+  }
+  return n + total(n - 1);
+}
+System.out.println(total(3));
+'''
+verify = "output"
+right = ['''`7`''', '''The calls add 3, 2 and 1 to the value of the base case, which is 1.''']
+wrong = [
+  ['''`6`''', '''This assumes the base case returns 0. Here it returns 1, which is added in.'''],
+  ['''`1`''', '''The base case is only the last call. Its result travels back through the additions.'''],
+  ['''`4`''', '''This stops after one addition. Each call makes another until `n` is 0.'''],
+]
+
+[[mcq]]
+id = "wrong-prediction"
+after = "Predict, then run"
+ask = '''You predicted that your bus-time code would print 9 and it printed 10. What is the most useful thing to tell your agent?'''
+right = ['''I expected 9 because I thought the loop stopped early''', '''Your reasoning shows exactly which idea is off, so the answer can fix that idea.''']
+wrong = [
+  ['''It printed 10, which is odd. Please change it to 9''', '''Perhaps 10 is right and your picture is wrong. Changing the code would hide that.'''],
+  ['''It printed 10. Please explain the whole program''', '''This throws away what you learned: one particular prediction failed.'''],
+  ['''I was wrong, never mind, the program clearly works''', '''The gap is still there and will show up the next time you change that loop.'''],
+]
+
+[[mcq]]
+id = "what-counts"
+after = "Rewrite it your way"
+ask = '''Which of these best shows that you understand a method your agent wrote for your workout log?'''
+right = ['''You write your own without looking and compare results''', '''Building it from your understanding leaves no place to hide a gap, and differing results point to it.''']
+wrong = [
+  ['''You retype it carefully while keeping it on the screen''', '''This practises typing. You can copy lines that you do not follow.'''],
+  ['''You add a comment above each line saying what it does''', '''Comments that reword each line can be written without knowing why the lines are there.'''],
+  ['''You run it several times and the numbers are correct''', '''That tests the method, not you.'''],
+]
+
+[[mcq]]
+id = "same-result"
+after = "Rewrite it your way"
+ask = '''You rewrite a stream as a loop. The stream was `minutes.stream().filter(m -> m > 0).count()`. Which line fills the blank?'''
+code = '''
+List<Integer> minutes = List.of(30, 0, 45);
+int total = 0;
+for (int m : minutes) {
+  if (m > 0) {
+    ____
+  }
+}
+System.out.println(total);
+'''
+verify = "fill"
+prints = "2"
+right = ['''`total++;`''', '''`count` gives the number of elements that pass the filter, so each one adds 1.''']
+wrong = [
+  ['''`total += m;`''', '''That adds the minutes, which is what `sum` would do, and prints 75.'''],
+  ['''`total = m;`''', '''This keeps only the latest value, printing 45.'''],
+  ['''`total = 1;`''', '''This records that something passed, not how many, and prints 1.'''],
+]
+
+[[mcq]]
+id = "both-sides"
+after = "Ask about choices"
+ask = '''Your agent stored your grocery items in a `HashSet`. You want to learn from the choice. What do you ask?'''
+right = ['''What would a list do worse here, and when would it be better?''', '''It asks for the trade-off, so you learn when to choose each and can check which case you are in.''']
+wrong = [
+  ['''Can you confirm that a set was the right thing to have used?''', '''This invites a defence of the choice and teaches nothing about the alternative.'''],
+  ['''Could you change it to a list, as I know lists a bit better?''', '''You avoid the new idea, and may lose a property the set was providing.'''],
+  ['''Which of the two is the best collection for programs to use?''', '''Neither is best in general. The answer depends on what your program does.'''],
+]
+
+[[mcq]]
+id = "set-surprise"
+after = "Ask about choices"
+ask = '''To understand why a set was chosen, you try it. What does this print?'''
+code = '''
+Set<String> items = new HashSet<>();
+items.add("milk");
+items.add("milk");
+System.out.println(items.size());
+'''
+verify = "output"
+right = ['''`1`''', '''A set ignores an element it already has. That is the property to weigh if you might want two cartons.''']
+wrong = [
+  ['''`2`''', '''A list would hold both. A set keeps one of each.'''],
+  ['''`0`''', '''The second `add` does nothing. It does not remove the first item.'''],
+  ['''An error''', '''`add` returns `false` for a repeat and carries on.'''],
+]
+
+[[mcq]]
+id = "your-part"
+after = "Keep what you bring"
+ask = '''Your agent suggests replacing your one-screen grocery list with accounts, profiles and settings. What do you have to contribute that it cannot?'''
+right = ['''Knowing how your flat actually uses the list''', '''The value of the change depends on real habits and on what you are willing to put up with.''']
+wrong = [
+  ['''Knowing more Java syntax than it has seen''', '''Syntax is not where your advantage lies.'''],
+  ['''Typing the new classes faster than it can''', '''Speed of typing does not decide whether the change is wanted.'''],
+  ['''Accepting the plan, since it looks complete''', '''That gives up your contribution. A complete plan can still be the wrong one for you.'''],
+]
+
+[[mcq]]
+id = "teach-note"
+after = "Keep what you bring"
+ask = '''You keep receiving full solutions when you wanted to practise. Which note for your agent fixes this best?'''
+right = ['''Give one hint, then wait for me to try before more''', '''It says what to do and when, so the next step is yours.''']
+wrong = [
+  ['''Please teach me well and help me to learn things''', '''This names a wish and no behaviour that the agent could follow.'''],
+  ['''Give shorter solutions with fewer comments in them''', '''A shorter solution is still a solution.'''],
+  ['''Never talk about code unless I paste some of mine''', '''This limits the topic without changing how much is given away.'''],
+]
+
+# ---- recall
+
+[[mcq]]
+id = "r-growth"
+recall = true
+ask = '''Your agent has added streaks to your workout log. You want to know whether you understand the rule well enough to change it. Which test is best?'''
+right = ['''Predict the streak for some odd cases, then run them''', '''A missed day, today not yet logged and an empty log will each show whether your picture of the rule matches the code.''']
+wrong = [
+  ['''Read the reply that described the streak a second time''', '''Following a description is easier than knowing what the code does in a particular case.'''],
+  ['''Check that today\'s streak matches what you expected''', '''One ordinary case can agree with many wrong ideas of the rule.'''],
+  ['''Count the lines of the method and see that it is short''', '''Short code can hold a subtle condition. Length tells you nothing about your understanding.'''],
+]
+
+[[mcq]]
+id = "r-smooth"
+recall = true
+ask = '''Your agent explains confidently that `==` compares the letters of two strings. What do you do?'''
+code = '''
+String a = new String("go");
+String b = new String("go");
+System.out.println(a == b);
+'''
+verify = "output"
+prints = "false"
+right = ['''Run a small case, which prints `false`''', '''`==` asks whether both refer to the same object. A short experiment settles a surprising claim.''']
+wrong = [
+  ['''Believe it, since it sounded certain''', '''Confidence is not evidence. Here the claim is wrong.'''],
+  ['''Believe it, as both say the same word''', '''Equal letters are what `equals` checks. These are two separate objects.'''],
+  ['''Distrust all its explanations from now''', '''One mistake calls for checking claims, not for giving up the help.'''],
+]
+
+[[mcq]]
+id = "r-hint"
+recall = true
+ask = '''You are stuck on a bug late at night and want to learn to find such bugs. Which request serves that?'''
+right = ['''Ask me what I would check first, then guide me''', '''You practise the finding, with help when your choice leads nowhere.''']
+wrong = [
+  ['''Find the bug, fix it and tell me that it works''', '''The bug goes away and you learn nothing about finding the next one.'''],
+  ['''Show me the fixed method so that I can copy it''', '''Seeing the answer skips the search, which was what you wanted to practise.'''],
+  ['''List every bug that a Java program could have''', '''A general list does not train you on the clues in front of you.'''],
+]
+
+[[mcq]]
+id = "r-reference"
+recall = true
+ask = '''Predict first. What does this print?'''
+code = '''
+int[] a = {1, 2};
+int[] b = a;
+b[0] = 9;
+System.out.println(a[0]);
+'''
+verify = "output"
+right = ['''`9`''', '''`b = a` copies the reference, so there is one array with two names.''']
+wrong = [
+  ['''`1`''', '''This treats `b = a` as making a second array. No `new` runs on that line.'''],
+  ['''`2`''', '''Index 0 is the first element, and it was replaced by 9.'''],
+  ['''`0`''', '''Nothing resets an element. It holds what was last assigned.'''],
+]
+
+[[type]]
+id = "predict-first"
+after = "Predict, then run"
+ask = '''What does this print? Decide before you check.'''
+code = '''
+int halve(int n) {
+  if (n == 1) {
+    return 0;
+  }
+  return 1 + halve(n / 2);
+}
+System.out.println(halve(20));
+'''
+verify = "output"
+answers = ["4"]
+why = '''The argument goes 20, 10, 5, 2, 1, using integer division. Four calls add 1 each before the base case returns 0.'''
+
+[[code]]
+id = "rewrite-sum"
+after = "Rewrite it your way"
+title = "Say it as a loop"
+kind = "function"
+prompt = '''
+Write `longTotal(List<Integer> minutes)` with a loop. It does the job of `filter(m -> m >= 30)` followed by a sum: add up only the sessions of 30 minutes or more.
+'''
+starter = '''
+int longTotal(List<Integer> minutes) {
+  return 0;
+}
+'''
+solution = '''
+int longTotal(List<Integer> minutes) {
+  int total = 0;
+  for (int m : minutes) {
+    if (m >= 30) {
+      total += m;
+    }
+  }
+  return total;
+}
+'''
+hint = '''The filter is an `if`, and the sum is a variable that grows.'''
+takeaway = '''If you can write a pipeline as a loop, you know what every step does.'''
+[[code.tests]]
+run = '''System.out.println(longTotal(List.of(10, 30, 45)));'''
+expect = "75"
+[[code.tests]]
+run = '''System.out.println(longTotal(List.of(29, 5)));'''
+expect = "0"
+
+[[code]]
+id = "unpack-method"
+after = "Ask about choices"
+title = "Explain it by rewriting"
+kind = "function"
+prompt = '''
+This method should return the longest word, choosing the first one when lengths tie. As written it is hard to read and picks the last of a tie. Rewrite it clearly and correctly. The list is never empty.
+'''
+starter = '''
+String longest(List<String> w) {
+  String r = w.get(0);
+  for (String s : w) if (s.length() >= r.length()) r = s;
+  return r;
+}
+'''
+solution = '''
+String longest(List<String> words) {
+  String best = words.get(0);
+  for (String word : words) {
+    if (word.length() > best.length()) {
+      best = word;
+    }
+  }
+  return best;
+}
+'''
+hint = '''Which comparison replaces the current best only when a word is strictly longer?'''
+takeaway = '''Writing it in clear steps shows the one comparison that decides ties.'''
+[[code.tests]]
+run = '''System.out.println(longest(List.of("oak", "elm")));'''
+expect = "oak"
+[[code.tests]]
+run = '''System.out.println(longest(List.of("fir", "maple", "beech")));'''
+expect = "maple"

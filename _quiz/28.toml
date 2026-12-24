@@ -1,0 +1,409 @@
+[[mcq]]
+id = "why-direct-access"
+after = "An object anyone can break"
+ask = '''A class `Oven` has the field `int degrees` with no modifier in front of it. A bug report says an oven was set to -40. Why is this bug hard to find?'''
+right = ['''Any code with an `Oven` could have done it''', '''An open field can be assigned from anywhere, so every line that touches an `Oven` is a suspect. With a private field, only the class itself would need checking.''']
+wrong = [
+  ['''Fields change on their own over time''', '''A field changes only when some code assigns to it. The difficulty is that this code could be anywhere.'''],
+  ['''The compiler hides the line that did it''', '''Nothing is hidden. The assignment is an ordinary statement that compiles, which is why nobody was warned.'''],
+  ['''An `int` field cannot hold negative values''', '''An `int` holds negative numbers without trouble. It is the oven, not the type, that makes -40 nonsense.'''],
+]
+
+[[mcq]]
+id = "private-outside"
+after = "`public` and `private`"
+ask = '''Which line does **not** compile?'''
+code = '''
+public class Lamp {
+  private boolean on = false;
+
+  public void press() {
+    on = !on;
+  }
+}
+Lamp desk = new Lamp();
+desk.press();
+desk.on = true;
+'''
+verify = "error"
+error_line = 10
+right = ['''`desk.on = true;`''', '''`on` is private and this line is outside the class `Lamp`. The compiler rejects reading as well as writing it from here.''']
+wrong = [
+  ['''`on = !on;`''', '''This line is inside `Lamp`. A class can always use its own private fields.'''],
+  ['''`desk.press();`''', '''`press` is public, so any code can call it, even though the method changes a private field.'''],
+  ['''`private boolean on = false;`''', '''A private field can have a starting value like any other field.'''],
+]
+
+[[mcq]]
+id = "no-modifier"
+after = "`public` and `private`"
+ask = '''A field is declared as `int count;`, with no visibility modifier. What does that mean?'''
+right = ['''Other code nearby can still change it''', '''Without a modifier the field is not private. Other classes in the same package can read and assign it.''']
+wrong = [
+  ['''It is private, because that is the default''', '''Java's default is more open than private. To close a field off you have to write the word `private`.'''],
+  ['''It is a compile error in a public class''', '''Leaving the modifier out is legal everywhere. That is why it is so easy to forget.'''],
+  ['''Its value cannot be changed later''', '''Visibility is about who can use a field. Whether its value can change is a separate question.'''],
+]
+
+[[mcq]]
+id = "getter-copy"
+after = "Getters: reading a private field"
+ask = '''What does this print?'''
+code = '''
+public class Jar {
+  private int coins = 5;
+
+  public int getCoins() {
+    return coins;
+  }
+}
+Jar jar = new Jar();
+int n = jar.getCoins();
+n = n + 10;
+System.out.println(n + " " + jar.getCoins());
+'''
+verify = "output"
+right = ['''`15 5`''', '''The getter returns the number 5, which is stored in `n`. Changing `n` afterwards has no effect on the field inside the jar.''']
+wrong = [
+  ['''`15 15`''', '''This treats `n` as a second name for the field. It is a separate `int` that received a copy of the value.'''],
+  ['''`5 5`''', '''`n` is an ordinary variable, so `n = n + 10` does change it.'''],
+  ['''`15 0`''', '''Reading a field does not empty it. The jar still has its 5 coins.'''],
+]
+
+[[type]]
+id = "boolean-getter"
+after = "Getters: reading a private field"
+ask = '''A class has the field `private boolean visible;`. By convention, what is the name of its getter? Give only the name.'''
+answers = ["isVisible", "isVisible()"]
+why = '''Getters for `boolean` fields start with `is` instead of `get`, so that a call reads like a question: `if (window.isVisible())`.'''
+
+[[mcq]]
+id = "setter-refuses"
+after = "Setters: changing it on your terms"
+ask = '''What does this print?'''
+code = '''
+public class Volume {
+  private int level = 3;
+
+  public int getLevel() {
+    return level;
+  }
+
+  public void setLevel(int setLevel) {
+    if (setLevel >= 0 && setLevel <= 10) {
+      level = setLevel;
+    }
+  }
+}
+Volume tv = new Volume();
+tv.setLevel(10);
+tv.setLevel(11);
+System.out.println(tv.getLevel());
+'''
+verify = "output"
+right = ['''`10`''', '''10 is in range, so it is stored. 11 fails the check, the body of the `if` is skipped, and the field keeps its last good value.''']
+wrong = [
+  ['''`11`''', '''The setter compares the new value with the limits before storing it, and 11 is above 10.'''],
+  ['''`3`''', '''A refused call does not undo the earlier one. The field was already changed to 10.'''],
+  ['''`0`''', '''Nothing resets the field. When the check fails, the setter does nothing at all.'''],
+]
+
+[[mcq]]
+id = "constructor-gap"
+after = "Setters: changing it on your terms"
+ask = '''`Tank` should never hold less than 0 liters. How can that rule still be broken?'''
+code = '''
+public class Tank {
+  private int liters;
+
+  public Tank(int setLiters) {
+    liters = setLiters;
+  }
+
+  public void setLiters(int setLiters) {
+    if (setLiters >= 0) {
+      liters = setLiters;
+    }
+  }
+}
+'''
+verify = "compiles"
+right = ['''By writing `new Tank(-5)`''', '''The constructor stores its parameter without checking it. A rule holds only if every place that writes the field applies it.''']
+wrong = [
+  ['''By calling `setLiters(-5)`''', '''The setter checks for this. -5 is not at least 0, so the field stays as it was.'''],
+  ['''By assigning `tank.liters = -5` outside''', '''`liters` is private, so this line does not compile outside the class.'''],
+  ['''By calling `setLiters(0)` two times''', '''0 is allowed, and repeating the call stores the same valid value again.'''],
+]
+
+[[code]]
+id = "guard-battery"
+after = "Setters: changing it on your terms"
+title = "Add a setter that says no"
+kind = "function"
+prompt = '''
+`Battery` stores a charge from 0 to 100. Write its setter, `setCharge`, so that:
+
+- a value from 0 to 100 is stored,
+- a value above 100 stores 100,
+- a negative value is ignored.
+'''
+starter = '''
+public class Battery {
+  private int charge = 50;
+
+  public int getCharge() {
+    return charge;
+  }
+
+  public void setCharge(int setCharge) {
+    charge = setCharge;
+  }
+}
+'''
+solution = '''
+public class Battery {
+  private int charge = 50;
+
+  public int getCharge() {
+    return charge;
+  }
+
+  public void setCharge(int setCharge) {
+    if (setCharge > 100) {
+      charge = 100;
+    } else if (setCharge >= 0) {
+      charge = setCharge;
+    }
+  }
+}
+'''
+hint = '''There are three cases, and in one of them the method does nothing. An `if` with an `else if` and no final `else` covers that.'''
+takeaway = '''A setter is where a class enforces its rules. If it only copies the value, it protects nothing.'''
+[[code.tests]]
+run = '''Battery b = new Battery();
+b.setCharge(80);
+System.out.println(b.getCharge());'''
+expect = "80"
+[[code.tests]]
+run = '''Battery b = new Battery();
+b.setCharge(250);
+System.out.println(b.getCharge());'''
+expect = "100"
+[[code.tests]]
+run = '''Battery b = new Battery();
+b.setCharge(-1);
+System.out.println(b.getCharge());'''
+expect = "50"
+[[code.tests]]
+run = '''Battery b = new Battery();
+b.setCharge(0);
+System.out.println(b.getCharge());'''
+expect = "0"
+
+[[mcq]]
+id = "what-to-expose"
+after = "Choosing what to expose"
+ask = '''A `LibraryBook` has a private field for its ISBN, which is printed on the cover and never changes. What should the class offer?'''
+right = ['''A getter for the ISBN, but no setter''', '''Other code has good reasons to read an ISBN and none to change it. A getter alone makes the field read-only from outside.''']
+wrong = [
+  ['''Both a getter and a setter for the ISBN''', '''A setter would let any code change a value that should never change. Do not add one out of habit.'''],
+  ['''Neither, because the field is private''', '''Private only means that access goes through methods. Here, reading the value is useful and harmless.'''],
+  ['''A public field, since it never changes''', '''Nothing about a public field prevents an assignment. The class could no longer promise that the ISBN stays the same.'''],
+]
+
+[[mcq]]
+id = "spend-over-set"
+after = "Choosing what to expose"
+ask = '''A `Wallet` offers `spend(int amount)` and has no `setMoney`. What does that design achieve?'''
+right = ['''Every change goes through a rule in the class''', '''`spend` can refuse an amount that is too large, so the wallet decides what is allowed. A plain setter would leave that to each caller.''']
+wrong = [
+  ['''The amount of money can never change''', '''It does change, each time `spend` succeeds. What outside code cannot do is choose the new amount freely.'''],
+  ['''The money field no longer has to be private''', '''The field still has to be private. Otherwise other code could skip `spend` and assign it directly.'''],
+  ['''The program runs faster without a setter''', '''Speed is not the reason. The benefit is that one method holds the rule.'''],
+]
+
+[[mcq]]
+id = "change-inside"
+after = "Changing the inside later"
+ask = '''`Timer` stores `private int seconds`, and other classes call `getMinutes()`, which returns `seconds / 60`. The author now wants to store minutes instead. What has to change outside the class?'''
+right = ['''Nothing, if `getMinutes()` still works''', '''Other code only depends on the public method. The class can store whatever it likes, as long as that method keeps giving the same answers.''']
+wrong = [
+  ['''Every call to `getMinutes()`''', '''The calls stay valid because the method keeps its name and its meaning. Only its body changes, inside the class.'''],
+  ['''Every use of the `seconds` field''', '''The field is private, so there are no uses of it outside the class.'''],
+  ['''Every `new Timer()` in the program''', '''Creating an object does not mention its private fields. The way they are stored is invisible from outside.'''],
+]
+
+[[code]]
+id = "hide-the-count"
+after = "Mistakes to watch for"
+title = "Close the back door"
+kind = "function"
+prompt = '''
+This turnstile counts visitors, but its class is written badly: the field is open, and the `reset` method that only a manager should use does not check anything.
+
+1. Make `visitors` private and add the getter `getVisitors`.
+2. Change `reset` so that it takes an `int code`. It sets the count to 0 only when the code is 4711.
+'''
+starter = '''
+public class Turnstile {
+  int visitors = 0;
+
+  public void push() {
+    visitors = visitors + 1;
+  }
+
+  public void reset() {
+    visitors = 0;
+  }
+}
+'''
+solution = '''
+public class Turnstile {
+  private int visitors = 0;
+
+  public void push() {
+    visitors = visitors + 1;
+  }
+
+  public int getVisitors() {
+    return visitors;
+  }
+
+  public void reset(int code) {
+    if (code == 4711) {
+      visitors = 0;
+    }
+  }
+}
+'''
+starter_broken = true
+hint = '''The tests call `getVisitors()` and `reset(...)` with a number, so the starter does not even compile with them yet. Add those first.'''
+takeaway = '''Private fields and public methods: other code asks, and the class decides.'''
+[[code.tests]]
+run = '''Turnstile t = new Turnstile();
+t.push();
+t.push();
+System.out.println(t.getVisitors());'''
+expect = "2"
+[[code.tests]]
+run = '''Turnstile t = new Turnstile();
+t.push();
+t.reset(1234);
+System.out.println(t.getVisitors());'''
+expect = "1"
+[[code.tests]]
+run = '''Turnstile t = new Turnstile();
+t.push();
+t.reset(4711);
+System.out.println(t.getVisitors());'''
+expect = "0"
+
+[[mcq]]
+id = "same-class-access"
+after = "Mistakes to watch for"
+ask = '''What happens with this code?'''
+code = '''
+public class Runner {
+  private int seconds;
+
+  public Runner(int setSeconds) {
+    seconds = setSeconds;
+  }
+
+  public int gapTo(Runner other) {
+    return other.seconds - seconds;
+  }
+}
+Runner a = new Runner(50);
+Runner b = new Runner(62);
+System.out.println(a.gapTo(b));
+'''
+verify = "output"
+prints = "12"
+right = ['''It prints `12`''', '''`gapTo` is inside `Runner`, so it can read the private field of any `Runner`, including the one passed in. The gap is 62 - 50.''']
+wrong = [
+  ['''It fails, because `other.seconds` is private''', '''`private` keeps out other classes, not other objects. This line is inside `Runner`, so it is allowed.'''],
+  ['''It prints `-12`''', '''Inside `gapTo`, plain `seconds` belongs to `a`, the object the method was called on. So the result is 62 - 50, not 50 - 62.'''],
+  ['''It prints `0`''', '''`other` is the runner `b`, not another name for `a`. The two objects have their own values.'''],
+]
+
+# ---- recall
+
+[[mcq]]
+id = "r-shadowed-field"
+recall = true
+ask = '''What does this print?'''
+code = '''
+public class Bin {
+  private int items = 1;
+
+  public void setItems(int items) {
+    items = items;
+  }
+
+  public int getItems() {
+    return items;
+  }
+}
+Bin bin = new Bin();
+bin.setItems(9);
+System.out.println(bin.getItems());
+'''
+verify = "output"
+right = ['''`1`''', '''Inside `setItems`, the name `items` means the parameter on both sides of the `=`. The parameter is assigned to itself and the field never changes.''']
+wrong = [
+  ['''`9`''', '''This is what the setter was meant to do. Because the parameter has the same name as the field, the field is never touched.'''],
+  ['''`0`''', '''The field was given the starting value 1, and nothing here sets it to 0.'''],
+  ['''Nothing, it does not compile''', '''Assigning a variable to itself is legal. The compiler accepts it, and the bug stays silent.'''],
+]
+
+[[mcq]]
+id = "r-which-private"
+recall = true
+ask = '''A `Player` class has the four members below. Which one should be private?'''
+right = ['''`int clampToRange(int value)`, used by two setters''', '''A helper that exists only to support other methods is an inside detail. Keeping it private means it can be changed or removed freely.''']
+wrong = [
+  ['''`int getScore()`, called by the scoreboard''', '''Another class calls this one, so making it private would stop that class from compiling.'''],
+  ['''`Player(String setName)`, called by the menu''', '''If the constructor is private, no other class can create a `Player`.'''],
+  ['''`void heal(int points)`, called by the potions''', '''This describes an action that other classes need to request, so it is part of the public side.'''],
+]
+
+[[mcq]]
+id = "r-trust"
+recall = true
+ask = '''`Elevator` has a private field `floor`, and the only method that assigns it checks for floors 1 to 9. How much code must you read to be sure that `floor` is never 12?'''
+right = ['''Only the class `Elevator`''', '''Code outside the class cannot assign a private field. If every assignment inside the class is checked, the rule holds for the whole program.''']
+wrong = [
+  ['''Every class that creates an `Elevator`''', '''Those classes can call its public methods, but they cannot assign `floor` themselves.'''],
+  ['''Every class that calls its getter''', '''A getter hands out a value. No caller can change the field through it.'''],
+  ['''The entire program, to be certain''', '''This would be true for a public field. Making the field private is what removes the need.'''],
+]
+
+[[mcq]]
+id = "r-getter-computes"
+recall = true
+ask = '''What does this print?'''
+code = '''
+public class Trip {
+  private int hours = 2;
+  private int minutes = 30;
+
+  public int getTotalMinutes() {
+    return hours * 60 + minutes;
+  }
+
+  public void addMinutes(int more) {
+    minutes = minutes + more;
+  }
+}
+Trip trip = new Trip();
+trip.addMinutes(45);
+System.out.println(trip.getTotalMinutes());
+'''
+verify = "output"
+right = ['''`195`''', '''The getter calculates its answer each time it is called, from the current fields: 2 * 60 + 75. No field called `totalMinutes` has to exist.''']
+wrong = [
+  ['''`150`''', '''This is the total before the 45 minutes were added. The getter uses the values at the time of the call.'''],
+  ['''`75`''', '''This is only the `minutes` field. The getter also counts the two hours.'''],
+  ['''`0`''', '''There is no field named `totalMinutes`, but a getter does not need one. It can return any value it calculates.'''],
+]

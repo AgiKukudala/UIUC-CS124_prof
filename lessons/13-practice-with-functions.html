@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="cs124-token" content="__CS124_TOKEN__">
+<title>Practice with Functions: Java lesson and practice | CS 124 UIUC</title>
+<meta name="description" content="Write complete array methods of your own, using the enhanced for loop where it fits, an index where it does not, and early return to finish as soon as you…">
+<link rel="canonical" href="https://agikukudala.github.io/UIUC-CS124_prof/lessons/13-practice-with-functions.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Practice with Functions: Java lesson and practice | CS 124 UIUC">
+<meta property="og:url" content="https://agikukudala.github.io/UIUC-CS124_prof/lessons/13-practice-with-functions.html">
+<meta property="og:image" content="https://agikukudala.github.io/UIUC-CS124_prof/docs/question.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="Write complete array methods of your own, using the enhanced for loop where it fits, an index where it does not, and early return to finish as soon as you…">
+<script>try{var t=localStorage.getItem('cs124:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body class="lesson" data-lesson="13">
+<header class="topbar">
+  <a class="brand" href="../index.html"><strong>CS 124</strong><span>Study site</span></a>
+  <nav aria-label="Site">
+    <a href="../index.html">Lessons</a>
+    <a href="../review.html">Review<span class="badge" data-due hidden></span></a>
+    <a href="../playground.html">Playground</a>
+    <a href="../proficiency-exam.html">Prof exam</a>
+  </nav>
+  <div class="tools">
+    <span class="compiler" data-compiler><i></i><span>Compiler</span></span>
+    <button class="theme" type="button" data-theme-toggle aria-label="Switch between light and dark mode"><i aria-hidden="true"></i></button>
+  </div>
+</header>
+<div class="offline" data-offline hidden></div>
+
+<div class="layout">
+  <aside class="toc" aria-label="On this page">
+    <p class="tag">Reading</p><ol><li><a href="#from-a-sentence-to-a-method" data-marks=""><span>From a sentence to a method</span></a></li><li><a href="#the-enhanced-for-loop" data-marks="q:13.each-is-value q:13.loop-header c:13.sum-positive"><span>The enhanced for loop</span></a></li><li><a href="#when-it-does-not-fit" data-marks="q:13.no-write q:13.needs-index c:13.has-rise"><span>When it does not fit</span></a></li><li><a href="#comparing-mirror-positions" data-marks="q:13.mirror-bound q:13.mirror-turns"><span>Comparing mirror positions</span></a></li><li><a href="#writing-a-complete-method" data-marks="q:13.plan-signature q:13.zero-start"><span>Writing a complete method</span></a></li><li><a href="#returning-early" data-marks="q:13.guard-fall q:13.stop-early"><span>Returning early</span></a></li><li><a href="#recap" data-marks=""><span>Recap</span></a></li></ol>
+    <p class="tag">Then</p><ol><li><a href="#drill" data-marks="q:13.r-else-false q:13.r-count-pairs q:13.r-break-enhanced q:13.r-fall-off"><span>Drill</span></a></li></ol>
+    <p class="tag">In VS Code</p><ol><li><a href="#problem-1" data-pmark="13-1"><span>Applause Meter</span></a></li><li><a href="#problem-2" data-pmark="13-2"><span>Overdraft Day</span></a></li><li><a href="#problem-3" data-pmark="13-3"><span>Bracelet Repair</span></a></li><li><a href="#problem-4" data-pmark="13-4"><span>Snack Poll</span></a></li></ol>
+  </aside>
+  <main>
+    <header class="lesson-head">
+      <p class="eyebrow">Week 3, lesson 13 of 70</p>
+      <h1>Practice with Functions</h1>
+      <p class="lede">Write complete array methods of your own, using the enhanced for loop where it fits, an index where it does not, and early return to finish as soon as you can.</p>
+    </header>
+    <section class="warmup" data-warmup hidden></section>
+    <article class="prose tutorial">
+<h2 id="from-a-sentence-to-a-method">From a sentence to a method</h2>
+<p>So far you have mostly met finished methods, or filled in parts of them. Now the job is the whole thing: someone describes what they need in a sentence or two, and you produce a method that does it for every input, including the awkward ones. That takes a few tools used with judgement, and a habit of thinking about the awkward inputs before they surprise you.</p>
+<p>A method is complete when it meets its description for all the arguments a caller is allowed to pass, not only for the one you happened to try. A description that says "an array of scores" allows an empty array, an array with a single score, and one where every score is the same, unless it says otherwise. It helps to picture someone else calling your method who has not read its body and only knows what it promises.</p>
+<h2 id="the-enhanced-for-loop">The enhanced for loop</h2>
+<p>Many loops over an array use the index for one purpose only: to fetch the next element. Java has a shorter loop for that case, the <strong>enhanced <code>for</code> loop</strong>:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">minutes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mi">12</span><span class="p">,</span><span class="w"> </span><span class="mi">45</span><span class="p">,</span><span class="w"> </span><span class="mi">30</span><span class="p">};</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">total</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">m</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">minutes</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">total</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">total</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">m</span><span class="p">;</span>
+<span class="p">}</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">total</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>87</pre></div>
+<p>Read <code>for (int m : minutes)</code> as "for each <code>int</code> <code>m</code> in <code>minutes</code>". On the first pass <code>m</code> is 12, then 45, then 30. There is no counter, no condition and no <code>i++</code>, so there is nothing to get off by one.</p>
+<p>The type in front must suit the elements: an array of <code>double</code> needs <code>for (double d : prices)</code>. The variable exists only inside the loop body.</p>
+<p><code>break</code> and <code>continue</code> work here as in other loops, and so does <code>return</code>:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">boolean</span><span class="w"> </span><span class="nf">contains</span><span class="p">(</span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">values</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">target</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">v</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">values</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">v</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">target</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">lockers</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mi">14</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">22</span><span class="p">};</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">contains</span><span class="p">(</span><span class="n">lockers</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">contains</span><span class="p">(</span><span class="n">lockers</span><span class="p">,</span><span class="w"> </span><span class="mi">9</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>true
+false</pre></div>
+<p><code>contains</code> returns <code>true</code> from inside the loop as soon as it meets a match, so later elements are never looked at. It returns <code>false</code> only after the loop, when every element has been seen and none matched. No index appears anywhere, because the question is only whether the value occurs.</p>
+<p>The enhanced loop says what you mean more directly than a counting loop does. A reader who sees <code>for (int v : values)</code> knows at once that every element is visited, in order, and that nothing in the loop depends on position. With the counting form they would have to read the header to be sure it does not start late, stop early or skip.</p>
+<section class="deck" data-deck="13.each-is-value 13.loop-header" aria-label="Check yourself"></section><section class="exercise" id="ex-sum-positive" data-exercise="13.sum-positive" aria-label="Exercise"></section>
+<h2 id="when-it-does-not-fit">When it does not fit</h2>
+<p>The loop variable is a <strong>copy</strong> of the element. Assigning to it changes nothing in the array:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">stock</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="mi">8</span><span class="p">};</span>
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">item</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">stock</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">item</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">item</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">10</span><span class="p">;</span>
+<span class="p">}</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">stock</span><span class="o">[</span><span class="mi">0</span><span class="o">]</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">stock</span><span class="o">[</span><span class="mi">1</span><span class="o">]</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>5 8</pre></div>
+<p>To change elements, you need <code>stock[i] = ...</code> and therefore an index. That is one of several jobs the enhanced loop cannot do:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>You need to</th>
+<th>Why an index is required</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Change the array</td>
+<td>You must write to <code>a[i]</code></td>
+</tr>
+<tr>
+<td>Report where something is</td>
+<td>The loop variable holds the value, not the position</td>
+</tr>
+<tr>
+<td>Look at neighbors</td>
+<td>You need <code>a[i - 1]</code> or <code>a[i + 1]</code></td>
+</tr>
+<tr>
+<td>Walk two arrays together</td>
+<td>One index reaches into both</td>
+</tr>
+<tr>
+<td>Go backwards or skip elements</td>
+<td>The enhanced loop always visits all, front to back</td>
+</tr>
+</tbody>
+</table></div>
+<p>None of this makes the enhanced loop second best. It is the right choice for totals, counts, largest and smallest values, and yes-or-no questions about single elements. If you find yourself adding a counter variable beside it just to know where you are, switch to the counting loop, which already has that counter built in.</p>
+<p>Neighbors deserve care, because the loop bounds change with them. To compare each element with the one before it, start at 1, since index 0 has nothing before it:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="nf">countDrops</span><span class="p">(</span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">prices</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">drops</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">prices</span><span class="p">.</span><span class="na">length</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">prices</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">prices</span><span class="o">[</span><span class="n">i</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="o">]</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">drops</span><span class="o">++</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">drops</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">week</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mi">9</span><span class="p">,</span><span class="w"> </span><span class="mi">7</span><span class="p">,</span><span class="w"> </span><span class="mi">8</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">};</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">countDrops</span><span class="p">(</span><span class="n">week</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>2</pre></div>
+<div class="admonition tip">
+<p class="admonition-title">Choosing a loop</p>
+<p>Ask whether the body mentions the position in any way. If it only needs the values, use the enhanced loop. Otherwise use the counting loop.</p>
+</div>
+<section class="deck" data-deck="13.no-write 13.needs-index" aria-label="Check yourself"></section><section class="exercise" id="ex-has-rise" data-exercise="13.has-rise" aria-label="Exercise"></section>
+<h2 id="comparing-mirror-positions">Comparing mirror positions</h2>
+<p>A related pattern pairs each element with its <strong>mirror position</strong>: the first with the last, the second with the second to last, and so on. In an array <code>a</code>, the mirror of index <code>i</code> is <code>a.length - 1 - i</code>.</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>index      0    1    2    3    4
+value    [ 6 |  2 |  9 |  2 |  6 ]
+           |    |         |    |
+           |    +---------+    |
+           +-------------------+
+pairs: (0, 4)  (1, 3)  and index 2 is its own mirror</code></pre></div>
+<p>To check whether an array reads the same in both directions, compare the pairs. Only the first half of the indices is needed, because each comparison covers two elements:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">boolean</span><span class="w"> </span><span class="nf">isSymmetric</span><span class="p">(</span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">a</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">a</span><span class="p">.</span><span class="na">length</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">2</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">a</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">a</span><span class="o">[</span><span class="n">a</span><span class="p">.</span><span class="na">length</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">i</span><span class="o">]</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">even</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">};</span>
+<span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">odd</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mi">6</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">9</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">};</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">isSymmetric</span><span class="p">(</span><span class="n">even</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">isSymmetric</span><span class="p">(</span><span class="n">odd</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>true
+false</pre></div>
+<p>With five elements, <code>a.length / 2</code> is 2, so the loop checks indices 0 and 1. The middle element has no partner and needs no check.</p>
+<p>It is worth tracing the bound for an even and an odd length. Four elements give <code>4 / 2</code>, which is 2: indices 0 and 1 are paired with 3 and 2, and everything is covered. Five elements also give 2, because integer division drops the half. An empty array and an array of one element give 0, so the loop never runs and the method returns <code>true</code>. That is sensible: there is no pair that differs.</p>
+<p>The same pairing is used to reverse an array in place, by swapping each pair instead of comparing it. The half-way bound matters even more there.</p>
+<section class="deck" data-deck="13.mirror-bound 13.mirror-turns" aria-label="Check yourself"></section>
+<h2 id="writing-a-complete-method">Writing a complete method</h2>
+<p>When a task arrives as words, settle these things before writing the loop:</p>
+<ol>
+<li><strong>The signature.</strong> What goes in, what comes out, and what is the method called? "Which day was warmest" returns a position (<code>int</code>), "how warm was it" returns a value.</li>
+<li><strong>The special inputs.</strong> What should happen for an empty array, for one element, for ties?</li>
+<li><strong>An example worked by hand</strong>, with the expected result written down.</li>
+</ol>
+<p>Then write the code. Suppose the task is: "return the largest gap between one reading and the next, or 0 if there are fewer than two readings."</p>
+<p>Reading that carefully settles the signature, <code>int biggestJump(int[] readings)</code>, and the special inputs. A "gap" has no direction, so a fall of 9 counts the same as a rise of 9. For the worked example, take 60, 64, 55, 57: the gaps are 4, 9 and 2, so the answer is 9.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="nf">biggestJump</span><span class="p">(</span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">readings</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">biggest</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">readings</span><span class="p">.</span><span class="na">length</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">jump</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">readings</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">readings</span><span class="o">[</span><span class="n">i</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="o">]</span><span class="p">;</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">jump</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">jump</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">-</span><span class="n">jump</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">jump</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">biggest</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">biggest</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">jump</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">biggest</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">temps</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mi">60</span><span class="p">,</span><span class="w"> </span><span class="mi">64</span><span class="p">,</span><span class="w"> </span><span class="mi">55</span><span class="p">,</span><span class="w"> </span><span class="mi">57</span><span class="p">};</span>
+<span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">single</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mi">70</span><span class="p">};</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">biggestJump</span><span class="p">(</span><span class="n">temps</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">biggestJump</span><span class="p">(</span><span class="n">single</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>9
+0</pre></div>
+<p>The short array needs no <code>if</code> of its own: the loop starts at 1, so it never runs, and the starting value 0 is returned. It is worth checking whether your ordinary code already handles a special case before adding a branch for it.</p>
+<p>Starting a "best so far" at 0 is safe here only because a gap cannot be negative. For the largest <strong>element</strong>, start with the first element instead, and decide separately what an empty array means.</p>
+<section class="deck" data-deck="13.plan-signature 13.zero-start" aria-label="Check yourself"></section>
+<h2 id="returning-early">Returning early</h2>
+<p><code>return</code> ends the method immediately. Use that in two ways.</p>
+<p>First, get special cases out of the way at the top. These opening checks are often called <strong>guard clauses</strong>, and after them the rest of the method can assume an ordinary input:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">double</span><span class="w"> </span><span class="nf">middleValue</span><span class="p">(</span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">sorted</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">sorted</span><span class="p">.</span><span class="na">length</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mf">0.0</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">half</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">sorted</span><span class="p">.</span><span class="na">length</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">2</span><span class="p">;</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">sorted</span><span class="p">.</span><span class="na">length</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">sorted</span><span class="o">[</span><span class="n">half</span><span class="o">]</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="p">(</span><span class="n">sorted</span><span class="o">[</span><span class="n">half</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="o">]</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">sorted</span><span class="o">[</span><span class="n">half</span><span class="o">]</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mf">2.0</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">five</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">8</span><span class="p">,</span><span class="w"> </span><span class="mi">9</span><span class="p">};</span>
+<span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">four</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">8</span><span class="p">};</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">middleValue</span><span class="p">(</span><span class="n">five</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">middleValue</span><span class="p">(</span><span class="n">four</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>4.0
+3.5</pre></div>
+<p>No <code>else</code> is needed after a branch that returns: execution only reaches the next line when the condition was false.</p>
+<p>Second, stop a loop the moment the answer is settled. Here the question is at which visit a punch card becomes full:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="nf">fullAt</span><span class="p">(</span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">stamps</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">needed</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">total</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">stamps</span><span class="p">.</span><span class="na">length</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">total</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">total</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">stamps</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="p">;</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">total</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="n">needed</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="n">i</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">visits</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">};</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">fullAt</span><span class="p">(</span><span class="n">visits</span><span class="p">,</span><span class="w"> </span><span class="mi">7</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">fullAt</span><span class="p">(</span><span class="n">visits</span><span class="p">,</span><span class="w"> </span><span class="mi">20</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>1
+-1</pre></div>
+<p>The first call returns in the second pass and never looks at the rest. The second call runs out of visits, so control reaches the line after the loop.</p>
+<div class="admonition warning">
+<p class="admonition-title">Common mistake: deciding too soon</p>
+<p>An <code>else { return false; }</code> inside a search loop ends the method after the first element. A "not found" answer belongs after the loop.</p>
+</div>
+<section class="deck" data-deck="13.guard-fall 13.stop-early" aria-label="Check yourself"></section>
+<h2 id="recap">Recap</h2>
+<ul>
+<li><code>for (int v : values)</code> visits every element in order and gives you each value.</li>
+<li>Assigning to that variable does not change the array.</li>
+<li>Use an index to write elements, report positions, look at neighbors, walk two arrays or go backwards.</li>
+<li>The mirror of index <code>i</code> is <code>a.length - 1 - i</code>; comparing mirror pairs needs only <code>a.length / 2</code> turns.</li>
+<li>Decide the signature, the special inputs and one worked example before coding.</li>
+<li>Guard clauses handle special cases first. Return from a loop as soon as the answer is certain, and give the "never happened" answer after it.</li>
+</ul>
+    </article>
+    <section class="drill-section" id="drill">
+      <h2>Drill</h2>
+      <p>New questions on what you just read, plus anything you missed on the way and a few from earlier lessons. Misses come back at the end.</p>
+      <div data-drill="13.r-else-false 13.r-count-pairs 13.r-break-enhanced 13.r-fall-off"></div>
+    </section>
+    <section class="problems" id="problems">
+      <h2>Four problems</h2>
+      <p>Do these in VS Code. <strong>Open in VS Code</strong> creates the file with the starting code and both examples, and <strong>Check my file</strong> compiles what you saved and compares the output.</p>
+      
+<article class="problem" id="problem-1" data-key="13-1">
+  <header><p class="eyebrow">Problem 1 <span class="pill easy">Easy</span></p>
+    <h3>Applause Meter</h3>
+    <label class="solved"><input type="checkbox" data-solved="13-1"><span>Solved</span></label></header>
+  <div class="prose"><p>A talent show records the applause for each act in decibels. Write <code>loudest(int[] decibels)</code> that returns the highest reading, or 0 if no act has performed yet. Use an enhanced <code>for</code> loop.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>decibels</code>: one reading for each act.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>The largest reading as an <code>int</code>, or 0 for an empty array.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>int[] show = {71, 88, 64, 80};
+System.out.println(loudest(show));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>88</pre></div></div></div><div class="why"><p>88 is the highest of the four readings.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>int[] empty = new int[0];
+System.out.println(loudest(empty));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>0</pre></div></div></div><div class="why"><p>There are no readings, so the answer is 0.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Every reading is 0 or more.</li>
+<li>The array has between 0 and 100 elements and must not change.</li>
+</ul></div>
+  <div class="vs" data-vs="13-1"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Readings are never negative, so think about what starting value handles the empty array without an extra <code>if</code>.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="nf">loudest</span><span class="p">(</span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">decibels</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">best</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">d</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">decibels</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">d</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">best</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">best</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">d</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">best</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p>Only the values matter, so the enhanced loop is enough. Because no reading is below 0, starting at 0 is safe and also gives the right answer for an empty array, where the loop body never runs.</p></div></details>
+</article>
+<article class="problem" id="problem-2" data-key="13-2">
+  <header><p class="eyebrow">Problem 2 <span class="pill medium">Medium</span></p>
+    <h3>Overdraft Day</h3>
+    <label class="solved"><input type="checkbox" data-solved="13-2"><span>Solved</span></label></header>
+  <div class="prose"><p>A student's account starts with some amount of money. Each day one number is recorded: positive for money coming in, negative for money spent. Write <code>overdraftDay(int start, int[] changes)</code> that returns the <strong>index</strong> of the first day after which the balance is below 0, or -1 if that never happens.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>start</code>: the money in the account before the first day, 0 or more.</li>
+<li><code>changes</code>: the change on each day, in order.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>An index into <code>changes</code>, or -1.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>int[] spring = {-30, 10, -40, 100};
+System.out.println(overdraftDay(50, spring));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>2</pre></div></div></div><div class="why"><p>The balance goes 20, 30, -10. It first drops below 0 on the day at index 2, even though money arrives afterwards.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>int[] autumn = {-25, -25};
+System.out.println(overdraftDay(50, autumn));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>-1</pre></div></div></div><div class="why"><p>The balance reaches exactly 0, which is not below 0.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li><code>changes</code> has between 0 and 365 elements.</li>
+<li>The array must not change.</li>
+<li>Stop as soon as the answer is known.</li>
+</ul></div>
+  <div class="vs" data-vs="13-2"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Keep a running balance. You need to report a position, so choose your loop with that in mind.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="nf">overdraftDay</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">start</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">changes</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">balance</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">start</span><span class="p">;</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">changes</span><span class="p">.</span><span class="na">length</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">balance</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">balance</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">changes</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="p">;</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">balance</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="n">i</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p>The balance is updated before it is checked, so the check is about the state after that day. Returning inside the loop keeps later deposits from hiding the first overdraft. The answer is an index, which is why a counting loop is used.</p></div></details>
+</article>
+<article class="problem" id="problem-3" data-key="13-3">
+  <header><p class="eyebrow">Problem 3 <span class="pill medium">Medium</span></p>
+    <h3>Bracelet Repair</h3>
+    <label class="solved"><input type="checkbox" data-solved="13-3"><span>Solved</span></label></header>
+  <div class="prose"><p>A bracelet is a row of beads, each with a color number. It is balanced when it reads the same from both ends. Write <code>beadsToChange(int[] beads)</code> that returns the smallest number of beads you must recolor to balance it.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>beads</code>: the color number of each bead, from one end to the other.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>The number of beads to recolor, as an <code>int</code>.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>int[] mine = {3, 5, 2, 8, 3};
+System.out.println(beadsToChange(mine));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>1</pre></div></div></div><div class="why"><p>The end beads match. The second bead (5) and the fourth (8) differ, and recoloring one of them fixes it. The middle bead has no partner.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>int[] yours = {1, 2, 3, 4};
+System.out.println(beadsToChange(yours));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>2</pre></div></div></div><div class="why"><p>Neither pair matches, so one bead in each of the two pairs must change.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li><code>beads</code> has between 0 and 100 elements.</li>
+<li>The array must not change. You only count.</li>
+</ul></div>
+  <div class="vs" data-vs="13-3"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Each mismatched mirror pair costs exactly one recoloring. Make sure you visit each pair once, not twice.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="nf">beadsToChange</span><span class="p">(</span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">beads</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">mismatched</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">beads</span><span class="p">.</span><span class="na">length</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">2</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">beads</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">beads</span><span class="o">[</span><span class="n">beads</span><span class="p">.</span><span class="na">length</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">i</span><span class="o">]</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">mismatched</span><span class="o">++</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">mismatched</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p>Every pair of mirror positions is independent, and a pair that differs is fixed by changing one of its two beads. Stopping at <code>beads.length / 2</code> matters: going through the whole array would meet each pair twice and double the answer.</p></div></details>
+</article>
+<article class="problem" id="problem-4" data-key="13-4">
+  <header><p class="eyebrow">Problem 4 <span class="pill hard">Hard</span></p>
+    <h3>Snack Poll</h3>
+    <label class="solved"><input type="checkbox" data-solved="13-4"><span>Solved</span></label></header>
+  <div class="prose"><p>A club votes on which snack to buy. Each vote is a snack number. Write <code>winningSnack(int[] votes)</code> that returns the snack number with the most votes. If several snacks tie, return the one whose first vote came earliest. Return -1 if nobody voted.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>votes</code>: the snack numbers, in the order the votes came in. Any number from 0 up is possible.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>The winning snack <strong>number</strong>, not how many votes it got.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>int[] monday = {4, 7, 7, 2, 4, 7};
+System.out.println(winningSnack(monday));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>7</pre></div></div></div><div class="why"><p>Snack 7 has three votes, more than any other.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>int[] friday = {9, 3, 3, 9};
+System.out.println(winningSnack(friday));
+int[] nobody = new int[0];
+System.out.println(winningSnack(nobody));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>9
+-1</pre></div></div></div><div class="why"><p>9 and 3 have two votes each, and 9 was voted for first. With no votes the answer is -1.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li><code>votes</code> has between 0 and 200 elements, each 0 or more.</li>
+<li>The array must not change.</li>
+<li>Write a helper method that counts the votes for one snack.</li>
+</ul></div>
+  <div class="vs" data-vs="13-4"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>For each vote, ask the helper how many votes that snack has in total. Keep the best snack seen so far, and think about what comparison keeps the earlier one on a tie.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="nf">votesFor</span><span class="p">(</span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">votes</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">snack</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">v</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">votes</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">v</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">snack</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">count</span><span class="o">++</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">count</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">winningSnack</span><span class="p">(</span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">votes</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">winner</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span><span class="p">;</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">most</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">snack</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">votes</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">votesFor</span><span class="p">(</span><span class="n">votes</span><span class="p">,</span><span class="w"> </span><span class="n">snack</span><span class="p">);</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">count</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">most</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">most</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">count</span><span class="p">;</span>
+<span class="w">      </span><span class="n">winner</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">snack</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">winner</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p>The snack numbers can be anything, so instead of one counter per number the method tries each vote's snack as a candidate. The strict <code>&gt;</code> means a later snack must do better to take over, which gives ties to the earliest. With no votes the loop never runs and -1 is returned. A snack with several votes is counted several times over, which is wasteful but harmless here.</p></div></details>
+</article>
+    </section>
+    <nav class="pager" aria-label="Previous and next lesson"><a class="prev" href="12-more-about-functions.html"><span>Previous</span><strong>More About Functions</strong></a><a class="next" href="14-functions-and-algorithms.html"><span>Next lesson</span><strong>Functions and Algorithms</strong></a></nav>
+  </main>
+</div>
+<script src="../assets/manifest.js"></script>
+<script src="../assets/core.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/editor.js"></script>
+<script src="../assets/code.js"></script>
+<script src="../assets/bank/13.js"></script>
+<script src="../assets/lesson.js"></script>
+</body>
+</html>

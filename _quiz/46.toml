@@ -1,0 +1,275 @@
+[[mcq]]
+id = "silence-reads"
+after = "The cost of saying nothing"
+ask = '''Your agent says it will sort the club list by name. You wanted sign-up order but reply nothing. What does the agent have to go on?'''
+right = ['''You saw the plan and did not object''', '''With no reply, nothing it knows has changed, so it goes on with the plan.''']
+wrong = [
+  ['''You are still deciding, so it will hold on''', '''Your thinking is invisible to it. It has no sign that there is anything to wait for.'''],
+  ['''You want the order that is easier to read''', '''It cannot read a preference out of a missing reply. It already has a plan and keeps it.'''],
+  ['''You will correct the result when it is done''', '''It does not know what you intend to do later. It builds what it said it would.'''],
+]
+
+[[mcq]]
+id = "mid-plan"
+after = "Say it when you see it"
+ask = '''The agent's plan says: "I'll assume each category has one expense per month." You buy food many times a month. What do you do now?'''
+right = ['''Say that food is bought many times a month''', '''The fact arrives before any code depends on the assumption, so one decision changes.''']
+wrong = [
+  ['''Let it code, then see if the totals look odd''', '''Now the storage and totals are built on the assumption, and odd totals may not show in a small trial.'''],
+  ['''Approve the plan and raise it in the next step''', '''Approving tells it the assumption is fine. The next step will already rest on it.'''],
+  ['''Gather a complete redesign before you reply''', '''You need only the fact and why it matters. Waiting to design the fix lets the work go on.'''],
+]
+
+[[mcq]]
+id = "disagree-not-dictate"
+after = "Say it when you see it"
+ask = '''The agent's recipe scaler rounds flour to whole cups. Your recipes often use half cups. Which reply corrects it without taking over?'''
+right = ['''`No: flour comes in half cups. Keep the halves.`''', '''It states the fault, the fact behind it and what must be true. How to do that stays with the agent.''']
+wrong = [
+  ['''`Change the int on line 4 to double and recompile.`''', '''This dictates one edit, and it may not be enough if other lines round as well.'''],
+  ['''`Use Math.round on twice the value, then halve it.`''', '''This hands over a recipe for the code and never says what was wrong with the result.'''],
+  ['''`Are you happy with how the flour is being rounded?`''', '''This does not take over, but it does not correct either. "Yes" is a fair answer to it.'''],
+]
+
+[[mcq]]
+id = "late-patch"
+after = "Why late costs more"
+ask = '''A late fix added the `if` to hide a problem. What does this print?'''
+code = '''
+int scaled(int cups, int from, int to) {
+  return cups / from * to;
+}
+
+int shownCups(int cups, int from, int to) {
+  int result = scaled(cups, from, to);
+  if (result == 0) {
+    return 1;
+  }
+  return result;
+}
+System.out.println(shownCups(3, 4, 8));
+'''
+verify = "output"
+right = ['''`1`''', '''`3 / 4` is 0 before the multiplication, and the patch turns that 0 into 1. The true amount for 8 servings is 6.''']
+wrong = [
+  ['''`6`''', '''This would need the multiplication to happen first. As written, the division runs first and loses the value.'''],
+  ['''`0`''', '''`scaled` does return 0, but `shownCups` replaces it with 1.'''],
+  ['''`2`''', '''`3 / 4` is not rounded up to 1 before being multiplied by 8. Integer division drops the fraction.'''],
+]
+
+[[mcq]]
+id = "interrupt"
+after = "Why late costs more"
+ask = '''The agent is editing the third of about eight files, using a wrong date format you just noticed. What is best?'''
+right = ['''Interrupt now and give the right format''', '''Three files can be put right more easily than eight, and nothing more gets built on the mistake.''']
+wrong = [
+  ['''Let it finish so that it sees the whole job''', '''Seeing the whole job does not reveal your format. It only adds five more files to redo.'''],
+  ['''Let it finish, then ask for one large fix''', '''One message still covers eight files of rework, plus anything saved in the wrong format.'''],
+  ['''Fix the three files by hand while it works''', '''It still believes the old format, so it may write over you and will use it in the other five.'''],
+]
+
+[[mcq]]
+id = "plain-correction"
+after = "Say what is wrong, plainly"
+ask = '''The agent counts break time as study time, and you disagree. Which reply should you send?'''
+right = ['''`Breaks must not count. Only add the study blocks.`''', '''It says what is wrong and what is required, so there is nothing to interpret.''']
+wrong = [
+  ['''`Are we totally sure about how breaks are handled?`''', '''A question like this can be answered "yes" with an explanation, and nothing changes.'''],
+  ['''`The totals feel a little off to me, what do you think?`''', '''It hands the judgement back and leaves out the one thing you know: which time should count.'''],
+  ['''`This is not right at all, please try that part again.`''', '''It is clear that you disagree, but not about what. The next try is a guess.'''],
+]
+
+[[mcq]]
+id = "your-own-mistake"
+after = "When it was your mistake"
+ask = '''You asked for dates shown as month/day. Seeing it, you realise your club writes day/month. What should you say?'''
+right = ['''`I told you the wrong order. We need day/month.`''', '''It is quick and clear, and the agent learns the real requirement before more depends on it.''']
+wrong = [
+  ['''`Keep it, and I will tell the members to read it that way.`''', '''Now people carry the cost of your slip, and dates like 03/04 will be misread.'''],
+  ['''`You have the date order wrong, please look at it again.`''', '''It followed your request. Without the new rule it may well keep month/day.'''],
+  ['''`Could dates be a bit friendlier for our members, maybe?`''', '''This hides the change of mind, and "friendlier" does not say which order.'''],
+]
+
+[[mcq]]
+id = "after-correcting"
+after = "Check what was built on it"
+ask = '''You corrected the agent: refunds reduce a total instead of adding to it. It fixed `monthTotal`. What do you ask next?'''
+right = ['''`Which other places treat a refund as spending?`''', '''The same idea may sit in warnings, reports and tests. Asking for those finds them.''']
+wrong = [
+  ['''`Now add the yearly report we talked about.`''', '''New work may copy the old idea from parts that have not been checked.'''],
+  ['''`Is monthTotal definitely correct this time?`''', '''It is the one place already fixed. The risk is in the others.'''],
+  ['''`Explain why you added refunds the first time.`''', '''The history does not find the other places that still carry the mistake.'''],
+]
+
+[[code]]
+id = "fix-both"
+after = "Check what was built on it"
+title = "Fix everything built on it"
+kind = "function"
+prompt = '''
+The log has lines such as `"study 25"` and `"break 5"`. The agent counted every line as study time, and built two methods on that. You corrected it: breaks do not count.
+
+Fix both `studyMinutes` and `sessions`. A session is one `study` line.
+'''
+starter = '''
+int studyMinutes(List<String> log) {
+  int total = 0;
+  for (String line : log) {
+    total += Integer.parseInt(line.split(" ")[1]);
+  }
+  return total;
+}
+
+int sessions(List<String> log) {
+  return log.size();
+}
+'''
+solution = '''
+int studyMinutes(List<String> log) {
+  int total = 0;
+  for (String line : log) {
+    if (line.startsWith("study")) {
+      total += Integer.parseInt(line.split(" ")[1]);
+    }
+  }
+  return total;
+}
+
+int sessions(List<String> log) {
+  int count = 0;
+  for (String line : log) {
+    if (line.startsWith("study")) {
+      count++;
+    }
+  }
+  return count;
+}
+'''
+hint = '''Both methods need to skip the lines that do not start with `study`.'''
+takeaway = '''One wrong idea can sit in several methods. A correction is finished when all of them have changed.'''
+[[code.tests]]
+run = '''System.out.println(studyMinutes(List.of("study 25", "break 5", "study 30")));'''
+expect = "55"
+[[code.tests]]
+run = '''System.out.println(sessions(List.of("study 25", "break 5", "study 30")));'''
+expect = "2"
+[[code.tests]]
+run = '''System.out.println(studyMinutes(List.of("break 10")) + " " + sessions(List.of("break 10")));'''
+expect = "0 0"
+
+[[type]]
+id = "one-constant"
+after = "Check what was built on it"
+ask = '''Fill in the blank so that both results follow the one limit, and a later correction changes a single line.'''
+code = '''
+int limit = 12;
+int signedUp = 9;
+boolean full = signedUp >= limit;
+int left = ____ - signedUp;
+System.out.println(full + " " + left);
+'''
+verify = "fill"
+prints = "false 3"
+answers = ["limit"]
+why = '''Using `limit` instead of writing 12 again means the two results cannot disagree after the limit is changed.'''
+
+[[mcq]]
+id = "unsure-doubt"
+after = "When you are not sure"
+ask = '''You suspect the agent's save code will erase last week's entries, but you are a beginner and are not certain. What is best?'''
+right = ['''Say you suspect it, and ask to see it tried''', '''It tells the agent what worries you and how sure you are, and a trial settles the question.''']
+wrong = [
+  ['''Stay quiet, since it knows Java better''', '''It may know Java well and still have missed this. If you are right, the entries are gone.'''],
+  ['''Wait until next week to see if they vanish''', '''That tests it on your real data, and by then more is built on the save code.'''],
+  ['''Tell it flatly that the code is broken''', '''You do not know that. It may change working code to satisfy a claim you cannot support.'''],
+]
+
+[[code]]
+id = "root-not-patch"
+after = "When you are not sure"
+title = "Remove the patch"
+kind = "function"
+prompt = '''
+`scaled(cups, from, to)` should give the amount for `to` servings as a `double`. It divides too early, and someone later added a special case instead of fixing it. Fix the cause and remove the special case. An amount of 0 cups must stay 0.
+'''
+starter = '''
+double scaled(int cups, int from, int to) {
+  double result = cups / from * to;
+  if (result == 0) {
+    return 1;
+  }
+  return result;
+}
+'''
+solution = '''
+double scaled(int cups, int from, int to) {
+  return (double) cups * to / from;
+}
+'''
+hint = '''Two `int` values divided give an `int`. Make the calculation use `double` before anything is divided.'''
+takeaway = '''Correct the decision that is wrong, and take out the workarounds that grew around it.'''
+[[code.tests]]
+run = '''System.out.println(scaled(3, 4, 8));'''
+expect = "6.0"
+[[code.tests]]
+run = '''System.out.println(scaled(3, 4, 6));'''
+expect = "4.5"
+[[code.tests]]
+run = '''System.out.println(scaled(0, 4, 6));'''
+expect = "0.0"
+
+# ---- recall
+
+[[mcq]]
+id = "r-cheapest"
+recall = true
+ask = '''When is it cheapest to tell an agent that two club events can fall on the same day?'''
+right = ['''When its plan assumes one event a day''', '''Nothing has been written yet, so only the plan changes.''']
+wrong = [
+  ['''When the calendar code has all been written''', '''Every part that stores or shows a day would need reworking.'''],
+  ['''When the first real clash shows up in use''', '''By then saved data may already be wrong, on top of all the code.'''],
+  ['''When it reports that all its tests pass''', '''Those tests were likely written with the same assumption, so they pass and tell you nothing.'''],
+]
+
+[[mcq]]
+id = "r-already-saved"
+recall = true
+ask = '''Your budget tracker has saved a month of amounts with the cents cut off. You now correct the agent. What must your correction also raise?'''
+right = ['''The file already holds wrong amounts''', '''Fixing the code changes only what is saved from now on. The old entries need to be dealt with, and some may not be recoverable.''']
+wrong = [
+  ['''The new code should be written carefully''', '''This adds no fact. The agent still may not think about the month already saved.'''],
+  ['''The old mistake was the agent's own doing''', '''Who made it does not change any data. What matters is what is wrong now.'''],
+  ['''The amounts should use the `double` type''', '''This is one choice of step, and it does not bring back cents that were never saved.'''],
+]
+
+[[mcq]]
+id = "r-pushback"
+recall = true
+ask = '''You say two members can share a name. The agent replies that this "should not be a problem". What next?'''
+right = ['''Ask it to run a case with two same names''', '''A run you can read settles it: either you see why it is fine or the fault appears.''']
+wrong = [
+  ['''Accept that, because it wrote the code''', '''"Should not" is a claim, not a result. You still have a doubt and no evidence.'''],
+  ['''Repeat your message in stronger words''', '''Force adds no information. A concrete case does.'''],
+  ['''Rewrite the class yourself to be safe''', '''You may replace working code, and you still would not know whether there was a fault.'''],
+]
+
+[[mcq]]
+id = "r-two-copies"
+recall = true
+ask = '''The club now allows 40 members, not 30. After your correction only `join` was changed. What does this print?'''
+code = '''
+int members = 30;
+boolean canJoin = members < 40;
+String status = "open";
+if (members >= 30) {
+  status = "full";
+}
+System.out.println(canJoin + " " + status);
+'''
+verify = "output"
+right = ['''`true full`''', '''One line uses the new limit and the other still carries the old one, so the program contradicts itself.''']
+wrong = [
+  ['''`true open`''', '''This is what a complete correction would give. The `if` still compares with 30, and `30 >= 30` holds.'''],
+  ['''`false full`''', '''`canJoin` compares with 40, and 30 is less than 40.'''],
+  ['''`false open`''', '''Both conditions are true here: 30 is below 40 and is also at least 30.'''],
+]

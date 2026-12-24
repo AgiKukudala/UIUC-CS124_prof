@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="cs124-token" content="__CS124_TOKEN__">
+<title>Anonymous Classes: Java lesson and practice | CS 124 UIUC</title>
+<meta name="description" content="Create an object that implements an interface without naming its class, let it use local variables that never change, and return it from a method.">
+<link rel="canonical" href="https://agikukudala.github.io/UIUC-CS124_prof/lessons/43-anonymous-classes.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Anonymous Classes: Java lesson and practice | CS 124 UIUC">
+<meta property="og:url" content="https://agikukudala.github.io/UIUC-CS124_prof/lessons/43-anonymous-classes.html">
+<meta property="og:image" content="https://agikukudala.github.io/UIUC-CS124_prof/docs/question.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="Create an object that implements an interface without naming its class, let it use local variables that never change, and return it from a method.">
+<script>try{var t=localStorage.getItem('cs124:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body class="lesson" data-lesson="43">
+<header class="topbar">
+  <a class="brand" href="../index.html"><strong>CS 124</strong><span>Study site</span></a>
+  <nav aria-label="Site">
+    <a href="../index.html">Lessons</a>
+    <a href="../review.html">Review<span class="badge" data-due hidden></span></a>
+    <a href="../playground.html">Playground</a>
+    <a href="../proficiency-exam.html">Prof exam</a>
+  </nav>
+  <div class="tools">
+    <span class="compiler" data-compiler><i></i><span>Compiler</span></span>
+    <button class="theme" type="button" data-theme-toggle aria-label="Switch between light and dark mode"><i aria-hidden="true"></i></button>
+  </div>
+</header>
+<div class="offline" data-offline hidden></div>
+
+<div class="layout">
+  <aside class="toc" aria-label="On this page">
+    <p class="tag">Reading</p><ol><li><a href="#a-class-you-only-need-once" data-marks=""><span>A class you only need once</span></a></li><li><a href="#writing-an-anonymous-class" data-marks="q:43.body-runs-when q:43.missing-semicolon c:43.anon-even"><span>Writing an anonymous class</span></a></li><li><a href="#what-goes-inside" data-marks="q:43.anon-field-state q:43.extra-method q:43.no-constructor"><span>What goes inside</span></a></li><li><a href="#capturing-local-variables" data-marks="q:43.effectively-final-error q:43.captured-list q:43.captured-term"><span>Capturing local variables</span></a></li><li><a href="#returning-one-from-a-method" data-marks="q:43.factory-separate c:43.anon-capture"><span>Returning one from a method</span></a></li><li><a href="#passing-one-as-an-argument" data-marks="q:43.comparator-direction"><span>Passing one as an argument</span></a></li><li><a href="#named-or-anonymous" data-marks="q:43.needs-two-interfaces"><span>Named or anonymous</span></a></li><li><a href="#recap" data-marks=""><span>Recap</span></a></li></ol>
+    <p class="tag">Then</p><ol><li><a href="#drill" data-marks="q:43.r-parameter-change q:43.r-subclass-override q:43.r-loop-capture q:43.r-two-objects"><span>Drill</span></a></li></ol>
+    <p class="tag">In VS Code</p><ol><li><a href="#problem-1" data-pmark="43-1"><span>Name Tags</span></a></li><li><a href="#problem-2" data-pmark="43-2"><span>Longest First Sorting</span></a></li><li><a href="#problem-3" data-pmark="43-3"><span>Spending Limit</span></a></li><li><a href="#problem-4" data-pmark="43-4"><span>Multiples On Demand</span></a></li></ol>
+  </aside>
+  <main>
+    <header class="lesson-head">
+      <p class="eyebrow">Week 9, lesson 43 of 70</p>
+      <h1>Anonymous Classes</h1>
+      <p class="lede">Create an object that implements an interface without naming its class, let it use local variables that never change, and return it from a method.</p>
+    </header>
+    <section class="warmup" data-warmup hidden></section>
+    <article class="prose tutorial">
+<h2 id="a-class-you-only-need-once">A class you only need once</h2>
+<p>A garden program has an interface for watering schedules, and one corner of the program needs a schedule that nothing else will ever use. Writing it the usual way means inventing a class name, declaring the class somewhere, and then creating one object of it in a different place.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">interface</span> <span class="nc">Schedule</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="nf">litres</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">day</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="kd">class</span> <span class="nc">CactusSchedule</span><span class="w"> </span><span class="kd">implements</span><span class="w"> </span><span class="n">Schedule</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">litres</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">day</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">day</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">10</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">Schedule</span><span class="w"> </span><span class="n">cactus</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">CactusSchedule</span><span class="p">();</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">cactus</span><span class="p">.</span><span class="na">litres</span><span class="p">(</span><span class="mi">20</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>1</pre></div>
+<p>Nothing is wrong with this code, and for a schedule used all over the program it is the right shape. The cost shows when there are many such one-off rules. Each needs its own name and its own place in the file, and the names start to sound alike: <code>CactusSchedule</code>, <code>OtherCactusSchedule</code>, <code>NewSchedule</code>.</p>
+<p>The name <code>CactusSchedule</code> is used once. Someone reading the line that creates the object has to go and find the class to learn what it does.</p>
+<h2 id="writing-an-anonymous-class">Writing an anonymous class</h2>
+<p>An <strong>anonymous class</strong> is a class with no name, declared and instantiated in a single expression. You write <code>new</code>, the interface name, parentheses, and then a class body in braces:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">interface</span> <span class="nc">Schedule</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="nf">litres</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">day</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="n">Schedule</span><span class="w"> </span><span class="n">cactus</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Schedule</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">litres</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">day</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">day</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">10</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">};</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">cactus</span><span class="p">.</span><span class="na">litres</span><span class="p">(</span><span class="mi">20</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">cactus</span><span class="p">.</span><span class="na">litres</span><span class="p">(</span><span class="mi">7</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>1
+0</pre></div>
+<p>Read <code>new Schedule() { ... }</code> as "make an object of a new class that implements <code>Schedule</code>, and here is that class". It does not create an interface, which is still impossible. It creates an object of the unnamed class.</p>
+<p>Compare the two versions. The method inside the braces is exactly the method that was in <code>CactusSchedule</code>. What disappeared is the class name and the separate declaration. The behavior now sits on the line where the object is made, so a reader sees both at once.</p>
+<p>Two details trip people up:</p>
+<ul>
+<li>The whole thing is an <strong>expression</strong>. When it ends a statement, a semicolon follows the closing brace.</li>
+<li>There is no <code>implements</code>. The name after <code>new</code> says which interface is being implemented.</li>
+</ul>
+<p>A type is still needed for the variable. Here it is <code>Schedule</code>, the interface, because there is no class name to write. Everything that accepts a <code>Schedule</code> accepts this object, and code that receives it cannot tell whether its class has a name.</p>
+<p>The contract is the same as for a named class. Every method of the interface must be there, each one marked <code>public</code>.</p>
+<section class="deck" data-deck="43.body-runs-when 43.missing-semicolon" aria-label="Check yourself"></section><section class="exercise" id="ex-anon-even" data-exercise="43.anon-even" aria-label="Exercise"></section>
+<h2 id="what-goes-inside">What goes inside</h2>
+<p>The body of an anonymous class can have fields and several methods, like any class body. A field gives the object its own memory between calls.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">interface</span> <span class="nc">Ticker</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="nf">tick</span><span class="p">();</span>
+<span class="p">}</span>
+
+<span class="n">Ticker</span><span class="w"> </span><span class="n">clock</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Ticker</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">tick</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">count</span><span class="o">++</span><span class="p">;</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">count</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">};</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">clock</span><span class="p">.</span><span class="na">tick</span><span class="p">());</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">clock</span><span class="p">.</span><span class="na">tick</span><span class="p">());</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">clock</span><span class="p">.</span><span class="na">tick</span><span class="p">());</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>1
+2
+3</pre></div>
+<p>Nothing runs when the class body is written. The object is created once, when execution reaches the <code>new</code>, and each method runs only when somebody calls it. In the example, <code>tick</code> runs three times because it is called three times.</p>
+<p>There are two things it cannot have or do:</p>
+<ul>
+<li><strong>No constructor.</strong> A constructor is named after its class, and this class has no name. Give fields their starting values where you declare them.</li>
+<li><strong>No reuse.</strong> You cannot write <code>new</code> for this class again elsewhere, because there is nothing to write.</li>
+</ul>
+<p>You may add methods that the interface does not declare, but only code inside the body can call them. The variable's type is the interface, so from outside only the interface's methods are visible.</p>
+<p>An anonymous class can also <strong>extend a class</strong>. <code>new Parent() { ... }</code> creates an object of an unnamed subclass, which can override methods:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">class</span> <span class="nc">Sign</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">text</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="s">"Open"</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">Sign</span><span class="w"> </span><span class="n">holiday</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Sign</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">text</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="s">"Closed today"</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">};</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">holiday</span><span class="p">.</span><span class="na">text</span><span class="p">());</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>Closed today</pre></div>
+<section class="deck" data-deck="43.anon-field-state 43.extra-method 43.no-constructor" aria-label="Check yourself"></section>
+<h2 id="capturing-local-variables">Capturing local variables</h2>
+<p>The body of an anonymous class can read local variables and parameters from the method around it. This is called <strong>capturing</strong> the variable, and it is what makes these classes so convenient: no constructor is needed to pass the values in.</p>
+<p>There is one rule. A captured local variable must be <strong>effectively final</strong>, which means it is given a value once and never changed afterwards. You do not have to write <code>final</code>. It is enough that you could.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">interface</span> <span class="nc">Check</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">passes</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">score</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="n">threshold</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">70</span><span class="p">;</span>
+<span class="n">Check</span><span class="w"> </span><span class="n">passing</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Check</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">passes</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">score</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">score</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="n">threshold</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">};</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">passing</span><span class="p">.</span><span class="na">passes</span><span class="p">(</span><span class="mi">85</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">passing</span><span class="p">.</span><span class="na">passes</span><span class="p">(</span><span class="mi">60</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>true
+false</pre></div>
+<p>Add an assignment to <code>threshold</code> anywhere in that method, even after the object is created, and the program stops compiling:</p>
+<div class="code bad"><div class="code-bar"><span class="code-lang">Java</span><span class="code-flag">Won't compile</span><button class="run" type="button" data-run>See the error</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">interface</span> <span class="nc">Check</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">passes</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">score</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="n">threshold</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">70</span><span class="p">;</span>
+<span class="n">Check</span><span class="w"> </span><span class="n">passing</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Check</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">passes</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">score</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">score</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="n">threshold</span><span class="p">;</span><span class="w">   </span><span class="c1">// error: must be final or effectively final</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">};</span>
+<span class="n">threshold</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">80</span><span class="p">;</span></code></pre></div>
+<p>Capturing is different from passing an argument. The values that change from call to call arrive as parameters of the method, such as <code>score</code>. The values that are fixed when the object is made are captured, such as <code>threshold</code>.</p>
+<p>The reason is that the object may keep the value and use it after the method has finished and the variable is gone. Java gives the object its own copy, and forbidding changes means the copy and the variable can never disagree.</p>
+<p>The rule is about the <strong>variable</strong>. If a captured variable refers to a list or an array, you can still change what is inside it, because the variable keeps referring to the same object. Fields are not affected either: an anonymous class can change its own fields as often as it likes.</p>
+<section class="deck" data-deck="43.effectively-final-error 43.captured-list 43.captured-term" aria-label="Check yourself"></section>
+<h2 id="returning-one-from-a-method">Returning one from a method</h2>
+<p>An anonymous class is an expression, so a method can return it. The method becomes a small factory: each call creates a new object, and each object remembers the parameters from its own call.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">interface</span> <span class="nc">Rule</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">allows</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">word</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="n">Rule</span><span class="w"> </span><span class="nf">startingWith</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">prefix</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Rule</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nd">@Override</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">allows</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">word</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="n">word</span><span class="p">.</span><span class="na">startsWith</span><span class="p">(</span><span class="n">prefix</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">};</span>
+<span class="p">}</span>
+
+<span class="n">Rule</span><span class="w"> </span><span class="n">re</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">startingWith</span><span class="p">(</span><span class="s">"re"</span><span class="p">);</span>
+<span class="n">Rule</span><span class="w"> </span><span class="n">un</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">startingWith</span><span class="p">(</span><span class="s">"un"</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">re</span><span class="p">.</span><span class="na">allows</span><span class="p">(</span><span class="s">"redo"</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">un</span><span class="p">.</span><span class="na">allows</span><span class="p">(</span><span class="s">"redo"</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>true
+false</pre></div>
+<p><code>prefix</code> is a parameter that is never reassigned, so it can be captured. The method <code>startingWith</code> has returned before <code>allows</code> is ever called, and the object still knows its prefix. <code>re</code> and <code>un</code> are two objects with different captured values.</p>
+<p>Compare this with a named class that does the same job. It would need a <code>private</code> field for the prefix and a constructor to fill it. Capturing does that work for you.</p>
+<p>The caller knows only that it has a <code>Rule</code>. It could not name the class if it wanted to.</p>
+<p>A method like this can only return an object, so its return type is the interface. That keeps the choice of class private to the method, and you can later replace the body with a named class without changing any caller.</p>
+<section class="deck" data-deck="43.factory-separate" aria-label="Check yourself"></section><section class="exercise" id="ex-anon-capture" data-exercise="43.anon-capture" aria-label="Exercise"></section>
+<h2 id="passing-one-as-an-argument">Passing one as an argument</h2>
+<p>You can also write the object directly where a parameter expects it. A common case is sorting in an order that is not the natural one. The library interface <code>Comparator&lt;String&gt;</code> has one method, <code>compare(a, b)</code>, whose result has the same sign meaning as <code>a.compareTo(b)</code>. A list's <code>sort</code> method accepts one.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.ArrayList</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.Comparator</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.List</span><span class="p">;</span>
+
+<span class="n">List</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">fruit</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ArrayList</span><span class="o">&lt;&gt;</span><span class="p">(</span><span class="n">List</span><span class="p">.</span><span class="na">of</span><span class="p">(</span><span class="s">"fig"</span><span class="p">,</span><span class="w"> </span><span class="s">"banana"</span><span class="p">,</span><span class="w"> </span><span class="s">"apple"</span><span class="p">));</span>
+<span class="n">fruit</span><span class="p">.</span><span class="na">sort</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">Comparator</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">compare</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">b</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">Integer</span><span class="p">.</span><span class="na">compare</span><span class="p">(</span><span class="n">a</span><span class="p">.</span><span class="na">length</span><span class="p">(),</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="na">length</span><span class="p">());</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">});</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">fruit</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>[fig, apple, banana]</pre></div>
+<p>Strings already have a natural order, alphabetical, and the <code>Comparator</code> does not change it. It supplies a second order for this one sort. Words that compare as 0, such as two of the same length here, keep the order they had before.</p>
+<p>The closing <code>});</code> ends three things: the class body, the argument list of <code>sort</code>, and the statement.</p>
+<p>Use an anonymous class when the code is short and used in one place. If it grows long, or a second place needs it, give it a name.</p>
+<section class="deck" data-deck="43.comparator-direction" aria-label="Check yourself"></section>
+<h2 id="named-or-anonymous">Named or anonymous</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Named class</th>
+<th>Anonymous class</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Where can objects be created?</td>
+<td>Anywhere the class is visible</td>
+<td>Only at that one expression</td>
+</tr>
+<tr>
+<td>Can it have a constructor?</td>
+<td>Yes</td>
+<td>No</td>
+</tr>
+<tr>
+<td>How does it get outside values?</td>
+<td>Parameters stored in fields</td>
+<td>Captured variables</td>
+</tr>
+<tr>
+<td>How many interfaces can it implement?</td>
+<td>Any number</td>
+<td>One</td>
+</tr>
+</tbody>
+</table></div>
+<p>An anonymous class can either implement one interface or extend one class, never both at once, because there is room for only one name after <code>new</code>.</p>
+<section class="deck" data-deck="43.needs-two-interfaces" aria-label="Check yourself"></section>
+<h2 id="recap">Recap</h2>
+<ul>
+<li><code>new Interface() { ... }</code> declares an unnamed class and creates one object of it.</li>
+<li>It must implement every method, as <code>public</code>. It can have fields but no constructor.</li>
+<li>It can also extend a class and override its methods.</li>
+<li>It can read local variables and parameters that are effectively final.</li>
+<li>Returned from a method, it keeps the values it captured.</li>
+<li>Only the methods of the declared type can be called from outside.</li>
+</ul>
+    </article>
+    <section class="drill-section" id="drill">
+      <h2>Drill</h2>
+      <p>New questions on what you just read, plus anything you missed on the way and a few from earlier lessons. Misses come back at the end.</p>
+      <div data-drill="43.r-parameter-change 43.r-subclass-override 43.r-loop-capture 43.r-two-objects"></div>
+    </section>
+    <section class="problems" id="problems">
+      <h2>Four problems</h2>
+      <p>Do these in VS Code. <strong>Open in VS Code</strong> creates the file with the starting code and both examples, and <strong>Check my file</strong> compiles what you saved and compares the output.</p>
+      
+<article class="problem" id="problem-1" data-key="43-1">
+  <header><p class="eyebrow">Problem 1 <span class="pill easy">Easy</span></p>
+    <h3>Name Tags</h3>
+    <label class="solved"><input type="checkbox" data-solved="43-1"><span>Solved</span></label></header>
+  <div class="prose"><p>The interface <code>Tagger</code> turns a name into the text printed on a name tag. Write the method <code>Tagger visitorTagger()</code>, which returns a <code>Tagger</code> made with an anonymous class. Its <code>tag</code> method returns the name followed by <code>(visitor)</code>.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>tag(String name)</code>: a non-empty name.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>The tagged text, for instance <code>Ravi (visitor)</code>.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Tagger t = visitorTagger();
+System.out.println(t.tag(&quot;Ravi&quot;));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>Ravi (visitor)</pre></div></div></div><div class="why"><p>The name is followed by one space and the word in parentheses.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(visitorTagger().tag(&quot;Mary Ann&quot;));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>Mary Ann (visitor)</pre></div></div></div><div class="why"><p>A name containing a space is kept as it is.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Use an anonymous class. Do not declare a named class.</li>
+</ul></div>
+  <div class="vs" data-vs="43-1"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>The <code>return</code> statement ends with a semicolon after the class body's closing brace.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">interface</span> <span class="nc">Tagger</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">String</span><span class="w"> </span><span class="nf">tag</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">name</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="n">Tagger</span><span class="w"> </span><span class="nf">visitorTagger</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Tagger</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nd">@Override</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">tag</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">name</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="n">name</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" (visitor)"</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">};</span>
+<span class="p">}</span></code></pre></div>
+<p>The method returns an object. Nothing is tagged until the caller calls <code>tag</code> on it.</p></div></details>
+</article>
+<article class="problem" id="problem-2" data-key="43-2">
+  <header><p class="eyebrow">Problem 2 <span class="pill medium">Medium</span></p>
+    <h3>Longest First Sorting</h3>
+    <label class="solved"><input type="checkbox" data-solved="43-2"><span>Solved</span></label></header>
+  <div class="prose"><p>Write <code>void sortLongestFirst(List&lt;String&gt; words)</code>, which rearranges the list so that longer words come first. Words of the same length are put in alphabetical order. Use <code>words.sort</code> with an anonymous <code>Comparator&lt;String&gt;</code>.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>words</code>: a list that can be changed, possibly empty, with no <code>null</code> elements.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>The method returns nothing. The list itself is reordered.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>List&lt;String&gt; words = new ArrayList&lt;&gt;(List.of(&quot;ox&quot;, &quot;heron&quot;, &quot;cat&quot;, &quot;bee&quot;));
+sortLongestFirst(words);
+System.out.println(words);</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>[heron, bee, cat, ox]</pre></div></div></div><div class="why"><p><code>heron</code> is longest. <code>bee</code> and <code>cat</code> have three letters each, so they are in alphabetical order.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>List&lt;String&gt; words = new ArrayList&lt;&gt;(List.of(&quot;b&quot;, &quot;a&quot;));
+sortLongestFirst(words);
+System.out.println(words);</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>[a, b]</pre></div></div></div><div class="why"><p>All the words have the same length, so only the alphabet decides.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Do not write your own sorting loop.</li>
+</ul></div>
+  <div class="vs" data-vs="43-2"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p><code>compare(a, b)</code> must return a negative number when <code>a</code> should come first. Which length goes first in <code>Integer.compare</code> for longest first?</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.ArrayList</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.Comparator</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.List</span><span class="p">;</span>
+
+<span class="kt">void</span><span class="w"> </span><span class="nf">sortLongestFirst</span><span class="p">(</span><span class="n">List</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">words</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">words</span><span class="p">.</span><span class="na">sort</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">Comparator</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nd">@Override</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">compare</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">b</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">a</span><span class="p">.</span><span class="na">length</span><span class="p">()</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="na">length</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">Integer</span><span class="p">.</span><span class="na">compare</span><span class="p">(</span><span class="n">b</span><span class="p">.</span><span class="na">length</span><span class="p">(),</span><span class="w"> </span><span class="n">a</span><span class="p">.</span><span class="na">length</span><span class="p">());</span>
+<span class="w">      </span><span class="p">}</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="n">a</span><span class="p">.</span><span class="na">compareTo</span><span class="p">(</span><span class="n">b</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">});</span>
+<span class="p">}</span></code></pre></div>
+<p>Putting <code>b.length()</code> first reverses the order for the lengths. The alphabetical tie-break keeps the normal direction.</p></div></details>
+</article>
+<article class="problem" id="problem-3" data-key="43-3">
+  <header><p class="eyebrow">Problem 3 <span class="pill medium">Medium</span></p>
+    <h3>Spending Limit</h3>
+    <label class="solved"><input type="checkbox" data-solved="43-3"><span>Solved</span></label></header>
+  <div class="prose"><p>The interface <code>Allowance</code> tracks spending. Write <code>Allowance allowance(int limit)</code>, which returns a new allowance with that limit.</p>
+<ul>
+<li><code>spend(int cents)</code> returns <code>true</code> and records the spending if the total stays at or below the limit. Otherwise it returns <code>false</code> and records nothing.</li>
+<li><code>remaining()</code> returns how much can still be spent.</li>
+</ul></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>limit</code> is 0 or more. <code>cents</code> is 0 or more.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>As described. Two allowances do not affect each other.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Allowance a = allowance(500);
+System.out.println(a.spend(300));
+System.out.println(a.spend(300));
+System.out.println(a.remaining());</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>true
+false
+200</pre></div></div></div><div class="why"><p>The second purchase would bring the total to 600, so it is refused and 200 remain.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Allowance a = allowance(100);
+Allowance b = allowance(100);
+System.out.println(a.spend(100));
+System.out.println(a.remaining() + &quot; &quot; + b.remaining());</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>true
+0 100</pre></div></div></div><div class="why"><p>Spending exactly the limit is allowed. The other allowance is untouched.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Use an anonymous class with a field.</li>
+<li>Do not try to change <code>limit</code>.</li>
+</ul></div>
+  <div class="vs" data-vs="43-3"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>The parameter cannot be reassigned if the object captures it, so keep a running total in a field.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">interface</span> <span class="nc">Allowance</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">spend</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">cents</span><span class="p">);</span>
+
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="nf">remaining</span><span class="p">();</span>
+<span class="p">}</span>
+
+<span class="n">Allowance</span><span class="w"> </span><span class="nf">allowance</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">limit</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Allowance</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">spent</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+
+<span class="w">    </span><span class="nd">@Override</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">spend</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">cents</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">spent</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">cents</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">limit</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+<span class="w">      </span><span class="p">}</span>
+<span class="w">      </span><span class="n">spent</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">spent</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">cents</span><span class="p">;</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="nd">@Override</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">remaining</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="n">limit</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">spent</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">};</span>
+<span class="p">}</span></code></pre></div>
+<p><code>limit</code> is captured and only read. The part that changes, <code>spent</code>, is a field, and every object created by the method has its own.</p></div></details>
+</article>
+<article class="problem" id="problem-4" data-key="43-4">
+  <header><p class="eyebrow">Problem 4 <span class="pill hard">Hard</span></p>
+    <h3>Multiples On Demand</h3>
+    <label class="solved"><input type="checkbox" data-solved="43-4"><span>Solved</span></label></header>
+  <div class="prose"><p>Write <code>Iterable&lt;Integer&gt; multiples(int step, int count)</code>. Looping over the result gives the first <code>count</code> positive multiples of <code>step</code>: <code>step</code>, <code>2 * step</code>, and so on.</p>
+<p>Build it from two anonymous classes: an <code>Iterable&lt;Integer&gt;</code>, whose <code>iterator</code> method returns an anonymous <code>Iterator&lt;Integer&gt;</code>.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>step</code> is at least 1. <code>count</code> is 0 or more.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>An object that can be used in an enhanced <code>for</code> loop any number of times, starting from <code>step</code> each time.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>for (int n : multiples(4, 3)) {
+  System.out.println(n);
+}</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>4
+8
+12</pre></div></div></div><div class="why"><p>The first three multiples of 4.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Iterable&lt;Integer&gt; fives = multiples(5, 2);
+for (int n : fives) {
+  System.out.println(n);
+}
+for (int n : fives) {
+  System.out.println(n);
+}
+for (int n : multiples(7, 0)) {
+  System.out.println(n);
+}</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>5
+10
+5
+10</pre></div></div></div><div class="why"><p>The second loop starts again from 5. Asking for zero multiples prints nothing.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Do not build a list or an array of the values.</li>
+<li>Declare no named classes.</li>
+</ul></div>
+  <div class="vs" data-vs="43-4"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>The position belongs in a field of the iterator, so that each new iterator starts at zero. <code>step</code> and <code>count</code> can be captured.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.Iterator</span><span class="p">;</span>
+
+<span class="n">Iterable</span><span class="o">&lt;</span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">multiples</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">step</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">count</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Iterable</span><span class="o">&lt;</span><span class="n">Integer</span><span class="o">&gt;</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nd">@Override</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="n">Iterator</span><span class="o">&lt;</span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">iterator</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Iterator</span><span class="o">&lt;</span><span class="n">Integer</span><span class="o">&gt;</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">given</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+
+<span class="w">        </span><span class="nd">@Override</span>
+<span class="w">        </span><span class="kd">public</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">hasNext</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">          </span><span class="k">return</span><span class="w"> </span><span class="n">given</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">count</span><span class="p">;</span>
+<span class="w">        </span><span class="p">}</span>
+
+<span class="w">        </span><span class="nd">@Override</span>
+<span class="w">        </span><span class="kd">public</span><span class="w"> </span><span class="n">Integer</span><span class="w"> </span><span class="nf">next</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">          </span><span class="n">given</span><span class="o">++</span><span class="p">;</span>
+<span class="w">          </span><span class="k">return</span><span class="w"> </span><span class="n">given</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">step</span><span class="p">;</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">      </span><span class="p">};</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">};</span>
+<span class="p">}</span></code></pre></div>
+<p>The outer object holds nothing that changes. Each call to <code>iterator</code> creates a new inner object with <code>given</code> at 0, which is why the loop can be repeated.</p></div></details>
+</article>
+    </section>
+    <nav class="pager" aria-label="Previous and next lesson"><a class="prev" href="42-practice-with-interfaces.html"><span>Previous</span><strong>Practice with Interfaces</strong></a><a class="next" href="44-lambda-expressions.html"><span>Next lesson</span><strong>Lambda Expressions</strong></a></nav>
+  </main>
+</div>
+<script src="../assets/manifest.js"></script>
+<script src="../assets/core.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/editor.js"></script>
+<script src="../assets/code.js"></script>
+<script src="../assets/bank/43.js"></script>
+<script src="../assets/lesson.js"></script>
+</body>
+</html>

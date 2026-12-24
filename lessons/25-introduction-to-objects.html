@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="cs124-token" content="__CS124_TOKEN__">
+<title>Introduction to Objects: Java lesson and practice | CS 124 UIUC</title>
+<meta name="description" content="A class describes a new kind of value made of named fields; create objects with new, reach their fields with a dot, and pass them to methods.">
+<link rel="canonical" href="https://agikukudala.github.io/UIUC-CS124_prof/lessons/25-introduction-to-objects.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Introduction to Objects: Java lesson and practice | CS 124 UIUC">
+<meta property="og:url" content="https://agikukudala.github.io/UIUC-CS124_prof/lessons/25-introduction-to-objects.html">
+<meta property="og:image" content="https://agikukudala.github.io/UIUC-CS124_prof/docs/question.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="A class describes a new kind of value made of named fields; create objects with new, reach their fields with a dot, and pass them to methods.">
+<script>try{var t=localStorage.getItem('cs124:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body class="lesson" data-lesson="25">
+<header class="topbar">
+  <a class="brand" href="../index.html"><strong>CS 124</strong><span>Study site</span></a>
+  <nav aria-label="Site">
+    <a href="../index.html">Lessons</a>
+    <a href="../review.html">Review<span class="badge" data-due hidden></span></a>
+    <a href="../playground.html">Playground</a>
+    <a href="../proficiency-exam.html">Prof exam</a>
+  </nav>
+  <div class="tools">
+    <span class="compiler" data-compiler><i></i><span>Compiler</span></span>
+    <button class="theme" type="button" data-theme-toggle aria-label="Switch between light and dark mode"><i aria-hidden="true"></i></button>
+  </div>
+</header>
+<div class="offline" data-offline hidden></div>
+
+<div class="layout">
+  <aside class="toc" aria-label="On this page">
+    <p class="tag">Reading</p><ol><li><a href="#values-that-belong-together" data-marks=""><span>Values that belong together</span></a></li><li><a href="#classes-are-templates" data-marks="q:25.class-alone"><span>Classes are templates</span></a></li><li><a href="#creating-objects-with-new" data-marks="q:25.count-new"><span>Creating objects with new</span></a></li><li><a href="#fields-and-dot-notation" data-marks="q:25.alias-write q:25.set-field"><span>Fields and dot notation</span></a></li><li><a href="#what-a-new-object-starts-with" data-marks="q:25.default-string q:25.initial-value"><span>What a new object starts with</span></a></li><li><a href="#passing-objects-to-methods" data-marks="q:25.param-mutate q:25.param-reassign c:25.move-money"><span>Passing objects to methods</span></a></li><li><a href="#dead-code" data-marks="q:25.which-dead c:25.revive-branch"><span>Dead code</span></a></li><li><a href="#recap" data-marks=""><span>Recap</span></a></li></ol>
+    <p class="tag">Then</p><ol><li><a href="#drill" data-marks="q:25.r-array-of-objects q:25.r-pick-one q:25.r-two-names q:25.r-why-class q:25.r-wasted-write"><span>Drill</span></a></li></ol>
+    <p class="tag">In VS Code</p><ol><li><a href="#problem-1" data-pmark="25-1"><span>Cinema Stub</span></a></li><li><a href="#problem-2" data-pmark="25-2"><span>Bike Return</span></a></li><li><a href="#problem-3" data-pmark="25-3"><span>Bigger Batch</span></a></li><li><a href="#problem-4" data-pmark="25-4"><span>Next Read</span></a></li></ol>
+  </aside>
+  <main>
+    <header class="lesson-head">
+      <p class="eyebrow">Week 6, lesson 25 of 70</p>
+      <h1>Introduction to Objects</h1>
+      <p class="lede">A class describes a new kind of value made of named fields; create objects with new, reach their fields with a dot, and pass them to methods.</p>
+    </header>
+    <section class="warmup" data-warmup hidden></section>
+    <article class="prose tutorial">
+<h2 id="values-that-belong-together">Values that belong together</h2>
+<p>Suppose a program keeps track of the books you own. Each book has a title, an author and a number of pages. With what you know so far, you might use three arrays and agree that the same index means the same book:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="n">titles</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="s">"Dune"</span><span class="p">,</span><span class="w"> </span><span class="s">"Emma"</span><span class="p">};</span>
+<span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="n">authors</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="s">"Herbert"</span><span class="p">,</span><span class="w"> </span><span class="s">"Austen"</span><span class="p">};</span>
+<span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">pages</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mi">412</span><span class="p">,</span><span class="w"> </span><span class="mi">474</span><span class="p">};</span>
+
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">titles</span><span class="o">[</span><span class="mi">1</span><span class="o">]</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" by "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">authors</span><span class="o">[</span><span class="mi">1</span><span class="o">]</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">", "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">pages</span><span class="o">[</span><span class="mi">1</span><span class="o">]</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>Emma by Austen, 474</pre></div>
+<p>This works only as long as you keep the three arrays in step. Sort the titles and forget to sort the pages, and every book gets the wrong page count. A method that works with one book needs three parameters, and a method that wants to hand back a book cannot, because it can return only one value.</p>
+<p>The trouble is that the program has no idea what a book is. You know that a title, an author and a page count belong together, but nothing in the code says so. Java lets you say it, by defining a new type of your own.</p>
+<h2 id="classes-are-templates">Classes are templates</h2>
+<p>The new type describes <strong>objects</strong>. In general an object is data together with behavior: values it holds, and things it can do. A <code>String</code> is an example, with its characters and methods such as <code>length()</code>. You will start with the data and add behavior in the next lesson.</p>
+<p>A <strong>class</strong> is a description of a new kind of thing: what information each one holds. Here is a class for a book:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">class</span> <span class="nc">Book</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">String</span><span class="w"> </span><span class="n">title</span><span class="p">;</span>
+<span class="w">  </span><span class="n">String</span><span class="w"> </span><span class="n">author</span><span class="p">;</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">pages</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p>The three variables declared inside the braces are called <strong>fields</strong>. A field is a variable that belongs to an object instead of to a method. Notice that there are no values here, only types and names.</p>
+<p>That is because a class is a template, like a blank form. The form says that there is a line for the title and a line for the page count. It is not itself any particular book. Writing the class creates no books at all, and running the code above does nothing.</p>
+<p>Class names start with a capital letter and use <code>PascalCase</code>, such as <code>Book</code> or <code>BusStop</code>. Field names use <code>camelCase</code>, like other variables. You have been using classes already: <code>String</code> is a class, and so are <code>ArrayList</code> and <code>Random</code>. Now you are writing one.</p>
+<section class="deck" data-deck="25.class-alone" aria-label="Check yourself"></section>
+<h2 id="creating-objects-with-new">Creating objects with <code>new</code></h2>
+<p>To get an actual book, you ask for one with <code>new</code>:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">class</span> <span class="nc">Book</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">String</span><span class="w"> </span><span class="n">title</span><span class="p">;</span>
+<span class="w">  </span><span class="n">String</span><span class="w"> </span><span class="n">author</span><span class="p">;</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">pages</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="n">Book</span><span class="w"> </span><span class="n">first</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Book</span><span class="p">();</span>
+<span class="n">Book</span><span class="w"> </span><span class="n">second</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Book</span><span class="p">();</span></code></pre></div>
+<p>Each time <code>new Book()</code> runs, Java creates a fresh <strong>object</strong>, also called an <strong>instance</strong> of the class. The two words mean the same thing here. Every instance gets its own copy of all the fields, so <code>first</code> has a title and <code>second</code> has another, separate title.</p>
+<p><code>Book</code> now works as a type, just like <code>int</code> or <code>String</code>. The line <code>Book first = new Book();</code> declares a variable of type <code>Book</code> and stores the new object in it. More exactly, the variable stores a <strong>reference</strong> to the object: a way of finding it. This matters when you assign one variable to another:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="n">Book</span><span class="w"> </span><span class="n">first</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Book</span><span class="p">();</span>
+<span class="n">Book</span><span class="w"> </span><span class="n">same</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">first</span><span class="p">;</span></code></pre></div>
+<p>No second <code>new</code> ran, so no second book exists. <code>same</code> and <code>first</code> are two names for one object.</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>  first  ----\
+              &gt;----  Book object  (title, author, pages)
+  same   ----/
+
+  second --------&gt;   Book object  (title, author, pages)</code></pre></div>
+<p>To count the objects in a program, count the times <code>new</code> runs, not the number of variables.</p>
+<section class="deck" data-deck="25.count-new" aria-label="Check yourself"></section>
+<h2 id="fields-and-dot-notation">Fields and dot notation</h2>
+<p>To reach a field of one particular object, write the variable, a dot, and the field's name. This is <strong>dot notation</strong>. A field reached this way behaves like any variable: you can assign to it, read it and calculate with it.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">class</span> <span class="nc">Book</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">String</span><span class="w"> </span><span class="n">title</span><span class="p">;</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">pages</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="n">Book</span><span class="w"> </span><span class="n">first</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Book</span><span class="p">();</span>
+<span class="n">first</span><span class="p">.</span><span class="na">title</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Dune"</span><span class="p">;</span>
+<span class="n">first</span><span class="p">.</span><span class="na">pages</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">412</span><span class="p">;</span>
+
+<span class="n">Book</span><span class="w"> </span><span class="n">second</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Book</span><span class="p">();</span>
+<span class="n">second</span><span class="p">.</span><span class="na">title</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Emma"</span><span class="p">;</span>
+<span class="n">second</span><span class="p">.</span><span class="na">pages</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">474</span><span class="p">;</span>
+
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">first</span><span class="p">.</span><span class="na">title</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">second</span><span class="p">.</span><span class="na">pages</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">first</span><span class="p">.</span><span class="na">pages</span><span class="p">);</span>
+
+<span class="n">Book</span><span class="w"> </span><span class="n">same</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">first</span><span class="p">;</span>
+<span class="n">same</span><span class="p">.</span><span class="na">pages</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">500</span><span class="p">;</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">first</span><span class="p">.</span><span class="na">pages</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>Dune
+62
+500</pre></div>
+<p>The part before the dot chooses the object, and the part after it chooses the field. <code>first.pages</code> and <code>second.pages</code> are two different variables. The last three lines show the two names at work: changing the pages through <code>same</code> changes the one book that <code>first</code> also refers to.</p>
+<p>A class can only be asked for what it declares. If <code>Book</code> has no field called <code>color</code>, then <code>first.color</code> is a compile error.</p>
+<div class="code bad"><div class="code-bar"><span class="code-lang">Java</span><span class="code-flag">Won't compile</span><button class="run" type="button" data-run>See the error</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">class</span> <span class="nc">Book</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">String</span><span class="w"> </span><span class="n">title</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="n">Book</span><span class="w"> </span><span class="n">first</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Book</span><span class="p">();</span>
+<span class="n">first</span><span class="p">.</span><span class="na">color</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"red"</span><span class="p">;</span></code></pre></div>
+<div class="admonition warning">
+<p class="admonition-title">Common mistake: using the class instead of an object</p>
+<p><code>Book.title = "Dune";</code> does not compile. <code>Book</code> is the template, not a book. You have to say which object's title you mean.</p>
+</div>
+<section class="deck" data-deck="25.alias-write 25.set-field" aria-label="Check yourself"></section>
+<h2 id="what-a-new-object-starts-with">What a new object starts with</h2>
+<p>Right after <code>new Book()</code>, before you assign anything, the fields already have values. They get the same default values as array elements:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Type of field</th>
+<th>Default value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>int</code>, <code>long</code>, <code>short</code>, <code>byte</code></td>
+<td><code>0</code></td>
+</tr>
+<tr>
+<td><code>double</code>, <code>float</code></td>
+<td><code>0.0</code></td>
+</tr>
+<tr>
+<td><code>boolean</code></td>
+<td><code>false</code></td>
+</tr>
+<tr>
+<td><code>char</code></td>
+<td>the character with code 0</td>
+</tr>
+<tr>
+<td><code>String</code>, arrays, and any other class</td>
+<td><code>null</code></td>
+</tr>
+</tbody>
+</table></div>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">class</span> <span class="nc">Book</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">String</span><span class="w"> </span><span class="n">title</span><span class="p">;</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">pages</span><span class="p">;</span>
+<span class="w">  </span><span class="kt">boolean</span><span class="w"> </span><span class="n">finished</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="n">Book</span><span class="w"> </span><span class="n">blank</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Book</span><span class="p">();</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">blank</span><span class="p">.</span><span class="na">title</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">blank</span><span class="p">.</span><span class="na">pages</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">blank</span><span class="p">.</span><span class="na">finished</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>null
+0
+false</pre></div>
+<p>The <code>String</code> field is <code>null</code>, not an empty string. Printing it shows the word <code>null</code>, but calling a method on it, as in <code>blank.title.length()</code>, stops the program with a <code>NullPointerException</code>.</p>
+<p>If you want a different starting value, write it in the class. Every new object then begins with that value:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">class</span> <span class="nc">Game</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">lives</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">3</span><span class="p">;</span>
+<span class="w">  </span><span class="n">String</span><span class="w"> </span><span class="n">player</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"guest"</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="n">Game</span><span class="w"> </span><span class="n">round</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Game</span><span class="p">();</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">round</span><span class="p">.</span><span class="na">player</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" has "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">round</span><span class="p">.</span><span class="na">lives</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>guest has 3</pre></div>
+<p>Arrays can hold objects too. <code>Book[] shelf = new Book[5];</code> makes room for five references, and each one starts as <code>null</code>. No <code>Book</code> objects exist until you run <code>new Book()</code> and store the results in the array.</p>
+<section class="deck" data-deck="25.default-string 25.initial-value" aria-label="Check yourself"></section>
+<h2 id="passing-objects-to-methods">Passing objects to methods</h2>
+<p>An object can be a parameter, and it can be a return value. One <code>Book</code> parameter replaces the three you needed before:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">class</span> <span class="nc">Book</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">String</span><span class="w"> </span><span class="n">title</span><span class="p">;</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">pages</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="kt">void</span><span class="w"> </span><span class="nf">readAloud</span><span class="p">(</span><span class="n">Book</span><span class="w"> </span><span class="n">book</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">book</span><span class="p">.</span><span class="na">title</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">", "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">book</span><span class="p">.</span><span class="na">pages</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" pages"</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="n">Book</span><span class="w"> </span><span class="nf">thicker</span><span class="p">(</span><span class="n">Book</span><span class="w"> </span><span class="n">left</span><span class="p">,</span><span class="w"> </span><span class="n">Book</span><span class="w"> </span><span class="n">right</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">left</span><span class="p">.</span><span class="na">pages</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="n">right</span><span class="p">.</span><span class="na">pages</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">left</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">right</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="n">Book</span><span class="w"> </span><span class="n">dune</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Book</span><span class="p">();</span>
+<span class="n">dune</span><span class="p">.</span><span class="na">title</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Dune"</span><span class="p">;</span>
+<span class="n">dune</span><span class="p">.</span><span class="na">pages</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">412</span><span class="p">;</span>
+<span class="n">Book</span><span class="w"> </span><span class="n">emma</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Book</span><span class="p">();</span>
+<span class="n">emma</span><span class="p">.</span><span class="na">title</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Emma"</span><span class="p">;</span>
+<span class="n">emma</span><span class="p">.</span><span class="na">pages</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">474</span><span class="p">;</span>
+
+<span class="n">readAloud</span><span class="p">(</span><span class="n">thicker</span><span class="p">(</span><span class="n">dune</span><span class="p">,</span><span class="w"> </span><span class="n">emma</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>Emma, 474 pages</pre></div>
+<p><code>thicker</code> does not create a book. It returns a reference to one of the two it was given.</p>
+<p>You learned that a parameter is a copy of the argument. That is still true, but here the thing copied is the reference. The method ends up with a second way of finding the <strong>same</strong> object, so a change to a field is visible to the caller:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">class</span> <span class="nc">Book</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">bookmark</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="kt">void</span><span class="w"> </span><span class="nf">turnPages</span><span class="p">(</span><span class="n">Book</span><span class="w"> </span><span class="n">book</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">count</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">book</span><span class="p">.</span><span class="na">bookmark</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">book</span><span class="p">.</span><span class="na">bookmark</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">count</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="kt">void</span><span class="w"> </span><span class="nf">swapOut</span><span class="p">(</span><span class="n">Book</span><span class="w"> </span><span class="n">book</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">book</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Book</span><span class="p">();</span>
+<span class="w">  </span><span class="n">book</span><span class="p">.</span><span class="na">bookmark</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">99</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="n">Book</span><span class="w"> </span><span class="n">novel</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Book</span><span class="p">();</span>
+<span class="n">turnPages</span><span class="p">(</span><span class="n">novel</span><span class="p">,</span><span class="w"> </span><span class="mi">30</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">novel</span><span class="p">.</span><span class="na">bookmark</span><span class="p">);</span>
+<span class="n">swapOut</span><span class="p">(</span><span class="n">novel</span><span class="p">);</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">novel</span><span class="p">.</span><span class="na">bookmark</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>30
+30</pre></div>
+<p><code>turnPages</code> follows its reference and changes the object. <code>swapOut</code> points its own parameter at a brand new object. That changes only the parameter, so <code>novel</code> still refers to the old book.</p>
+<section class="deck" data-deck="25.param-mutate 25.param-reassign" aria-label="Check yourself"></section><section class="exercise" id="ex-move-money" data-exercise="25.move-money" aria-label="Exercise"></section>
+<h2 id="dead-code">Dead code</h2>
+<p><strong>Dead code</strong> is code that does nothing for the program: either it can never run, or it runs and its result is never used. Objects make the second kind easy to write.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">class</span> <span class="nc">Book</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">String</span><span class="w"> </span><span class="n">title</span><span class="p">;</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">pages</span><span class="p">;</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">shelfCode</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="n">String</span><span class="w"> </span><span class="nf">size</span><span class="p">(</span><span class="n">Book</span><span class="w"> </span><span class="n">book</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">book</span><span class="p">.</span><span class="na">pages</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">300</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="s">"long"</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">book</span><span class="p">.</span><span class="na">pages</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">600</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="s">"huge"</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="s">"short"</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="n">Book</span><span class="w"> </span><span class="n">atlas</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Book</span><span class="p">();</span>
+<span class="n">atlas</span><span class="p">.</span><span class="na">pages</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">900</span><span class="p">;</span>
+<span class="n">atlas</span><span class="p">.</span><span class="na">shelfCode</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">17</span><span class="p">;</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">size</span><span class="p">(</span><span class="n">atlas</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>long</pre></div>
+<p>There are two pieces of dead code here. The <code>"huge"</code> branch can never run, because any book with more than 600 pages also has more than 300 and takes the first branch. And <code>shelfCode</code> is assigned but never read, so removing the field and that assignment would change nothing.</p>
+<p>The compiler catches only the plainest cases. A statement placed directly after a <code>return</code> in the same block is rejected as unreachable:</p>
+<div class="code bad"><div class="code-bar"><span class="code-lang">Java</span><span class="code-flag">Won't compile</span><button class="run" type="button" data-run>See the error</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="nf">double1</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">value</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">value</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">2</span><span class="p">;</span>
+<span class="w">  </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"done"</span><span class="p">);</span>
+<span class="p">}</span></code></pre></div>
+<p>A value can also be dead. If you write <code>atlas.shelfCode = 4;</code> and then <code>atlas.shelfCode = 17;</code> with nothing reading the field in between, the first assignment achieves nothing. The same goes for a line that is only <code>new Book();</code>: it builds an object that no variable refers to, so no later line can ever reach it.</p>
+<p>An impossible condition, an unused field or a wasted assignment compiles without complaint. Dead code deserves to be fixed or deleted: a reader assumes that every line has a purpose, and often a line that can never run is a sign that the conditions around it are wrong, as the order of the two tests is above.</p>
+<section class="deck" data-deck="25.which-dead" aria-label="Check yourself"></section><section class="exercise" id="ex-revive-branch" data-exercise="25.revive-branch" aria-label="Exercise"></section>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>A class is a template that declares fields. It is not itself an object.</li>
+<li><code>new Book()</code> creates one instance. Each instance has its own fields.</li>
+<li>Reach a field with dot notation: <code>first.pages</code>.</li>
+<li>A variable of a class type holds a reference. Assigning it does not copy the object.</li>
+<li>New fields start at <code>0</code>, <code>0.0</code>, <code>false</code> or <code>null</code>, unless the class gives another value.</li>
+<li>A method that receives an object can change its fields, and the caller sees the change. Assigning a new object to the parameter does not affect the caller.</li>
+<li>Dead code can never run, or produces something nobody uses. Fix it or remove it.</li>
+</ul>
+    </article>
+    <section class="drill-section" id="drill">
+      <h2>Drill</h2>
+      <p>New questions on what you just read, plus anything you missed on the way and a few from earlier lessons. Misses come back at the end.</p>
+      <div data-drill="25.r-array-of-objects 25.r-pick-one 25.r-two-names 25.r-why-class 25.r-wasted-write"></div>
+    </section>
+    <section class="problems" id="problems">
+      <h2>Four problems</h2>
+      <p>Do these in VS Code. <strong>Open in VS Code</strong> creates the file with the starting code and both examples, and <strong>Check my file</strong> compiles what you saved and compares the output.</p>
+      
+<article class="problem" id="problem-1" data-key="25-1">
+  <header><p class="eyebrow">Problem 1 <span class="pill easy">Easy</span></p>
+    <h3>Cinema Stub</h3>
+    <label class="solved"><input type="checkbox" data-solved="25-1"><span>Solved</span></label></header>
+  <div class="prose"><p>A cinema prints a short line on each ticket stub. The class <code>Ticket</code> is written for you, with the fields <code>movie</code>, <code>row</code> and <code>seat</code>. A <code>row</code> is a letter and a <code>seat</code> is a number.</p>
+<p>Write a method <code>String stub(Ticket ticket)</code> that returns the movie, a space, and then the row letter immediately followed by the seat number.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>ticket</code>: a <code>Ticket</code> whose fields have all been filled in.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>A <code>String</code> such as <code>Coraline C7</code>. The method returns it and prints nothing.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Ticket ticket = new Ticket();
+ticket.movie = &quot;Coraline&quot;;
+ticket.row = &#x27;C&#x27;;
+ticket.seat = 7;
+System.out.println(stub(ticket));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>Coraline C7</pre></div></div></div><div class="why"><p>The movie comes first, then row C and seat 7 with nothing between them.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Ticket late = new Ticket();
+late.movie = &quot;Spirited Away&quot;;
+late.row = &#x27;K&#x27;;
+late.seat = 12;
+System.out.println(stub(late));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>Spirited Away K12</pre></div></div></div><div class="why"><p>A title with a space in it and a two-digit seat need no special handling.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li><code>movie</code> is not <code>null</code>.</li>
+<li><code>seat</code> is at least 1.</li>
+</ul></div>
+  <div class="vs" data-vs="25-1"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Think about what <code>+</code> does when its left side is already a <code>String</code>, and what it would do if you added a <code>char</code> to an <code>int</code> first.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">class</span> <span class="nc">Ticket</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">String</span><span class="w"> </span><span class="n">movie</span><span class="p">;</span>
+<span class="w">  </span><span class="kt">char</span><span class="w"> </span><span class="n">row</span><span class="p">;</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">seat</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="n">String</span><span class="w"> </span><span class="nf">stub</span><span class="p">(</span><span class="n">Ticket</span><span class="w"> </span><span class="n">ticket</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">ticket</span><span class="p">.</span><span class="na">movie</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">ticket</span><span class="p">.</span><span class="na">row</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">ticket</span><span class="p">.</span><span class="na">seat</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p>The expression is worked from left to right. Once it has started with a <code>String</code>, each later <code>+</code> joins text, so the <code>char</code> and the <code>int</code> appear side by side. Writing <code>ticket.row + ticket.seat</code> on its own would add two numbers instead.</p></div></details>
+</article>
+<article class="problem" id="problem-2" data-key="25-2">
+  <header><p class="eyebrow">Problem 2 <span class="pill medium">Medium</span></p>
+    <h3>Bike Return</h3>
+    <label class="solved"><input type="checkbox" data-solved="25-2"><span>Solved</span></label></header>
+  <div class="prose"><p>A bike share keeps one object for each bicycle. The class <code>Bike</code> is written for you: <code>rented</code> says whether someone is riding it, <code>totalKm</code> is the distance it has ever travelled, and <code>needsService</code> is a flag for the repair crew.</p>
+<p>Write a method <code>void returnBike(Bike bike, int tripKm)</code>:</p>
+<ul>
+<li>If the bike is not rented, change nothing.</li>
+<li>Otherwise add <code>tripKm</code> to <code>totalKm</code> and mark the bike as not rented.</li>
+<li>If the new total is 500 or more, set <code>needsService</code> to <code>true</code>.</li>
+</ul></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>bike</code>: the bike being returned, never <code>null</code>.</li>
+<li><code>tripKm</code>: the length of the trip, 0 or more.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>The method returns nothing. It changes the fields of the object it receives.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Bike red = new Bike();
+red.rented = true;
+red.totalKm = 480;
+returnBike(red, 25);
+System.out.println(red.totalKm + &quot; &quot; + red.rented + &quot; &quot; + red.needsService);</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>505 false true</pre></div></div></div><div class="why"><p>The trip brings the total to 505, which is at least 500, so the bike is flagged.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Bike blue = new Bike();
+blue.totalKm = 100;
+returnBike(blue, 30);
+System.out.println(blue.totalKm + &quot; &quot; + blue.rented + &quot; &quot; + blue.needsService);</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>100 false false</pre></div></div></div><div class="why"><p>The bike was never rented, so nothing about it changes.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Do not create a new <code>Bike</code>.</li>
+<li>A flag that is already <code>true</code> must stay <code>true</code>.</li>
+</ul></div>
+  <div class="vs" data-vs="25-2"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Deal with the bike that is not rented first and leave the method early. For the flag, you only ever need to switch it on.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">class</span> <span class="nc">Bike</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">boolean</span><span class="w"> </span><span class="n">rented</span><span class="p">;</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">totalKm</span><span class="p">;</span>
+<span class="w">  </span><span class="kt">boolean</span><span class="w"> </span><span class="n">needsService</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="kt">void</span><span class="w"> </span><span class="nf">returnBike</span><span class="p">(</span><span class="n">Bike</span><span class="w"> </span><span class="n">bike</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">tripKm</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">bike</span><span class="p">.</span><span class="na">rented</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="n">bike</span><span class="p">.</span><span class="na">totalKm</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">bike</span><span class="p">.</span><span class="na">totalKm</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">tripKm</span><span class="p">;</span>
+<span class="w">  </span><span class="n">bike</span><span class="p">.</span><span class="na">rented</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">bike</span><span class="p">.</span><span class="na">totalKm</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">500</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">bike</span><span class="p">.</span><span class="na">needsService</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span></code></pre></div>
+<p>The method receives a reference, so its assignments change the caller's bike. The service check comes after the addition, so that it sees the new total. Writing <code>bike.needsService = bike.totalKm &gt;= 500;</code> would look shorter but could switch an existing flag off.</p></div></details>
+</article>
+<article class="problem" id="problem-3" data-key="25-3">
+  <header><p class="eyebrow">Problem 3 <span class="pill medium">Medium</span></p>
+    <h3>Bigger Batch</h3>
+    <label class="solved"><input type="checkbox" data-solved="25-3"><span>Solved</span></label></header>
+  <div class="prose"><p>A baking app scales recipes. First give the class <code>Recipe</code> three fields:</p>
+<ul>
+<li><code>name</code>, a <code>String</code></li>
+<li><code>eggs</code>, an <code>int</code></li>
+<li><code>flourGrams</code>, an <code>int</code></li>
+</ul>
+<p>Then write <code>Recipe scale(Recipe original, int factor)</code>. It returns a <strong>new</strong> recipe with the same name and with <code>factor</code> times as many eggs and as much flour. The original recipe must not change.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>original</code>: a recipe with its fields filled in.</li>
+<li><code>factor</code>: how many batches to make, 1 or more.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>A reference to a newly created <code>Recipe</code>.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Recipe crepes = new Recipe();
+crepes.name = &quot;crepes&quot;;
+crepes.eggs = 2;
+crepes.flourGrams = 125;
+Recipe party = scale(crepes, 3);
+System.out.println(party.name + &quot; &quot; + party.eggs + &quot; &quot; + party.flourGrams);
+System.out.println(crepes.name + &quot; &quot; + crepes.eggs + &quot; &quot; + crepes.flourGrams);</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>crepes 6 375
+crepes 2 125</pre></div></div></div><div class="why"><p>The new recipe is three times as big, and the original still has its own numbers.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Recipe bread = new Recipe();
+bread.name = &quot;flatbread&quot;;
+bread.flourGrams = 300;
+Recipe one = scale(bread, 1);
+one.flourGrams = 0;
+System.out.println(one.eggs + &quot; &quot; + bread.flourGrams);</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>0 300</pre></div></div></div><div class="why"><p>Even with a factor of 1 the result is a separate object, so changing it leaves <code>bread</code> alone. <code>eggs</code> was never assigned and is 0.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>The method creates exactly one new object.</li>
+<li>It assigns nothing to the fields of <code>original</code>.</li>
+</ul></div>
+  <div class="vs" data-vs="25-3"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>A line such as <code>Recipe result = original;</code> does not copy anything. Which keyword makes a second object?</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">class</span> <span class="nc">Recipe</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">String</span><span class="w"> </span><span class="n">name</span><span class="p">;</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">eggs</span><span class="p">;</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">flourGrams</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="n">Recipe</span><span class="w"> </span><span class="nf">scale</span><span class="p">(</span><span class="n">Recipe</span><span class="w"> </span><span class="n">original</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">factor</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">Recipe</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Recipe</span><span class="p">();</span>
+<span class="w">  </span><span class="n">result</span><span class="p">.</span><span class="na">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">original</span><span class="p">.</span><span class="na">name</span><span class="p">;</span>
+<span class="w">  </span><span class="n">result</span><span class="p">.</span><span class="na">eggs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">original</span><span class="p">.</span><span class="na">eggs</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">factor</span><span class="p">;</span>
+<span class="w">  </span><span class="n">result</span><span class="p">.</span><span class="na">flourGrams</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">original</span><span class="p">.</span><span class="na">flourGrams</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">factor</span><span class="p">;</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">result</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p>The <code>new</code> creates an empty recipe, and the three assignments fill it from the original. Without the <code>new</code>, <code>result</code> would be a second name for the original, and multiplying its fields would change the recipe the caller passed in.</p></div></details>
+</article>
+<article class="problem" id="problem-4" data-key="25-4">
+  <header><p class="eyebrow">Problem 4 <span class="pill hard">Hard</span></p>
+    <h3>Next Read</h3>
+    <label class="solved"><input type="checkbox" data-solved="25-4"><span>Solved</span></label></header>
+  <div class="prose"><p>Your bookshelf is an array of <code>Book</code> references. Some slots are empty and hold <code>null</code>. The class <code>Book</code> is written for you, with the fields <code>title</code>, <code>pages</code> and <code>finished</code>.</p>
+<p>Write <code>String startNext(Book[] shelf)</code>. Among the books that are not finished, pick the one with the fewest pages. Mark it as finished and return its title. If several unfinished books tie for fewest pages, pick the one that comes first. If there is no unfinished book, return <code>null</code> and change nothing.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>shelf</code>: an array that may be empty and may contain <code>null</code> elements. The array itself is not <code>null</code>.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>The title of the chosen book, or <code>null</code>.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Book a = new Book();
+a.title = &quot;Ulysses&quot;;
+a.pages = 730;
+Book b = new Book();
+b.title = &quot;Night&quot;;
+b.pages = 120;
+Book[] shelf = {a, null, b};
+System.out.println(startNext(shelf));
+System.out.println(startNext(shelf));
+System.out.println(startNext(shelf));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>Night
+Ulysses
+null</pre></div></div></div><div class="why"><p>The shorter book is chosen first. That marks it finished, so the next call moves on to the other one. After that nothing is left.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>Book done = new Book();
+done.title = &quot;Sula&quot;;
+done.pages = 90;
+done.finished = true;
+Book[] shelf = {null, done};
+System.out.println(startNext(shelf));
+System.out.println(done.finished);</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>null
+true</pre></div></div></div><div class="why"><p>The only book is already finished, so there is nothing to start.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Change only the <code>finished</code> field of the chosen book.</li>
+<li>Do not reorder the array.</li>
+</ul></div>
+  <div class="vs" data-vs="25-4"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Keep the best book found so far in a <code>Book</code> variable that starts as <code>null</code>. The order in which you test the conditions matters.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kd">class</span> <span class="nc">Book</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">String</span><span class="w"> </span><span class="n">title</span><span class="p">;</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">pages</span><span class="p">;</span>
+<span class="w">  </span><span class="kt">boolean</span><span class="w"> </span><span class="n">finished</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="n">String</span><span class="w"> </span><span class="nf">startNext</span><span class="p">(</span><span class="n">Book</span><span class="o">[]</span><span class="w"> </span><span class="n">shelf</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">Book</span><span class="w"> </span><span class="n">best</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">null</span><span class="p">;</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">Book</span><span class="w"> </span><span class="n">book</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">shelf</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">book</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="kc">null</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="o">!</span><span class="n">book</span><span class="p">.</span><span class="na">finished</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">best</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">null</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">book</span><span class="p">.</span><span class="na">pages</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">best</span><span class="p">.</span><span class="na">pages</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">best</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">book</span><span class="p">;</span>
+<span class="w">      </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">best</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">null</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="kc">null</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="n">best</span><span class="p">.</span><span class="na">finished</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">best</span><span class="p">.</span><span class="na">title</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p><code>best</code> is a reference to one of the books on the shelf, not a copy, so setting <code>best.finished</code> changes the book itself. The <code>null</code> test comes before <code>book.finished</code>, and <code>best == null</code> comes before <code>best.pages</code>, because short-circuiting then protects the second half. The strict <code>&lt;</code> keeps the earlier book on a tie.</p></div></details>
+</article>
+    </section>
+    <nav class="pager" aria-label="Previous and next lesson"><a class="prev" href="24-testing-and-compilation.html"><span>Previous</span><strong>Testing and Compilation</strong></a><a class="next" href="26-objects-continued.html"><span>Next lesson</span><strong>Objects, Continued</strong></a></nav>
+  </main>
+</div>
+<script src="../assets/manifest.js"></script>
+<script src="../assets/core.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/editor.js"></script>
+<script src="../assets/code.js"></script>
+<script src="../assets/bank/25.js"></script>
+<script src="../assets/lesson.js"></script>
+</body>
+</html>

@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="cs124-token" content="__CS124_TOKEN__">
+<title>Catching Exceptions: Java lesson and practice | CS 124 UIUC</title>
+<meta name="description" content="An exception interrupts a program when something goes wrong; use try and catch to recover from the failures you can handle, without hiding the rest.">
+<link rel="canonical" href="https://agikukudala.github.io/UIUC-CS124_prof/lessons/37-catching-exceptions.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Catching Exceptions: Java lesson and practice | CS 124 UIUC">
+<meta property="og:url" content="https://agikukudala.github.io/UIUC-CS124_prof/lessons/37-catching-exceptions.html">
+<meta property="og:image" content="https://agikukudala.github.io/UIUC-CS124_prof/docs/question.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="An exception interrupts a program when something goes wrong; use try and catch to recover from the failures you can handle, without hiding the rest.">
+<script>try{var t=localStorage.getItem('cs124:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body class="lesson" data-lesson="37">
+<header class="topbar">
+  <a class="brand" href="../index.html"><strong>CS 124</strong><span>Study site</span></a>
+  <nav aria-label="Site">
+    <a href="../index.html">Lessons</a>
+    <a href="../review.html">Review<span class="badge" data-due hidden></span></a>
+    <a href="../playground.html">Playground</a>
+    <a href="../proficiency-exam.html">Prof exam</a>
+  </nav>
+  <div class="tools">
+    <span class="compiler" data-compiler><i></i><span>Compiler</span></span>
+    <button class="theme" type="button" data-theme-toggle aria-label="Switch between light and dark mode"><i aria-hidden="true"></i></button>
+  </div>
+</header>
+<div class="offline" data-offline hidden></div>
+
+<div class="layout">
+  <aside class="toc" aria-label="On this page">
+    <p class="tag">Reading</p><ol><li><a href="#when-a-statement-cannot-finish" data-marks=""><span>When a statement cannot finish</span></a></li><li><a href="#try-and-catch" data-marks="q:37.declared-inside-try"><span>try and catch</span></a></li><li><a href="#where-control-goes" data-marks="q:37.trace-skip q:37.through-method"><span>Where control goes</span></a></li><li><a href="#catching-the-right-type" data-marks="q:37.wrong-type-passes q:37.superclass-catch q:37.name-the-type c:37.safe-lookup"><span>Catching the right type</span></a></li><li><a href="#several-catch-blocks" data-marks="q:37.first-match-only q:37.order-error"><span>Several catch blocks</span></a></li><li><a href="#trying-again" data-marks="q:37.retry-outside c:37.first-number"><span>Trying again</span></a></li><li><a href="#do-not-swallow-errors" data-marks="q:37.empty-catch-result q:37.broad-catch-hides"><span>Do not swallow errors</span></a></li><li><a href="#recap" data-marks=""><span>Recap</span></a></li></ol>
+    <p class="tag">Then</p><ol><li><a href="#drill" data-marks="q:37.r-two-inputs q:37.r-nested-caller q:37.r-old-value q:37.r-after-loop"><span>Drill</span></a></li></ol>
+    <p class="tag">In VS Code</p><ol><li><a href="#problem-1" data-pmark="37-1"><span>Lantern Order</span></a></li><li><a href="#problem-2" data-pmark="37-2"><span>Split the Haul</span></a></li><li><a href="#problem-3" data-pmark="37-3"><span>Rain Gauge Log</span></a></li><li><a href="#problem-4" data-pmark="37-4"><span>Three Guesses at the Locker</span></a></li></ol>
+  </aside>
+  <main>
+    <header class="lesson-head">
+      <p class="eyebrow">Week 8, lesson 37 of 70</p>
+      <h1>Catching Exceptions</h1>
+      <p class="lede">An exception interrupts a program when something goes wrong; use try and catch to recover from the failures you can handle, without hiding the rest.</p>
+    </header>
+    <section class="warmup" data-warmup hidden></section>
+    <article class="prose tutorial">
+<h2 id="when-a-statement-cannot-finish">When a statement cannot finish</h2>
+<p>A program adds up prices that people typed into a form. Most entries are fine, and then somebody types <code>ten</code>:</p>
+<div class="code bad"><div class="code-bar"><span class="code-lang">Java</span><span class="code-flag">Throws an exception</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="n">typed</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="s">"4"</span><span class="p">,</span><span class="w"> </span><span class="s">"ten"</span><span class="p">,</span><span class="w"> </span><span class="s">"6"</span><span class="p">};</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">total</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">text</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">typed</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">total</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">total</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">Integer</span><span class="p">.</span><span class="na">parseInt</span><span class="p">(</span><span class="n">text</span><span class="p">);</span>
+<span class="w">  </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"total is now "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">total</span><span class="p">);</span>
+<span class="p">}</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"done"</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>total is now 4</pre></div>
+<p><code>Integer.parseInt</code> has to return an <code>int</code>, and there is no <code>int</code> it could honestly return for <code>ten</code>. So it does not return at all. Instead it <strong>throws an exception</strong>: it creates an object that describes the problem and abandons what it was doing.</p>
+<p>An <strong>exception</strong> is that object, and also the event of normal execution being interrupted. You have already seen several of them end a program with a stack trace:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Exception</th>
+<th>A typical cause</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ArrayIndexOutOfBoundsException</code></td>
+<td>An index outside the array</td>
+</tr>
+<tr>
+<td><code>NullPointerException</code></td>
+<td>Calling a method through <code>null</code></td>
+</tr>
+<tr>
+<td><code>NumberFormatException</code></td>
+<td>Parsing text that is not a number</td>
+</tr>
+<tr>
+<td><code>ArithmeticException</code></td>
+<td>Dividing an <code>int</code> by zero</td>
+</tr>
+<tr>
+<td><code>ClassCastException</code></td>
+<td>A cast that does not fit the object</td>
+</tr>
+</tbody>
+</table></div>
+<p>The message printed when the program stops is a <strong>stack trace</strong>, and it begins roughly like this:</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>java.lang.NumberFormatException: For input string: "ten"
+    at java.base/java.lang.NumberFormatException.forInputString(...)
+    at java.base/java.lang.Integer.parseInt(...)</code></pre></div>
+<p>The first line gives the type of the exception and its message. The lines below list the methods that were running, innermost first. Further down is the line of your own code that made the call, which is usually where to look.</p>
+<p>If nothing deals with an exception, the program stops. That is why the 6 was never added and <code>done</code> was never printed. This lesson is about dealing with it.</p>
+<h2 id="try-and-catch"><code>try</code> and <code>catch</code></h2>
+<p>You put the code that might fail in a <code>try</code> block, and follow it with a <code>catch</code> block that says what to do if it does:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="n">String</span><span class="w"> </span><span class="n">text</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"ten"</span><span class="p">;</span>
+<span class="k">try</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">price</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Integer</span><span class="p">.</span><span class="na">parseInt</span><span class="p">(</span><span class="n">text</span><span class="p">);</span>
+<span class="w">  </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"price "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">price</span><span class="p">);</span>
+<span class="p">}</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="n">NumberFormatException</span><span class="w"> </span><span class="n">e</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"not a number: "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">text</span><span class="p">);</span>
+<span class="p">}</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"done"</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>not a number: ten
+done</pre></div>
+<p>The part in parentheses, <code>NumberFormatException e</code>, says which kind of exception this block handles and gives the exception object a name, much like a method parameter. When the <code>catch</code> block finishes, the program carries on after the whole <code>try</code>-<code>catch</code>. The exception has been <strong>caught</strong>, and it is over.</p>
+<p>A variable declared inside the <code>try</code> block, such as <code>price</code>, exists only there. If you need the value afterwards, declare the variable before the <code>try</code>. You also have to give it a value on every path, because the compiler knows the assignment inside <code>try</code> may never happen:</p>
+<div class="code bad"><div class="code-bar"><span class="code-lang">Java</span><span class="code-flag">Won't compile</span><button class="run" type="button" data-run>See the error</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="n">price</span><span class="p">;</span>
+<span class="k">try</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">price</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Integer</span><span class="p">.</span><span class="na">parseInt</span><span class="p">(</span><span class="s">"ten"</span><span class="p">);</span>
+<span class="p">}</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="n">NumberFormatException</span><span class="w"> </span><span class="n">e</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"not a number"</span><span class="p">);</span>
+<span class="p">}</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">price</span><span class="p">);</span><span class="w">   </span><span class="c1">// error: might not have been initialized</span></code></pre></div>
+<p>Starting with <code>int price = 0;</code> fixes it, and so does assigning a fallback value inside the <code>catch</code>. Choose the fallback with care: it should be a value that the rest of the program can treat correctly.</p>
+<section class="deck" data-deck="37.declared-inside-try" aria-label="Check yourself"></section>
+<h2 id="where-control-goes">Where control goes</h2>
+<p>The moment an exception is thrown, the rest of the <code>try</code> block is skipped. Java does not go back to finish it.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">stock</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">};</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"A"</span><span class="p">);</span>
+<span class="k">try</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"B"</span><span class="p">);</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">share</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">100</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">stock</span><span class="o">[</span><span class="mi">1</span><span class="o">]</span><span class="p">;</span>
+<span class="w">  </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"C "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">share</span><span class="p">);</span>
+<span class="p">}</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="n">ArithmeticException</span><span class="w"> </span><span class="n">e</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"D"</span><span class="p">);</span>
+<span class="p">}</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"E"</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>A
+B
+D
+E</pre></div>
+<p><code>C</code> is missing because the division failed on the line before it. If <code>stock[1]</code> were 4, the output would be <code>A</code>, <code>B</code>, <code>C 25</code>, <code>E</code>: with no exception, the <code>catch</code> block is skipped entirely. Every trace of a <code>try</code>-<code>catch</code> comes down to these two paths.</p>
+<p>The exception does not have to start in the <code>try</code> block itself. If a method called from there throws one and does not catch it, the method ends immediately and the exception travels to the caller:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="nf">perPerson</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">cost</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">people</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"dividing"</span><span class="p">);</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">cost</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">people</span><span class="p">;</span>
+<span class="w">  </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"divided"</span><span class="p">);</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">result</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="k">try</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">each</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">perPerson</span><span class="p">(</span><span class="mi">60</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span>
+<span class="w">  </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">each</span><span class="p">);</span>
+<span class="p">}</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="n">ArithmeticException</span><span class="w"> </span><span class="n">e</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"nobody to share with"</span><span class="p">);</span>
+<span class="p">}</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>dividing
+nobody to share with</pre></div>
+<p><code>divided</code> never prints, <code>perPerson</code> never returns a value, and <code>each</code> is never assigned. The exception keeps travelling outward through the callers until a matching <code>catch</code> is found. If none is, the program stops.</p>
+<p>Changes made before the failure stay made. A <code>try</code> block does not undo anything. If a loop inside <code>try</code> fails on its third element, whatever the first two iterations added to a total or stored in an array is still there when the <code>catch</code> runs:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">parts</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="kt">int</span><span class="o">[</span><span class="mi">3</span><span class="o">]</span><span class="p">;</span>
+<span class="k">try</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">parts</span><span class="o">[</span><span class="mi">0</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">  </span><span class="n">parts</span><span class="o">[</span><span class="mi">1</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Integer</span><span class="p">.</span><span class="na">parseInt</span><span class="p">(</span><span class="s">"two"</span><span class="p">);</span>
+<span class="w">  </span><span class="n">parts</span><span class="o">[</span><span class="mi">2</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">3</span><span class="p">;</span>
+<span class="p">}</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="n">NumberFormatException</span><span class="w"> </span><span class="n">e</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">parts</span><span class="o">[</span><span class="mi">0</span><span class="o">]</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">parts</span><span class="o">[</span><span class="mi">1</span><span class="o">]</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">parts</span><span class="o">[</span><span class="mi">2</span><span class="o">]</span><span class="p">);</span>
+<span class="p">}</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>1 0 0</pre></div>
+<p>The first assignment happened. The second never completed, so its element keeps the default, and the third was never reached.</p>
+<section class="deck" data-deck="37.trace-skip 37.through-method" aria-label="Check yourself"></section>
+<h2 id="catching-the-right-type">Catching the right type</h2>
+<p>A <code>catch</code> block runs only if the exception fits its type. An exception of another type passes straight by, as if there were no <code>try</code> at all:</p>
+<div class="code bad"><div class="code-bar"><span class="code-lang">Java</span><span class="code-flag">Throws an exception</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">counts</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="kt">int</span><span class="o">[</span><span class="mi">2</span><span class="o">]</span><span class="p">;</span>
+<span class="k">try</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">counts</span><span class="o">[</span><span class="mi">2</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="p">}</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="n">NumberFormatException</span><span class="w"> </span><span class="n">e</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"bad number"</span><span class="p">);</span>
+<span class="p">}</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"after"</span><span class="p">);</span></code></pre></div>
+<p>Exception types are classes, arranged by inheritance like any others. This is the part of the family you need now:</p>
+<div class="code"><div class="code-bar"><span class="code-lang"></span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code>Exception
+  RuntimeException
+    ArithmeticException
+    ClassCastException
+    NullPointerException
+    IllegalArgumentException
+      NumberFormatException
+    IndexOutOfBoundsException
+      ArrayIndexOutOfBoundsException
+      StringIndexOutOfBoundsException</code></pre></div>
+<p>Because an exception is an object, a <code>catch</code> for a superclass also catches its subclasses. <code>catch (IndexOutOfBoundsException e)</code> handles a bad array index and a bad string position alike.</p>
+<p>The object carries information. <code>e.getMessage()</code> returns the description, and printing <code>e</code> shows the type as well:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="k">try</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Integer</span><span class="p">.</span><span class="na">parseInt</span><span class="p">(</span><span class="s">"4x"</span><span class="p">);</span>
+<span class="w">  </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">n</span><span class="p">);</span>
+<span class="p">}</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="n">NumberFormatException</span><span class="w"> </span><span class="n">e</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">e</span><span class="p">.</span><span class="na">getMessage</span><span class="p">());</span>
+<span class="w">  </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">e</span><span class="p">);</span>
+<span class="p">}</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>For input string: &quot;4x&quot;
+java.lang.NumberFormatException: For input string: &quot;4x&quot;</pre></div>
+<section class="deck" data-deck="37.wrong-type-passes 37.superclass-catch 37.name-the-type" aria-label="Check yourself"></section><section class="exercise" id="ex-safe-lookup" data-exercise="37.safe-lookup" aria-label="Exercise"></section>
+<h2 id="several-catch-blocks">Several <code>catch</code> blocks</h2>
+<p>One <code>try</code> may have several <code>catch</code> blocks. Java checks them from top to bottom and runs the <strong>first</strong> one that fits. At most one of them runs.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="n">String</span><span class="w"> </span><span class="nf">look</span><span class="p">(</span><span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="n">codes</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">try</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Integer</span><span class="p">.</span><span class="na">parseInt</span><span class="p">(</span><span class="n">codes</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="p">);</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="s">"value "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">value</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="n">NumberFormatException</span><span class="w"> </span><span class="n">e</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="s">"not a number"</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="n">ArrayIndexOutOfBoundsException</span><span class="w"> </span><span class="n">e</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="s">"no such entry"</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="n">codes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="s">"12"</span><span class="p">,</span><span class="w"> </span><span class="s">"B7"</span><span class="p">};</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">look</span><span class="p">(</span><span class="n">codes</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">look</span><span class="p">(</span><span class="n">codes</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">));</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">look</span><span class="p">(</span><span class="n">codes</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">));</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>value 12
+not a number
+no such entry</pre></div>
+<p>Since the first fit wins, a more specific type must come before a more general one. The other order would leave a block that can never run, and the compiler rejects it:</p>
+<div class="code bad"><div class="code-bar"><span class="code-lang">Java</span><span class="code-flag">Won't compile</span><button class="run" type="button" data-run>See the error</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="k">try</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Integer</span><span class="p">.</span><span class="na">parseInt</span><span class="p">(</span><span class="s">"7"</span><span class="p">);</span>
+<span class="p">}</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="n">IllegalArgumentException</span><span class="w"> </span><span class="n">e</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"bad argument"</span><span class="p">);</span>
+<span class="p">}</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="n">NumberFormatException</span><span class="w"> </span><span class="n">e</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">   </span><span class="c1">// error: already caught</span>
+<span class="w">  </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"bad number"</span><span class="p">);</span>
+<span class="p">}</span></code></pre></div>
+<p>Notice that each <code>catch</code> here has something different to say. The reader of <code>look</code> learns which failures are expected and what the method does about each, without having to search the body for every operation that might go wrong. A failure that is not listed, such as a <code>null</code> array, still travels to the caller.</p>
+<p>When two unrelated types deserve the same response, one block can name both, separated by <code>|</code>, as in <code>catch (NumberFormatException | ArithmeticException e)</code>.</p>
+<section class="deck" data-deck="37.first-match-only 37.order-error" aria-label="Check yourself"></section>
+<h2 id="trying-again">Trying again</h2>
+<p>Sometimes the right response to a failure is another attempt: ask the user again, or use the next source. Put the <code>try</code> <strong>inside</strong> the loop, so that a failure ends one attempt and not the loop.</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="run" type="button" data-run>Run</button><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="n">answers</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="s">"many"</span><span class="p">,</span><span class="w"> </span><span class="s">""</span><span class="p">,</span><span class="w"> </span><span class="s">"3"</span><span class="p">,</span><span class="w"> </span><span class="s">"8"</span><span class="p">};</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">copies</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="kt">boolean</span><span class="w"> </span><span class="n">done</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+<span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">done</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">answers</span><span class="p">.</span><span class="na">length</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">try</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">copies</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Integer</span><span class="p">.</span><span class="na">parseInt</span><span class="p">(</span><span class="n">answers</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="p">);</span>
+<span class="w">    </span><span class="n">done</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="n">NumberFormatException</span><span class="w"> </span><span class="n">e</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"try again"</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="n">i</span><span class="o">++</span><span class="p">;</span>
+<span class="p">}</span>
+<span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">copies</span><span class="p">);</span></code></pre></div>
+<div class="io-block io-output"><div class="io-label">Output</div><pre>try again
+try again
+3</pre></div>
+<p>The line <code>done = true</code> is reached only when parsing succeeded. Note also that the loop has two ways to end: success, or running out of answers. A retry loop with no limit can spin forever if the failure never goes away.</p>
+<p>With the <code>try</code> <strong>outside</strong> the loop, the first bad value would jump to the <code>catch</code> and the loop would be over.</p>
+<section class="deck" data-deck="37.retry-outside" aria-label="Check yourself"></section><section class="exercise" id="ex-first-number" data-exercise="37.first-number" aria-label="Exercise"></section>
+<h2 id="do-not-swallow-errors">Do not swallow errors</h2>
+<p>An empty <code>catch</code> block is legal, and it is one of the most damaging things you can write:</p>
+<div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="k">try</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">total</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">total</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">Integer</span><span class="p">.</span><span class="na">parseInt</span><span class="p">(</span><span class="n">text</span><span class="p">);</span>
+<span class="p">}</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="n">NumberFormatException</span><span class="w"> </span><span class="n">e</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="p">}</span></code></pre></div>
+<p>The bad value vanishes without a trace. The program finishes, reports a total that is too small, and gives nobody a reason to doubt it. This is called <strong>swallowing</strong> an exception. Catch an exception only when you can do something sensible about it: use a stated fallback, count and report the failure, or try again.</p>
+<p>Catching too much is the same mistake in another form. <code>catch (Exception e)</code> also catches the <code>NullPointerException</code> and the bad index caused by your own bugs, and treats them as if they were bad input. Name the specific type you expect.</p>
+<div class="admonition warning">
+<p class="admonition-title">Common mistake: using catch in place of a check</p>
+<p>If you can test for a problem cheaply before it happens, do that. <code>if (i &lt; names.length)</code> and <code>if (name != null)</code> say what you mean. An exception from a bad index or a <code>null</code> usually points to a bug that should be fixed, not caught.</p>
+</div>
+<section class="deck" data-deck="37.empty-catch-result 37.broad-catch-hides" aria-label="Check yourself"></section>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>An exception is an object describing a failure. Throwing it interrupts normal execution.</li>
+<li>When one is thrown inside <code>try</code>, the rest of the block is skipped and the first matching <code>catch</code> runs.</li>
+<li>After a <code>catch</code> finishes, execution continues after the whole statement. With no exception, every <code>catch</code> is skipped.</li>
+<li>An uncaught exception leaves methods one by one until something catches it or the program stops.</li>
+<li>A <code>catch</code> also matches subclasses, so list specific types before general ones.</li>
+<li>For retries, put the <code>try</code> inside the loop and make sure the loop can end.</li>
+<li>Never leave a <code>catch</code> empty, and do not catch more than you can handle.</li>
+</ul>
+    </article>
+    <section class="drill-section" id="drill">
+      <h2>Drill</h2>
+      <p>New questions on what you just read, plus anything you missed on the way and a few from earlier lessons. Misses come back at the end.</p>
+      <div data-drill="37.r-two-inputs 37.r-nested-caller 37.r-old-value 37.r-after-loop"></div>
+    </section>
+    <section class="problems" id="problems">
+      <h2>Four problems</h2>
+      <p>Do these in VS Code. <strong>Open in VS Code</strong> creates the file with the starting code and both examples, and <strong>Check my file</strong> compiles what you saved and compares the output.</p>
+      
+<article class="problem" id="problem-1" data-key="37-1">
+  <header><p class="eyebrow">Problem 1 <span class="pill easy">Easy</span></p>
+    <h3>Lantern Order</h3>
+    <label class="solved"><input type="checkbox" data-solved="37-1"><span>Solved</span></label></header>
+  <div class="prose"><p>A festival stall reads how many lanterns a customer wants from a text field. Write <code>int lanternCount(String text)</code> that returns the number in <code>text</code>. If the text is not a whole number, or the number is negative, return 0.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>text</code>: whatever the customer typed. It may be <code>null</code>.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>The number of lanterns, which is never negative.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(lanternCount(&quot;12&quot;));
+System.out.println(lanternCount(&quot;a dozen&quot;));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>12
+0</pre></div></div></div><div class="why"><p>The second text cannot be parsed.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>System.out.println(lanternCount(&quot;-3&quot;));
+System.out.println(lanternCount(null));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>0
+0</pre></div></div></div><div class="why"><p><code>-3</code> parses but makes no sense as a count. <code>Integer.parseInt(null)</code> also throws a <code>NumberFormatException</code>.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Use <code>Integer.parseInt</code> with <code>try</code> and <code>catch</code>.</li>
+<li>Catch only the exception that parsing throws.</li>
+</ul></div>
+  <div class="vs" data-vs="37-1"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Parsing and the check for a negative number are two different problems. Only one of them throws an exception.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="kt">int</span><span class="w"> </span><span class="nf">lanternCount</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">text</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">try</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Integer</span><span class="p">.</span><span class="na">parseInt</span><span class="p">(</span><span class="n">text</span><span class="p">);</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">count</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">count</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="n">NumberFormatException</span><span class="w"> </span><span class="n">e</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span></code></pre></div>
+<p>Returning from inside the <code>try</code> ends the method normally. The <code>catch</code> is reached only if parsing fails. A negative number is not an exception here, so an <code>if</code> handles it.</p></div></details>
+</article>
+<article class="problem" id="problem-2" data-key="37-2">
+  <header><p class="eyebrow">Problem 2 <span class="pill medium">Medium</span></p>
+    <h3>Split the Haul</h3>
+    <label class="solved"><input type="checkbox" data-solved="37-2"><span>Solved</span></label></header>
+  <div class="prose"><p>A group of friends picked apples. <code>crews</code> holds, as text, the number of people in each crew. Write <code>String share(int apples, String[] crews, int which)</code> that reports how many whole apples each person in crew <code>which</code> gets.</p>
+<ul>
+<li>Normally, return <code>"each gets "</code> followed by the number.</li>
+<li>If there is no element at index <code>which</code>, return <code>"no such crew"</code>.</li>
+<li>If that element is not a whole number, return <code>"bad crew size"</code>.</li>
+<li>If the crew has 0 people, return <code>"empty crew"</code>.</li>
+</ul></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>apples</code>: a count, 0 or more.</li>
+<li><code>crews</code>: an array of strings, not <code>null</code>.</li>
+<li><code>which</code>: any <code>int</code>.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>One of the four strings.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>String[] crews = {&quot;4&quot;, &quot;none&quot;, &quot;0&quot;};
+System.out.println(share(30, crews, 0));
+System.out.println(share(30, crews, 1));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>each gets 7
+bad crew size</pre></div></div></div><div class="why"><p>30 divided by 4 is 7 whole apples.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>String[] crews = {&quot;4&quot;, &quot;none&quot;, &quot;0&quot;};
+System.out.println(share(30, crews, 2));
+System.out.println(share(30, crews, 3));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>empty crew
+no such crew</pre></div></div></div><div class="why"><p>Crew 2 would divide by zero, and there is no crew 3.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Use one <code>try</code> with three <code>catch</code> blocks, one for each failure.</li>
+<li>Do not use <code>if</code> statements.</li>
+</ul></div>
+  <div class="vs" data-vs="37-2"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Each of the three failures throws its own type of exception. Think about which operation causes each one.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="n">String</span><span class="w"> </span><span class="nf">share</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">apples</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="n">crews</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">which</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">try</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">people</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Integer</span><span class="p">.</span><span class="na">parseInt</span><span class="p">(</span><span class="n">crews</span><span class="o">[</span><span class="n">which</span><span class="o">]</span><span class="p">);</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="s">"each gets "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">apples</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">people</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="n">ArrayIndexOutOfBoundsException</span><span class="w"> </span><span class="n">e</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="s">"no such crew"</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="n">NumberFormatException</span><span class="w"> </span><span class="n">e</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="s">"bad crew size"</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="n">ArithmeticException</span><span class="w"> </span><span class="n">e</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="s">"empty crew"</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span></code></pre></div>
+<p>The three types are unrelated by inheritance to each other, so their order does not matter here. In everyday code an <code>if</code> would be a clearer way to test the index and the zero; this problem is for practising how each failure reaches its own block.</p></div></details>
+</article>
+<article class="problem" id="problem-3" data-key="37-3">
+  <header><p class="eyebrow">Problem 3 <span class="pill medium">Medium</span></p>
+    <h3>Rain Gauge Log</h3>
+    <label class="solved"><input type="checkbox" data-solved="37-3"><span>Solved</span></label></header>
+  <div class="prose"><p>Volunteers send in rainfall readings in millimetres, typed by hand. Write <code>String summarize(String[] readings)</code> that adds up every reading that is a whole number and counts the ones that are not. Return a string of the form <code>"total=18 skipped=2"</code>.</p>
+<p>One bad reading must not stop the rest from being processed.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>readings</code>: an array of strings, possibly empty. Elements may be <code>null</code>.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>The sum of the good readings and the number of bad ones. A <code>null</code> element is a bad one.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>String[] readings = {&quot;7&quot;, &quot;wet&quot;, &quot;11&quot;, &quot;&quot;};
+System.out.println(summarize(readings));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>total=18 skipped=2</pre></div></div></div><div class="why"><p><code>wet</code> and the empty string cannot be parsed.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>String[] readings = {null, &quot;0&quot;};
+System.out.println(summarize(readings));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>total=0 skipped=1</pre></div></div></div><div class="why"><p>A reading of 0 is good. The <code>null</code> is skipped.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Do not check the text yourself before parsing it.</li>
+<li>Do not leave a <code>catch</code> block empty.</li>
+</ul></div>
+  <div class="vs" data-vs="37-3"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>Decide whether the <code>try</code> belongs inside the loop or around it. Only one of the two lets the loop continue after a failure.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="n">String</span><span class="w"> </span><span class="nf">summarize</span><span class="p">(</span><span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="n">readings</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">total</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">skipped</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">reading</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">readings</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">try</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">total</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">total</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">Integer</span><span class="p">.</span><span class="na">parseInt</span><span class="p">(</span><span class="n">reading</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="n">NumberFormatException</span><span class="w"> </span><span class="n">e</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">skipped</span><span class="o">++</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="s">"total="</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">total</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" skipped="</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">skipped</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p>If parsing throws, the addition never happens, so <code>total</code> is left as it was and only <code>skipped</code> changes. Reporting the count means that the failures are handled and not silently lost.</p></div></details>
+</article>
+<article class="problem" id="problem-4" data-key="37-4">
+  <header><p class="eyebrow">Problem 4 <span class="pill hard">Hard</span></p>
+    <h3>Three Guesses at the Locker</h3>
+    <label class="solved"><input type="checkbox" data-solved="37-4"><span>Solved</span></label></header>
+  <div class="prose"><p>A locker wall lets a visitor type a locker number up to three times. <code>lockers[n]</code> names the item in locker <code>n</code>.</p>
+<p>Write <code>String open(String[] lockers, String[] typed)</code>. Go through the entries of <code>typed</code> in order. An entry <strong>works</strong> if it is a whole number that is a valid index of <code>lockers</code>. Return the item for the first entry that works, followed by <code>after</code> and the number of entries used.</p>
+<p>Only the first three entries may be used. If none of them works, or there are no more entries, return <code>"locked"</code>.</p></div>
+  <div class="io-spec"><section><h4>Input</h4><div class="prose"><ul>
+<li><code>lockers</code>: an array of item names, none <code>null</code>.</li>
+<li><code>typed</code>: what the visitor entered, possibly fewer or more than three strings.</li>
+</ul></div></section>
+    <section><h4>Expected output</h4><div class="prose"><p>For example <code>"kite after 2"</code>, or <code>"locked"</code>.</p></div></section></div>
+  <div class="example"><h4>Example 1</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>String[] lockers = {&quot;map&quot;, &quot;kite&quot;, &quot;drum&quot;};
+String[] typed = {&quot;one&quot;, &quot;1&quot;};
+System.out.println(open(lockers, typed));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>kite after 2</pre></div></div></div><div class="why"><p>The first entry is not a number, and the second works.</p></div></div><div class="example"><h4>Example 2</h4><div class="example-io"><div><div class="io-block io-input"><div class="io-label">Input</div><pre>String[] lockers = {&quot;map&quot;, &quot;kite&quot;, &quot;drum&quot;};
+String[] typed = {&quot;3&quot;, &quot;-1&quot;, &quot;x&quot;, &quot;0&quot;};
+System.out.println(open(lockers, typed));</pre></div></div><div><div class="io-block io-output"><div class="io-label">Output</div><pre>locked</pre></div></div></div><div class="why"><p>Three entries fail: two are outside the wall and one is not a number. The fourth entry is never used.</p></div></div>
+  <h4>Constraints</h4><div class="prose"><ul>
+<li>Use exceptions to detect a failed entry. Do not compare the number with <code>lockers.length</code>.</li>
+<li>Do not catch <code>Exception</code> or <code>RuntimeException</code>.</li>
+</ul></div>
+  <div class="vs" data-vs="37-4"><button class="primary" type="button" data-vs-open>Open in VS Code</button><button type="button" data-vs-check>Check my file</button><p class="muted" data-vs-note></p><div data-vs-result></div></div>
+  <details><summary>Hint</summary><div class="prose"><p>The loop needs two limits at once. One <code>try</code> inside it can have two <code>catch</code> blocks, or one that names both types.</p></div></details>
+  <details><summary>Solution</summary><div class="prose"><div class="code"><div class="code-bar"><span class="code-lang">Java</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre><code><span class="n">String</span><span class="w"> </span><span class="nf">open</span><span class="p">(</span><span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="n">lockers</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="n">typed</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">typed</span><span class="p">.</span><span class="na">length</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">3</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">try</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="kt">int</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Integer</span><span class="p">.</span><span class="na">parseInt</span><span class="p">(</span><span class="n">typed</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="p">);</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="n">lockers</span><span class="o">[</span><span class="n">n</span><span class="o">]</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" after "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="p">(</span><span class="n">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="n">NumberFormatException</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">ArrayIndexOutOfBoundsException</span><span class="w"> </span><span class="n">e</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="c1">// this entry failed; the loop moves on to the next one</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="s">"locked"</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p>The <code>return</code> is reached only if both the parsing and the indexing succeed. A failure jumps to the <code>catch</code>, which has nothing to do beyond letting the loop move to the next entry. The comment tells a reader that this is intended and not forgotten, and the final <code>return "locked"</code> reports the overall failure, so nothing is hidden from the caller.</p></div></details>
+</article>
+    </section>
+    <nav class="pager" aria-label="Previous and next lesson"><a class="prev" href="36-references-and-polymorphism.html"><span>Previous</span><strong>References and Polymorphism</strong></a><a class="next" href="38-throwing-exceptions.html"><span>Next lesson</span><strong>Throwing Exceptions</strong></a></nav>
+  </main>
+</div>
+<script src="../assets/manifest.js"></script>
+<script src="../assets/core.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/editor.js"></script>
+<script src="../assets/code.js"></script>
+<script src="../assets/bank/37.js"></script>
+<script src="../assets/lesson.js"></script>
+</body>
+</html>

@@ -1,0 +1,295 @@
+[[mcq]]
+id = "order-of-lines"
+after = "Statements run in order"
+ask = '''This should print the steps in the order pour, stir, drink, but it does not. Which change fixes it?'''
+code = '''
+System.out.println("stir");
+System.out.println("pour");
+System.out.println("drink");
+'''
+verify = "compiles"
+right = ['''Swap the first two statements''', '''Statements run from the top down, so the line that should appear first has to be written first.''']
+wrong = [
+  ['''Swap the last two statements''', '''That gives stir, drink, pour. `drink` is already in the right place at the end.'''],
+  ['''Put all three statements on one line''', '''Layout changes nothing. The statements still run from left to right in the order written.'''],
+  ['''Change every `println` to `print`''', '''That only joins the words onto one line, giving `stirpourdrink`. The order stays the same.'''],
+]
+
+[[mcq]]
+id = "one-line-code"
+after = "Statements run in order"
+ask = '''Two statements are written on a single line of code. What happens?'''
+code = '''
+System.out.println("up"); System.out.println("down");
+'''
+verify = "output"
+prints = '''up
+down'''
+right = ['''It prints two lines of output''', '''The semicolon ends the first statement, so Java sees two statements. Line breaks in the code do not decide line breaks in the output.''']
+wrong = [
+  ['''It prints both words on one line''', '''The layout of the code does not control the output. Each `println` still moves to a new line after its word.'''],
+  ['''It does not compile as written''', '''Java separates statements with semicolons, not with line breaks. It is hard to read, but it is legal.'''],
+  ['''It prints only the word `up`''', '''The compiler keeps reading after the first semicolon, so the second statement runs too.'''],
+]
+
+[[mcq]]
+id = "quoted-sum"
+after = "Printing a line"
+ask = '''What does this print?'''
+code = '''
+System.out.println("10 - 3");
+'''
+verify = "output"
+right = ['''`10 - 3`''', '''Everything between the quotes is a string, and a string is printed character for character. Java never calculates inside it.''']
+wrong = [
+  ['''`7`''', '''This treats the text as arithmetic. The quotes make it plain characters, so no subtraction happens.'''],
+  ['''`"10 - 3"`''', '''The quotes only mark where the string starts and stops. They are not part of the text.'''],
+  ['''`10-3`''', '''The spaces inside the quotes are characters too, and they are printed like any other.'''],
+]
+
+[[mcq]]
+id = "empty-println"
+after = "Printing a line"
+ask = '''Which statement, placed in the blank, leaves one empty line between the two words?'''
+code = '''
+System.out.println("north");
+____
+System.out.println("south");
+'''
+verify = "fill"
+prints = '''north
+
+south'''
+right = ['''`System.out.println();`''', '''The previous `println` already moved to a new line. This one moves down again without typing anything, which leaves that line empty.''']
+wrong = [
+  ['''`System.out.print();`''', '''`print` needs something to print, so empty parentheses do not compile. Only `println` may be left empty.'''],
+  ['''`System.out.print("");`''', '''This prints a string with no characters and does not move down, so it changes nothing you can see.'''],
+  ['''`System.out.println;`''', '''Without the parentheses this is not an instruction to print anything, and the compiler rejects it.'''],
+]
+
+[[mcq]]
+id = "print-joins"
+after = "`print` and `println`"
+ask = '''What does this print?'''
+code = '''
+System.out.print("note");
+System.out.print("book");
+System.out.println("s");
+'''
+verify = "output"
+right = ['''`notebooks`''', '''`print` stays on the line and adds nothing of its own, so the three pieces land directly against each other.''']
+wrong = [
+  ['''`note book s`''', '''Java does not add spaces between pieces. A space appears only if it is inside the quotes.'''],
+  ['''
+note
+book
+s''', '''This is what three `println` statements would do. `print` does not move to a new line.'''],
+  ['''
+notebook
+s''', '''This treats `println` as moving down before its text. It prints the text first and moves down afterwards.'''],
+]
+
+[[mcq]]
+id = "println-then-print"
+after = "`print` and `println`"
+ask = '''What does this print?'''
+code = '''
+System.out.println("A");
+System.out.print("B");
+System.out.println("C");
+System.out.print("D");
+'''
+verify = "output"
+right = ['''
+A
+BC
+D''', '''`A` is followed by a move down. `B` stays put, so `C` joins it, and then the line ends. `D` starts the next one.''']
+wrong = [
+  ['''
+AB
+CD''', '''This moves down before each `println`. The move happens after its text, so `A` is alone on the first line.'''],
+  ['''
+A
+B
+C
+D''', '''This treats every statement as starting a new line. `print` leaves the cursor where it is.'''],
+  ['''`ABCD`''', '''This ignores the `ln`. Each `println` ends the current line after printing.'''],
+]
+
+[[type]]
+id = "stay-on-line"
+after = "`print` and `println`"
+ask = '''Fill in the blank with one method name so that the output is `tick-tock` on a single line.'''
+code = '''
+System.out.____("tick-");
+System.out.println("tock");
+'''
+verify = "fill"
+prints = "tick-tock"
+answers = ["print"]
+why = '''`print` types its text and stays on the line, so the next statement continues right after the dash.'''
+
+[[code]]
+id = "one-line-countdown"
+after = "`print` and `println`"
+title = "Put the countdown on one line"
+kind = "snippet"
+prompt = '''
+This code prints the countdown on four separate lines. Change it so that the output is exactly this one line, with single spaces between the parts:
+
+`3 2 1 go`
+'''
+starter = '''
+System.out.println("3");
+System.out.println("2");
+System.out.println("1");
+System.out.println("go");
+'''
+solution = '''
+System.out.print("3 ");
+System.out.print("2 ");
+System.out.print("1 ");
+System.out.println("go");
+'''
+hint = '''Two things have to change: which statement stays on the line, and where the spaces come from.'''
+takeaway = '''`print` adds no spaces and no new lines: what you put in the quotes is all you get.'''
+[[code.tests]]
+expect = "3 2 1 go"
+
+[[mcq]]
+id = "nothing-runs"
+after = "Compile errors"
+ask = '''The third statement is missing its semicolon. What appears when you try to run this?'''
+code = '''
+System.out.println("one");
+System.out.println("two");
+System.out.println("three")
+'''
+verify = "error"
+error_line = 3
+right = ['''Only an error message''', '''The compiler reads all of the code before any of it runs. One mistake anywhere means that nothing runs.''']
+wrong = [
+  ['''`one`, `two`, then an error''', '''This imagines the computer running line by line until it meets the mistake. Compiling finishes first, and it failed.'''],
+  ['''`one`, `two` and `three`''', '''Java does not fill in a missing semicolon for you. The code is rejected.'''],
+  ['''Nothing, not even an error''', '''The compiler always says what it rejected, usually with a line number.'''],
+]
+
+[[mcq]]
+id = "which-compiles"
+after = "Compile errors"
+ask = '''Which statement compiles?'''
+right = ['''`System.out.println("ready");`''', '''The names are capitalized correctly. The small `r` inside the quotes is only text, so Java does not care about it.''']
+wrong = [
+  ['''`system.out.println("Set");`''', '''The part of Java is called `System`, with a capital S. The capital inside the quotes does not help.'''],
+  ['''`System.Out.println("go");`''', '''`out` is all small letters. `Out` is a different name, and there is no such thing.'''],
+  ['''`System.out.println('open');`''', '''A string needs double quotes. Single quotes are for something else and cannot hold a whole word.'''],
+]
+
+[[code]]
+id = "fix-three-errors"
+after = "Compile errors"
+title = "Fix the broken greeting"
+kind = "snippet"
+prompt = '''
+This code has three mistakes, so it does not compile. Fix them so that it prints:
+
+`Welcome aboard`
+
+`Find your seat`
+'''
+starter = '''
+System.out.println("Welcome aboard")
+system.out.println("Find your seat);
+'''
+solution = '''
+System.out.println("Welcome aboard");
+System.out.println("Find your seat");
+'''
+starter_broken = true
+hint = '''Check the end of the first line, then the first letter and the quotes on the second.'''
+takeaway = '''When code will not compile, check semicolons, quotes, parentheses and capitals.'''
+[[code.tests]]
+expect = '''Welcome aboard
+Find your seat'''
+
+# ---- recall
+
+[[mcq]]
+id = "r-spaces"
+recall = true
+ask = '''What does this print?'''
+code = '''
+System.out.print("red ");
+System.out.print("green");
+System.out.println(" blue");
+System.out.println("gold");
+'''
+verify = "output"
+right = ['''
+red green blue
+gold''', '''The spaces come from inside the quotes. The first `println` ends the shared line, and `gold` goes on the next one.''']
+wrong = [
+  ['''
+redgreenblue
+gold''', '''Spaces inside quotes are real characters and are printed.'''],
+  ['''`red green bluegold`''', '''This treats `println` like `print`. After typing ` blue` it moves down, so `gold` starts a new line.'''],
+  ['''
+red 
+greenblue
+gold''', '''This treats the first `print` as ending its line. `print` leaves the cursor where it is, so `green` follows `red `.'''],
+]
+
+[[mcq]]
+id = "r-semicolon-job"
+recall = true
+ask = '''The programmer left out one character, so this does not compile. What did they leave out?'''
+code = '''
+System.out.print("Level ")
+System.out.println("two");
+'''
+verify = "error"
+error_line = 1
+right = ['''A semicolon on line 1''', '''Every statement ends with `;`, including a `print` whose output continues on the same line.''']
+wrong = [
+  ['''A space before `print`''', '''`System.out.print` is written with no spaces around the dots, and none is missing.'''],
+  ['''The letters `ln` on line 1''', '''`print` is a real instruction of its own. It stays on the line, which is allowed.'''],
+  ['''A semicolon inside the quotes''', '''Anything inside quotes is only text. It cannot end a statement.'''],
+]
+
+[[mcq]]
+id = "r-which-line-error"
+recall = true
+ask = '''Which line stops this code from compiling?'''
+code = '''
+System.out.println("Print me;");
+System.out.print("println");
+System.out.println("done";
+System.out.println();
+'''
+verify = "error"
+error_line = 3
+right = ['''Line 3''', '''The closing parenthesis is missing before the semicolon.''']
+wrong = [
+  ['''Line 1''', '''The semicolon inside the quotes is just text, and the statement has its own semicolon after the parenthesis.'''],
+  ['''Line 2''', '''`println` inside quotes is a string like any other. `print` happily displays it.'''],
+  ['''Line 4''', '''Empty parentheses are fine for `println`. They print an empty line.'''],
+]
+
+[[mcq]]
+id = "r-same-output"
+recall = true
+ask = '''Which code prints the same thing as `System.out.println("sunset");`?'''
+right = ['''
+System.out.print("sun");
+System.out.println("set");''', '''`print` leaves the cursor after `sun`, so `set` follows with nothing between, and `println` ends the line.''']
+wrong = [
+  ['''
+System.out.println("sun");
+System.out.print("set");''', '''The first `println` moves down after `sun`, so the two halves end up on different lines.'''],
+  ['''
+System.out.print("sun ");
+System.out.println("set");''', '''The space inside the first string is printed, giving `sun set`.'''],
+  ['''
+System.out.println("sun");
+System.out.println("set");''', '''This gives two lines, because each `println` ends its own line.'''],
+]

@@ -1,0 +1,408 @@
+[[mcq]]
+id = "body-runs-when"
+after = "Writing an anonymous class"
+ask = '''What does this print?'''
+code = '''
+interface Job {
+  void run();
+}
+System.out.print("A");
+Job job = new Job() {
+  public void run() {
+    System.out.print("B");
+  }
+};
+System.out.print("C");
+job.run();
+'''
+verify = "output"
+right = ['''`ACB`''', '''Creating the object does not call its methods. `B` is printed only when `run` is called on the last line.''']
+wrong = [
+  ['''`ABC`''', '''This runs the body at the point where it is written. Writing a method does not call it.'''],
+  ['''`ABCB`''', '''The method is not called once on creation and again later. There is a single call.'''],
+  ['''`AC`''', '''The last line does call `run`, so its `print` happens.'''],
+]
+
+[[mcq]]
+id = "missing-semicolon"
+after = "Writing an anonymous class"
+ask = '''Which change makes this compile?'''
+code = '''
+interface Hello {
+  String say();
+}
+Hello h = new Hello() {
+  public String say() {
+    return "hi";
+  }
+}
+System.out.println(h.say());
+'''
+verify = "error"
+right = ['''Add `;` after the brace on line 8''', '''The anonymous class is the end of a declaration statement, and a statement like that needs its semicolon.''']
+wrong = [
+  ['''Add `implements Hello` before line 4''', '''The interface is already named after `new`. No `implements` is written.'''],
+  ['''Remove `()` after `new Hello`''', '''The parentheses are part of the syntax and must stay.'''],
+  ['''Delete the word `public` on line 5''', '''That would add a second error, since an interface method cannot be made less visible.'''],
+]
+
+[[mcq]]
+id = "anon-field-state"
+after = "What goes inside"
+ask = '''What does this print?'''
+code = '''
+interface Dispenser {
+  int next();
+}
+Dispenser d = new Dispenser() {
+  private int number = 10;
+  public int next() {
+    number = number + 5;
+    return number;
+  }
+};
+d.next();
+System.out.println(d.next());
+'''
+verify = "output"
+right = ['''`20`''', '''The field belongs to the object and survives between calls: the first call makes it 15, the second 20.''']
+wrong = [
+  ['''`15`''', '''This resets the field on every call. It is initialized only once, when the object is made.'''],
+  ['''`10`''', '''`next` adds 5 before it returns.'''],
+  ['''It does not compile''', '''Fields are allowed in an anonymous class, and changing a field is not restricted like a captured local.'''],
+]
+
+[[mcq]]
+id = "extra-method"
+after = "What goes inside"
+ask = '''Which line does **not** compile?'''
+code = '''
+interface Pet {
+  String call();
+}
+Pet p = new Pet() {
+  public String call() {
+    return twice("yip");
+  }
+  public String twice(String s) {
+    return s + s;
+  }
+};
+System.out.println(p.call());
+System.out.println(p.twice("a"));
+'''
+verify = "error"
+error_line = 13
+right = ['''`System.out.println(p.twice("a"));`''', '''`p` has type `Pet`, which declares only `call`. The extra method is usable inside the body but not through `p`.''']
+wrong = [
+  ['''`return twice("yip");`''', '''Inside the body, the class can call any of its own methods.'''],
+  ['''`public String twice(String s) {`''', '''An anonymous class may declare more methods than the interface asks for.'''],
+  ['''`System.out.println(p.call());`''', '''`call` is declared in `Pet`, so it is visible through `p`.'''],
+]
+
+[[mcq]]
+id = "no-constructor"
+after = "What goes inside"
+ask = '''You want a field in an anonymous class to start at 100. How?'''
+right = ['''Initialize it where it is declared''', '''An anonymous class has no constructor, so the starting value goes on the field's own line.''']
+wrong = [
+  ['''Write a constructor with no name''', '''There is no such syntax. A constructor is named after its class.'''],
+  ['''Name a constructor after the interface''', '''That would be a method missing its return type, which does not compile.'''],
+  ['''Pass 100 inside the `()` after `new`''', '''An interface has no constructor to receive it.'''],
+]
+
+[[mcq]]
+id = "effectively-final-error"
+after = "Capturing local variables"
+ask = '''What is wrong here?'''
+code = '''
+interface Shout {
+  String go();
+}
+String word = "hey";
+Shout s = new Shout() {
+  public String go() {
+    return word;
+  }
+};
+word = "bye";
+System.out.println(s.go());
+'''
+verify = "error"
+error_has = "effectively final"
+right = ['''`word` changes, so it cannot be captured''', '''A captured local must be assigned only once. The later assignment breaks that, even though it comes after the object.''']
+wrong = [
+  ['''Nothing, and it prints `hey`''', '''Java does copy the value, but it refuses to compile when the variable and the copy could disagree.'''],
+  ['''Nothing, and it prints `bye`''', '''The object does not watch the variable, and this code never gets as far as running.'''],
+  ['''`word` needs the keyword `final`''', '''The keyword is optional. What matters is that the variable is never reassigned.'''],
+]
+
+[[mcq]]
+id = "captured-list"
+after = "Capturing local variables"
+ask = '''What does this print?'''
+code = '''
+interface Counter {
+  int count();
+}
+List<String> log = new ArrayList<>();
+Counter c = new Counter() {
+  public int count() {
+    return log.size();
+  }
+};
+log.add("a");
+log.add("b");
+System.out.println(c.count());
+'''
+verify = "output"
+right = ['''`2`''', '''The variable `log` is never reassigned. The list it refers to may change, and the object sees that same list.''']
+wrong = [
+  ['''`0`''', '''Only the reference is copied, not the list. Later additions are visible.'''],
+  ['''It does not compile''', '''`add` changes the list, not the variable, so `log` is still effectively final.'''],
+  ['''`1`''', '''Both additions happen before `count` is called.'''],
+]
+
+[[mcq]]
+id = "factory-separate"
+after = "Returning one from a method"
+ask = '''What does this print?'''
+code = '''
+interface Adder {
+  int add(int x);
+}
+Adder by(int amount) {
+  return new Adder() {
+    public int add(int x) {
+      return x + amount;
+    }
+  };
+}
+Adder one = by(1);
+Adder ten = by(10);
+System.out.println(ten.add(one.add(5)));
+'''
+verify = "output"
+right = ['''`16`''', '''Each object keeps the `amount` from its own call. `one.add(5)` gives 6, and `ten` adds 10 to that.''']
+wrong = [
+  ['''`25`''', '''This makes both objects add 10. The second call to `by` does not alter the first object.'''],
+  ['''`15`''', '''Only the outer addition is counted here. The inner call adds 1 first.'''],
+  ['''`7`''', '''This makes both objects add 1. `ten` captured 10.'''],
+]
+
+[[mcq]]
+id = "comparator-direction"
+after = "Passing one as an argument"
+ask = '''A `Comparator<Integer>` has `return Integer.compare(b, a);` in `compare(Integer a, Integer b)`. What does sorting `[2, 9, 4]` with it give?'''
+right = ['''`[9, 4, 2]`''', '''The arguments are swapped, so the larger number is reported as coming first.''']
+wrong = [
+  ['''`[2, 4, 9]`''', '''This is what `compare(a, b)` would give. Here `b` comes first in the call.'''],
+  ['''`[2, 9, 4]`''', '''The comparator does return different signs, so the list is reordered.'''],
+  ['''`[4, 9, 2]`''', '''This reverses the original positions. Sorting goes by value.'''],
+]
+
+[[type]]
+id = "captured-term"
+after = "Capturing local variables"
+ask = '''A local variable can be captured only if it is effectively what?'''
+answers = ["final", "effectively final"]
+why = '''Effectively final means assigned once and never changed, with or without the keyword.'''
+
+[[code]]
+id = "anon-even"
+after = "Writing an anonymous class"
+title = "A test without a name"
+kind = "function"
+prompt = '''Write `Test evenTest()`, which returns an anonymous `Test` whose `check` is `true` for even numbers.'''
+given = '''
+interface Test {
+  boolean check(int n);
+}
+'''
+starter = '''
+Test evenTest() {
+  return null;
+}
+'''
+solution = '''
+Test evenTest() {
+  return new Test() {
+    public boolean check(int n) {
+      return n % 2 == 0;
+    }
+  };
+}
+'''
+hint = '''Start with `return new Test() {` and finish with `};`.'''
+takeaway = '''`new Interface() { methods }` makes an object with no class name.'''
+[[code.tests]]
+run = '''System.out.println(evenTest().check(8));'''
+expect = "true"
+[[code.tests]]
+run = '''System.out.println(evenTest().check(-3));'''
+expect = "false"
+[[code.tests]]
+run = '''System.out.println(evenTest().check(0));'''
+expect = "true"
+
+[[code]]
+id = "anon-capture"
+after = "Returning one from a method"
+title = "Remember the edges"
+kind = "function"
+prompt = '''Write `Test between(int low, int high)`. The returned `Test` is `true` for numbers from `low` to `high`, both included.'''
+given = '''
+interface Test {
+  boolean check(int n);
+}
+'''
+starter = '''
+Test between(int low, int high) {
+  return null;
+}
+'''
+solution = '''
+Test between(int low, int high) {
+  return new Test() {
+    public boolean check(int n) {
+      return n >= low && n <= high;
+    }
+  };
+}
+'''
+hint = '''The parameters can be used directly inside the class body.'''
+takeaway = '''A returned object keeps the parameters it captured.'''
+[[code.tests]]
+run = '''System.out.println(between(1, 5).check(5));'''
+expect = "true"
+[[code.tests]]
+run = '''System.out.println(between(1, 5).check(0));'''
+expect = "false"
+[[code.tests]]
+run = '''Test a = between(0, 1);
+Test b = between(8, 9);
+System.out.println(a.check(1) + " " + b.check(1));'''
+expect = "true false"
+
+[[mcq]]
+id = "needs-two-interfaces"
+after = "Named or anonymous"
+ask = '''One object must be usable both as a `Lockable` and as a `Chargeable`, two unrelated interfaces. What do you write?'''
+right = ['''A named class implementing both''', '''Only a named class can list several interfaces after `implements`.''']
+wrong = [
+  ['''One anonymous class listing both names''', '''Only one type name can follow `new`, so there is nowhere to list the second.'''],
+  ['''Two anonymous classes, one for each''', '''That makes two separate objects, which do not share any fields.'''],
+  ['''An anonymous class with a constructor''', '''Anonymous classes have no constructors, and a constructor would not add an interface.'''],
+]
+
+# ---- recall
+
+[[mcq]]
+id = "r-parameter-change"
+recall = true
+ask = '''Which line makes this method fail to compile?'''
+code = '''
+interface Label {
+  String text();
+}
+Label make(String name) {
+  name = name.trim();
+  return new Label() {
+    public String text() {
+      return name;
+    }
+  };
+}
+'''
+verify = "error"
+error_line = 8
+right = ['''`return name;`''', '''`name` was reassigned, so it is not effectively final, and the compiler reports the place where it is captured.''']
+wrong = [
+  ['''`return new Label() {`''', '''A method may return an anonymous class. The problem is what the body reads.'''],
+  ['''`Label make(String name) {`''', '''Parameters can be captured, as long as they are never reassigned.'''],
+  ['''`public String text() {`''', '''This is the correct header for the interface method.'''],
+]
+
+[[mcq]]
+id = "r-subclass-override"
+recall = true
+ask = '''What does this print?'''
+code = '''
+class Door {
+  String sound() {
+    return "creak";
+  }
+  String open() {
+    return "door: " + sound();
+  }
+}
+Door quiet = new Door() {
+  String sound() {
+    return "hush";
+  }
+};
+System.out.println(quiet.open());
+'''
+verify = "output"
+right = ['''`door: hush`''', '''The braces make an unnamed subclass of `Door`. The inherited `open` calls the overriding `sound`.''']
+wrong = [
+  ['''`door: creak`''', '''The object is of the subclass, so its `sound` runs, even when called from inherited code.'''],
+  ['''`hush`''', '''`open` is not overridden, so the text it adds is still there.'''],
+  ['''It does not compile''', '''Anonymous classes can extend classes as well as implement interfaces.'''],
+]
+
+[[mcq]]
+id = "r-loop-capture"
+recall = true
+ask = '''Why does this fail to compile?'''
+code = '''
+interface Seat {
+  int number();
+}
+List<Seat> seats = new ArrayList<>();
+for (int i = 0; i < 3; i++) {
+  seats.add(new Seat() {
+    public int number() {
+      return i;
+    }
+  });
+}
+'''
+verify = "error"
+error_has = "effectively final"
+right = ['''The loop counter `i` keeps changing''', '''`i++` reassigns the variable, so it cannot be captured. Copying it into a new `int` inside the loop body would work.''']
+wrong = [
+  ['''Objects cannot be made inside a loop''', '''`new` is allowed anywhere an expression is, including a loop body.'''],
+  ['''The `add` call cannot take a class body''', '''An anonymous class is an expression and may be written as an argument.'''],
+  ['''`number` must be declared as `static`''', '''It is an ordinary instance method that fulfils the interface.'''],
+]
+
+[[mcq]]
+id = "r-two-objects"
+recall = true
+ask = '''What does this print?'''
+code = '''
+interface Meter {
+  int use();
+}
+Meter fresh() {
+  return new Meter() {
+    int uses = 0;
+    public int use() {
+      uses++;
+      return uses;
+    }
+  };
+}
+Meter a = fresh();
+Meter b = a;
+a.use();
+System.out.println(b.use() + " " + fresh().use());
+'''
+verify = "output"
+right = ['''`2 1`''', '''`b` refers to the same object as `a`, so it is on its second use. A new call to `fresh` makes a new object.''']
+wrong = [
+  ['''`1 1`''', '''Assigning `a` to `b` does not copy the object.'''],
+  ['''`2 3`''', '''The field is not shared between calls of `fresh`. Each object has its own.'''],
+  ['''`1 2`''', '''`a.use()` had already counted once on the object that `b` also refers to.'''],
+]
